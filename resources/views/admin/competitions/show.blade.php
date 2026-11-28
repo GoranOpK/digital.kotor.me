@@ -166,6 +166,8 @@
                     @if(isset($showRankingLink) && $showRankingLink)
                         @if($competition->isOmladinskoProfile())
                             <a href="{{ route('evaluation.youth-ranking', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
+                        @elseif($competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL)
+                            <a href="{{ route('evaluation.mmsp-ranking', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
                         @else
                             <a href="{{ route('admin.competitions.ranking', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
                         @endif
