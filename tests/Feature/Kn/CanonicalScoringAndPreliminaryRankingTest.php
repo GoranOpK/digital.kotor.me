@@ -238,7 +238,16 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
             ->assertSee('id="mmsp-p3-print"', false);
 
         $application->forceFill(['status' => 'rejected'])->save();
-        $this->actingAs($chair)->get(route('evaluation.create', $application->fresh()))
+        $rejectedAfterScoring = $this->actingAs($chair)->get(route('evaluation.create', $application->fresh()))->assertOk();
+        $rejectedAfterScoring->assertSee('id="mmsp-p3-print"', false)
+            ->assertSee('Sačuvana napomena')
+            ->assertDontSee('name="criterion_1"', false);
+
+        $rejectedWithoutScore = $this->finalApplication($application->competition, [
+            'business_plan_name' => null,
+            'status' => 'rejected',
+        ]);
+        $this->actingAs($chair)->get(route('evaluation.create', $rejectedWithoutScore))
             ->assertOk()
             ->assertDontSee('id="mmsp-p3-print"', false);
     }
