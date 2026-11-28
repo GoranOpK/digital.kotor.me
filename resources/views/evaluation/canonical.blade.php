@@ -10,7 +10,9 @@
     $p3EliminatoryFail = $p3Administrative['recorded']
         && $p3Administrative['result'] === \App\Support\MmspP3Form::RESULT_FAIL
         && ! $p3Administrative['complaint_accepted'];
-    $canPrintP3 = $ownScore !== null || $p3EliminatoryFail;
+    $canPrintP3 = $ownScore !== null
+        || $p3EliminatoryFail
+        || $application->status !== 'rejected';
     $canEnterScores = $ownScore === null && $scoreBlockReason === null;
     $commissionSeats = $commissionSeats ?? collect([$commissionMember]);
 @endphp
