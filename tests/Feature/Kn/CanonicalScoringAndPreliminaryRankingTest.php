@@ -252,6 +252,51 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
             ->assertDontSee('id="mmsp-p3-print"', false);
     }
 
+    public function test_commission_ranking_button_uses_the_mmsp_ranking_route(): void
+    {
+        [, $members, $competition, [$application]] = $this->readyCompetition();
+        $chair = $members[G::ROLE_PREDSJEDNIK]->user;
+        $secretary = $members[G::ROLE_SEKRETAR]->user;
+        $mmspRanking = route('evaluation.mmsp-ranking', $competition);
+        $adminRanking = route('admin.competitions.ranking', $competition);
+
+        $this->actingAs($chair)->get(route('admin.competitions.show', $competition))
+            ->assertOk()
+            ->assertDontSee('>Rang lista<', false)
+            ->assertDontSee($mmspRanking, false)
+            ->assertDontSee($adminRanking, false);
+
+        $competition->forceFill(['status' => 'closed'])->save();
+        $this->actingAs($chair)->get(route('admin.competitions.show', $competition))
+            ->assertOk()
+            ->assertSee('href="'.$mmspRanking.'"', false)
+            ->assertSee('class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>', false)
+            ->assertDontSee('href="'.$adminRanking.'"', false);
+        $this->actingAs($chair)->get($mmspRanking)
+            ->assertOk()
+            ->assertSee(S::CANONICAL_CYCLE_INCOMPLETE_MESSAGE)
+            ->assertDontSee(S::CANONICAL_ADMIN_RANKING_ROUTE_MESSAGE);
+
+        $this->scoreAll($members, $application, [40, 40, 40]);
+        $this->actingAs($chair)->get($mmspRanking)->assertOk();
+        $this->assertNotNull($competition->fresh()->canonical_ranking_formed_at);
+
+        $this->actingAs($secretary)->get(route('admin.competitions.show', $competition))
+            ->assertOk()
+            ->assertSee('href="'.$mmspRanking.'"', false)
+            ->assertDontSee('href="'.$adminRanking.'"', false);
+        $this->actingAs($secretary)->get($mmspRanking)
+            ->assertOk()
+            ->assertSee('Preliminarna rang-lista');
+        $this->actingAs($this->komisijaUser('van-rang-dugme'))
+            ->get($mmspRanking)
+            ->assertForbidden();
+
+        $blade = file_get_contents(resource_path('views/admin/competitions/show.blade.php'));
+        $this->assertStringContainsString("route('evaluation.youth-ranking', \$competition)", $blade);
+        $this->assertStringContainsString("route('admin.competitions.ranking', \$competition)", $blade);
+    }
+
     public function test_non_member_and_member_of_another_commission_are_blocked(): void
     {
         [, $members, , [$application]] = $this->readyCompetition();

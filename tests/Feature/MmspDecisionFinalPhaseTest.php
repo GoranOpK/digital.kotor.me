@@ -90,6 +90,16 @@ class MmspDecisionFinalPhaseTest extends TestCase
             ->assertSee('data-testid="mmsp-decision-open"', false)
             ->assertSee('data-testid="mmsp-ranking-print"', false);
         $this->actingAs($members[G::ROLE_PREDSJEDNIK]->user)
+            ->get(route('admin.competitions.show', $competition))
+            ->assertOk()
+            ->assertSee('href="'.route('evaluation.mmsp-ranking', $competition).'"', false)
+            ->assertSee('class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>', false)
+            ->assertDontSee('href="'.route('admin.competitions.ranking', $competition).'"', false);
+        $this->actingAs($members[G::ROLE_SEKRETAR]->user)
+            ->get(route('evaluation.mmsp-ranking', $competition))
+            ->assertOk()
+            ->assertSee('Konačna rang-lista', false);
+        $this->actingAs($members[G::ROLE_PREDSJEDNIK]->user)
             ->get(route('evaluation.create', $application))
             ->assertOk()
             ->assertDontSee('data-testid="mmsp-ranking-title"', false)

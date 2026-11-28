@@ -71,6 +71,32 @@ class PmCommissionRankingLinksTest extends TestCase
         $this->assertStringContainsString('>Rang lista<', $html);
     }
 
+    public function test_commission_show_sends_mmsp_ranking_button_to_mmsp_ranking(): void
+    {
+        $ctx = $this->closedCompetition(CompetitionProfileResolver::TYPE_CANONICAL);
+        $mmspUrl = route('evaluation.mmsp-ranking', $ctx['competition']);
+        $adminUrl = route('admin.competitions.ranking', $ctx['competition']);
+
+        foreach ([$ctx['chairman'], $ctx['member']] as $user) {
+            $html = $this->actingAs($user)
+                ->get(route('admin.competitions.show', $ctx['competition']))
+                ->assertOk()
+                ->getContent();
+
+            $this->assertStringContainsString('href="'.$mmspUrl.'"', $html);
+            $this->assertStringContainsString('class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>', $html);
+            $this->assertStringNotContainsString($adminUrl, $html);
+            $this->assertStringNotContainsString(route('evaluation.youth-ranking', $ctx['competition']), $html);
+        }
+
+        $response = $this->actingAs($ctx['chairman'])->get($adminUrl);
+        $response->assertForbidden();
+        $this->assertSame(
+            CanonicalIndividualScoringService::CANONICAL_ADMIN_RANKING_ROUTE_MESSAGE,
+            $response->exception?->getMessage()
+        );
+    }
+
     public function test_dashboard_sends_pm_ranking_button_to_youth_ranking(): void
     {
         $ctx = $this->rankingReadyYouth();
