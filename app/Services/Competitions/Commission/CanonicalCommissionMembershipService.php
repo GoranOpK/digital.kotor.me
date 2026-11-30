@@ -9,6 +9,8 @@ use App\Models\CommissionMemberReplacement;
 use App\Models\User;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
 use App\Services\Competitions\ProcessWriteResult;
+use App\Support\CommissionProfileConfig;
+use App\Support\MmspCommissionMembershipGuard;
 use App\Support\Pib;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -196,6 +198,179 @@ class CanonicalCommissionMembershipService
         } catch (UniqueConstraintViolationException $exception) {
             return ProcessWriteResult::failed($this->uniqueViolationMessage($exception));
         }
+    }
+
+    /**
+     * Administrative substitute from the shared youth form.
+     * Vacancy and replacement are one transaction. No appointment act is written.
+     * A failure after the vacancy write rolls the previous member back to active.
+     */
+    public function recordAdministrativeSubstitute(
+        CommissionMember $replaced,
+        User $user,
+        string $name,
+        string $organization,
+        User $actor,
+    ): CommissionMember {
+        try {
+            return DB::transaction(function () use ($replaced, $user, $name, $organization, $actor) {
+                $locked = CommissionMember::query()->whereKey($replaced->id)->lockForUpdate()->firstOrFail();
+                $commission = Commission::query()->whereKey($locked->commission_id)->lockForUpdate()->firstOrFail();
+
+                if (! $commission->isCanonicalProfile()) {
+                    throw new \RuntimeException(CanonicalCommissionGovernance::NOT_CANONICAL_MESSAGE);
+                }
+                if ($locked->status !== 'active' || $locked->replaced_at !== null || ! empty($locked->is_substitute)) {
+                    throw new \RuntimeException(CanonicalCommissionGovernance::MEMBER_INACTIVE_MESSAGE);
+                }
+
+                $seatNo = (int) $locked->canonical_seat_no;
+                $role = (string) $locked->canonical_seat;
+                $sameSeat = CommissionMember::query()
+                    ->where('commission_id', $commission->id)
+                    ->where('status', 'active')
+                    ->where('id', '!=', $locked->id)
+                    ->where(function ($query) use ($seatNo, $role) {
+                        $query->where('canonical_seat_no', $seatNo)
+                            ->orWhere('canonical_seat', $role);
+                    })
+                    ->lockForUpdate()
+                    ->exists();
+                if (! in_array($seatNo, [1, 2, 3], true)
+                    || ! in_array($role, CanonicalCommissionGovernance::ROLES, true)
+                    || $sameSeat
+                    || CommissionMemberReplacement::query()->where('vacated_member_id', $locked->id)->exists()
+                    || $commission->hasActiveSubstitute()) {
+                    throw new \RuntimeException(CommissionProfileConfig::MMSP_HOLE_AMBIGUOUS_MESSAGE);
+                }
+
+                $category = null;
+                if ($role === CanonicalCommissionGovernance::ROLE_SPOLJASNJI) {
+                    $stored = $locked->external_category;
+                    $stored = is_string($stored) && trim($stored) !== '' ? trim($stored) : null;
+                    if ($stored !== null && ! in_array($stored, CanonicalCommissionGovernance::EXTERNAL_CATEGORIES, true)) {
+                        throw new \RuntimeException(CanonicalCommissionGovernance::EXTERNAL_CATEGORY_MESSAGE);
+                    }
+                    $category = $stored;
+                }
+
+                $categoryReason = $this->governance->externalCategoryBlockReason($role, $category);
+                if ($categoryReason !== null) {
+                    throw new \RuntimeException($categoryReason);
+                }
+
+                $policy = $this->governance->policy();
+                $now = CarbonImmutable::now($policy->publicationTimezone());
+                $locked->update([
+                    'status' => 'inactive',
+                    'canonical_active_user_id' => null,
+                    'canonical_active_seat' => null,
+                    'canonical_active_seat_no' => null,
+                ]);
+
+                $vacancy = CommissionMemberReplacement::query()->create([
+                    'commission_id' => $commission->id,
+                    'seat_no' => $seatNo,
+                    'canonical_seat' => $role,
+                    'vacated_member_id' => $locked->id,
+                    'vacancy_reason' => 'inactive',
+                    'vacancy_triggered_at' => $now,
+                    'due_at' => $policy->commissionReplacementDueAt($now),
+                    'recorded_by_user_id' => $actor->id,
+                ]);
+
+                $alreadyMember = (int) $user->id === (int) $locked->user_id
+                    || CommissionMember::query()
+                        ->where('commission_id', $commission->id)
+                        ->where('user_id', $user->id)
+                        ->where('status', 'active')
+                        ->exists();
+                if ($alreadyMember) {
+                    throw new \RuntimeException('Ovaj korisnik je već član komisije.');
+                }
+
+                $member = CommissionMember::query()->create([
+                    'commission_id' => $commission->id,
+                    'user_id' => $user->id,
+                    'name' => $name,
+                    'position' => $role === CanonicalCommissionGovernance::ROLE_PREDSJEDNIK ? 'predsjednik' : 'clan',
+                    'member_type' => null,
+                    'organization' => $organization,
+                    'is_substitute' => true,
+                    'replaces_member_number' => $seatNo,
+                    'canonical_seat_no' => $seatNo,
+                    'canonical_seat' => $role,
+                    'external_category' => $category,
+                    'appointment_reference' => null,
+                    'appointed_at' => null,
+                    'status' => 'active',
+                    'canonical_active_user_id' => $user->id,
+                    'canonical_active_seat' => $role,
+                    'canonical_active_seat_no' => $seatNo,
+                ]);
+
+                $locked->update([
+                    'replaced_at' => $now,
+                    'replaced_by_member_id' => $member->id,
+                ]);
+                $vacancy->update([
+                    'replacement_member_id' => $member->id,
+                    'replaced_at' => $now,
+                    'late' => false,
+                ]);
+
+                return $member;
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            throw new \RuntimeException($this->uniqueViolationMessage($exception), 0, $exception);
+        }
+    }
+
+    /**
+     * Removes an administrative substitute that has no operational history
+     * and restores the previous member in the same transaction.
+     */
+    public function removeAdministrativeSubstitute(CommissionMember $substitute): void
+    {
+        DB::transaction(function () use ($substitute) {
+            $locked = CommissionMember::query()->whereKey($substitute->id)->lockForUpdate()->firstOrFail();
+            if (empty($locked->is_substitute)) {
+                throw new \RuntimeException(CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE);
+            }
+
+            $block = MmspCommissionMembershipGuard::substituteRemovalBlockReason($locked);
+            if ($block !== null) {
+                throw new \RuntimeException($block);
+            }
+
+            $vacancy = CommissionMemberReplacement::query()
+                ->where('replacement_member_id', $locked->id)
+                ->where('vacancy_reason', 'inactive')
+                ->lockForUpdate()
+                ->first();
+            $previous = $vacancy === null
+                ? null
+                : CommissionMember::query()->whereKey($vacancy->vacated_member_id)->lockForUpdate()->first();
+            if ($vacancy === null || $previous === null || (int) $previous->replaced_by_member_id !== (int) $locked->id) {
+                throw new \RuntimeException(CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE);
+            }
+
+            $locked->update([
+                'canonical_active_user_id' => null,
+                'canonical_active_seat' => null,
+                'canonical_active_seat_no' => null,
+            ]);
+            $vacancy->delete();
+            $previous->update([
+                'status' => 'active',
+                'replaced_at' => null,
+                'replaced_by_member_id' => null,
+                'canonical_active_user_id' => $previous->user_id,
+                'canonical_active_seat' => $previous->canonical_seat,
+                'canonical_active_seat_no' => $previous->canonical_seat_no,
+            ]);
+            $locked->delete();
+        });
     }
 
     /**

@@ -79,6 +79,14 @@ final class CommissionProfileConfig
 
     public const MMSP_MUNICIPAL_AFFILIATION = 'Opština Kotor';
 
+    public const MMSP_ASSOCIATION_AFFILIATION = 'Udruženje hotelijera Kotor';
+
+    public const MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE = 'Komisija se ne može obrisati jer postoji dodijeljen konkurs, sjednica, ocjena, zamjena, sukob, rang-lista, potpis ili odluka. Podaci nijesu promijenjeni.';
+
+    public const MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE = 'Zamjenski član se ne može ukloniti jer postoje ocjene, sjednice, prisustvo, prigovori, rang-lista ili potpisi. Podaci nijesu promijenjeni.';
+
+    public const MMSP_HOLE_AMBIGUOUS_MESSAGE = 'Upražnjeno mjesto nema jednoznačno sačuvanu funkciju. Članovi nijesu pomjerani.';
+
     public const MMSP_EMAIL_OTHER_ACCOUNT_MESSAGE = 'E-mail pripada drugom korisničkom nalogu. Veza sa postojećim nalogom je sačuvana i identitet naloga nije promijenjen. Ime i organizacija ovog člana su sačuvani.';
 
     public const MMSP_EMAIL_SHARED_ACCOUNT_MESSAGE = 'Ovaj nalog je povezan i sa drugim članstvom. E-mail nije promijenjen da se ne promijeni identitet naloga. Ime i organizacija ovog člana su sačuvani.';
@@ -263,14 +271,11 @@ final class CommissionProfileConfig
             return null;
         }
 
+        $organization = trim((string) $member->organization);
+
         return match ($member->canonical_seat) {
-            'predsjednik', 'sekretar' => self::MMSP_MUNICIPAL_AFFILIATION,
-            'spoljasnji' => match ($member->external_category) {
-                'udruzenje' => 'Poslovno ili strukovno udruženje',
-                'biznis' => 'Biznis',
-                'akademska_zajednica' => 'Akademska zajednica',
-                default => null,
-            },
+            'predsjednik', 'sekretar' => $organization !== '' ? $organization : self::MMSP_MUNICIPAL_AFFILIATION,
+            'spoljasnji' => $organization !== '' ? $organization : null,
             default => null,
         };
     }

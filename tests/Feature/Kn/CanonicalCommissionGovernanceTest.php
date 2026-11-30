@@ -227,20 +227,23 @@ class CanonicalCommissionGovernanceTest extends TestCase
     }
 
     // 11
-    public function test_external_category_is_required_and_restricted(): void
+    public function test_external_category_null_is_allowed_and_invalid_values_stay_restricted(): void
     {
         [$commission] = $this->commissionWithChairOnly();
         $service = app(CanonicalCommissionMembershipService::class);
         $actor = $this->canonicalActor();
 
-        $this->assertSame(G::EXTERNAL_CATEGORY_MESSAGE, $service->appoint($commission, $this->komisijaUser('x1'), 3, G::ROLE_SPOLJASNJI, null, 'R', now(), $actor)->error);
-        $this->assertSame(G::EXTERNAL_CATEGORY_MESSAGE, $service->appoint($commission, $this->komisijaUser('x2'), 3, G::ROLE_SPOLJASNJI, 'zene_mreza', 'R', now(), $actor)->error);
+        $this->assertNull($this->gov()->externalCategoryBlockReason(G::ROLE_SPOLJASNJI, null));
+        $this->assertNull($this->gov()->externalCategoryBlockReason(G::ROLE_SPOLJASNJI, ''));
+        $this->assertTrue($service->appoint($commission, $this->komisijaUser('x1'), 3, G::ROLE_SPOLJASNJI, null, 'R', now(), $actor)->succeeded);
+        $this->assertSame(G::EXTERNAL_CATEGORY_MESSAGE, $service->appoint($commission, $this->komisijaUser('x2'), 2, G::ROLE_SPOLJASNJI, 'zene_mreza', 'R', now(), $actor)->error);
         $this->assertSame(G::MUNICIPAL_CATEGORY_MESSAGE, $service->appoint($commission, $this->komisijaUser('x3'), 2, G::ROLE_SEKRETAR, 'biznis', 'R', now(), $actor)->error);
 
         foreach (G::EXTERNAL_CATEGORIES as $category) {
             $this->assertNull($this->gov()->externalCategoryBlockReason(G::ROLE_SPOLJASNJI, $category));
         }
-        $this->assertSame(1, CommissionMember::query()->where('commission_id', $commission->id)->count());
+        $this->assertNull($commission->activeMembers()->where('canonical_seat', G::ROLE_SPOLJASNJI)->first()->external_category);
+        $this->assertSame(2, CommissionMember::query()->where('commission_id', $commission->id)->count());
     }
 
     // 12

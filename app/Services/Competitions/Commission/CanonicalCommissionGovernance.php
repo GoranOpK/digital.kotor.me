@@ -221,8 +221,17 @@ class CanonicalCommissionGovernance
 
     public function externalCategoryBlockReason(string $role, ?string $category): ?string
     {
+        if (is_string($category)) {
+            $category = trim($category);
+            $category = $category === '' ? null : $category;
+        }
+
         if ($role === self::ROLE_SPOLJASNJI) {
-            return in_array($category, self::EXTERNAL_CATEGORIES, true) ? null : self::EXTERNAL_CATEGORY_MESSAGE;
+            if ($category === null || in_array($category, self::EXTERNAL_CATEGORIES, true)) {
+                return null;
+            }
+
+            return self::EXTERNAL_CATEGORY_MESSAGE;
         }
 
         return $category === null ? null : self::MUNICIPAL_CATEGORY_MESSAGE;

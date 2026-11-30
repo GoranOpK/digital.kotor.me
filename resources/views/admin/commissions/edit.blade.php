@@ -233,7 +233,7 @@
                     <div style="background:#fee2e2; border:1px solid #ef4444; color:#991b1b; border-radius:8px; padding:12px 14px; margin-bottom:16px;">
                         Mandat komisije nije aktivan. Nije moguće dodavanje zamjenskog člana.
                     </div>
-                @elseif($evaluationInProgress)
+                @elseif($evaluationInProgress && !$commission->isCanonicalProfile())
                     <div style="background:#fee2e2; border:1px solid #ef4444; color:#991b1b; border-radius:8px; padding:12px 14px; margin-bottom:16px;">
                         Zamjena članova nije dozvoljena usred ocjenjivanja prijava na konkurs.
                     </div>
@@ -291,6 +291,15 @@
                                         @if($seat)
                                             <option value="{{ $seat }}" {{ old('replaces_member_number') == $seat ? 'selected' : '' }}>
                                                 {{ \App\Support\CommissionProfileConfig::pmFunctionLabel($regular->position, $regular->member_type) }} - {{ $regular->name }}
+                                            </option>
+                                        @endif
+                                    @endforeach
+                                @elseif($commission->isCanonicalProfile())
+                                    @foreach($regularMembers as $regular)
+                                        @php $seat = (int) $regular->canonical_seat_no; @endphp
+                                        @if($seat && in_array($regular->canonical_seat, ['predsjednik', 'sekretar', 'spoljasnji'], true))
+                                            <option value="{{ $seat }}" {{ (string) old('replaces_member_number') === (string) $seat ? 'selected' : '' }}>
+                                                {{ \App\Support\CommissionProfileConfig::mmspFunctionLabel($regular) }} - {{ $regular->name }}
                                             </option>
                                         @endif
                                     @endforeach

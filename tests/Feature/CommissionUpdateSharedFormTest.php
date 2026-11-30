@@ -408,7 +408,11 @@ class CommissionUpdateSharedFormTest extends TestCase
         $this->assertStringContainsString($otherMmsp->title, $html);
         $this->assertStringNotContainsString($youth->title, $html);
         $this->assertStringNotContainsString($zensko->title, $html);
-        $this->assertStringNotContainsString('Dodaj zamjenskog člana', $html);
+        $this->assertStringContainsString('Dodaj zamjenskog člana', $html);
+        $this->assertStringContainsString('Predsjednik Komisije - Predsjednik Update', $html);
+        $this->assertStringContainsString('Sekretar Komisije - Clan Update 2', $html);
+        $this->assertStringContainsString('Član Komisije - Clan Update 3', $html);
+        $this->assertStringNotContainsString('Zamjena članova nije dozvoljena usred ocjenjivanja', $html);
 
         $this->actingAs($admin)
             ->put(route('admin.commissions.update', $commission), array_merge(

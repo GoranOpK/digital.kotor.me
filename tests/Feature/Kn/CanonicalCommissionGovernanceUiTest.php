@@ -306,8 +306,10 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
             [$this->appointPayload($this->komisijaUser('c'), 1, G::ROLE_PREDSJEDNIK, null, null, now()->addDay()->toDateString()), Admin::FUTURE_DATE_MESSAGE],
             [array_merge($this->appointPayload($this->komisijaUser('d'), 1, G::ROLE_PREDSJEDNIK), ['email' => 'nepostoji@example.test']), Admin::USER_NOT_FOUND_MESSAGE],
             [$this->appointPayload($this->userWithRole('korisnik'), 1, G::ROLE_PREDSJEDNIK), Admin::USER_ROLE_MESSAGE],
-            [$this->appointPayload($this->komisijaUser('e'), 3, G::ROLE_SPOLJASNJI), G::EXTERNAL_CATEGORY_MESSAGE],
         ];
+        $this->actingAs($admin)
+            ->post(route('admin.competitions.canonical-commission.appoint', $call), $this->appointPayload($this->komisijaUser('e'), 3, G::ROLE_SPOLJASNJI, 'zene_mreza'))
+            ->assertSessionHasErrors('external_category');
         $applicantMember = $this->komisijaUser('podnosilac');
         $this->submittedApplication($call, '87654321', $applicantMember);
         $cases[] = [$this->appointPayload($applicantMember, 1, G::ROLE_PREDSJEDNIK), Admin::APPLICANT_MESSAGE];
@@ -570,7 +572,7 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
 
         $this->actingAs($admin)
             ->delete(route('admin.commissions.destroy', $commission))
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
+            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
 
         $this->actingAs($admin)
             ->post(route('admin.commissions.members.add', $commission), ['name' => 'N', 'email' => 'n@example.test', 'position' => 'clan', 'member_type' => 'opstina'])
