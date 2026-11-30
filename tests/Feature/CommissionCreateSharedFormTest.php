@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\UpNumber;
 use App\Models\User;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
+use App\Services\Competitions\Commission\CanonicalCommissionAdministrationService;
 use App\Services\Competitions\Commission\CanonicalCommissionGovernance;
 use App\Support\CommissionProfileConfig;
 use Database\Seeders\RoleSeeder;
@@ -500,6 +501,12 @@ class CommissionCreateSharedFormTest extends TestCase
 
         $commission = Commission::query()->latest('id')->firstOrFail();
         $today = now()->toDateString();
+        $mandateStart = \Carbon\CarbonImmutable::parse($commission->start_date->toDateString(), 'Europe/Belgrade')->startOfDay();
+        $this->assertTrue($commission->mandate_starts_at->timezone('Europe/Belgrade')->equalTo($mandateStart));
+        $this->assertTrue($commission->mandate_ends_at->timezone('Europe/Belgrade')->equalTo(
+            app(CanonicalCommissionGovernance::class)->policy()->commissionMandateEndsAt($mandateStart)
+        ));
+        $this->assertNull($commission->appointment_reference);
 
         $this->actingAs($admin)
             ->post(route('admin.competitions.canonical-commission.establish', $competition), [
@@ -508,12 +515,10 @@ class CommissionCreateSharedFormTest extends TestCase
                 'appointed_on' => $today,
                 'mandate_starts_on' => $today,
             ])
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasErrors(['error' => CanonicalCommissionAdministrationService::ALREADY_ASSIGNED_MESSAGE]);
 
         $commission->refresh();
-        $this->assertNotNull($commission->appointment_reference);
-        $this->assertNotNull($commission->mandate_starts_at);
-        $this->assertNotNull($commission->mandate_ends_at);
+        $this->assertNull($commission->appointment_reference);
 
         $members = $commission->activeMembers()->with('user')->orderBy('canonical_seat_no')->get();
         $nonPresidentRoles = [

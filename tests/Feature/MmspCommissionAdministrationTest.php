@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Application;
+use App\Models\ApplicationComplaint;
 use App\Models\ApplicationCompletenessAssessment;
+use App\Models\CanonicalAdministrativeEvent;
 use App\Models\CanonicalApplicantForm;
 use App\Models\CanonicalFinalRanking;
 use App\Models\CanonicalFormalDecision;
@@ -17,15 +19,19 @@ use App\Models\CommissionSession;
 use App\Models\CommissionSessionAttendance;
 use App\Models\Competition;
 use App\Models\EvaluationScore;
+use App\Models\MmspDecisionDocument;
 use App\Models\FinalApplicationClaim;
 use App\Models\Role;
 use App\Models\UpNumber;
 use App\Models\User;
 use App\Services\CanonicalIndividualScoringService;
+use App\Services\Competitions\Commission\CanonicalCommissionAdministrationService;
 use App\Services\Competitions\Commission\CanonicalCommissionGovernance;
 use App\Services\Competitions\Commission\CanonicalCommissionMembershipService;
 use App\Services\Competitions\Commission\CanonicalCommissionSessionService;
+use App\Services\Competitions\ComplaintService;
 use App\Services\Competitions\CompletenessAssessmentService;
+use App\Services\Competitions\MmspDecisionDocumentStore;
 use App\Services\Competitions\Decision\CanonicalCloseService;
 use App\Services\Competitions\Decision\CanonicalFormalDecisionService;
 use App\Services\Competitions\Decision\CanonicalResultPublicationService;
@@ -250,6 +256,8 @@ class MmspCommissionAdministrationTest extends TestCase
         $youth = $this->competition('omladinsko');
         $this->actingAs($admin)->post(route('admin.commissions.store'), $this->payload($mmsp))->assertSessionHasNoErrors();
         $this->actingAs($admin)->post(route('admin.commissions.store'), $this->youthPayload($youth))->assertSessionHasNoErrors();
+        $this->assertNotNull($mmsp->fresh()->commission->mandate_starts_at);
+        $this->assertNull($youth->fresh()->commission->mandate_starts_at);
 
         $mmspHtml = $this->actingAs($admin)->get(route('admin.commissions.show', $mmsp->fresh()->commission))->assertOk()->getContent();
         $youthHtml = $this->actingAs($admin)->get(route('admin.commissions.show', $youth->fresh()->commission))->assertOk()->getContent();
@@ -274,6 +282,36 @@ class MmspCommissionAdministrationTest extends TestCase
             ->post(route('admin.commissions.store'), $this->payload($competition))
             ->assertSessionHasNoErrors();
         $commission = $competition->fresh()->commission;
+        $this->assertNotNull($commission->mandate_starts_at);
+        $this->assertNotNull($commission->mandate_ends_at);
+        $applicant = User::factory()->create([
+            'role_id' => Role::where('name', 'komisija')->firstOrFail()->id,
+            'activation_status' => 'active',
+            'email_verified_at' => now(),
+        ]);
+        Application::create([
+            'competition_id' => $competition->id,
+            'user_id' => $applicant->id,
+            'applicant_type' => 'preduzetnica',
+            'business_stage' => 'započinjanje',
+            'status' => 'submitted',
+            'business_plan_name' => 'Prijava kandidata',
+            'founder_name' => 'Kandidat',
+            'submitted_at' => now(),
+            'redni_broj' => 9,
+        ]);
+        $sittingPresident = $commission->activeMembers()->where('canonical_seat', CanonicalCommissionGovernance::ROLE_PREDSJEDNIK)->firstOrFail();
+        $this->actingAs($admin)
+            ->post(route('admin.commissions.members.add', $commission), [
+                'member_type' => 'zamjenski',
+                'position' => 'clan',
+                'name' => $applicant->name,
+                'email' => $applicant->email,
+                'replaces_member_number' => $sittingPresident->canonical_seat_no,
+            ])
+            ->assertSessionHasErrors(['error' => CanonicalCommissionAdministrationService::APPLICANT_MESSAGE]);
+        $this->assertSame('active', $sittingPresident->fresh()->status);
+        $this->assertSame(0, CommissionMemberReplacement::query()->count());
         $application = Application::create([
             'competition_id' => $competition->id,
             'user_id' => $admin->id,
@@ -359,6 +397,18 @@ class MmspCommissionAdministrationTest extends TestCase
             'redni_broj' => 2,
         ]);
         $substitute = $commission->members()->where('is_substitute', true)->where('status', 'active')->firstOrFail();
+        $this->actingAs($admin)
+            ->post(route('admin.competitions.canonical-commission.declarations', [$competition, $substitute]), [
+                'signed_on' => now()->toDateString(),
+            ])
+            ->assertSessionHasErrors(['confidentiality_signed', 'conflict_of_interest_signed']);
+        $this->assertNull($substitute->fresh()->declarations_signed_at);
+        $this->recordSignedDeclarations($admin, $competition, $substitute);
+        $substitute->refresh();
+        $this->assertNotNull($substitute->declarations_signed_at);
+        $this->assertSame(CanonicalCommissionAdministrationService::DECLARATION_CONFIDENTIALITY_TEXT, $substitute->confidentiality_declaration);
+        $this->assertSame(CanonicalCommissionAdministrationService::DECLARATION_CONFLICT_TEXT, $substitute->conflict_of_interest_declaration);
+        $this->assertTrue(CanonicalAdministrativeEvent::query()->where('subject_type', 'CommissionMember')->where('subject_id', $substitute->id)->exists());
         $substitute->evaluationScores()->create([
             'application_id' => $unfinished->id,
             'canonical_seat_no' => $substitute->canonical_seat_no,
@@ -407,7 +457,12 @@ class MmspCommissionAdministrationTest extends TestCase
             $this->actingAs($admin)->post(route('admin.commissions.store'), $payload)->assertSessionHasNoErrors();
 
             $commission = $competition->fresh()->commission;
-            $commission->update(['mandate_starts_at' => CarbonImmutable::parse('2026-01-01 00:00:00', 'Europe/Belgrade')]);
+            $mandateStart = CarbonImmutable::parse('2026-01-01', 'Europe/Belgrade')->startOfDay();
+            $this->assertTrue($commission->mandate_starts_at->timezone('Europe/Belgrade')->equalTo($mandateStart));
+            $this->assertTrue($commission->mandate_ends_at->timezone('Europe/Belgrade')->equalTo(
+                app(CanonicalCommissionGovernance::class)->policy()->commissionMandateEndsAt($mandateStart)
+            ));
+            $this->assertNull($commission->appointment_reference);
             $members = [];
             foreach ([
                 CanonicalCommissionGovernance::ROLE_PREDSJEDNIK,
@@ -415,7 +470,8 @@ class MmspCommissionAdministrationTest extends TestCase
                 CanonicalCommissionGovernance::ROLE_SPOLJASNJI,
             ] as $role) {
                 $member = $commission->activeMembers()->where('canonical_seat', $role)->firstOrFail();
-                $this->signDeclarations($member);
+                $member->user->forceFill(['email_verified_at' => now()])->save();
+                $this->recordSignedDeclarations($admin, $competition, $member);
                 $members[$role] = $member->fresh();
             }
             $this->assertNull(app(CanonicalCommissionGovernance::class)->structuralCompletenessBlockReason($commission->fresh()));
@@ -475,7 +531,27 @@ class MmspCommissionAdministrationTest extends TestCase
                 'expense_lines' => [['cost_type' => 'oprema', 'description' => 'Oprema', 'amount' => '5000.00']],
                 'frozen_at' => now(),
             ])->save();
-            $this->assertTrue(app(CompletenessAssessmentService::class)->record($application, $members[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->user, ApplicationCompletenessAssessment::COMPLETE)->succeeded);
+            $assessment = app(CompletenessAssessmentService::class)->record(
+                $application,
+                $members[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->user,
+                ApplicationCompletenessAssessment::INCOMPLETE,
+                'Nedostaje obavezni prilog.'
+            );
+            $this->assertTrue($assessment->succeeded, (string) $assessment->error);
+            app(CompletenessAssessmentService::class)->deliverNotice(ApplicationCompletenessAssessment::query()->findOrFail($assessment->recordId));
+            $submitted = app(ComplaintService::class)->submit($application->fresh(), $owner, 'Prilog je dostavljen uz prigovor.');
+            $this->assertTrue($submitted->succeeded, (string) $submitted->error);
+            $decided = app(ComplaintService::class)->decide(
+                ApplicationComplaint::query()->findOrFail($submitted->recordId),
+                $members[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->user,
+                ApplicationComplaint::ACCEPTED,
+                'Prilog je bio u dosijeu.'
+            );
+            $this->assertTrue($decided->succeeded, (string) $decided->error);
+            $this->assertSame(
+                ApplicationCompletenessAssessment::COMPLETE,
+                ApplicationCompletenessAssessment::query()->where('application_id', $application->id)->latest('id')->value('outcome')
+            );
             $this->confirmProcessSession($competition, $members, CanonicalCommissionGovernance::PURPOSE_INTERVIEW);
 
             $scoring = app(CanonicalIndividualScoringService::class);
@@ -490,9 +566,9 @@ class MmspCommissionAdministrationTest extends TestCase
                     ->assertSessionHasNoErrors();
                 $this->assertSame(0, CommissionMemberReplacement::query()->count());
                 $substitute = $commission->members()->where('is_substitute', true)->where('status', 'active')->firstOrFail();
-                $this->signDeclarations($substitute);
+                $this->assertNull($substitute->declarations_signed_at);
                 $expectedBlock = $competition->fresh()->canonical_ranking_formed_at === null
-                    ? CanonicalCommissionGovernance::SEAT_SCORE_COMPLETED_MESSAGE
+                    ? CanonicalCommissionGovernance::DECLARATIONS_MESSAGE
                     : CanonicalIndividualScoringService::CANONICAL_RANKING_FROZEN_MESSAGE;
                 try {
                     $scoring->recordCanonicalFinalScore($application->fresh(), $substitute->user, $this->criteriaSumming(50), null, true);
@@ -526,6 +602,26 @@ class MmspCommissionAdministrationTest extends TestCase
             }
             $finalized = app(CanonicalPredlogService::class)->finalize($competition->fresh(), $chair);
             $this->assertTrue($finalized->succeeded, (string) $finalized->error);
+            $this->actingAs($chair)
+                ->post(route('evaluation.mmsp-decision.generate', $competition), [
+                    'second_session_date' => '2026-09-10',
+                    'third_session_date' => '2026-09-10',
+                ])
+                ->assertRedirect(route('evaluation.mmsp-decision', $competition))
+                ->assertSessionHasNoErrors();
+            $download = $this->actingAs($chair)->get(route('evaluation.mmsp-decision.download', $competition))->assertOk();
+            $download->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+            $stored = MmspDecisionDocument::query()->where('competition_id', $competition->id)->firstOrFail();
+            $absolute = app(MmspDecisionDocumentStore::class)->verifiedDownloadPath($competition->fresh(), $stored);
+            $zip = new \ZipArchive();
+            $this->assertTrue($zip->open($absolute) === true);
+            $decisionText = strip_tags((string) $zip->getFromName('word/document.xml'));
+            $zip->close();
+            $this->assertStringContainsString('Član 1', $decisionText);
+            $this->assertStringContainsString('Primjer DOO', $decisionText);
+            $this->assertStringContainsString('1.000,00 EUR', $decisionText);
+            $this->assertStringContainsString('odluku o prihvatanju 1 prigovora', $decisionText);
+            $this->assertStringContainsString('Članovima Komisije (x3)', $decisionText);
             $handed = app(CanonicalSecretariatHandoffService::class)->handOff($competition->fresh(), $chair, 'Sekretarijat za razvoj preduzetništva', 'Akt 01-55/26', 'Predaja');
             $this->assertTrue($handed->succeeded, (string) $handed->error);
             $recorded = app(CanonicalFormalDecisionService::class)->record($competition->fresh(), $admin, '01-123/26', '2026-09-10', 'Predsjednik Opštine');
@@ -585,6 +681,17 @@ class MmspCommissionAdministrationTest extends TestCase
         }
 
         return $criteria;
+    }
+
+    private function recordSignedDeclarations(User $admin, Competition $competition, CommissionMember $member): void
+    {
+        $this->actingAs($admin)
+            ->post(route('admin.competitions.canonical-commission.declarations', [$competition, $member]), [
+                'confidentiality_signed' => '1',
+                'conflict_of_interest_signed' => '1',
+                'signed_on' => now()->toDateString(),
+            ])
+            ->assertSessionHasNoErrors();
     }
 
     private function admin(): User

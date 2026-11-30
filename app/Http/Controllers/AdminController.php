@@ -2216,14 +2216,21 @@ class AdminController extends Controller
             $createdMemberModels = [];
             $usersNeedingVerification = [];
 
-            $commission = Commission::create([
+            $commissionAttributes = [
                 'name' => $validated['name'],
                 'year' => $validated['year'],
                 'start_date' => $validated['start_date'],
                 'end_date' => $endDate ?? $validated['end_date'],
                 'status' => 'active',
                 'profile_type' => $requestedProfile['type'],
-            ]);
+            ];
+            if ($requestedProfile['type'] === CommissionProfileConfig::PROFILE_CANONICAL) {
+                $commissionAttributes = array_merge(
+                    $commissionAttributes,
+                    $this->canonicalMandateFromStartDate($validated['start_date'])
+                );
+            }
+            $commission = Commission::create($commissionAttributes);
 
             foreach ($validated['members'] as $index => $memberData) {
                 if (empty($memberData['name']) || empty($memberData['email'])) {
@@ -2685,6 +2692,9 @@ class AdminController extends Controller
         ]);
 
         $validated['end_date'] = $endDate ?? $validated['end_date'];
+        $mandateUpdate = $commission->isCanonicalProfile()
+            ? $this->canonicalMandateUpdate($commission, $validated['start_date'])
+            : [];
 
         $newIds = collect($validated['competition_ids'] ?? [])->map(fn ($id) => (int) $id)->unique()->values()->all();
         $currentlyAssigned = Competition::where('commission_id', $commission->id)->get();
@@ -2707,14 +2717,14 @@ class AdminController extends Controller
             }
         }
 
-        DB::transaction(function () use ($commission, $validated, $newIds) {
-            $commission->update([
+        DB::transaction(function () use ($commission, $validated, $newIds, $mandateUpdate) {
+            $commission->update(array_merge([
                 'name' => $validated['name'],
                 'year' => $validated['year'],
                 'start_date' => $validated['start_date'],
                 'end_date' => $validated['end_date'],
                 'status' => $validated['status'],
-            ]);
+            ], $mandateUpdate));
 
             Competition::where('commission_id', $commission->id)
                 ->update(['commission_id' => null]);
@@ -2730,6 +2740,40 @@ class AdminController extends Controller
 
         return redirect()->route('admin.commissions.show', $commission)
             ->with('success', 'Komisija je uspješno ažurirana.');
+    }
+
+    /**
+     * MMSP mandate follows the shared form: the administrator enters the start date,
+     * and the end is the policy anniversary. Youth and women's commissions are unchanged.
+     *
+     * @return array{mandate_starts_at: \Carbon\CarbonImmutable, mandate_ends_at: ?\Carbon\CarbonImmutable}
+     */
+    protected function canonicalMandateFromStartDate(string $startDate): array
+    {
+        $policy = app(CanonicalCommissionGovernance::class)->policy();
+        $start = \Carbon\CarbonImmutable::parse($startDate, $policy->publicationTimezone())->startOfDay();
+
+        return [
+            'mandate_starts_at' => $start,
+            'mandate_ends_at' => $policy->commissionMandateEndsAt($start),
+        ];
+    }
+
+    /**
+     * @return array{mandate_starts_at?: \Carbon\CarbonImmutable, mandate_ends_at?: ?\Carbon\CarbonImmutable}
+     */
+    protected function canonicalMandateUpdate(Commission $commission, string $startDate): array
+    {
+        $policy = app(CanonicalCommissionGovernance::class)->policy();
+        $incoming = \Carbon\CarbonImmutable::parse($startDate, $policy->publicationTimezone())->startOfDay();
+        $stored = $commission->mandate_starts_at
+            ? \Carbon\CarbonImmutable::parse($commission->mandate_starts_at)->timezone($policy->publicationTimezone())->startOfDay()
+            : null;
+        if ($stored !== null && $stored->equalTo($incoming) && $commission->mandate_ends_at !== null) {
+            return [];
+        }
+
+        return $this->canonicalMandateFromStartDate($startDate);
     }
 
     /**

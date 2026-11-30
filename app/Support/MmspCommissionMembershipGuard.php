@@ -90,7 +90,26 @@ final class MmspCommissionMembershipGuard
             }
         }
 
-        $memberIds = $commission->members()->pluck('id');
+        $members = $commission->members()->get([
+            'id',
+            'declarations_signed_at',
+            'confidentiality_declaration',
+            'conflict_of_interest_declaration',
+        ]);
+        foreach ($members as $member) {
+            if (self::declarationsRecorded($member) || self::memberHasAdministrativeAudit((int) $member->id)) {
+                return $message;
+            }
+        }
+        if (Schema::hasTable('canonical_administrative_events')
+            && DB::table('canonical_administrative_events')
+                ->where('subject_type', 'Commission')
+                ->where('subject_id', $commission->id)
+                ->exists()) {
+            return $message;
+        }
+
+        $memberIds = $members->pluck('id');
         if ($memberIds->isEmpty()) {
             return null;
         }
@@ -111,7 +130,9 @@ final class MmspCommissionMembershipGuard
     public static function substituteRemovalBlockReason(CommissionMember $member): ?string
     {
         if (($member->appointment_reference !== null && $member->appointment_reference !== '')
-            || $member->appointed_at !== null) {
+            || $member->appointed_at !== null
+            || self::declarationsRecorded($member)
+            || self::memberHasAdministrativeAudit((int) $member->id)) {
             return CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE;
         }
 
@@ -144,6 +165,25 @@ final class MmspCommissionMembershipGuard
         }
 
         return DB::table($table)->where($column, $id)->exists();
+    }
+
+    private static function declarationsRecorded(CommissionMember $member): bool
+    {
+        return $member->declarations_signed_at !== null
+            || trim((string) $member->confidentiality_declaration) !== ''
+            || trim((string) $member->conflict_of_interest_declaration) !== '';
+    }
+
+    private static function memberHasAdministrativeAudit(int $memberId): bool
+    {
+        if (! Schema::hasTable('canonical_administrative_events')) {
+            return false;
+        }
+
+        return DB::table('canonical_administrative_events')
+            ->where('subject_type', class_basename(CommissionMember::class))
+            ->where('subject_id', $memberId)
+            ->exists();
     }
 
     private static function memberCarriesRecordedActivity(CommissionMember $member): bool

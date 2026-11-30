@@ -2,6 +2,7 @@
 
 namespace App\Services\Competitions\Commission;
 
+use App\Models\Application;
 use App\Models\Commission;
 use App\Models\CommissionGovernanceConflict;
 use App\Models\CommissionMember;
@@ -258,6 +259,18 @@ class CanonicalCommissionMembershipService
                 $categoryReason = $this->governance->externalCategoryBlockReason($role, $category);
                 if ($categoryReason !== null) {
                     throw new \RuntimeException($categoryReason);
+                }
+
+                $user->loadMissing('role');
+                if ($user->role?->name !== 'komisija' || $user->activation_status !== 'active') {
+                    throw new \RuntimeException(CanonicalCommissionAdministrationService::USER_ROLE_MESSAGE);
+                }
+                $isApplicant = Application::query()
+                    ->where('user_id', $user->id)
+                    ->whereHas('competition', fn ($query) => $query->where('commission_id', $commission->id))
+                    ->exists();
+                if ($isApplicant) {
+                    throw new \RuntimeException(CanonicalCommissionAdministrationService::APPLICANT_MESSAGE);
                 }
 
                 $now = CarbonImmutable::now($this->governance->policy()->publicationTimezone());
