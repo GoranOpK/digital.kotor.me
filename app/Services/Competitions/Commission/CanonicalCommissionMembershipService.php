@@ -202,8 +202,9 @@ class CanonicalCommissionMembershipService
 
     /**
      * Administrative substitute from the shared youth form.
-     * Vacancy and replacement are one transaction. No appointment act is written.
-     * A failure after the vacancy write rolls the previous member back to active.
+     * The previous member and the substitute change in one transaction. No appointment
+     * act is written and the formal 15-day vacancy clock is not started.
+     * A failure after the previous member is marked inactive rolls that member back to active.
      */
     public function recordAdministrativeSubstitute(
         CommissionMember $replaced,
@@ -259,24 +260,12 @@ class CanonicalCommissionMembershipService
                     throw new \RuntimeException($categoryReason);
                 }
 
-                $policy = $this->governance->policy();
-                $now = CarbonImmutable::now($policy->publicationTimezone());
+                $now = CarbonImmutable::now($this->governance->policy()->publicationTimezone());
                 $locked->update([
                     'status' => 'inactive',
                     'canonical_active_user_id' => null,
                     'canonical_active_seat' => null,
                     'canonical_active_seat_no' => null,
-                ]);
-
-                $vacancy = CommissionMemberReplacement::query()->create([
-                    'commission_id' => $commission->id,
-                    'seat_no' => $seatNo,
-                    'canonical_seat' => $role,
-                    'vacated_member_id' => $locked->id,
-                    'vacancy_reason' => 'inactive',
-                    'vacancy_triggered_at' => $now,
-                    'due_at' => $policy->commissionReplacementDueAt($now),
-                    'recorded_by_user_id' => $actor->id,
                 ]);
 
                 $alreadyMember = (int) $user->id === (int) $locked->user_id
@@ -313,11 +302,6 @@ class CanonicalCommissionMembershipService
                     'replaced_at' => $now,
                     'replaced_by_member_id' => $member->id,
                 ]);
-                $vacancy->update([
-                    'replacement_member_id' => $member->id,
-                    'replaced_at' => $now,
-                    'late' => false,
-                ]);
 
                 return $member;
             });
@@ -343,15 +327,16 @@ class CanonicalCommissionMembershipService
                 throw new \RuntimeException($block);
             }
 
-            $vacancy = CommissionMemberReplacement::query()
-                ->where('replacement_member_id', $locked->id)
-                ->where('vacancy_reason', 'inactive')
+            $previousMembers = CommissionMember::query()
+                ->where('replaced_by_member_id', $locked->id)
                 ->lockForUpdate()
-                ->first();
-            $previous = $vacancy === null
-                ? null
-                : CommissionMember::query()->whereKey($vacancy->vacated_member_id)->lockForUpdate()->first();
-            if ($vacancy === null || $previous === null || (int) $previous->replaced_by_member_id !== (int) $locked->id) {
+                ->get();
+            $previous = $previousMembers->count() === 1 ? $previousMembers->first() : null;
+            $formalClock = $previous !== null && (
+                CommissionMemberReplacement::query()->where('vacated_member_id', $previous->id)->exists()
+                || CommissionMemberReplacement::query()->where('replacement_member_id', $locked->id)->exists()
+            );
+            if ($previous === null || $formalClock) {
                 throw new \RuntimeException(CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE);
             }
 
@@ -360,7 +345,6 @@ class CanonicalCommissionMembershipService
                 'canonical_active_seat' => null,
                 'canonical_active_seat_no' => null,
             ]);
-            $vacancy->delete();
             $previous->update([
                 'status' => 'active',
                 'replaced_at' => null,

@@ -3,25 +3,53 @@
 namespace Tests\Feature;
 
 use App\Models\Application;
+use App\Models\ApplicationCompletenessAssessment;
+use App\Models\CanonicalApplicantForm;
+use App\Models\CanonicalFinalRanking;
+use App\Models\CanonicalFormalDecision;
+use App\Models\CanonicalInvestmentPlan;
+use App\Models\CanonicalOutcome;
+use App\Models\CanonicalPredlog;
 use App\Models\Commission;
 use App\Models\CommissionMember;
 use App\Models\CommissionMemberReplacement;
+use App\Models\CommissionSession;
+use App\Models\CommissionSessionAttendance;
 use App\Models\Competition;
 use App\Models\EvaluationScore;
+use App\Models\FinalApplicationClaim;
 use App\Models\Role;
 use App\Models\UpNumber;
 use App\Models\User;
+use App\Services\CanonicalIndividualScoringService;
 use App\Services\Competitions\Commission\CanonicalCommissionGovernance;
+use App\Services\Competitions\Commission\CanonicalCommissionMembershipService;
+use App\Services\Competitions\Commission\CanonicalCommissionSessionService;
+use App\Services\Competitions\CompletenessAssessmentService;
+use App\Services\Competitions\Decision\CanonicalCloseService;
+use App\Services\Competitions\Decision\CanonicalFormalDecisionService;
+use App\Services\Competitions\Decision\CanonicalResultPublicationService;
+use App\Services\Competitions\Decision\CanonicalSecretariatHandoffService;
+use App\Services\Competitions\Outcome\CanonicalOutcomeService;
+use App\Services\Competitions\Outcome\CanonicalPredlogService;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
+use App\Support\CanonicalLegalForm;
+use App\Support\CanonicalSubsidyType as SubsidyType;
 use App\Support\CommissionProfileConfig;
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Tests\Feature\Kn\Concerns\BuildsCanonicalCommission;
 use Tests\TestCase;
 
 class MmspCommissionAdministrationTest extends TestCase
 {
+    use BuildsCanonicalCommission;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -91,9 +119,8 @@ class MmspCommissionAdministrationTest extends TestCase
                 $role === CanonicalCommissionGovernance::ROLE_PREDSJEDNIK ? 'predsjednik' : 'clan',
                 $substitute->position
             );
-            $vacancy = CommissionMemberReplacement::query()->where('replacement_member_id', $substitute->id)->firstOrFail();
-            $this->assertSame('inactive', $vacancy->vacancy_reason);
-            $this->assertFalse($vacancy->late);
+            $this->assertSame(0, CommissionMemberReplacement::query()->count());
+            $this->assertSame($substitute->id, $original->replaced_by_member_id);
             $this->assertSame(3, $commission->activeMembers()->count());
 
             $this->actingAs($admin)
@@ -120,6 +147,16 @@ class MmspCommissionAdministrationTest extends TestCase
         $this->assertSame('active', $president->fresh()->status);
         $this->assertSame(0, CommissionMemberReplacement::query()->count());
         $this->assertSame(3, $commission->members()->count());
+
+        $triggered = CarbonImmutable::parse('2026-09-01 10:00:00', 'Europe/Belgrade');
+        $formal = app(CanonicalCommissionMembershipService::class)->vacate($president->fresh(), 'inactive', $triggered, $admin);
+        $this->assertTrue($formal->succeeded, (string) $formal->error);
+        $vacancy = CommissionMemberReplacement::query()->where('vacated_member_id', $president->id)->firstOrFail();
+        $this->assertNull($vacancy->replacement_member_id);
+        $this->assertSame(
+            '2026-09-16 10:00:00',
+            $vacancy->due_at->timezone('Europe/Belgrade')->format('Y-m-d H:i:s')
+        );
     }
 
     public function test_replacement_during_scoring_keeps_completed_seat_score_and_refuses_removal_after_score(): void
@@ -227,6 +264,327 @@ class MmspCommissionAdministrationTest extends TestCase
         $this->assertStringNotContainsString('Izmijeni podatke', $mmspHtml);
         $this->assertStringNotContainsString('mmsp_function', $youthHtml);
         $this->assertStringNotContainsString('Udruženje hotelijera Kotor', $youthHtml);
+    }
+
+    public function test_finished_scorer_of_each_role_keeps_history_and_does_not_start_the_fifteen_day_clock(): void
+    {
+        $admin = $this->admin();
+        $competition = $this->competition();
+        $this->actingAs($admin)
+            ->post(route('admin.commissions.store'), $this->payload($competition))
+            ->assertSessionHasNoErrors();
+        $commission = $competition->fresh()->commission;
+        $application = Application::create([
+            'competition_id' => $competition->id,
+            'user_id' => $admin->id,
+            'applicant_type' => 'preduzetnica',
+            'business_stage' => 'započinjanje',
+            'status' => 'submitted',
+            'business_plan_name' => 'Plan',
+            'founder_name' => 'Podnosilac',
+            'submitted_at' => now(),
+            'redni_broj' => 1,
+        ]);
+        $session = CommissionSession::query()->create([
+            'competition_id' => $competition->id,
+            'commission_id' => $commission->id,
+            'session_type' => CommissionSession::TYPE_FIRST,
+            'canonical_purpose' => CanonicalCommissionGovernance::PURPOSE_ORDINARY,
+            'held_at' => now(),
+            'recorded_by_user_id' => $admin->id,
+        ]);
+        $roles = [
+            CanonicalCommissionGovernance::ROLE_PREDSJEDNIK,
+            CanonicalCommissionGovernance::ROLE_SEKRETAR,
+            CanonicalCommissionGovernance::ROLE_SPOLJASNJI,
+        ];
+        $history = [];
+        foreach ($roles as $role) {
+            $member = $commission->activeMembers()->where('canonical_seat', $role)->firstOrFail();
+            $score = EvaluationScore::query()->create([
+                'application_id' => $application->id,
+                'commission_member_id' => $member->id,
+                'canonical_seat_no' => $member->canonical_seat_no,
+                'completed_at' => now(),
+                'documents_complete' => true,
+                'criterion_1' => 4,
+            ]);
+            $attendance = CommissionSessionAttendance::query()->create([
+                'commission_session_id' => $session->id,
+                'commission_member_id' => $member->id,
+                'present' => true,
+                'attendance_mode' => CanonicalCommissionGovernance::ATTENDANCE_IN_PERSON,
+            ]);
+            $history[$role] = ['member' => $member->id, 'score' => $score->id, 'attendance' => $attendance->id];
+        }
+
+        foreach ($roles as $role) {
+            $original = CommissionMember::query()->findOrFail($history[$role]['member']);
+            $this->actingAs($admin)
+                ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($original, 'Zamjena '.$role))
+                ->assertSessionHasNoErrors();
+
+            $this->assertSame(0, CommissionMemberReplacement::query()->count());
+            $this->assertSame('inactive', $original->fresh()->status);
+            $score = EvaluationScore::query()->findOrFail($history[$role]['score']);
+            $attendance = CommissionSessionAttendance::query()->findOrFail($history[$role]['attendance']);
+            $this->assertSame($original->id, $score->commission_member_id);
+            $this->assertSame((int) $original->canonical_seat_no, (int) $score->canonical_seat_no);
+            $this->assertNotNull($score->completed_at);
+            $this->assertSame($original->id, $attendance->commission_member_id);
+            $this->assertSame(3, $commission->activeMembers()->count());
+
+            $substitute = $commission->members()->where('is_substitute', true)->where('status', 'active')->firstOrFail();
+            $this->actingAs($admin)
+                ->delete(route('admin.commissions.members.delete', $substitute))
+                ->assertSessionHasNoErrors();
+            $this->assertSame('active', $original->fresh()->status);
+            $this->assertSame($original->id, $score->fresh()->commission_member_id);
+            $this->assertSame($original->id, $attendance->fresh()->commission_member_id);
+        }
+
+        $president = CommissionMember::query()->findOrFail($history[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]['member']);
+        $this->actingAs($admin)
+            ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($president, 'Zamjena sa ocjenom'))
+            ->assertSessionHasNoErrors();
+        $unfinished = Application::create([
+            'competition_id' => $competition->id,
+            'user_id' => $admin->id,
+            'applicant_type' => 'preduzetnica',
+            'business_stage' => 'započinjanje',
+            'status' => 'submitted',
+            'business_plan_name' => 'Nedovršen plan',
+            'founder_name' => 'Drugi podnosilac',
+            'submitted_at' => now(),
+            'redni_broj' => 2,
+        ]);
+        $substitute = $commission->members()->where('is_substitute', true)->where('status', 'active')->firstOrFail();
+        $substitute->evaluationScores()->create([
+            'application_id' => $unfinished->id,
+            'canonical_seat_no' => $substitute->canonical_seat_no,
+            'completed_at' => now(),
+            'documents_complete' => true,
+            'criterion_1' => 2,
+        ]);
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.members.delete', $substitute))
+            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE]);
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.destroy', $commission))
+            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
+
+        $this->assertNotNull($substitute->fresh());
+        $this->assertSame(0, CommissionMemberReplacement::query()->count());
+        foreach ($history as $row) {
+            $this->assertSame($row['member'], EvaluationScore::query()->findOrFail($row['score'])->commission_member_id);
+            $this->assertSame($row['member'], CommissionSessionAttendance::query()->findOrFail($row['attendance'])->commission_member_id);
+        }
+        $this->assertSame(4, EvaluationScore::query()->count());
+        $this->assertSame(1, CommissionSession::query()->count());
+    }
+
+    public function test_commission_created_through_the_new_form_completes_the_mmsp_process(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-09-10 10:00:00', 'Europe/Belgrade'));
+        try {
+            $admin = $this->admin();
+            $competition = Competition::create([
+                'title' => 'Poziv novi obrazac '.uniqid(),
+                'description' => 'Opis',
+                'type' => CompetitionProfileResolver::TYPE_CANONICAL,
+                'status' => 'published',
+                'year' => 2026,
+                'budget' => 10000,
+                'deadline_days' => 20,
+                'start_date' => '2026-08-01',
+                'end_date' => '2026-08-21',
+                'published_at' => '2026-08-01 09:00:00',
+                'competition_number' => '01-'.uniqid(),
+            ]);
+            UpNumber::create(['competition_id' => $competition->id, 'number' => $competition->competition_number]);
+            $payload = $this->payload($competition);
+            $payload['start_date'] = '2026-01-01';
+            $this->actingAs($admin)->post(route('admin.commissions.store'), $payload)->assertSessionHasNoErrors();
+
+            $commission = $competition->fresh()->commission;
+            $commission->update(['mandate_starts_at' => CarbonImmutable::parse('2026-01-01 00:00:00', 'Europe/Belgrade')]);
+            $members = [];
+            foreach ([
+                CanonicalCommissionGovernance::ROLE_PREDSJEDNIK,
+                CanonicalCommissionGovernance::ROLE_SEKRETAR,
+                CanonicalCommissionGovernance::ROLE_SPOLJASNJI,
+            ] as $role) {
+                $member = $commission->activeMembers()->where('canonical_seat', $role)->firstOrFail();
+                $this->signDeclarations($member);
+                $members[$role] = $member->fresh();
+            }
+            $this->assertNull(app(CanonicalCommissionGovernance::class)->structuralCompletenessBlockReason($commission->fresh()));
+            $competition = $competition->fresh();
+            $this->assertNull(app(CanonicalCommissionGovernance::class)->memberActionBlockReason($members[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->fresh(), $competition));
+            $this->confirmOrdinarySession($competition);
+
+            $owner = User::factory()->create([
+                'email' => 'podnosilac-'.uniqid().'@kotor.me',
+                'role_id' => Role::where('name', 'korisnik')->firstOrFail()->id,
+                'activation_status' => 'active',
+                'email_verified_at' => now(),
+            ]);
+            $application = Application::create([
+                'competition_id' => $competition->id,
+                'user_id' => $owner->id,
+                'applicant_type' => 'doo',
+                'business_stage' => 'razvoj',
+                'status' => 'submitted',
+                'business_plan_name' => 'Plan ulaganja',
+                'founder_name' => 'Ana Anić',
+                'doo_name' => 'Primjer DOO',
+                'pib' => '81234567',
+                'submitted_at' => now(),
+                'redni_broj' => 1,
+            ]);
+            CanonicalApplicantForm::query()->create([
+                'application_id' => $application->id,
+                'legal_form' => CanonicalLegalForm::DRUSTVO,
+                'subsidy_type' => SubsidyType::AUTHENTIC_LOCAL,
+                'person_name' => 'Ana Anić',
+                'company_name' => 'Primjer DOO',
+                'address' => 'Njegoševa 1',
+                'activity_code' => '56.10',
+                'employee_count' => 2,
+                'bank_account' => '510-0000000000001-11',
+                'phone' => '067000000',
+                'email' => 'p1@example.test',
+                'registration_date' => '2020-03-15',
+                'accuracy_confirmed_at' => now(),
+            ]);
+            FinalApplicationClaim::query()->create([
+                'user_id' => $owner->id,
+                'competition_id' => $competition->id,
+                'application_id' => $application->id,
+                'claimed_at' => now(),
+                'subsidy_type' => SubsidyType::AUTHENTIC_LOCAL,
+                'beneficiary_pib' => '81234567',
+                'beneficiary_slot' => 1,
+            ]);
+            (new CanonicalInvestmentPlan)->forceFill([
+                'application_id' => $application->id,
+                'subsidy_type' => SubsidyType::AUTHENTIC_LOCAL,
+                'total_investment' => '5000.00',
+                'own_contribution' => '0.00',
+                'expected_subsidy' => '5000.00',
+                'expense_lines' => [['cost_type' => 'oprema', 'description' => 'Oprema', 'amount' => '5000.00']],
+                'frozen_at' => now(),
+            ])->save();
+            $this->assertTrue(app(CompletenessAssessmentService::class)->record($application, $members[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->user, ApplicationCompletenessAssessment::COMPLETE)->succeeded);
+            $this->confirmProcessSession($competition, $members, CanonicalCommissionGovernance::PURPOSE_INTERVIEW);
+
+            $scoring = app(CanonicalIndividualScoringService::class);
+            $scoreIds = [];
+            foreach ($members as $role => $member) {
+                $recorded = $scoring->recordCanonicalFinalScore($application->fresh(), $member->user, $this->criteriaSumming(40), null, true);
+                $scoreIds[$role] = $recorded->id;
+                $this->assertSame($member->id, $recorded->commission_member_id);
+
+                $this->actingAs($admin)
+                    ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($member->fresh(), 'Proces '.$role))
+                    ->assertSessionHasNoErrors();
+                $this->assertSame(0, CommissionMemberReplacement::query()->count());
+                $substitute = $commission->members()->where('is_substitute', true)->where('status', 'active')->firstOrFail();
+                $this->signDeclarations($substitute);
+                $expectedBlock = $competition->fresh()->canonical_ranking_formed_at === null
+                    ? CanonicalCommissionGovernance::SEAT_SCORE_COMPLETED_MESSAGE
+                    : CanonicalIndividualScoringService::CANONICAL_RANKING_FROZEN_MESSAGE;
+                try {
+                    $scoring->recordCanonicalFinalScore($application->fresh(), $substitute->user, $this->criteriaSumming(50), null, true);
+                    $this->fail('A substitute must not overwrite a completed seat score.');
+                } catch (HttpException $exception) {
+                    $this->assertSame(403, $exception->getStatusCode());
+                    $this->assertSame($expectedBlock, $exception->getMessage());
+                }
+                $this->assertSame($member->id, EvaluationScore::query()->findOrFail($scoreIds[$role])->commission_member_id);
+                $this->actingAs($admin)->delete(route('admin.commissions.members.delete', $substitute))->assertSessionHasNoErrors();
+                $this->assertSame('active', $member->fresh()->status);
+            }
+
+            $this->assertTrue($scoring->persistCanonicalPreliminaryRankingIfReady($competition->fresh()));
+            foreach ([
+                CanonicalCommissionGovernance::ROLE_PREDSJEDNIK,
+                CanonicalCommissionGovernance::ROLE_SEKRETAR,
+                CanonicalCommissionGovernance::ROLE_SPOLJASNJI,
+            ] as $role) {
+                $members[$role] = $commission->activeMembers()->where('canonical_seat', $role)->firstOrFail();
+            }
+            $this->confirmProcessSession($competition->fresh(), $members, CanonicalCommissionGovernance::PURPOSE_FINAL_DECISION);
+            $chair = $members[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->user;
+            $draft = app(CanonicalOutcomeService::class)->recordDraft($competition->fresh(), $chair, $application->id, ['decision' => 'support', 'amount' => '1000']);
+            $this->assertTrue($draft->succeeded, (string) $draft->error);
+            $confirm = app(CanonicalOutcomeService::class)->confirm($competition->fresh(), $chair);
+            $this->assertTrue($confirm->succeeded, (string) $confirm->error);
+            foreach ($members as $member) {
+                $signed = app(CanonicalOutcomeService::class)->sign($competition->fresh(), $member->user);
+                $this->assertTrue($signed->succeeded, (string) $signed->error);
+            }
+            $finalized = app(CanonicalPredlogService::class)->finalize($competition->fresh(), $chair);
+            $this->assertTrue($finalized->succeeded, (string) $finalized->error);
+            $handed = app(CanonicalSecretariatHandoffService::class)->handOff($competition->fresh(), $chair, 'Sekretarijat za razvoj preduzetništva', 'Akt 01-55/26', 'Predaja');
+            $this->assertTrue($handed->succeeded, (string) $handed->error);
+            $recorded = app(CanonicalFormalDecisionService::class)->record($competition->fresh(), $admin, '01-123/26', '2026-09-10', 'Predsjednik Opštine');
+            $this->assertTrue($recorded->succeeded, (string) $recorded->error);
+            $attached = app(CanonicalFormalDecisionService::class)->attachSignedCopy($competition->fresh(), $admin, UploadedFile::fake()->create('odluka.pdf', 20, 'application/pdf'));
+            $this->assertTrue($attached->succeeded, (string) $attached->error);
+            $published = app(CanonicalResultPublicationService::class)->publish($competition->fresh(), $admin);
+            $this->assertTrue($published->succeeded, (string) $published->error);
+            $closed = app(CanonicalCloseService::class)->close($competition->fresh(), $chair);
+            $this->assertTrue($closed->succeeded, (string) $closed->error);
+
+            $this->assertSame('completed', $competition->fresh()->status);
+            $this->assertNotNull(CanonicalPredlog::query()->firstOrFail()->finalized_at);
+            $this->assertSame(1, CanonicalFormalDecision::query()->count());
+            $this->assertSame(1, CanonicalFinalRanking::query()->count());
+            $this->assertSame(1, CanonicalOutcome::query()->count());
+            $this->assertSame(0, CommissionMemberReplacement::query()->count());
+            foreach ($scoreIds as $role => $scoreId) {
+                $this->assertSame($members[$role]->id, EvaluationScore::query()->findOrFail($scoreId)->commission_member_id);
+            }
+            $this->actingAs($admin)
+                ->delete(route('admin.commissions.destroy', $commission))
+                ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
+            $this->assertNotNull($commission->fresh());
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    /**
+     * @param  array<string, CommissionMember>  $members
+     */
+    private function confirmProcessSession(Competition $competition, array $members, string $purpose): void
+    {
+        $service = app(CanonicalCommissionSessionService::class);
+        $result = $service->record($competition, $members[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->user, $purpose, now(), [
+            $members[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->id => CanonicalCommissionGovernance::ATTENDANCE_IN_PERSON,
+            $members[CanonicalCommissionGovernance::ROLE_SEKRETAR]->id => CanonicalCommissionGovernance::ATTENDANCE_IN_PERSON,
+            $members[CanonicalCommissionGovernance::ROLE_SPOLJASNJI]->id => CanonicalCommissionGovernance::ATTENDANCE_REMOTE,
+        ]);
+        $this->assertTrue($result->succeeded, (string) $result->error);
+        $session = CommissionSession::query()->findOrFail($result->recordId);
+        $confirm = $service->confirm($session, $members[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->user);
+        $this->assertTrue($confirm->succeeded, (string) $confirm->error);
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function criteriaSumming(int $total): array
+    {
+        $base = intdiv($total, 10);
+        $remainder = $total % 10;
+        $criteria = [];
+        foreach (range(1, 10) as $criterion) {
+            $criteria["criterion_{$criterion}"] = $base + ($criterion <= $remainder ? 1 : 0);
+        }
+
+        return $criteria;
     }
 
     private function admin(): User
