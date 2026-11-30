@@ -233,7 +233,7 @@
                     <div style="background:#fee2e2; border:1px solid #ef4444; color:#991b1b; border-radius:8px; padding:12px 14px; margin-bottom:16px;">
                         Mandat komisije nije aktivan. Nije moguće dodavanje zamjenskog člana.
                     </div>
-                @elseif($evaluationInProgress && !$commission->isCanonicalProfile())
+                @elseif($evaluationInProgress)
                     <div style="background:#fee2e2; border:1px solid #ef4444; color:#991b1b; border-radius:8px; padding:12px 14px; margin-bottom:16px;">
                         Zamjena članova nije dozvoljena usred ocjenjivanja prijava na konkurs.
                     </div>

@@ -165,7 +165,7 @@ class MmspCommissionAdministrationTest extends TestCase
         );
     }
 
-    public function test_replacement_during_scoring_keeps_completed_seat_score_and_refuses_removal_after_score(): void
+    public function test_replacement_during_scoring_keeps_completed_seat_score_and_restores_the_regular_member(): void
     {
         $admin = $this->admin();
         $competition = $this->competition();
@@ -216,10 +216,92 @@ class MmspCommissionAdministrationTest extends TestCase
         ]);
         $this->actingAs($admin)
             ->delete(route('admin.commissions.members.delete', $secretarySubstitute))
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE]);
-        $this->assertNotNull($secretarySubstitute->fresh());
-        $this->assertSame('inactive', $secretary->fresh()->status);
+            ->assertRedirect(route('admin.commissions.show', $commission))
+            ->assertSessionHas('success', 'Zamjenski član komisije je uspješno uklonjen. Redovni član je vraćen u aktivni status.');
+        $this->assertSame('inactive', $secretarySubstitute->fresh()->status);
+        $this->assertSame('active', $secretary->fresh()->status);
+        $this->assertNull($secretary->fresh()->replaced_by_member_id);
         $this->assertSame(1, $secretarySubstitute->evaluationScores()->count());
+        $this->assertSame(0, CommissionMemberReplacement::query()->count());
+    }
+
+    public function test_substitute_follows_the_same_timing_limits_as_youth_without_starting_the_fifteen_day_clock(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-09-10 10:00:00', 'Europe/Belgrade'));
+        try {
+            $admin = $this->admin();
+            $competition = Competition::create([
+                'title' => 'Poziv vremenski rok '.uniqid(),
+                'description' => 'Opis',
+                'type' => 'preduzetnici_mikro_mala_i_srednja_preduzeca',
+                'status' => 'draft',
+                'start_date' => '2026-08-01',
+                'end_date' => '2026-08-21',
+                'published_at' => '2026-08-01 09:00:00',
+                'deadline_days' => 20,
+                'year' => 2026,
+                'call_number' => 1,
+                'available_funds' => 1000,
+            ]);
+            UpNumber::create(['competition_id' => $competition->id, 'number' => '01-'.random_int(100000, 999999), 'year' => 2026]);
+            $payload = $this->payload($competition);
+            $payload['start_date'] = '2026-01-01';
+            $this->actingAs($admin)->post(route('admin.commissions.store'), $payload)->assertSessionHasNoErrors();
+            $commission = Commission::query()->latest('id')->firstOrFail();
+            $president = $commission->members()->where('canonical_seat', 'predsjednik')->firstOrFail();
+            $secretary = $commission->members()->where('canonical_seat', 'sekretar')->firstOrFail();
+
+            $competition->update(['status' => 'published']);
+            $this->actingAs($admin)
+                ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($president, 'Tokom ocjene'))
+                ->assertSessionHasErrors(['error' => 'Zamjena članova nije dozvoljena usred ocjenjivanja prijava na konkurs.']);
+            $this->actingAs($admin)
+                ->get(route('admin.commissions.edit', $commission))
+                ->assertOk()
+                ->assertSee('Zamjena članova nije dozvoljena usred ocjenjivanja prijava na konkurs.', false);
+            $this->assertSame('active', $president->fresh()->status);
+            $this->assertSame(0, CommissionMemberReplacement::query()->count());
+
+            $competition->update(['status' => 'draft']);
+            $this->actingAs($admin)
+                ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($president, 'Prije ocjene'))
+                ->assertSessionHasNoErrors();
+            $substitute = $commission->members()->where('is_substitute', true)->where('status', 'active')->firstOrFail();
+            $competition->update(['status' => 'published']);
+            $this->actingAs($admin)
+                ->delete(route('admin.commissions.members.delete', $substitute))
+                ->assertSessionHasErrors(['error' => 'Uklanjanje zamjenskog člana nije dozvoljeno usred ocjenjivanja prijava na konkurs.']);
+            $this->assertSame('active', $substitute->fresh()->status);
+            $this->assertSame('inactive', $president->fresh()->status);
+
+            $competition->forceFill(['canonical_ranking_formed_at' => now()])->save();
+            $this->actingAs($admin)
+                ->delete(route('admin.commissions.members.delete', $substitute))
+                ->assertSessionHasErrors(['error' => 'Uklanjanje zamjenskog predsjednika nije dozvoljeno usred donošenja odluka na konkursu.']);
+            $this->assertSame('active', $substitute->fresh()->status);
+            $this->assertSame(0, CommissionMemberReplacement::query()->count());
+
+            $competition->update(['status' => 'closed']);
+            $this->actingAs($admin)
+                ->delete(route('admin.commissions.members.delete', $substitute))
+                ->assertSessionHas('success', 'Zamjenski član komisije je uspješno uklonjen. Redovni član je vraćen u aktivni status.');
+            $this->assertNull($substitute->fresh());
+            $this->assertSame('active', $president->fresh()->status);
+
+            $competition->update(['status' => 'published']);
+            $this->actingAs($admin)
+                ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($secretary, 'Sekretar tokom odluke'))
+                ->assertSessionHasNoErrors();
+            $secretarySubstitute = $commission->members()->where('is_substitute', true)->where('status', 'active')->firstOrFail();
+            $this->actingAs($admin)
+                ->delete(route('admin.commissions.members.delete', $secretarySubstitute))
+                ->assertSessionHas('success', 'Zamjenski član komisije je uspješno uklonjen. Redovni član je vraćen u aktivni status.');
+            $this->assertNull($secretarySubstitute->fresh());
+            $this->assertSame('active', $secretary->fresh()->status);
+            $this->assertSame(0, CommissionMemberReplacement::query()->count());
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     public function test_empty_commission_can_be_deleted_and_commission_with_history_cannot(): void
@@ -418,12 +500,14 @@ class MmspCommissionAdministrationTest extends TestCase
         ]);
         $this->actingAs($admin)
             ->delete(route('admin.commissions.members.delete', $substitute))
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE]);
+            ->assertSessionHas('success', 'Zamjenski član komisije je uspješno uklonjen. Redovni član je vraćen u aktivni status.');
         $this->actingAs($admin)
             ->delete(route('admin.commissions.destroy', $commission))
             ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
 
-        $this->assertNotNull($substitute->fresh());
+        $this->assertSame('inactive', $substitute->fresh()->status);
+        $this->assertSame('active', $president->fresh()->status);
+        $this->assertNotNull($substitute->fresh()->declarations_signed_at);
         $this->assertSame(0, CommissionMemberReplacement::query()->count());
         foreach ($history as $row) {
             $this->assertSame($row['member'], EvaluationScore::query()->findOrFail($row['score'])->commission_member_id);
@@ -561,21 +645,28 @@ class MmspCommissionAdministrationTest extends TestCase
                 $scoreIds[$role] = $recorded->id;
                 $this->assertSame($member->id, $recorded->commission_member_id);
 
+                $commission->unsetRelation('competitions');
+                if ($commission->isEvaluationInProgressOnAnyCompetition()) {
+                    $this->actingAs($admin)
+                        ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($member->fresh(), 'Proces '.$role))
+                        ->assertSessionHasErrors(['error' => 'Zamjena članova nije dozvoljena usred ocjenjivanja prijava na konkurs.']);
+                    $this->assertSame('active', $member->fresh()->status);
+                    $this->assertSame(0, CommissionMemberReplacement::query()->count());
+                    $this->assertSame($member->id, EvaluationScore::query()->findOrFail($scoreIds[$role])->commission_member_id);
+                    continue;
+                }
                 $this->actingAs($admin)
                     ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($member->fresh(), 'Proces '.$role))
                     ->assertSessionHasNoErrors();
                 $this->assertSame(0, CommissionMemberReplacement::query()->count());
                 $substitute = $commission->members()->where('is_substitute', true)->where('status', 'active')->firstOrFail();
                 $this->assertNull($substitute->declarations_signed_at);
-                $expectedBlock = $competition->fresh()->canonical_ranking_formed_at === null
-                    ? CanonicalCommissionGovernance::DECLARATIONS_MESSAGE
-                    : CanonicalIndividualScoringService::CANONICAL_RANKING_FROZEN_MESSAGE;
                 try {
                     $scoring->recordCanonicalFinalScore($application->fresh(), $substitute->user, $this->criteriaSumming(50), null, true);
                     $this->fail('A substitute must not overwrite a completed seat score.');
                 } catch (HttpException $exception) {
                     $this->assertSame(403, $exception->getStatusCode());
-                    $this->assertSame($expectedBlock, $exception->getMessage());
+                    $this->assertSame(CanonicalIndividualScoringService::CANONICAL_RANKING_FROZEN_MESSAGE, $exception->getMessage());
                 }
                 $this->assertSame($member->id, EvaluationScore::query()->findOrFail($scoreIds[$role])->commission_member_id);
                 $this->actingAs($admin)->delete(route('admin.commissions.members.delete', $substitute))->assertSessionHasNoErrors();

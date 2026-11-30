@@ -324,20 +324,16 @@ class CanonicalCommissionMembershipService
     }
 
     /**
-     * Removes an administrative substitute that has no operational history
-     * and restores the previous member in the same transaction.
+     * Ends a temporary substitution and restores the previous member.
+     * A substitute with scores, declarations or other records stays inactive.
+     * The 15-day vacancy row is never written here.
      */
     public function removeAdministrativeSubstitute(CommissionMember $substitute): void
     {
         DB::transaction(function () use ($substitute) {
             $locked = CommissionMember::query()->whereKey($substitute->id)->lockForUpdate()->firstOrFail();
-            if (empty($locked->is_substitute)) {
+            if (empty($locked->is_substitute) || $locked->status !== 'active') {
                 throw new \RuntimeException(CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE);
-            }
-
-            $block = MmspCommissionMembershipGuard::substituteRemovalBlockReason($locked);
-            if ($block !== null) {
-                throw new \RuntimeException($block);
             }
 
             $previousMembers = CommissionMember::query()
@@ -353,7 +349,9 @@ class CanonicalCommissionMembershipService
                 throw new \RuntimeException(CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE);
             }
 
+            $keepRecordedSubstitute = MmspCommissionMembershipGuard::substituteRemovalBlockReason($locked) !== null;
             $locked->update([
+                'status' => $keepRecordedSubstitute ? 'inactive' : $locked->status,
                 'canonical_active_user_id' => null,
                 'canonical_active_seat' => null,
                 'canonical_active_seat_no' => null,
@@ -366,7 +364,9 @@ class CanonicalCommissionMembershipService
                 'canonical_active_seat' => $previous->canonical_seat,
                 'canonical_active_seat_no' => $previous->canonical_seat_no,
             ]);
-            $locked->delete();
+            if (! $keepRecordedSubstitute) {
+                $locked->delete();
+            }
         });
     }
 

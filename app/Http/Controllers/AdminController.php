@@ -3066,6 +3066,11 @@ class AdminController extends Controller
                 'error' => 'Mandat komisije nije aktivan. Nije moguće dodavanje zamjenskog člana.',
             ])->withInput();
         }
+        if ($commission->isEvaluationInProgressOnAnyCompetition()) {
+            return back()->withErrors([
+                'error' => 'Zamjena članova nije dozvoljena usred ocjenjivanja prijava na konkurs.',
+            ])->withInput();
+        }
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -3469,6 +3474,19 @@ class AdminController extends Controller
         $commission = $member->commission;
         if ($commission->isCanonicalProfile()) {
             if (! empty($member->is_substitute)) {
+                if ($commission->isEvaluationInProgressOnAnyCompetition()) {
+                    return redirect()->route('admin.commissions.show', $commission)
+                        ->withErrors([
+                            'error' => 'Uklanjanje zamjenskog člana nije dozvoljeno usred ocjenjivanja prijava na konkurs.',
+                        ]);
+                }
+                $replacementSlot = (int) ($member->replaces_member_number ?: $member->canonical_seat_no);
+                if ($replacementSlot === 1 && $this->canonicalSubstituteDecisionInProgress($commission)) {
+                    return redirect()->route('admin.commissions.show', $commission)
+                        ->withErrors([
+                            'error' => 'Uklanjanje zamjenskog predsjednika nije dozvoljeno usred donošenja odluka na konkursu.',
+                        ]);
+                }
                 try {
                     app(CanonicalCommissionMembershipService::class)->removeAdministrativeSubstitute($member);
                 } catch (\RuntimeException $exception) {
@@ -3544,6 +3562,23 @@ class AdminController extends Controller
 
         return redirect()->route('admin.commissions.show', $commission)
             ->with('success', $successMessage);
+    }
+
+    /**
+     * MMSP odluka traje dok je rang-lista formirana i Poziv nije zatvoren.
+     * hasChairmanCompletedDecisions() za kanonski profil ostaje neizmijenjen.
+     */
+    protected function canonicalSubstituteDecisionInProgress(Commission $commission): bool
+    {
+        $commission->loadMissing('competitions');
+
+        return $commission->competitions->contains(function (Competition $competition) {
+            if (in_array($competition->status, ['closed', 'completed'], true)) {
+                return false;
+            }
+
+            return $competition->isRankingFormed();
+        });
     }
 
     /**
