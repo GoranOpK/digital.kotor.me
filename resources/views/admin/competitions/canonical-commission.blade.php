@@ -142,16 +142,6 @@
                     @endif
 
                     @if(!$callBlock && $member->canonical_seat !== null)
-                        @unless($seat['declarationsSigned'])
-                            <form method="POST" action="{{ route('admin.competitions.canonical-commission.declarations', [$competition, $member]) }}" style="margin-bottom: 8px;">
-                                @csrf
-                                <strong>Evidentiraj potpisane izjave (jednokratno, bez naknadne izmjene)</strong><br>
-                                <label><input type="checkbox" name="confidentiality_signed" value="1" required> Izjava o povjerljivosti potpisana</label>
-                                <label><input type="checkbox" name="conflict_of_interest_signed" value="1" required> Izjava o nepostojanju sukoba interesa potpisana</label>
-                                <label>Datum potpisivanja <input type="date" name="signed_on" required max="{{ $today }}"></label>
-                                <button type="submit" class="btn btn-primary">Evidentiraj izjave</button>
-                            </form>
-                        @endunless
                         <form method="POST" action="{{ route('admin.competitions.canonical-commission.vacate', [$competition, $member]) }}">
                             @csrf
                             <strong>Evidentiraj upražnjenost mjesta</strong><br>

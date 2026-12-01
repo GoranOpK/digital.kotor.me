@@ -267,45 +267,6 @@ class CanonicalCommissionAdministrationService
      * Records evidence of the two signed declarations for the member's own assignment row. Write-once:
      * amendment is not supported, so a second write fails closed; a replaced member keeps its record.
      */
-    /**
-     * The shared youth form records the MMSP declarations. The official texts are
-     * stored as written in the decision, once, without a separate appointment act.
-     */
-    public function recordDeclarationsFromSharedForm(CommissionMember $member, User $actor): ProcessWriteResult
-    {
-        $member->loadMissing('commission.competitions');
-        $competition = $member->commission?->competitions?->sortBy('id')->first();
-        if ($competition instanceof Competition) {
-            return $this->recordDeclarations($competition, $member, $actor, $this->now()->toDateString());
-        }
-
-        return DB::transaction(function () use ($member) {
-            $locked = CommissionMember::query()->whereKey($member->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status !== 'active' || $locked->replaced_at !== null) {
-                return ProcessWriteResult::failed(CanonicalCommissionGovernance::MEMBER_INACTIVE_MESSAGE);
-            }
-            if ($locked->declarations_signed_at !== null
-                || filled($locked->confidentiality_declaration)
-                || filled($locked->conflict_of_interest_declaration)) {
-                return ProcessWriteResult::failed(self::DECLARATION_IMMUTABLE_MESSAGE);
-            }
-
-            $signedAt = $this->now()->startOfDay();
-            $block = $this->notFutureNorBeforeAppointment($locked, $signedAt, compareDays: true);
-            if ($block !== null) {
-                return ProcessWriteResult::failed($block);
-            }
-
-            $locked->update([
-                'confidentiality_declaration' => self::DECLARATION_CONFIDENTIALITY_TEXT,
-                'conflict_of_interest_declaration' => self::DECLARATION_CONFLICT_TEXT,
-                'declarations_signed_at' => $signedAt,
-            ]);
-
-            return ProcessWriteResult::ok($locked->id);
-        });
-    }
-
     public function recordDeclarations(
         Competition $competition,
         CommissionMember $member,

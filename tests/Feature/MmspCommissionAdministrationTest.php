@@ -378,6 +378,67 @@ class MmspCommissionAdministrationTest extends TestCase
         }
     }
 
+    public function test_several_empty_seats_can_be_filled_and_a_scored_member_leaves_the_card(): void
+    {
+        $admin = $this->admin();
+        $competition = $this->competition();
+        $this->actingAs($admin)->post(route('admin.commissions.store'), $this->payload($competition))->assertSessionHasNoErrors();
+        $commission = $competition->fresh()->commission;
+        $president = $commission->members()->where('canonical_seat', 'predsjednik')->firstOrFail();
+        $secretary = $commission->members()->where('canonical_seat', 'sekretar')->firstOrFail();
+        $application = Application::create([
+            'competition_id' => $competition->id,
+            'user_id' => $admin->id,
+            'applicant_type' => 'preduzetnica',
+            'business_stage' => 'započinjanje',
+            'status' => 'submitted',
+            'business_plan_name' => 'Plan',
+            'founder_name' => 'Podnosilac',
+            'submitted_at' => now(),
+            'redni_broj' => 1,
+        ]);
+        $president->evaluationScores()->create([
+            'application_id' => $application->id,
+            'canonical_seat_no' => $president->canonical_seat_no,
+            'completed_at' => now(),
+            'documents_complete' => true,
+            'criterion_1' => 4,
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.members.delete', $president))
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.members.delete', $secretary))
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
+
+        $this->assertSame('inactive', $president->fresh()->status);
+        $this->assertSame(1, $president->fresh()->evaluationScores()->count());
+        $this->assertNull($secretary->fresh());
+        $show = $this->actingAs($admin)->get(route('admin.commissions.show', $commission))->assertOk();
+        $this->assertSame(2, substr_count($show->getContent(), 'Nije dodijeljen'));
+        $show->assertSee('Predsjednik Komisije', false);
+        $show->assertSee('Sekretar Komisije', false);
+
+        $this->actingAs($admin)->post(route('admin.commissions.members.add', $commission), [
+            'name' => 'Novi predsjednik',
+            'email' => 'novi.predsjednik.'.uniqid().'@kotor.me',
+            'password' => 'password12',
+            'canonical_seat_no' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post(route('admin.commissions.members.add', $commission), [
+            'name' => 'Novi sekretar',
+            'email' => 'novi.sekretar.'.uniqid().'@kotor.me',
+            'password' => 'password12',
+            'canonical_seat_no' => 2,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('predsjednik', $commission->members()->where('status', 'active')->where('canonical_seat_no', 1)->firstOrFail()->canonical_seat);
+        $this->assertSame('sekretar', $commission->members()->where('status', 'active')->where('canonical_seat_no', 2)->firstOrFail()->canonical_seat);
+        $this->assertSame('Opština Kotor', $commission->members()->where('status', 'active')->where('canonical_seat_no', 1)->firstOrFail()->organization);
+        $this->assertSame(1, $president->fresh()->evaluationScores()->count());
+    }
+
     public function test_empty_commission_can_be_deleted_and_commission_with_history_cannot(): void
     {
         $admin = $this->admin();
@@ -399,9 +460,8 @@ class MmspCommissionAdministrationTest extends TestCase
         $memberIds = $linked->members()->pluck('id')->all();
         $this->actingAs($admin)
             ->delete(route('admin.commissions.destroy', $linked))
-            ->assertRedirect(route('admin.commissions.index'))
-            ->assertSessionHas('success', "Komisija '{$linked->name}' je uspješno obrisana.");
-        $this->assertSame('inactive', $linked->fresh()->status);
+            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
+        $this->assertSame('active', $linked->fresh()->status);
         $this->assertSame($linked->id, $competition->fresh()->commission_id);
         $this->assertEqualsCanonicalizing($memberIds, $linked->members()->pluck('id')->all());
     }
@@ -578,9 +638,9 @@ class MmspCommissionAdministrationTest extends TestCase
             ->assertSessionHas('success', 'Zamjenski član komisije je uspješno uklonjen. Redovni član je vraćen u aktivni status.');
         $this->actingAs($admin)
             ->delete(route('admin.commissions.destroy', $commission))
-            ->assertSessionHas('success', "Komisija '{$commission->name}' je uspješno obrisana.");
+            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
 
-        $this->assertSame('inactive', $commission->fresh()->status);
+        $this->assertSame('active', $commission->fresh()->status);
         $this->assertSame('inactive', $substitute->fresh()->status);
         $this->assertSame('active', $president->fresh()->status);
         $this->assertNotNull($substitute->fresh()->declarations_signed_at);
@@ -811,8 +871,8 @@ class MmspCommissionAdministrationTest extends TestCase
             }
             $this->actingAs($admin)
                 ->delete(route('admin.commissions.destroy', $commission))
-                ->assertSessionHas('success', "Komisija '{$commission->name}' je uspješno obrisana.");
-            $this->assertSame('inactive', $commission->fresh()->status);
+                ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
+            $this->assertSame('active', $commission->fresh()->status);
             $this->assertSame($commission->id, $competition->fresh()->commission_id);
         } finally {
             Carbon::setTestNow();

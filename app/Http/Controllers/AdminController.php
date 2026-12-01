@@ -2793,10 +2793,7 @@ class AdminController extends Controller
         if ($commission->isCanonicalProfile()) {
             $block = MmspCommissionMembershipGuard::commissionDeleteBlockReason($commission);
             if ($block !== null) {
-                $commission->update(['status' => 'inactive']);
-
-                return redirect()->route('admin.commissions.index')
-                    ->with('success', "Komisija '{$commission->name}' je uspješno obrisana.");
+                return back()->withErrors(['error' => $block]);
             }
         }
 
@@ -3208,15 +3205,20 @@ class AdminController extends Controller
         ]);
 
         $holes = $this->mmspMembershipHoles($commission);
-        if ($holes['ambiguous'] || count($holes['holes']) !== 1) {
+        $open = collect($holes['holes']);
+        if ($open->isEmpty()) {
             return back()->withErrors([
-                'error' => CommissionProfileConfig::MMSP_HOLE_AMBIGUOUS_MESSAGE,
+                'error' => 'Komisija je popunjena.',
             ])->withInput();
         }
-        $hole = $holes['holes'][0];
-        if (isset($validated['canonical_seat_no']) && (int) $validated['canonical_seat_no'] !== (int) $hole['seat_no']) {
+        $requestedSeat = isset($validated['canonical_seat_no']) ? (int) $validated['canonical_seat_no'] : null;
+        if ($requestedSeat === null && $open->count() === 1) {
+            $requestedSeat = (int) $open->first()['seat_no'];
+        }
+        $hole = $open->first(fn (array $candidate) => (int) $candidate['seat_no'] === $requestedSeat);
+        if ($hole === null) {
             return back()->withErrors([
-                'canonical_seat_no' => CommissionProfileConfig::MMSP_HOLE_AMBIGUOUS_MESSAGE,
+                'canonical_seat_no' => 'Izaberite upražnjeno mjesto.',
             ])->withInput();
         }
         $seatNo = (int) $hole['seat_no'];
@@ -3324,14 +3326,9 @@ class AdminController extends Controller
      */
     public function signDeclarations(CommissionMember $member)
     {
-        if ($member->commission?->isCanonicalProfile()) {
-            return view('admin.commissions.sign-declarations', [
-                'member' => $member,
-                'mmspOfficialDeclarations' => true,
-            ]);
+        if (! $member->commission?->isCanonicalProfile()) {
+            LegacyCommissionFlowGuard::abortUnlessCommissionAllowed($member->commission);
         }
-
-        LegacyCommissionFlowGuard::abortUnlessCommissionAllowed($member->commission);
 
         return view('admin.commissions.sign-declarations', compact('member'));
     }
@@ -3341,34 +3338,9 @@ class AdminController extends Controller
      */
     public function storeDeclarations(Request $request, CommissionMember $member)
     {
-        if ($member->commission?->isCanonicalProfile()) {
-            $validated = $request->validate([
-                'confidentiality_declaration' => 'required|string',
-                'conflict_of_interest_declaration' => 'required|string',
-            ], [
-                'confidentiality_declaration.required' => 'Izjava o tajnosti je obavezna.',
-                'conflict_of_interest_declaration.required' => 'Izjava o sukobu interesa je obavezna.',
-            ]);
-            $officialConfidentiality = CanonicalCommissionAdministrationService::DECLARATION_CONFIDENTIALITY_TEXT;
-            $officialConflict = CanonicalCommissionAdministrationService::DECLARATION_CONFLICT_TEXT;
-            if (trim($validated['confidentiality_declaration']) !== $officialConfidentiality
-                || trim($validated['conflict_of_interest_declaration']) !== $officialConflict) {
-                return back()->withErrors([
-                    'confidentiality_declaration' => 'Izjava mora ostati u sadržaju propisanom Odlukom.',
-                ])->withInput();
-            }
-
-            $result = app(CanonicalCommissionAdministrationService::class)
-                ->recordDeclarationsFromSharedForm($member, $request->user());
-            if (! $result->succeeded) {
-                return back()->withErrors(['error' => $result->error])->withInput();
-            }
-
-            return redirect()->route('admin.commissions.show', $member->commission)
-                ->with('success', 'Izjave su uspješno potpisane.');
+        if (! $member->commission?->isCanonicalProfile()) {
+            LegacyCommissionFlowGuard::abortUnlessCommissionAllowed($member->commission);
         }
-
-        LegacyCommissionFlowGuard::abortUnlessCommissionAllowed($member->commission);
 
         $validated = $request->validate([
             'confidentiality_declaration' => 'required|string',
@@ -3666,53 +3638,37 @@ class AdminController extends Controller
 
         $commission->loadMissing('members');
         $occupied = [];
-        $roles = [];
         foreach ($commission->members as $member) {
+            if ($member->status !== 'active') {
+                continue;
+            }
             $seat = (int) $member->canonical_seat_no;
             if ($seat < 1 && ! empty($member->is_substitute)) {
                 $seat = (int) $member->replaces_member_number;
             }
-            if ($member->status !== 'active') {
-                continue;
-            }
             if ($seat >= 1 && $seat <= 3) {
                 $occupied[$seat] = true;
             }
-            if (in_array($member->canonical_seat, CanonicalCommissionGovernance::ROLES, true)) {
-                $roles[$member->canonical_seat] = true;
-            }
         }
 
-        $empty = [];
-        foreach ([1, 2, 3] as $seat) {
-            if (! isset($occupied[$seat])) {
-                $empty[] = $seat;
-            }
-        }
-        if ($empty === []) {
-            return ['ambiguous' => false, 'holes' => []];
-        }
-
-        $missing = array_values(array_filter(
-            CanonicalCommissionGovernance::ROLES,
-            fn (string $role) => ! isset($roles[$role])
-        ));
-        if (count($empty) !== 1 || count($missing) !== 1) {
-            return ['ambiguous' => true, 'holes' => []];
-        }
-
-        $role = $missing[0];
-
-        return [
-            'ambiguous' => false,
-            'holes' => [[
-                'seat_no' => $empty[0],
-                'role' => $role,
-                'organization' => $role === CanonicalCommissionGovernance::ROLE_SPOLJASNJI
-                    ? CommissionProfileConfig::MMSP_ASSOCIATION_AFFILIATION
-                    : CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION,
-            ]],
+        $standard = [
+            1 => [CanonicalCommissionGovernance::ROLE_PREDSJEDNIK, CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION],
+            2 => [CanonicalCommissionGovernance::ROLE_SEKRETAR, CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION],
+            3 => [CanonicalCommissionGovernance::ROLE_SPOLJASNJI, CommissionProfileConfig::MMSP_ASSOCIATION_AFFILIATION],
         ];
+        $holes = [];
+        foreach ($standard as $seat => [$role, $organization]) {
+            if (isset($occupied[$seat])) {
+                continue;
+            }
+            $holes[] = [
+                'seat_no' => $seat,
+                'role' => $role,
+                'organization' => $organization,
+            ];
+        }
+
+        return ['ambiguous' => false, 'holes' => $holes];
     }
 
     /**

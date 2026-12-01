@@ -12,7 +12,6 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\UserDocument;
 use App\Services\ApplicationPrigovorService;
-use App\Services\Competitions\Commission\CanonicalCommissionAdministrationService;
 use App\Services\Competitions\Lifecycle\LegacyCommissionFlowGuard;
 use App\Services\Competitions\Lifecycle\PublishedCallLifecycleLock;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
@@ -446,28 +445,25 @@ class CanonicalCallLifecycleLockTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.commissions.members.sign', $member))
             ->assertOk()
-            ->assertSee(CanonicalCommissionAdministrationService::DECLARATION_CONFIDENTIALITY_TEXT, false)
-            ->assertSee(CanonicalCommissionAdministrationService::DECLARATION_CONFLICT_TEXT, false);
+            ->assertSee('Unesite tekst izjave o tajnosti', false);
 
         $this->actingAs($admin)
             ->post(route('admin.commissions.members.store-declarations', $member), [
-                'confidentiality_declaration' => '1',
-                'conflict_of_interest_declaration' => '1',
-            ])
-            ->assertSessionHasErrors('confidentiality_declaration');
-
-        $fresh = $member->fresh();
-        $this->assertNull($fresh->declarations_signed_at);
-        $this->assertNull($fresh->confidentiality_declaration);
-        $this->assertNull($fresh->conflict_of_interest_declaration);
-
-        $this->actingAs($admin)
-            ->post(route('admin.commissions.members.store-declarations', $member), [
-                'confidentiality_declaration' => CanonicalCommissionAdministrationService::DECLARATION_CONFIDENTIALITY_TEXT,
-                'conflict_of_interest_declaration' => CanonicalCommissionAdministrationService::DECLARATION_CONFLICT_TEXT,
+                'confidentiality_declaration' => 'Prva tajnost',
+                'conflict_of_interest_declaration' => 'Prvi sukob',
             ])
             ->assertRedirect(route('admin.commissions.show', $member->commission))
             ->assertSessionHas('success', 'Izjave su uspješno potpisane.');
+        $this->assertSame('Prva tajnost', $member->fresh()->confidentiality_declaration);
+
+        $this->actingAs($admin)
+            ->post(route('admin.commissions.members.store-declarations', $member), [
+                'confidentiality_declaration' => 'Izmjena tajnosti',
+                'conflict_of_interest_declaration' => 'Izmjena sukoba',
+            ])
+            ->assertSessionHas('success', 'Izjave su uspješno potpisane.');
+        $this->assertSame('Izmjena tajnosti', $member->fresh()->confidentiality_declaration);
+        $this->assertSame('Izmjena sukoba', $member->fresh()->conflict_of_interest_declaration);
         $this->assertNotNull($member->fresh()->declarations_signed_at);
     }
 

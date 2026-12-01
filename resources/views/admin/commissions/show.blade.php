@@ -398,9 +398,6 @@
                             @endif
                         </div>
                         <div class="composition-slot-actions">
-                            @if($commission->isCanonicalProfile() && $activeSubstitute->declarations_signed_at === null)
-                                <a href="{{ route('admin.commissions.members.sign', $activeSubstitute) }}" class="btn-sm btn-success">Potpiši izjave</a>
-                            @endif
                             <form method="POST" action="{{ route('admin.commissions.members.delete', $activeSubstitute) }}" style="display: inline;" onsubmit="return confirm('Da li ste sigurni da želite da uklonite zamjenskog člana? Redovni član će biti vraćen u aktivni status.');">
                                 @csrf
                                 @method('DELETE')
@@ -426,9 +423,6 @@
                         </div>
                         @if($allowsSharedMembershipMutation || $commission->isCanonicalProfile())
                         <div class="composition-slot-actions">
-                            @if($commission->isCanonicalProfile() && $regularMember->declarations_signed_at === null)
-                                <a href="{{ route('admin.commissions.members.sign', $regularMember) }}" class="btn-sm btn-success">Potpiši izjave</a>
-                            @endif
                             <form method="POST" action="{{ route('admin.commissions.members.delete', $regularMember) }}" style="display: inline;" onsubmit="return confirm('Da li ste sigurni da želite da obrišete ovog člana?');">
                                 @csrf
                                 @method('DELETE')
@@ -450,16 +444,28 @@
                 $mmspOpenHoles = $mmspOpenHoles ?? [];
                 $mmspHolesAmbiguous = !empty($mmspHolesAmbiguous);
             @endphp
-            @if($commission->isCanonicalProfile() && $mmspHolesAmbiguous)
-            <div class="alert alert-warning">
-                {{ \App\Support\CommissionProfileConfig::MMSP_HOLE_AMBIGUOUS_MESSAGE }}
-            </div>
-            @elseif($commission->isCanonicalProfile() && count($mmspOpenHoles) === 1)
+            @if($commission->isCanonicalProfile() && count($mmspOpenHoles) >= 1)
             <div class="form-card">
                 <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Dodaj novog člana</h3>
                 <form method="POST" action="{{ route('admin.commissions.members.add', $commission) }}">
                     @csrf
-                    <input type="hidden" name="canonical_seat_no" value="{{ $mmspOpenHoles[0]['seat_no'] }}">
+                    @if(count($mmspOpenHoles) === 1)
+                        <input type="hidden" name="canonical_seat_no" value="{{ $mmspOpenHoles[0]['seat_no'] }}">
+                    @else
+                        <div class="form-group">
+                            <label class="form-label">Mjesto *</label>
+                            <select name="canonical_seat_no" class="form-control" required>
+                                @foreach($mmspOpenHoles as $hole)
+                                    <option value="{{ $hole['seat_no'] }}">
+                                        @if($hole['role'] === 'predsjednik') Predsjednik Komisije
+                                        @elseif($hole['role'] === 'sekretar') Sekretar Komisije
+                                        @else Član Komisije
+                                        @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                     <div class="form-group">
                         <label class="form-label">Korisnik iz sistema</label>
                         <select name="user_id" id="member_user_id" class="form-control" onchange="toggleMemberFields()">

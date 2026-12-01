@@ -113,21 +113,12 @@
                     <label class="form-label">
                         Tekst izjave o tajnosti <span class="required">*</span>
                     </label>
-                    @if(!empty($mmspOfficialDeclarations))
-                    <textarea
-                        name="confidentiality_declaration"
-                        class="form-control @error('confidentiality_declaration') error @enderror"
-                        required
-                        readonly
-                    >{{ \App\Services\Competitions\Commission\CanonicalCommissionAdministrationService::DECLARATION_CONFIDENTIALITY_TEXT }}</textarea>
-                    @else
                     <textarea 
                         name="confidentiality_declaration" 
                         class="form-control @error('confidentiality_declaration') error @enderror"
                         required
                         placeholder="Unesite tekst izjave o tajnosti..."
                     >{{ old('confidentiality_declaration', $member->confidentiality_declaration) }}</textarea>
-                    @endif
                     @error('confidentiality_declaration')
                         <div class="error-message">{{ $message }}</div>
                     @enderror
@@ -143,21 +134,12 @@
                     <label class="form-label">
                         Tekst izjave o sukobu interesa <span class="required">*</span>
                     </label>
-                    @if(!empty($mmspOfficialDeclarations))
-                    <textarea
-                        name="conflict_of_interest_declaration"
-                        class="form-control @error('conflict_of_interest_declaration') error @enderror"
-                        required
-                        readonly
-                    >{{ \App\Services\Competitions\Commission\CanonicalCommissionAdministrationService::DECLARATION_CONFLICT_TEXT }}</textarea>
-                    @else
                     <textarea 
                         name="conflict_of_interest_declaration" 
                         class="form-control @error('conflict_of_interest_declaration') error @enderror"
                         required
                         placeholder="Unesite tekst izjave o sukobu interesa..."
                     >{{ old('conflict_of_interest_declaration', $member->conflict_of_interest_declaration) }}</textarea>
-                    @endif
                     @error('conflict_of_interest_declaration')
                         <div class="error-message">{{ $message }}</div>
                     @enderror

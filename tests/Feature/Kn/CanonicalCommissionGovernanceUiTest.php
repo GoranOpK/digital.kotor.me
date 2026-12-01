@@ -430,9 +430,17 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
                 'confidentiality_declaration' => 'x',
                 'conflict_of_interest_declaration' => 'y',
             ])
-            ->assertSessionHasErrors('confidentiality_declaration');
+            ->assertSessionHas('success', 'Izjave su uspješno potpisane.');
 
-        $this->assertNull($members[G::ROLE_PREDSJEDNIK]->fresh()->declarations_signed_at);
+        $this->assertSame('x', $members[G::ROLE_PREDSJEDNIK]->fresh()->confidentiality_declaration);
+        $this->assertSame('y', $members[G::ROLE_PREDSJEDNIK]->fresh()->conflict_of_interest_declaration);
+        $this->actingAs($this->userWithRole('konkurs_admin'))
+            ->post(route('admin.commissions.members.store-declarations', $members[G::ROLE_PREDSJEDNIK]), [
+                'confidentiality_declaration' => 'x2',
+                'conflict_of_interest_declaration' => 'y2',
+            ])
+            ->assertSessionHas('success', 'Izjave su uspješno potpisane.');
+        $this->assertSame('x2', $members[G::ROLE_PREDSJEDNIK]->fresh()->confidentiality_declaration);
     }
 
     // ---------------------------------------------------------------- E. Vacate
@@ -572,9 +580,8 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
 
         $this->actingAs($admin)
             ->delete(route('admin.commissions.destroy', $commission))
-            ->assertRedirect(route('admin.commissions.index'))
-            ->assertSessionHas('success', "Komisija '{$commission->name}' je uspješno obrisana.");
-        $this->assertSame('inactive', $commission->fresh()->status);
+            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
+        $this->assertSame('active', $commission->fresh()->status);
 
         $this->actingAs($admin)
             ->post(route('admin.commissions.members.add', $commission), ['name' => 'N', 'email' => 'n@example.test', 'position' => 'clan', 'member_type' => 'opstina'])
@@ -596,10 +603,8 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
             ->delete(route('admin.commissions.members.delete', $members[G::ROLE_SEKRETAR]))
             ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
 
-        $kept = $commission->fresh()->only(['name', 'year', 'start_date', 'end_date', 'mandate_starts_at']);
-        unset($before['status']);
-        $this->assertEquals($before, $kept);
-        $this->assertSame('inactive', $commission->fresh()->status);
+        $this->assertEquals($before, $commission->fresh()->only(['name', 'year', 'start_date', 'end_date', 'status', 'mandate_starts_at']));
+        $this->assertSame('active', $commission->fresh()->status);
         $this->assertSame($memberCount, CommissionMember::query()->count());
         $this->assertSame(1, Commission::query()->count());
         $this->assertSame('inactive', $members[G::ROLE_SEKRETAR]->fresh()->status);
