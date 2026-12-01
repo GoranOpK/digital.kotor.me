@@ -3480,8 +3480,7 @@ class AdminController extends Controller
                             'error' => 'Uklanjanje zamjenskog člana nije dozvoljeno usred ocjenjivanja prijava na konkurs.',
                         ]);
                 }
-                $replacementSlot = (int) ($member->replaces_member_number ?: $member->canonical_seat_no);
-                if ($replacementSlot === 1 && $this->canonicalSubstituteDecisionInProgress($commission)) {
+                if ($this->canonicalSubstituteReplacesPresident($member) && $this->canonicalSubstituteDecisionInProgress($commission)) {
                     return redirect()->route('admin.commissions.show', $commission)
                         ->withErrors([
                             'error' => 'Uklanjanje zamjenskog predsjednika nije dozvoljeno usred donošenja odluka na konkursu.',
@@ -3562,6 +3561,21 @@ class AdminController extends Controller
 
         return redirect()->route('admin.commissions.show', $commission)
             ->with('success', $successMessage);
+    }
+
+    /**
+     * Predsjednik se prepoznaje po sačuvanoj MMSP funkciji, ne po broju mjesta.
+     */
+    protected function canonicalSubstituteReplacesPresident(CommissionMember $substitute): bool
+    {
+        if ($substitute->canonical_seat === CanonicalCommissionGovernance::ROLE_PREDSJEDNIK) {
+            return true;
+        }
+
+        return CommissionMember::query()
+            ->where('replaced_by_member_id', $substitute->id)
+            ->where('canonical_seat', CanonicalCommissionGovernance::ROLE_PREDSJEDNIK)
+            ->exists();
     }
 
     /**

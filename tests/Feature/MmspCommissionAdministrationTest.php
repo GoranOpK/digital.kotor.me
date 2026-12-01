@@ -304,6 +304,80 @@ class MmspCommissionAdministrationTest extends TestCase
         }
     }
 
+    public function test_president_substitute_is_blocked_during_decisions_by_function_even_when_not_in_seat_one(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-09-10 10:00:00', 'Europe/Belgrade'));
+        try {
+            $admin = $this->admin();
+            $competition = Competition::create([
+                'title' => 'Poziv stara komisija '.uniqid(),
+                'description' => 'Opis',
+                'type' => 'preduzetnici_mikro_mala_i_srednja_preduzeca',
+                'status' => 'published',
+                'start_date' => '2026-08-01',
+                'end_date' => '2026-08-21',
+                'published_at' => '2026-08-01 09:00:00',
+                'deadline_days' => 20,
+                'year' => 2026,
+                'call_number' => 1,
+                'available_funds' => 1000,
+            ]);
+            UpNumber::create(['competition_id' => $competition->id, 'number' => '01-'.random_int(100000, 999999), 'year' => 2026]);
+            $payload = $this->payload($competition);
+            $payload['start_date'] = '2026-01-01';
+            $this->actingAs($admin)->post(route('admin.commissions.store'), $payload)->assertSessionHasNoErrors();
+            $commission = Commission::query()->latest('id')->firstOrFail();
+            $president = $commission->members()->where('canonical_seat', 'predsjednik')->firstOrFail();
+            $external = $commission->members()->where('canonical_seat', 'spoljasnji')->firstOrFail();
+            $president->update(['canonical_active_seat' => null, 'canonical_active_seat_no' => null]);
+            $external->update(['canonical_seat_no' => 1, 'canonical_active_seat_no' => 1]);
+            $president->update([
+                'canonical_seat_no' => 3,
+                'canonical_active_seat' => 'predsjednik',
+                'canonical_active_seat_no' => 3,
+            ]);
+            $competition->forceFill(['canonical_ranking_formed_at' => now()])->save();
+
+            $this->actingAs($admin)
+                ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($president->fresh(), 'Predsjednik na mjestu 3'))
+                ->assertSessionHasNoErrors();
+            $substitute = $commission->members()->where('is_substitute', true)->where('status', 'active')->firstOrFail();
+            $this->assertSame(3, (int) $substitute->replaces_member_number);
+            $this->assertSame('predsjednik', $substitute->canonical_seat);
+            $substitute->update([
+                'canonical_seat' => null,
+                'canonical_active_seat' => null,
+                'canonical_active_seat_no' => null,
+            ]);
+            $this->actingAs($admin)
+                ->delete(route('admin.commissions.members.delete', $substitute))
+                ->assertSessionHasErrors(['error' => 'Uklanjanje zamjenskog predsjednika nije dozvoljeno usred donošenja odluka na konkursu.']);
+            $this->assertSame('active', $substitute->fresh()->status);
+            $this->assertSame('inactive', $president->fresh()->status);
+            $this->assertSame(0, CommissionMemberReplacement::query()->count());
+
+            $competition->update(['status' => 'closed']);
+            $this->actingAs($admin)
+                ->delete(route('admin.commissions.members.delete', $substitute))
+                ->assertSessionHas('success');
+            $competition->update(['status' => 'published']);
+            $this->actingAs($admin)
+                ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($external->fresh(), 'Clan na mjestu 1'))
+                ->assertSessionHasNoErrors();
+            $seatOneSubstitute = $commission->members()->where('is_substitute', true)->where('status', 'active')->firstOrFail();
+            $this->assertSame(1, (int) $seatOneSubstitute->canonical_seat_no);
+            $this->assertSame('spoljasnji', $seatOneSubstitute->canonical_seat);
+            $this->actingAs($admin)
+                ->delete(route('admin.commissions.members.delete', $seatOneSubstitute))
+                ->assertSessionHas('success', 'Zamjenski član komisije je uspješno uklonjen. Redovni član je vraćen u aktivni status.');
+            $this->assertNull($seatOneSubstitute->fresh());
+            $this->assertSame('active', $external->fresh()->status);
+            $this->assertSame(0, CommissionMemberReplacement::query()->count());
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
     public function test_empty_commission_can_be_deleted_and_commission_with_history_cannot(): void
     {
         $admin = $this->admin();
