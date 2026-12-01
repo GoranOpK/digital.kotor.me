@@ -807,13 +807,13 @@ class CanonicalCommissionGovernanceTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.commissions.members.update-status', $members[G::ROLE_SEKRETAR]), ['status' => 'inactive'])
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
+            ->assertSessionHas('success', 'Status člana je uspješno ažuriran.');
+        $this->assertSame('inactive', $members[G::ROLE_SEKRETAR]->fresh()->status);
         $this->actingAs($admin)
             ->delete(route('admin.commissions.members.delete', $members[G::ROLE_SEKRETAR]))
             ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
 
-        $this->assertSame('inactive', $members[G::ROLE_SEKRETAR]->fresh()->status);
-        $this->assertNotNull($members[G::ROLE_SEKRETAR]->fresh()->declarations_signed_at);
+        $this->assertNull($members[G::ROLE_SEKRETAR]->fresh());
         $this->assertNotNull($this->gov()->structuralCompletenessBlockReason($commission->fresh()));
     }
 

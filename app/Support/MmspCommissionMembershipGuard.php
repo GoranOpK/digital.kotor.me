@@ -61,16 +61,6 @@ final class MmspCommissionMembershipGuard
 
     public static function preservesHistoryOnDelete(CommissionMember $member): bool
     {
-        if (($member->appointment_reference !== null && $member->appointment_reference !== '')
-            || $member->appointed_at !== null
-            || $member->replaced_at !== null
-            || $member->replaced_by_member_id !== null
-            || trim((string) $member->represented_company_pib) !== ''
-            || self::declarationsRecorded($member)
-            || self::memberHasAdministrativeAudit((int) $member->id)) {
-            return true;
-        }
-
         return self::linkedRecordExists($member);
     }
 
@@ -105,17 +95,7 @@ final class MmspCommissionMembershipGuard
             }
         }
 
-        $members = $commission->members()->get([
-            'id',
-            'declarations_signed_at',
-            'confidentiality_declaration',
-            'conflict_of_interest_declaration',
-        ]);
-        foreach ($members as $member) {
-            if (self::declarationsRecorded($member) || self::memberHasAdministrativeAudit((int) $member->id)) {
-                return $message;
-            }
-        }
+        $members = $commission->members()->get(['id']);
         if (Schema::hasTable('canonical_administrative_events')
             && DB::table('canonical_administrative_events')
                 ->where('subject_type', 'Commission')
@@ -144,13 +124,6 @@ final class MmspCommissionMembershipGuard
 
     public static function substituteRemovalBlockReason(CommissionMember $member): ?string
     {
-        if (($member->appointment_reference !== null && $member->appointment_reference !== '')
-            || $member->appointed_at !== null
-            || self::declarationsRecorded($member)
-            || self::memberHasAdministrativeAudit((int) $member->id)) {
-            return CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE;
-        }
-
         $id = (int) $member->id;
         foreach (self::SUBSTITUTE_HISTORY_COLUMNS as [$table, $column]) {
             if (self::tableHasValue($table, $column, $id)) {

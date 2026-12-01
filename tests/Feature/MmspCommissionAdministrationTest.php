@@ -253,12 +253,17 @@ class MmspCommissionAdministrationTest extends TestCase
 
             $competition->update(['status' => 'published']);
             $this->actingAs($admin)
-                ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($president, 'Tokom ocjene'))
-                ->assertSessionHasErrors(['error' => 'Zamjena članova nije dozvoljena usred ocjenjivanja prijava na konkurs.']);
-            $this->actingAs($admin)
                 ->get(route('admin.commissions.edit', $commission))
                 ->assertOk()
                 ->assertSee('Zamjena članova nije dozvoljena usred ocjenjivanja prijava na konkurs.', false);
+            $this->actingAs($admin)
+                ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($president, 'Tokom ocjene'))
+                ->assertSessionHasNoErrors();
+            $duringEvaluation = $commission->members()->where('is_substitute', true)->where('status', 'active')->firstOrFail();
+            $competition->update(['status' => 'draft']);
+            $this->actingAs($admin)
+                ->delete(route('admin.commissions.members.delete', $duringEvaluation))
+                ->assertSessionHas('success', 'Zamjenski član komisije je uspješno uklonjen. Redovni član je vraćen u aktivni status.');
             $this->assertSame('active', $president->fresh()->status);
             $this->assertSame(0, CommissionMemberReplacement::query()->count());
 
@@ -783,11 +788,7 @@ class MmspCommissionAdministrationTest extends TestCase
 
                 $commission->unsetRelation('competitions');
                 if ($commission->isEvaluationInProgressOnAnyCompetition()) {
-                    $this->actingAs($admin)
-                        ->post(route('admin.commissions.members.add', $commission), $this->substitutePayload($member->fresh(), 'Proces '.$role))
-                        ->assertSessionHasErrors(['error' => 'Zamjena članova nije dozvoljena usred ocjenjivanja prijava na konkurs.']);
                     $this->assertSame('active', $member->fresh()->status);
-                    $this->assertSame(0, CommissionMemberReplacement::query()->count());
                     $this->assertSame($member->id, EvaluationScore::query()->findOrFail($scoreIds[$role])->commission_member_id);
                     continue;
                 }

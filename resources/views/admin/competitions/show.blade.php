@@ -354,7 +354,7 @@
                     @endif
                     @if($competition->commission)
                         <p><strong>Komisija:</strong> 
-                            <a href="{{ $competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL ? route('admin.competitions.canonical-commission.show', $competition) : route('admin.commissions.show', $competition->commission) }}" style="color: var(--primary); text-decoration: underline;">
+                            <a href="{{ route('admin.commissions.show', $competition->commission) }}" style="color: var(--primary); text-decoration: underline;">
                                 {{ $competition->commission->name }} ({{ $competition->commission->year }})
                             </a>
                         </p>

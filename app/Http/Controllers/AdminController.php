@@ -3075,12 +3075,6 @@ class AdminController extends Controller
                 'error' => 'Mandat komisije nije aktivan. Nije moguće dodavanje zamjenskog člana.',
             ])->withInput();
         }
-        if ($commission->isEvaluationInProgressOnAnyCompetition()) {
-            return back()->withErrors([
-                'error' => 'Zamjena članova nije dozvoljena usred ocjenjivanja prijava na konkurs.',
-            ])->withInput();
-        }
-
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
@@ -3465,10 +3459,6 @@ class AdminController extends Controller
      */
     public function updateMemberStatus(Request $request, CommissionMember $member)
     {
-        if ($member->commission?->isCanonicalProfile()) {
-            return back()->withErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
-        }
-
         if (! empty($member->is_substitute)) {
             return back()->withErrors([
                 'error' => 'Status zamjenskog člana nije moguće mijenjati ručno. Uklonite zamjenskog člana da biste završili zamjenu.',
@@ -3480,6 +3470,13 @@ class AdminController extends Controller
         ]);
 
         $member->update(['status' => $validated['status']]);
+        if ($member->commission?->isCanonicalProfile() && $validated['status'] !== 'active') {
+            $member->update([
+                'canonical_active_user_id' => null,
+                'canonical_active_seat' => null,
+                'canonical_active_seat_no' => null,
+            ]);
+        }
 
         return back()->with('success', 'Status člana je uspješno ažuriran.');
     }

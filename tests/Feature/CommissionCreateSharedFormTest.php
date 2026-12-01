@@ -1023,18 +1023,20 @@ class CommissionCreateSharedFormTest extends TestCase
             'appointed_at' => now(),
         ]);
 
-        foreach ([$withSession, $appointed] as $member) {
-            $this->actingAs($admin)
-                ->delete(route('admin.commissions.members.delete', $member))
-                ->assertRedirect(route('admin.commissions.show', $commission))
-                ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
-            $this->assertSame('inactive', $member->fresh()->status);
-            $this->assertNull($member->fresh()->canonical_active_seat_no);
-        }
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.members.delete', $withSession))
+            ->assertRedirect(route('admin.commissions.show', $commission))
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
+        $this->assertSame('inactive', $withSession->fresh()->status);
+        $this->assertNull($withSession->fresh()->canonical_active_seat_no);
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.members.delete', $appointed))
+            ->assertRedirect(route('admin.commissions.show', $commission))
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
+        $this->assertNull($appointed->fresh());
 
-        $this->assertSame(3, $commission->members()->count());
+        $this->assertSame(2, $commission->members()->count());
         $this->assertNotNull($attendance->fresh());
-        $this->assertSame('Rješenje 01-7/26', $appointed->fresh()->appointment_reference);
         $this->assertSame(1, CommissionSessionAttendance::query()->count());
     }
 

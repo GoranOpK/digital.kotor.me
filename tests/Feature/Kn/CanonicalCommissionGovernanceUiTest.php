@@ -597,7 +597,7 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.commissions.members.update-status', $members[G::ROLE_SEKRETAR]), ['status' => 'dismissed'])
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
+            ->assertSessionHas('success', 'Status člana je uspješno ažuriran.');
 
         $this->actingAs($admin)
             ->delete(route('admin.commissions.members.delete', $members[G::ROLE_SEKRETAR]))
@@ -605,10 +605,9 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
 
         $this->assertEquals($before, $commission->fresh()->only(['name', 'year', 'start_date', 'end_date', 'status', 'mandate_starts_at']));
         $this->assertSame('active', $commission->fresh()->status);
-        $this->assertSame($memberCount, CommissionMember::query()->count());
+        $this->assertSame($memberCount - 1, CommissionMember::query()->count());
         $this->assertSame(1, Commission::query()->count());
-        $this->assertSame('inactive', $members[G::ROLE_SEKRETAR]->fresh()->status);
-        $this->assertNotNull($members[G::ROLE_SEKRETAR]->fresh()->declarations_signed_at);
+        $this->assertNull($members[G::ROLE_SEKRETAR]->fresh());
         $this->assertSame($commission->id, $call->fresh()->commission_id);
         $this->assertSame(self::CANONICAL, $commission->fresh()->profile_type);
         Mail::assertNothingSent();
@@ -626,7 +625,7 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
         $this->assertSame('Preimenovana MMSP', $commission->fresh()->name);
         $this->assertSame(self::CANONICAL, $commission->fresh()->profile_type);
         $this->assertSame($commission->id, $call->fresh()->commission_id);
-        $this->assertSame($memberCount, CommissionMember::query()->count());
+        $this->assertSame($memberCount - 1, CommissionMember::query()->count());
     }
 
     // ---------------------------------------------------------------- H. Profile safety
