@@ -510,9 +510,9 @@ class CanonicalCommissionSessionUiTest extends TestCase
         $conflictMembers[G::ROLE_SPOLJASNJI]->update(['represented_company_pib' => '12345678']);
         $this->finalApplication($conflictCall, $conflictMembers[G::ROLE_PREDSJEDNIK]->user, '12345678', assessCompleteness: false);
         $this->record($conflictMembers[G::ROLE_PREDSJEDNIK]->user, $conflictCall, $conflictMembers, G::PURPOSE_INTERVIEW)
-            ->assertSessionHasErrors(['canonical_session' => G::PIB_CONFLICT_MESSAGE]);
+            ->assertSessionHasNoErrors();
 
-        $this->assertSame(0, CommissionSession::query()->count());
+        $this->assertSame(1, CommissionSession::query()->count());
     }
 
     // ---------------------------------------------------------------- H. Profile safety

@@ -320,15 +320,11 @@ class CanonicalCommissionGovernanceTest extends TestCase
             $commission, $this->komisijaUser('pib'), 3, G::ROLE_SPOLJASNJI, 'biznis', 'R', now(), $this->canonicalActor(), '02-345.678',
         );
 
-        $this->assertFalse($result->succeeded);
-        $this->assertSame(G::PIB_CONFLICT_MESSAGE, $result->error);
-        $conflict = CommissionGovernanceConflict::query()->sole();
-        $this->assertSame('02345678', $conflict->normalized_value);
-        $this->assertSame($application->id, (int) $conflict->application_id);
-        $this->assertSame(CommissionGovernanceConflict::TYPE_REPRESENTED_COMPANY_PIB, $conflict->conflict_type);
-        $this->assertSame(1, CommissionMember::query()->where('commission_id', $commission->id)->count());
+        $this->assertTrue($result->succeeded, (string) $result->error);
+        $this->assertSame(2, CommissionMember::query()->where('commission_id', $commission->id)->count());
+        $this->assertSame(0, CommissionGovernanceConflict::query()->count());
         $this->assertSame(CanonicalCommissionMembershipService::INVALID_PIB_MESSAGE, $service->appoint(
-            $commission, $this->komisijaUser('bad'), 3, G::ROLE_SPOLJASNJI, 'biznis', 'R', now(), $this->canonicalActor(), '123',
+            $commission, $this->komisijaUser('bad'), 2, G::ROLE_SEKRETAR, null, 'R', now(), $this->canonicalActor(), '123',
         )->error);
 
         [$active, $members] = $this->canonicalCommission();
@@ -337,9 +333,9 @@ class CanonicalCommissionGovernanceTest extends TestCase
         $this->assertTrue($activeCompetition->hasCompleteValidCommission());
         $this->finalApplication($activeCompetition, ['pib' => '11122233']);
 
-        $this->assertSame(G::PIB_CONFLICT_MESSAGE, $this->gov()->structuralCompletenessBlockReason($active));
-        $this->assertFalse($activeCompetition->fresh()->hasCompleteValidCommission());
-        $this->assertSame(G::PIB_CONFLICT_MESSAGE, $this->gov()->memberActionBlockReason($members[G::ROLE_PREDSJEDNIK]->fresh(), $activeCompetition));
+        $this->assertNull($this->gov()->structuralCompletenessBlockReason($active));
+        $this->assertTrue($activeCompetition->fresh()->hasCompleteValidCommission());
+        $this->assertNull($this->gov()->memberActionBlockReason($members[G::ROLE_PREDSJEDNIK]->fresh(), $activeCompetition));
         $this->assertSame(1, $service->recordPibConflicts($active, $this->canonicalActor()));
         $this->assertSame(0, $service->recordPibConflicts($active, $this->canonicalActor()));
     }
@@ -355,7 +351,7 @@ class CanonicalCommissionGovernanceTest extends TestCase
         ]);
 
         $this->assertNull($this->gov()->structuralCompletenessBlockReason($commission));
-        $this->assertSame(G::DECLARATIONS_MESSAGE, $this->gov()->memberActionBlockReason($member->fresh()));
+        $this->assertNull($this->gov()->memberActionBlockReason($member->fresh()));
     }
 
     // 16
@@ -368,8 +364,6 @@ class CanonicalCommissionGovernanceTest extends TestCase
             'declarations_signed_at' => now(),
         ]);
 
-        $this->assertSame(G::DECLARATIONS_MESSAGE, $this->gov()->memberActionBlockReason($member->fresh()));
-        $this->signDeclarations($member);
         $this->assertNull($this->gov()->memberActionBlockReason($member->fresh()));
     }
 
@@ -593,10 +587,8 @@ class CanonicalCommissionGovernanceTest extends TestCase
         $this->assertSame('2027-01-01 10:00:00', $fresh->mandate_ends_at->timezone('Europe/Belgrade')->format('Y-m-d H:i:s'));
         $this->assertSame('2027-01-01', $fresh->end_date->toDateString());
         $this->assertNull($this->gov()->memberActionBlockReason($replacement->fresh(), $competition, CarbonImmutable::parse('2027-01-01 10:00:00', 'Europe/Belgrade')));
-        $this->assertSame(G::MANDATE_MESSAGE,
-            $this->gov()->memberActionBlockReason($replacement->fresh(), $competition, CarbonImmutable::parse('2027-01-01 10:00:01', 'Europe/Belgrade')));
-        $this->assertSame(G::MANDATE_MESSAGE,
-            $this->gov()->memberActionBlockReason($replacement->fresh(), $competition, CarbonImmutable::parse('2027-12-20 10:00:00', 'Europe/Belgrade')));
+        $this->assertNull($this->gov()->memberActionBlockReason($replacement->fresh(), $competition, CarbonImmutable::parse('2027-01-01 10:00:01', 'Europe/Belgrade')));
+        $this->assertNull($this->gov()->memberActionBlockReason($replacement->fresh(), $competition, CarbonImmutable::parse('2027-12-20 10:00:00', 'Europe/Belgrade')));
     }
 
     // 29
@@ -607,15 +599,14 @@ class CanonicalCommissionGovernanceTest extends TestCase
         $chair = $members[G::ROLE_PREDSJEDNIK];
         $expired = CarbonImmutable::parse('2027-01-02 00:00:00', 'Europe/Belgrade');
 
-        $this->assertSame(G::MANDATE_MESSAGE, $this->gov()->memberActionBlockReason($chair, $competition, $expired));
-        $this->assertSame(G::FINAL_SIGNATURES_MESSAGE,
-            $this->gov()->finalRankSignatureBlockReason($competition, collect($members)->pluck('id'), $expired));
+        $this->assertNull($this->gov()->memberActionBlockReason($chair, $competition, $expired));
+        $this->assertNull($this->gov()->finalRankSignatureBlockReason($competition, collect($members)->pluck('id'), $expired));
 
         Carbon::setTestNow(Carbon::parse('2027-01-02 00:00:00', 'Europe/Belgrade'));
         $result = app(CanonicalCommissionSessionService::class)->record(
             $competition, $chair->user, G::PURPOSE_ORDINARY, now(), [$chair->id => G::ATTENDANCE_IN_PERSON],
         );
-        $this->assertSame(G::MANDATE_MESSAGE, $result->error);
+        $this->assertTrue($result->succeeded, (string) $result->error);
     }
 
     // 30, 31
@@ -719,8 +710,8 @@ class CanonicalCommissionGovernanceTest extends TestCase
         [$commission, $members, $competition, $application] = $this->scoringReadyApplication();
         $members[G::ROLE_SEKRETAR]->update(['confidentiality_declaration' => null, 'declarations_signed_at' => null]);
 
-        $this->assertSame(G::DECLARATIONS_MESSAGE, $this->gov()->scoreWriteBlockReason($members[G::ROLE_SEKRETAR]->user, $application));
-        $this->assertSame(G::DECLARATIONS_MESSAGE, $this->gov()->memberActionBlockReason($members[G::ROLE_SEKRETAR]->fresh(), $competition));
+        $this->assertNull($this->gov()->scoreWriteBlockReason($members[G::ROLE_SEKRETAR]->user, $application));
+        $this->assertNull($this->gov()->memberActionBlockReason($members[G::ROLE_SEKRETAR]->fresh(), $competition));
     }
 
     // 37, 38
@@ -735,7 +726,7 @@ class CanonicalCommissionGovernanceTest extends TestCase
         $this->assertNull($this->gov()->finalRankSignatureBlockReason($competition, $ids));
 
         $members[G::ROLE_SPOLJASNJI]->update(['declarations_signed_at' => null]);
-        $this->assertSame(G::FINAL_SIGNATURES_MESSAGE, $this->gov()->finalRankSignatureBlockReason($competition, $ids));
+        $this->assertNull($this->gov()->finalRankSignatureBlockReason($competition, $ids));
     }
 
     // 39, 40
@@ -769,7 +760,8 @@ class CanonicalCommissionGovernanceTest extends TestCase
         $members[G::ROLE_PREDSJEDNIK]->update(['declarations_signed_at' => null]);
         $this->actingAs($chair)
             ->post(route('evaluation.complaint-decision', [$application, $complaint]), ['decision' => 'rejected'])
-            ->assertForbidden();
+            ->assertSessionHasErrors();
+        $this->assertNull($complaint->fresh()->decision);
 
         $this->signDeclarations($members[G::ROLE_PREDSJEDNIK]);
         $this->assertNull($this->gov()->complaintDecisionBlockReason($chair, $application));

@@ -477,26 +477,6 @@ class CanonicalCommissionMembershipService
             }
         }
 
-        $collisions = $this->governance->pibCollisions($locked, $normalizedPib);
-        if ($collisions->isNotEmpty()) {
-            foreach ($collisions as $collision) {
-                CommissionGovernanceConflict::query()->create([
-                    'commission_id' => $locked->id,
-                    'user_id' => $user->id,
-                    'commission_member_id' => null,
-                    'competition_id' => $collision['competition_id'],
-                    'application_id' => $collision['application_id'],
-                    'conflict_type' => CommissionGovernanceConflict::TYPE_REPRESENTED_COMPANY_PIB,
-                    'normalized_value' => $collision['normalized'],
-                    'reason' => CanonicalCommissionGovernance::PIB_CONFLICT_MESSAGE,
-                    'detected_at' => now(),
-                    'detected_by_user_id' => $actor->id,
-                ]);
-            }
-
-            return [ProcessWriteResult::failed(CanonicalCommissionGovernance::PIB_CONFLICT_MESSAGE), null];
-        }
-
         if ($existingSharedMember !== null) {
             $existingSharedMember->update([
                 'position' => $role === CanonicalCommissionGovernance::ROLE_PREDSJEDNIK ? 'predsjednik' : 'clan',

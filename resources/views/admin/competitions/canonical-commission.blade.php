@@ -71,8 +71,7 @@
                         @if($member->external_category) ({{ $G::externalCategoryLabel($member->external_category) }}) @endif<br>
                         Akt o imenovanju: {{ $member->appointment_reference ?? '—' }}, {{ $member->appointed_at?->timezone('Europe/Belgrade')->format('d.m.Y') ?? '—' }}<br>
                         PIB društva koje predstavlja: {{ $seat['maskedPib'] ?? 'nije naveden' }}<br>
-                        Izjave: {{ $seat['declarationsSigned'] ? 'potpisane '.$member->declarations_signed_at->timezone('Europe/Belgrade')->format('d.m.Y') : 'nijesu evidentirane' }}<br>
-                        Sukob interesa (PIB): <strong>{{ $seat['pibConflict'] ? 'DA — članstvo blokirano' : 'nema' }}</strong>
+                        Izjave: {{ $seat['declarationsSigned'] ? 'potpisane '.$member->declarations_signed_at->timezone('Europe/Belgrade')->format('d.m.Y') : 'nijesu evidentirane' }}
                     </p>
                     @if($seat['actionBlock'])
                         <div style="{{ $warn }}">Član ne može obavljati radnje Komisije: {{ $seat['actionBlock'] }}</div>
@@ -93,12 +92,6 @@
         <div style="{{ $box }}">
             <h2 style="font-size: 18px; font-weight: 600;">Sukobi interesa (PIB)</h2>
             <p style="color: #4b5563;">PIB društva koje član predstavlja upoređuje se sa normalizovanim PIB-om podnosilaca prijava na Pozive ove Komisije. Prikazane su samo posljednje 3 cifre.</p>
-            @unless($callBlock)
-                <form method="POST" action="{{ route('admin.competitions.canonical-commission.conflicts', $competition) }}" style="margin-bottom: 8px;">
-                    @csrf
-                    <button type="submit" class="btn btn-secondary">Ponovo provjeri PIB aktivnih članova</button>
-                </form>
-            @endunless
             <ul>
                 @forelse($conflicts as $conflict)
                     <li>

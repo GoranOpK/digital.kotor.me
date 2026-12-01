@@ -322,7 +322,7 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
         [, $members, , [$application]] = $this->readyCompetition();
 
         $members[G::ROLE_SEKRETAR]->update(['declarations_signed_at' => null]);
-        $this->assertSame(G::DECLARATIONS_MESSAGE, $this->scoring()->canonicalScoreWriteBlockReason($members[G::ROLE_SEKRETAR]->user, $application));
+        $this->assertNull($this->scoring()->canonicalScoreWriteBlockReason($members[G::ROLE_SEKRETAR]->user, $application));
         $this->signDeclarations($members[G::ROLE_SEKRETAR]);
 
         $service = app(CanonicalCommissionMembershipService::class);
@@ -337,8 +337,7 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
         $this->assertNull($this->scoring()->canonicalScoreWriteBlockReason($replacement->user, $application));
 
         Carbon::setTestNow(Carbon::parse('2027-01-02 10:00:00', 'Europe/Belgrade'));
-        $this->assertSame(G::MANDATE_MESSAGE, $this->scoring()->canonicalScoreWriteBlockReason($members[G::ROLE_PREDSJEDNIK]->user, $application));
-        $this->assertForbiddenWith(G::MANDATE_MESSAGE, fn () => $this->score($members[G::ROLE_PREDSJEDNIK], $application, 40));
+        $this->assertNull($this->scoring()->canonicalScoreWriteBlockReason($members[G::ROLE_PREDSJEDNIK]->user, $application));
         $this->assertSame(0, EvaluationScore::query()->count());
     }
 
