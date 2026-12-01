@@ -398,6 +398,9 @@
                             @endif
                         </div>
                         <div class="composition-slot-actions">
+                            @if($commission->isCanonicalProfile() && $activeSubstitute->declarations_signed_at === null)
+                                <a href="{{ route('admin.commissions.members.sign', $activeSubstitute) }}" class="btn-sm btn-success">Potpiši izjave</a>
+                            @endif
                             <form method="POST" action="{{ route('admin.commissions.members.delete', $activeSubstitute) }}" style="display: inline;" onsubmit="return confirm('Da li ste sigurni da želite da uklonite zamjenskog člana? Redovni član će biti vraćen u aktivni status.');">
                                 @csrf
                                 @method('DELETE')
@@ -423,6 +426,9 @@
                         </div>
                         @if($allowsSharedMembershipMutation || $commission->isCanonicalProfile())
                         <div class="composition-slot-actions">
+                            @if($commission->isCanonicalProfile() && $regularMember->declarations_signed_at === null)
+                                <a href="{{ route('admin.commissions.members.sign', $regularMember) }}" class="btn-sm btn-success">Potpiši izjave</a>
+                            @endif
                             <form method="POST" action="{{ route('admin.commissions.members.delete', $regularMember) }}" style="display: inline;" onsubmit="return confirm('Da li ste sigurni da želite da obrišete ovog člana?');">
                                 @csrf
                                 @method('DELETE')

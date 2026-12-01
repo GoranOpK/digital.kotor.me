@@ -399,8 +399,9 @@ class MmspCommissionAdministrationTest extends TestCase
         $memberIds = $linked->members()->pluck('id')->all();
         $this->actingAs($admin)
             ->delete(route('admin.commissions.destroy', $linked))
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
-        $this->assertNotNull($linked->fresh());
+            ->assertRedirect(route('admin.commissions.index'))
+            ->assertSessionHas('success', "Komisija '{$linked->name}' je uspješno obrisana.");
+        $this->assertSame('inactive', $linked->fresh()->status);
         $this->assertSame($linked->id, $competition->fresh()->commission_id);
         $this->assertEqualsCanonicalizing($memberIds, $linked->members()->pluck('id')->all());
     }
@@ -577,8 +578,9 @@ class MmspCommissionAdministrationTest extends TestCase
             ->assertSessionHas('success', 'Zamjenski član komisije je uspješno uklonjen. Redovni član je vraćen u aktivni status.');
         $this->actingAs($admin)
             ->delete(route('admin.commissions.destroy', $commission))
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
+            ->assertSessionHas('success', "Komisija '{$commission->name}' je uspješno obrisana.");
 
+        $this->assertSame('inactive', $commission->fresh()->status);
         $this->assertSame('inactive', $substitute->fresh()->status);
         $this->assertSame('active', $president->fresh()->status);
         $this->assertNotNull($substitute->fresh()->declarations_signed_at);
@@ -809,8 +811,9 @@ class MmspCommissionAdministrationTest extends TestCase
             }
             $this->actingAs($admin)
                 ->delete(route('admin.commissions.destroy', $commission))
-                ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
-            $this->assertNotNull($commission->fresh());
+                ->assertSessionHas('success', "Komisija '{$commission->name}' je uspješno obrisana.");
+            $this->assertSame('inactive', $commission->fresh()->status);
+            $this->assertSame($commission->id, $competition->fresh()->commission_id);
         } finally {
             Carbon::setTestNow();
         }

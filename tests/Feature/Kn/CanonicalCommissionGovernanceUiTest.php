@@ -430,7 +430,7 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
                 'confidentiality_declaration' => 'x',
                 'conflict_of_interest_declaration' => 'y',
             ])
-            ->assertForbidden();
+            ->assertSessionHasErrors('confidentiality_declaration');
 
         $this->assertNull($members[G::ROLE_PREDSJEDNIK]->fresh()->declarations_signed_at);
     }
@@ -572,7 +572,9 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
 
         $this->actingAs($admin)
             ->delete(route('admin.commissions.destroy', $commission))
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
+            ->assertRedirect(route('admin.commissions.index'))
+            ->assertSessionHas('success', "Komisija '{$commission->name}' je uspješno obrisana.");
+        $this->assertSame('inactive', $commission->fresh()->status);
 
         $this->actingAs($admin)
             ->post(route('admin.commissions.members.add', $commission), ['name' => 'N', 'email' => 'n@example.test', 'position' => 'clan', 'member_type' => 'opstina'])
@@ -592,12 +594,16 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
 
         $this->actingAs($admin)
             ->delete(route('admin.commissions.members.delete', $members[G::ROLE_SEKRETAR]))
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
 
-        $this->assertEquals($before, $commission->fresh()->only(['name', 'year', 'start_date', 'end_date', 'status', 'mandate_starts_at']));
+        $kept = $commission->fresh()->only(['name', 'year', 'start_date', 'end_date', 'mandate_starts_at']);
+        unset($before['status']);
+        $this->assertEquals($before, $kept);
+        $this->assertSame('inactive', $commission->fresh()->status);
         $this->assertSame($memberCount, CommissionMember::query()->count());
         $this->assertSame(1, Commission::query()->count());
-        $this->assertSame('active', $members[G::ROLE_SEKRETAR]->fresh()->status);
+        $this->assertSame('inactive', $members[G::ROLE_SEKRETAR]->fresh()->status);
+        $this->assertNotNull($members[G::ROLE_SEKRETAR]->fresh()->declarations_signed_at);
         $this->assertSame($commission->id, $call->fresh()->commission_id);
         $this->assertSame(self::CANONICAL, $commission->fresh()->profile_type);
         Mail::assertNothingSent();

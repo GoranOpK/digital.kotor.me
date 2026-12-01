@@ -1027,8 +1027,9 @@ class CommissionCreateSharedFormTest extends TestCase
             $this->actingAs($admin)
                 ->delete(route('admin.commissions.members.delete', $member))
                 ->assertRedirect(route('admin.commissions.show', $commission))
-                ->assertSessionHasErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
-            $this->assertNotNull($member->fresh());
+                ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
+            $this->assertSame('inactive', $member->fresh()->status);
+            $this->assertNull($member->fresh()->canonical_active_seat_no);
         }
 
         $this->assertSame(3, $commission->members()->count());
@@ -1103,7 +1104,8 @@ class CommissionCreateSharedFormTest extends TestCase
                 'appointed_on' => $today,
                 'mandate_starts_on' => $today,
             ])
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasErrors(['error' => CanonicalCommissionAdministrationService::ALREADY_ASSIGNED_MESSAGE]);
+        $this->assertTrue(CommissionMember::query()->where('commission_id', $commission->id)->whereNotNull('canonical_seat')->doesntExist());
 
         $members = $commission->activeMembers()->with('user')->orderBy('canonical_seat_no')->get();
         $nonPresidentRoles = [

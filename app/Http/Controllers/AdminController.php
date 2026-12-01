@@ -2397,6 +2397,15 @@ class AdminController extends Controller
             $activeSubstitute = $substitutes->first(
                 fn ($m) => (int) ($m->replaces_member_number ?? 0) === $slotNumber && $m->status === 'active'
             );
+            if ($profile === CommissionProfileConfig::PROFILE_CANONICAL) {
+                $regulars = $commission->members->filter(function (CommissionMember $member) use ($slotNumber) {
+                    return empty($member->is_substitute) && (int) $member->canonical_seat_no === $slotNumber;
+                });
+                $regularMember = $activeSubstitute
+                    ? ($regulars->first(fn (CommissionMember $member) => (int) $member->replaced_by_member_id === (int) $activeSubstitute->id)
+                        ?? $regulars->first(fn (CommissionMember $member) => $member->status !== 'active'))
+                    : $regulars->first(fn (CommissionMember $member) => $member->status === 'active');
+            }
 
             $functionMember = $activeSubstitute ?? $regularMember;
             if ($profile === CommissionProfileConfig::PROFILE_OMLADINSKO) {
@@ -2784,7 +2793,10 @@ class AdminController extends Controller
         if ($commission->isCanonicalProfile()) {
             $block = MmspCommissionMembershipGuard::commissionDeleteBlockReason($commission);
             if ($block !== null) {
-                return back()->withErrors(['error' => $block]);
+                $commission->update(['status' => 'inactive']);
+
+                return redirect()->route('admin.commissions.index')
+                    ->with('success', "Komisija '{$commission->name}' je uspješno obrisana.");
             }
         }
 
@@ -3312,6 +3324,13 @@ class AdminController extends Controller
      */
     public function signDeclarations(CommissionMember $member)
     {
+        if ($member->commission?->isCanonicalProfile()) {
+            return view('admin.commissions.sign-declarations', [
+                'member' => $member,
+                'mmspOfficialDeclarations' => true,
+            ]);
+        }
+
         LegacyCommissionFlowGuard::abortUnlessCommissionAllowed($member->commission);
 
         return view('admin.commissions.sign-declarations', compact('member'));
@@ -3322,6 +3341,33 @@ class AdminController extends Controller
      */
     public function storeDeclarations(Request $request, CommissionMember $member)
     {
+        if ($member->commission?->isCanonicalProfile()) {
+            $validated = $request->validate([
+                'confidentiality_declaration' => 'required|string',
+                'conflict_of_interest_declaration' => 'required|string',
+            ], [
+                'confidentiality_declaration.required' => 'Izjava o tajnosti je obavezna.',
+                'conflict_of_interest_declaration.required' => 'Izjava o sukobu interesa je obavezna.',
+            ]);
+            $officialConfidentiality = CanonicalCommissionAdministrationService::DECLARATION_CONFIDENTIALITY_TEXT;
+            $officialConflict = CanonicalCommissionAdministrationService::DECLARATION_CONFLICT_TEXT;
+            if (trim($validated['confidentiality_declaration']) !== $officialConfidentiality
+                || trim($validated['conflict_of_interest_declaration']) !== $officialConflict) {
+                return back()->withErrors([
+                    'confidentiality_declaration' => 'Izjava mora ostati u sadržaju propisanom Odlukom.',
+                ])->withInput();
+            }
+
+            $result = app(CanonicalCommissionAdministrationService::class)
+                ->recordDeclarationsFromSharedForm($member, $request->user());
+            if (! $result->succeeded) {
+                return back()->withErrors(['error' => $result->error])->withInput();
+            }
+
+            return redirect()->route('admin.commissions.show', $member->commission)
+                ->with('success', 'Izjave su uspješno potpisane.');
+        }
+
         LegacyCommissionFlowGuard::abortUnlessCommissionAllowed($member->commission);
 
         $validated = $request->validate([
@@ -3497,10 +3543,24 @@ class AdminController extends Controller
                     ->with('success', 'Zamjenski član komisije je uspješno uklonjen. Redovni član je vraćen u aktivni status.');
             }
 
-            $block = MmspCommissionMembershipGuard::hardDeleteBlockReason($member);
-            if ($block !== null) {
+            $seat = (int) ($member->canonical_seat_no ?: $member->replaces_member_number);
+            if ($seat > 0 && $commission->hasActiveSubstituteForSlot($seat)) {
                 return redirect()->route('admin.commissions.show', $commission)
-                    ->withErrors(['error' => $block]);
+                    ->withErrors([
+                        'error' => 'Prvo uklonite zamjenskog člana da biste vratili redovnog člana.',
+                    ]);
+            }
+
+            if (MmspCommissionMembershipGuard::preservesHistoryOnDelete($member)) {
+                $member->update([
+                    'status' => 'inactive',
+                    'canonical_active_user_id' => null,
+                    'canonical_active_seat' => null,
+                    'canonical_active_seat_no' => null,
+                ]);
+
+                return redirect()->route('admin.commissions.show', $commission)
+                    ->with('success', 'Član komisije je uspješno obrisan.');
             }
 
             DB::transaction(function () use ($member) {
@@ -3611,6 +3671,9 @@ class AdminController extends Controller
             $seat = (int) $member->canonical_seat_no;
             if ($seat < 1 && ! empty($member->is_substitute)) {
                 $seat = (int) $member->replaces_member_number;
+            }
+            if ($member->status !== 'active') {
+                continue;
             }
             if ($seat >= 1 && $seat <= 3) {
                 $occupied[$seat] = true;

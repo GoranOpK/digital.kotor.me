@@ -12,6 +12,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\UserDocument;
 use App\Services\ApplicationPrigovorService;
+use App\Services\Competitions\Commission\CanonicalCommissionAdministrationService;
 use App\Services\Competitions\Lifecycle\LegacyCommissionFlowGuard;
 use App\Services\Competitions\Lifecycle\PublishedCallLifecycleLock;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
@@ -444,21 +445,30 @@ class CanonicalCallLifecycleLockTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.commissions.members.sign', $member))
-            ->assertForbidden();
+            ->assertOk()
+            ->assertSee(CanonicalCommissionAdministrationService::DECLARATION_CONFIDENTIALITY_TEXT, false)
+            ->assertSee(CanonicalCommissionAdministrationService::DECLARATION_CONFLICT_TEXT, false);
 
         $this->actingAs($admin)
             ->post(route('admin.commissions.members.store-declarations', $member), [
                 'confidentiality_declaration' => '1',
                 'conflict_of_interest_declaration' => '1',
-                'confidentiality_accepted' => '1',
-                'conflict_accepted' => '1',
             ])
-            ->assertForbidden();
+            ->assertSessionHasErrors('confidentiality_declaration');
 
         $fresh = $member->fresh();
         $this->assertNull($fresh->declarations_signed_at);
         $this->assertNull($fresh->confidentiality_declaration);
         $this->assertNull($fresh->conflict_of_interest_declaration);
+
+        $this->actingAs($admin)
+            ->post(route('admin.commissions.members.store-declarations', $member), [
+                'confidentiality_declaration' => CanonicalCommissionAdministrationService::DECLARATION_CONFIDENTIALITY_TEXT,
+                'conflict_of_interest_declaration' => CanonicalCommissionAdministrationService::DECLARATION_CONFLICT_TEXT,
+            ])
+            ->assertRedirect(route('admin.commissions.show', $member->commission))
+            ->assertSessionHas('success', 'Izjave su uspješno potpisane.');
+        $this->assertNotNull($member->fresh()->declarations_signed_at);
     }
 
     public function test_legacy_session_and_oral_routes_are_forbidden_on_canonical(): void

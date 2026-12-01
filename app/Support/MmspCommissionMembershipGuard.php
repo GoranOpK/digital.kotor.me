@@ -59,6 +59,21 @@ final class MmspCommissionMembershipGuard
         ['applications', 'bonuses_confirmed_by_commission_member_id'],
     ];
 
+    public static function preservesHistoryOnDelete(CommissionMember $member): bool
+    {
+        if (($member->appointment_reference !== null && $member->appointment_reference !== '')
+            || $member->appointed_at !== null
+            || $member->replaced_at !== null
+            || $member->replaced_by_member_id !== null
+            || trim((string) $member->represented_company_pib) !== ''
+            || self::declarationsRecorded($member)
+            || self::memberHasAdministrativeAudit((int) $member->id)) {
+            return true;
+        }
+
+        return self::linkedRecordExists($member);
+    }
+
     public static function hardDeleteBlockReason(CommissionMember $member): ?string
     {
         if (self::memberCarriesRecordedActivity($member) || self::linkedRecordExists($member)) {

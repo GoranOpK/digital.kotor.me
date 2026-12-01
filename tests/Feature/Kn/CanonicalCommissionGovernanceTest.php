@@ -810,10 +810,11 @@ class CanonicalCommissionGovernanceTest extends TestCase
             ->assertSessionHasErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
         $this->actingAs($admin)
             ->delete(route('admin.commissions.members.delete', $members[G::ROLE_SEKRETAR]))
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
 
-        $this->assertSame('active', $members[G::ROLE_SEKRETAR]->fresh()->status);
-        $this->assertNull($this->gov()->structuralCompletenessBlockReason($commission));
+        $this->assertSame('inactive', $members[G::ROLE_SEKRETAR]->fresh()->status);
+        $this->assertNotNull($members[G::ROLE_SEKRETAR]->fresh()->declarations_signed_at);
+        $this->assertNotNull($this->gov()->structuralCompletenessBlockReason($commission->fresh()));
     }
 
     public function test_all_canonical_deadlines_are_exact_time_without_end_of_day_extension(): void
