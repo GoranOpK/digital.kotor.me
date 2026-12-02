@@ -28,6 +28,7 @@ use App\Services\Competitions\CallPublicationService;
 use App\Services\Competitions\CanonicalTestApplicationPhaseService;
 use App\Services\Competitions\Commission\CanonicalCommissionAdministrationService;
 use App\Services\Competitions\Commission\CanonicalCommissionGovernance;
+use App\Services\Competitions\Commission\CanonicalCommissionMembershipService;
 use App\Services\Competitions\Lifecycle\LegacyCommissionFlowGuard;
 use App\Services\Competitions\Lifecycle\PublishedCallLifecycleLock;
 use App\Services\Competitions\Profile\CompetitionProfilePolicy;
@@ -2215,14 +2216,21 @@ class AdminController extends Controller
             $createdMemberModels = [];
             $usersNeedingVerification = [];
 
-            $commission = Commission::create([
+            $commissionAttributes = [
                 'name' => $validated['name'],
                 'year' => $validated['year'],
                 'start_date' => $validated['start_date'],
                 'end_date' => $endDate ?? $validated['end_date'],
                 'status' => 'active',
                 'profile_type' => $requestedProfile['type'],
-            ]);
+            ];
+            if ($requestedProfile['type'] === CommissionProfileConfig::PROFILE_CANONICAL) {
+                $commissionAttributes = array_merge(
+                    $commissionAttributes,
+                    $this->canonicalMandateFromStartDate($validated['start_date'])
+                );
+            }
+            $commission = Commission::create($commissionAttributes);
 
             foreach ($validated['members'] as $index => $memberData) {
                 if (empty($memberData['name']) || empty($memberData['email'])) {
@@ -2326,13 +2334,16 @@ class AdminController extends Controller
         $hasStoredProfile = $existingProfile['type'] !== null;
         $isOmladinskoCommission = CommissionProfileConfig::usesThreeSeatSharedForm($existingProfile['type']);
         $isPmYouthCommission = $existingProfile['type'] === CommissionProfileConfig::PROFILE_OMLADINSKO;
-        $allowsSharedMembershipMutation = $hasStoredProfile && ! $commission->isCanonicalProfile();
+        $allowsSharedMembershipMutation = $hasStoredProfile;
         $commissionSeatCount = $hasStoredProfile
             ? CommissionProfileConfig::for($existingProfile['type'])->seatCount
             : 0;
         $compositionSlots = $hasStoredProfile
             ? $this->buildCommissionCompositionSlots($commission)
             : [];
+        $mmspHoles = $this->mmspMembershipHoles($commission);
+        $mmspOpenHoles = $mmspHoles['holes'];
+        $mmspHolesAmbiguous = $mmspHoles['ambiguous'];
 
         return view('admin.commissions.show', compact(
             'commission',
@@ -2342,7 +2353,9 @@ class AdminController extends Controller
             'isPmYouthCommission',
             'allowsSharedMembershipMutation',
             'commissionSeatCount',
-            'hasStoredProfile'
+            'hasStoredProfile',
+            'mmspOpenHoles',
+            'mmspHolesAmbiguous'
         ));
     }
 
@@ -2384,6 +2397,15 @@ class AdminController extends Controller
             $activeSubstitute = $substitutes->first(
                 fn ($m) => (int) ($m->replaces_member_number ?? 0) === $slotNumber && $m->status === 'active'
             );
+            if ($profile === CommissionProfileConfig::PROFILE_CANONICAL) {
+                $regulars = $commission->members->filter(function (CommissionMember $member) use ($slotNumber) {
+                    return empty($member->is_substitute) && (int) $member->canonical_seat_no === $slotNumber;
+                });
+                $regularMember = $activeSubstitute
+                    ? ($regulars->first(fn (CommissionMember $member) => (int) $member->replaced_by_member_id === (int) $activeSubstitute->id)
+                        ?? $regulars->first(fn (CommissionMember $member) => $member->status !== 'active'))
+                    : $regulars->first(fn (CommissionMember $member) => $member->status === 'active');
+            }
 
             $functionMember = $activeSubstitute ?? $regularMember;
             if ($profile === CommissionProfileConfig::PROFILE_OMLADINSKO) {
@@ -2403,6 +2425,24 @@ class AdminController extends Controller
                 'regular_member' => $regularMember,
                 'active_substitute' => $activeSubstitute,
             ];
+        }
+
+        if ($profile === CommissionProfileConfig::PROFILE_CANONICAL) {
+            $roleOrder = [
+                CanonicalCommissionGovernance::ROLE_PREDSJEDNIK => 0,
+                CanonicalCommissionGovernance::ROLE_SEKRETAR => 1,
+                CanonicalCommissionGovernance::ROLE_SPOLJASNJI => 2,
+            ];
+            usort($slots, function (array $left, array $right) use ($roleOrder) {
+                $leftMember = $left['active_substitute'] ?? $left['regular_member'];
+                $rightMember = $right['active_substitute'] ?? $right['regular_member'];
+                $leftSeat = $leftMember instanceof CommissionMember ? (string) $leftMember->canonical_seat : '';
+                $rightSeat = $rightMember instanceof CommissionMember ? (string) $rightMember->canonical_seat : '';
+                $leftRank = $roleOrder[$leftSeat] ?? 9;
+                $rightRank = $roleOrder[$rightSeat] ?? 9;
+
+                return $leftRank <=> $rightRank ?: $left['number'] <=> $right['number'];
+            });
         }
 
         return $slots;
@@ -2508,82 +2548,61 @@ class AdminController extends Controller
      */
     protected function applyMmspArticle7Functions(array $members): array
     {
-        $mappedMembers = $members;
-        $present = [];
         $filledIndexes = [];
         foreach ($members as $index => $member) {
             if (! is_array($member) || empty($member['email'])) {
                 continue;
             }
-            $filledIndexes[] = $index;
-            $function = $member['mmsp_function'] ?? null;
-            if (! is_string($function) || $function === '') {
-                continue;
-            }
-            $present[$index] = $function;
+            $filledIndexes[] = (int) $index;
         }
-
-        if (count($filledIndexes) !== 3 || count($present) !== 3) {
+        sort($filledIndexes);
+        if ($filledIndexes !== [0, 1, 2]) {
             return [
                 'members' => $members,
                 'error' => ['members' => CommissionProfileConfig::MMSP_FUNCTION_INCOMPLETE_MESSAGE],
             ];
         }
 
-        $counts = ['predsjednik' => 0, 'sekretar' => 0, 'spoljasnji' => 0];
-        foreach ($present as $index => $function) {
-            if (! array_key_exists($function, $counts)) {
+        $assignments = [
+            0 => [CanonicalCommissionGovernance::ROLE_PREDSJEDNIK, 'predsjednik', 1, CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION],
+            1 => [CanonicalCommissionGovernance::ROLE_SEKRETAR, 'clan', 2, CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION],
+            2 => [CanonicalCommissionGovernance::ROLE_SPOLJASNJI, 'clan', 3, CommissionProfileConfig::MMSP_ASSOCIATION_AFFILIATION],
+        ];
+        $mappedMembers = $members;
+
+        foreach ($assignments as $index => [$role, $position, $seatNo, $organization]) {
+            $category = $mappedMembers[$index]['external_category'] ?? null;
+            if (is_string($category)) {
+                $category = trim($category);
+                $category = $category === '' ? null : $category;
+            } elseif ($category !== null) {
                 return [
                     'members' => $members,
-                    'error' => ['members.'.$index.'.mmsp_function' => CommissionProfileConfig::MMSP_FUNCTION_INVALID_MESSAGE],
+                    'error' => ['members.'.$index.'.external_category' => CanonicalCommissionGovernance::EXTERNAL_CATEGORY_MESSAGE],
                 ];
             }
-            $counts[$function]++;
 
-            $organization = trim((string) ($mappedMembers[$index]['organization'] ?? ''));
-            $category = $mappedMembers[$index]['external_category'] ?? null;
-            $category = is_string($category) && $category !== '' ? $category : null;
-
-            if ($function === 'spoljasnji') {
-                if (! in_array($category, CanonicalCommissionGovernance::EXTERNAL_CATEGORIES, true)) {
-                    return [
-                        'members' => $members,
-                        'error' => ['members.'.$index.'.external_category' => CanonicalCommissionGovernance::EXTERNAL_CATEGORY_MESSAGE],
-                    ];
-                }
-                if ($organization === '') {
-                    return [
-                        'members' => $members,
-                        'error' => ['members.'.$index.'.organization' => CommissionProfileConfig::MMSP_ORGANIZATION_REQUIRED_MESSAGE],
-                    ];
-                }
-                $mappedMembers[$index]['position'] = 'clan';
-                $mappedMembers[$index]['canonical_seat'] = CanonicalCommissionGovernance::ROLE_SPOLJASNJI;
-                $mappedMembers[$index]['external_category'] = $category;
-                $mappedMembers[$index]['organization'] = $organization;
-            } else {
-                if ($category !== null) {
-                    return [
-                        'members' => $members,
-                        'error' => ['members.'.$index.'.external_category' => CanonicalCommissionGovernance::MUNICIPAL_CATEGORY_MESSAGE],
-                    ];
-                }
-                $mappedMembers[$index]['position'] = $function === 'predsjednik' ? 'predsjednik' : 'clan';
-                $mappedMembers[$index]['canonical_seat'] = $function === 'predsjednik'
-                    ? CanonicalCommissionGovernance::ROLE_PREDSJEDNIK
-                    : CanonicalCommissionGovernance::ROLE_SEKRETAR;
-                $mappedMembers[$index]['external_category'] = null;
-                $mappedMembers[$index]['organization'] = $organization !== ''
-                    ? $organization
-                    : CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION;
+            if ($role !== CanonicalCommissionGovernance::ROLE_SPOLJASNJI && $category !== null) {
+                return [
+                    'members' => $members,
+                    'error' => ['members.'.$index.'.external_category' => CanonicalCommissionGovernance::MUNICIPAL_CATEGORY_MESSAGE],
+                ];
             }
-        }
+            if ($role === CanonicalCommissionGovernance::ROLE_SPOLJASNJI
+                && $category !== null
+                && ! in_array($category, CanonicalCommissionGovernance::EXTERNAL_CATEGORIES, true)) {
+                return [
+                    'members' => $members,
+                    'error' => ['members.'.$index.'.external_category' => CanonicalCommissionGovernance::EXTERNAL_CATEGORY_MESSAGE],
+                ];
+            }
 
-        if ($counts['predsjednik'] !== 1 || $counts['sekretar'] !== 1 || $counts['spoljasnji'] !== 1) {
-            return [
-                'members' => $members,
-                'error' => ['members' => CommissionProfileConfig::MMSP_FUNCTION_INCOMPLETE_MESSAGE],
-            ];
+            $mappedMembers[$index]['mmsp_function'] = $role;
+            $mappedMembers[$index]['position'] = $position;
+            $mappedMembers[$index]['canonical_seat'] = $role;
+            $mappedMembers[$index]['canonical_seat_no'] = $seatNo;
+            $mappedMembers[$index]['organization'] = $organization;
+            $mappedMembers[$index]['external_category'] = null;
         }
 
         return ['members' => $mappedMembers, 'error' => null];
@@ -2599,7 +2618,7 @@ class AdminController extends Controller
         $isOmladinskoCommission = CommissionProfileConfig::usesThreeSeatSharedForm($existingProfile['type']);
         $isPmYouthCommission = $existingProfile['type'] === CommissionProfileConfig::PROFILE_OMLADINSKO;
         $hasStoredProfile = $existingProfile['type'] !== null;
-        $allowsSharedMembershipMutation = $hasStoredProfile && ! $commission->isCanonicalProfile();
+        $allowsSharedMembershipMutation = $hasStoredProfile;
         $supportedTypes = in_array($existingProfile['type'], CommissionProfileConfig::SUPPORTED_STORED_PROFILES, true)
             ? [$existingProfile['type']]
             : [];
@@ -2682,6 +2701,9 @@ class AdminController extends Controller
         ]);
 
         $validated['end_date'] = $endDate ?? $validated['end_date'];
+        $mandateUpdate = $commission->isCanonicalProfile()
+            ? $this->canonicalMandateUpdate($commission, $validated['start_date'])
+            : [];
 
         $newIds = collect($validated['competition_ids'] ?? [])->map(fn ($id) => (int) $id)->unique()->values()->all();
         $currentlyAssigned = Competition::where('commission_id', $commission->id)->get();
@@ -2704,14 +2726,14 @@ class AdminController extends Controller
             }
         }
 
-        DB::transaction(function () use ($commission, $validated, $newIds) {
-            $commission->update([
+        DB::transaction(function () use ($commission, $validated, $newIds, $mandateUpdate) {
+            $commission->update(array_merge([
                 'name' => $validated['name'],
                 'year' => $validated['year'],
                 'start_date' => $validated['start_date'],
                 'end_date' => $validated['end_date'],
                 'status' => $validated['status'],
-            ]);
+            ], $mandateUpdate));
 
             Competition::where('commission_id', $commission->id)
                 ->update(['commission_id' => null]);
@@ -2730,12 +2752,49 @@ class AdminController extends Controller
     }
 
     /**
+     * MMSP mandate follows the shared form: the administrator enters the start date,
+     * and the end is the policy anniversary. Youth and women's commissions are unchanged.
+     *
+     * @return array{mandate_starts_at: \Carbon\CarbonImmutable, mandate_ends_at: ?\Carbon\CarbonImmutable}
+     */
+    protected function canonicalMandateFromStartDate(string $startDate): array
+    {
+        $policy = app(CanonicalCommissionGovernance::class)->policy();
+        $start = \Carbon\CarbonImmutable::parse($startDate, $policy->publicationTimezone())->startOfDay();
+
+        return [
+            'mandate_starts_at' => $start,
+            'mandate_ends_at' => $policy->commissionMandateEndsAt($start),
+        ];
+    }
+
+    /**
+     * @return array{mandate_starts_at?: \Carbon\CarbonImmutable, mandate_ends_at?: ?\Carbon\CarbonImmutable}
+     */
+    protected function canonicalMandateUpdate(Commission $commission, string $startDate): array
+    {
+        $policy = app(CanonicalCommissionGovernance::class)->policy();
+        $incoming = \Carbon\CarbonImmutable::parse($startDate, $policy->publicationTimezone())->startOfDay();
+        $stored = $commission->mandate_starts_at
+            ? \Carbon\CarbonImmutable::parse($commission->mandate_starts_at)->timezone($policy->publicationTimezone())->startOfDay()
+            : null;
+        if ($stored !== null && $stored->equalTo($incoming) && $commission->mandate_ends_at !== null) {
+            return [];
+        }
+
+        return $this->canonicalMandateFromStartDate($startDate);
+    }
+
+    /**
      * Brisanje komisije
      */
     public function destroyCommission(Commission $commission)
     {
         if ($commission->isCanonicalProfile()) {
-            return back()->withErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
+            $block = MmspCommissionMembershipGuard::commissionDeleteBlockReason($commission);
+            if ($block !== null) {
+                return back()->withErrors(['error' => $block]);
+            }
         }
 
         // Brisanje komisije će automatski obrisati sve članove komisije zbog cascade delete
@@ -2754,6 +2813,10 @@ class AdminController extends Controller
     public function addCommissionMember(Request $request, Commission $commission)
     {
         if ($commission->isCanonicalProfile()) {
+            if ($request->input('member_type') === 'zamjenski') {
+                return $this->addCanonicalSubstitute($request, $commission);
+            }
+
             return $this->addCanonicalCommissionMember($request, $commission);
         }
 
@@ -3002,12 +3065,114 @@ class AdminController extends Controller
     }
 
     /**
+     * Privremena zamjena po obrascu mladih. Upražnjenost i novi član nastaju u istoj transakciji.
+     * Akt o imenovanju i datum imenovanja ostaju prazni.
+     */
+    protected function addCanonicalSubstitute(Request $request, Commission $commission)
+    {
+        if ($commission->status !== 'active' || now()->lt($commission->start_date) || now()->gt($commission->end_date)) {
+            return back()->withErrors([
+                'error' => 'Mandat komisije nije aktivan. Nije moguće dodavanje zamjenskog člana.',
+            ])->withInput();
+        }
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'password' => 'nullable|string|min:8',
+            'organization' => 'nullable|string|max:255',
+            'replaces_member_number' => 'required|integer|in:1,2,3',
+        ], [
+            'name.required' => 'Ime i prezime je obavezno.',
+            'email.required' => 'E-mail je obavezan ako član ne postoji u sistemu.',
+            'email.email' => 'E-mail mora biti validan.',
+            'password.min' => 'Password mora imati minimum 8 karaktera.',
+            'replaces_member_number.required' => 'Za zamjenskog člana morate navesti koga mijenja.',
+            'replaces_member_number.in' => CanonicalCommissionGovernance::SEAT_INVALID_MESSAGE,
+        ]);
+
+        $commission->loadMissing('members');
+        $seatNo = (int) $validated['replaces_member_number'];
+        $holders = $commission->members->filter(function (CommissionMember $member) use ($seatNo) {
+            return empty($member->is_substitute)
+                && $member->status === 'active'
+                && (int) $member->canonical_seat_no === $seatNo;
+        })->values();
+        $replaced = $holders->count() === 1 ? $holders->first() : null;
+        if ($replaced === null || ! in_array($replaced->canonical_seat, CanonicalCommissionGovernance::ROLES, true)) {
+            return back()->withErrors([
+                'replaces_member_number' => CommissionProfileConfig::MMSP_HOLE_AMBIGUOUS_MESSAGE,
+            ])->withInput();
+        }
+
+        $organization = trim((string) ($validated['organization'] ?? ''));
+        if ($organization === '') {
+            $organization = $replaced->canonical_seat === CanonicalCommissionGovernance::ROLE_SPOLJASNJI
+                ? CommissionProfileConfig::MMSP_ASSOCIATION_AFFILIATION
+                : CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION;
+        }
+
+        $normalizedEmail = strtolower($validated['email']);
+        $existingUser = User::where('email', $normalizedEmail)->first();
+        if ($existingUser === null && empty($validated['password'])) {
+            return back()->withErrors([
+                'password' => 'Password je obavezan kada korisnik ne postoji u sistemu.',
+            ])->withInput();
+        }
+
+        $actor = $request->user();
+        try {
+            $member = DB::transaction(function () use ($commission, $existingUser, $validated, $normalizedEmail, $replaced, $organization, $actor) {
+                $user = $existingUser;
+                if ($user === null) {
+                    $komisijaRole = Role::where('name', 'komisija')->first();
+                    if (! $komisijaRole) {
+                        throw new \RuntimeException('Rola "komisija" ne postoji u sistemu.');
+                    }
+                    $user = User::create([
+                        'name' => $validated['name'],
+                        'email' => $normalizedEmail,
+                        'password' => Hash::make($validated['password']),
+                        'role_id' => $komisijaRole->id,
+                        'activation_status' => 'active',
+                    ]);
+                }
+
+                return app(CanonicalCommissionMembershipService::class)->recordAdministrativeSubstitute(
+                    $replaced,
+                    $user,
+                    trim($validated['name']),
+                    $organization,
+                    $actor,
+                );
+            });
+        } catch (\RuntimeException $exception) {
+            return back()->withErrors(['error' => $exception->getMessage()])->withInput();
+        }
+
+        $targetUser = $member->user;
+        if ($targetUser && $targetUser->email) {
+            $this->sendEmailVerificationToCommissionMember($targetUser);
+            try {
+                Mail::to($targetUser->email)->send(new CommissionMemberAdded(
+                    $member,
+                    CommissionAppointmentMailCopy::fromStoredCommissionProfile($commission->profile_type),
+                    $replaced
+                ));
+            } catch (\Throwable $e) {
+                // Ne prekidaj tok zbog mail greške
+            }
+        }
+
+        return back()->with('success', 'Zamjenski član komisije je uspješno dodat.');
+    }
+
+    /**
      * Popunjava prazno MMSP mjesto. Ne evidentira pravni akt i ne dira članove sa istorijom.
      * Stari obrazac sa member_type ostaje odbijen.
      */
     protected function addCanonicalCommissionMember(Request $request, Commission $commission)
     {
-        if ($request->filled('member_type') || ! $request->filled('mmsp_function')) {
+        if ($request->filled('member_type') || $request->filled('position') || $request->filled('mmsp_function') || $request->filled('external_category')) {
             return back()->withErrors([
                 'error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE,
             ])->withInput();
@@ -3024,65 +3189,36 @@ class AdminController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'nullable|required_without:user_id|email|max:255',
             'password' => 'nullable|string|min:8',
-            'mmsp_function' => 'required|in:predsjednik,sekretar,spoljasnji',
-            'canonical_seat_no' => 'required|integer|in:1,2,3',
-            'organization' => 'required|string|max:255',
-            'external_category' => 'nullable|in:udruzenje,biznis,akademska_zajednica',
+            'canonical_seat_no' => 'nullable|integer|in:1,2,3',
         ], [
             'name.required' => 'Ime i prezime je obavezno.',
             'email.required_without' => 'E-mail je obavezan ako član ne postoji u sistemu.',
             'email.email' => 'E-mail mora biti validan.',
             'password.min' => 'Password mora imati minimum 8 karaktera.',
-            'organization.required' => CommissionProfileConfig::MMSP_ORGANIZATION_REQUIRED_MESSAGE,
-            'mmsp_function.required' => CommissionProfileConfig::MMSP_FUNCTION_INVALID_MESSAGE,
-            'mmsp_function.in' => CommissionProfileConfig::MMSP_FUNCTION_INVALID_MESSAGE,
-            'canonical_seat_no.required' => 'Kanonsko mjesto člana je obavezno.',
             'canonical_seat_no.in' => CanonicalCommissionGovernance::SEAT_INVALID_MESSAGE,
         ]);
 
-        $commission->loadMissing('members');
-        $seatNo = (int) $validated['canonical_seat_no'];
-        $function = $validated['mmsp_function'];
-        $seatTaken = $commission->members->contains(function (CommissionMember $member) use ($seatNo) {
-            if ((int) $member->canonicalSeatNumber() === $seatNo) {
-                return true;
-            }
-
-            return ! empty($member->is_substitute) && (int) $member->replaces_member_number === $seatNo;
-        });
-        if ($seatTaken) {
+        $holes = $this->mmspMembershipHoles($commission);
+        $open = collect($holes['holes']);
+        if ($open->isEmpty()) {
             return back()->withErrors([
-                'canonical_seat_no' => CanonicalCommissionGovernance::SEAT_DUPLICATE_MESSAGE,
+                'error' => 'Komisija je popunjena.',
             ])->withInput();
         }
-        if ($commission->members->contains(fn (CommissionMember $member) => $member->canonical_seat === $function)) {
+        $requestedSeat = isset($validated['canonical_seat_no']) ? (int) $validated['canonical_seat_no'] : null;
+        if ($requestedSeat === null && $open->count() === 1) {
+            $requestedSeat = (int) $open->first()['seat_no'];
+        }
+        $hole = $open->first(fn (array $candidate) => (int) $candidate['seat_no'] === $requestedSeat);
+        if ($hole === null) {
             return back()->withErrors([
-                'mmsp_function' => CanonicalCommissionGovernance::SEAT_DUPLICATE_MESSAGE,
+                'canonical_seat_no' => 'Izaberite upražnjeno mjesto.',
             ])->withInput();
         }
-
-        $category = $validated['external_category'] ?? null;
-        $category = is_string($category) && $category !== '' ? $category : null;
-        $organization = trim((string) $validated['organization']);
-        if ($function === CanonicalCommissionGovernance::ROLE_SPOLJASNJI) {
-            if (! in_array($category, CanonicalCommissionGovernance::EXTERNAL_CATEGORIES, true)) {
-                return back()->withErrors([
-                    'external_category' => CanonicalCommissionGovernance::EXTERNAL_CATEGORY_MESSAGE,
-                ])->withInput();
-            }
-        } else {
-            if ($category !== null) {
-                return back()->withErrors([
-                    'external_category' => CanonicalCommissionGovernance::MUNICIPAL_CATEGORY_MESSAGE,
-                ])->withInput();
-            }
-            $category = null;
-        }
-        if ($organization === '') {
-            return back()->withErrors([
-                'organization' => CommissionProfileConfig::MMSP_ORGANIZATION_REQUIRED_MESSAGE,
-            ])->withInput();
-        }
+        $seatNo = (int) $hole['seat_no'];
+        $function = $hole['role'];
+        $organization = $hole['organization'];
+        $category = null;
 
         $userId = $validated['user_id'] ?? null;
         $normalizedEmail = isset($validated['email']) && $validated['email'] !== ''
@@ -3184,7 +3320,9 @@ class AdminController extends Controller
      */
     public function signDeclarations(CommissionMember $member)
     {
-        LegacyCommissionFlowGuard::abortUnlessCommissionAllowed($member->commission);
+        if (! $member->commission?->isCanonicalProfile()) {
+            LegacyCommissionFlowGuard::abortUnlessCommissionAllowed($member->commission);
+        }
 
         return view('admin.commissions.sign-declarations', compact('member'));
     }
@@ -3194,7 +3332,9 @@ class AdminController extends Controller
      */
     public function storeDeclarations(Request $request, CommissionMember $member)
     {
-        LegacyCommissionFlowGuard::abortUnlessCommissionAllowed($member->commission);
+        if (! $member->commission?->isCanonicalProfile()) {
+            LegacyCommissionFlowGuard::abortUnlessCommissionAllowed($member->commission);
+        }
 
         $validated = $request->validate([
             'confidentiality_declaration' => 'required|string',
@@ -3319,10 +3459,6 @@ class AdminController extends Controller
      */
     public function updateMemberStatus(Request $request, CommissionMember $member)
     {
-        if ($member->commission?->isCanonicalProfile()) {
-            return back()->withErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
-        }
-
         if (! empty($member->is_substitute)) {
             return back()->withErrors([
                 'error' => 'Status zamjenskog člana nije moguće mijenjati ručno. Uklonite zamjenskog člana da biste završili zamjenu.',
@@ -3334,6 +3470,13 @@ class AdminController extends Controller
         ]);
 
         $member->update(['status' => $validated['status']]);
+        if ($member->commission?->isCanonicalProfile() && $validated['status'] !== 'active') {
+            $member->update([
+                'canonical_active_user_id' => null,
+                'canonical_active_seat' => null,
+                'canonical_active_seat_no' => null,
+            ]);
+        }
 
         return back()->with('success', 'Status člana je uspješno ažuriran.');
     }
@@ -3345,10 +3488,48 @@ class AdminController extends Controller
     {
         $commission = $member->commission;
         if ($commission->isCanonicalProfile()) {
-            $block = MmspCommissionMembershipGuard::hardDeleteBlockReason($member);
-            if ($block !== null) {
+            if (! empty($member->is_substitute)) {
+                if ($commission->isEvaluationInProgressOnAnyCompetition()) {
+                    return redirect()->route('admin.commissions.show', $commission)
+                        ->withErrors([
+                            'error' => 'Uklanjanje zamjenskog člana nije dozvoljeno usred ocjenjivanja prijava na konkurs.',
+                        ]);
+                }
+                if ($this->canonicalSubstituteReplacesPresident($member) && $this->canonicalSubstituteDecisionInProgress($commission)) {
+                    return redirect()->route('admin.commissions.show', $commission)
+                        ->withErrors([
+                            'error' => 'Uklanjanje zamjenskog predsjednika nije dozvoljeno usred donošenja odluka na konkursu.',
+                        ]);
+                }
+                try {
+                    app(CanonicalCommissionMembershipService::class)->removeAdministrativeSubstitute($member);
+                } catch (\RuntimeException $exception) {
+                    return redirect()->route('admin.commissions.show', $commission)
+                        ->withErrors(['error' => $exception->getMessage()]);
+                }
+
                 return redirect()->route('admin.commissions.show', $commission)
-                    ->withErrors(['error' => $block]);
+                    ->with('success', 'Zamjenski član komisije je uspješno uklonjen. Redovni član je vraćen u aktivni status.');
+            }
+
+            $seat = (int) ($member->canonical_seat_no ?: $member->replaces_member_number);
+            if ($seat > 0 && $commission->hasActiveSubstituteForSlot($seat)) {
+                return redirect()->route('admin.commissions.show', $commission)
+                    ->withErrors([
+                        'error' => 'Prvo uklonite zamjenskog člana da biste vratili redovnog člana.',
+                    ]);
+            }
+
+            if (MmspCommissionMembershipGuard::preservesHistoryOnDelete($member)) {
+                $member->update([
+                    'status' => 'inactive',
+                    'canonical_active_user_id' => null,
+                    'canonical_active_seat' => null,
+                    'canonical_active_seat_no' => null,
+                ]);
+
+                return redirect()->route('admin.commissions.show', $commission)
+                    ->with('success', 'Član komisije je uspješno obrisan.');
             }
 
             DB::transaction(function () use ($member) {
@@ -3409,6 +3590,139 @@ class AdminController extends Controller
 
         return redirect()->route('admin.commissions.show', $commission)
             ->with('success', $successMessage);
+    }
+
+    /**
+     * Predsjednik se prepoznaje po sačuvanoj MMSP funkciji, ne po broju mjesta.
+     */
+    protected function canonicalSubstituteReplacesPresident(CommissionMember $substitute): bool
+    {
+        if ($substitute->canonical_seat === CanonicalCommissionGovernance::ROLE_PREDSJEDNIK) {
+            return true;
+        }
+
+        return CommissionMember::query()
+            ->where('replaced_by_member_id', $substitute->id)
+            ->where('canonical_seat', CanonicalCommissionGovernance::ROLE_PREDSJEDNIK)
+            ->exists();
+    }
+
+    /**
+     * MMSP odluka traje dok je rang-lista formirana i Poziv nije zatvoren.
+     * hasChairmanCompletedDecisions() za kanonski profil ostaje neizmijenjen.
+     */
+    protected function canonicalSubstituteDecisionInProgress(Commission $commission): bool
+    {
+        $commission->loadMissing('competitions');
+
+        return $commission->competitions->contains(function (Competition $competition) {
+            if (in_array($competition->status, ['closed', 'completed'], true)) {
+                return false;
+            }
+
+            return $competition->isRankingFormed();
+        });
+    }
+
+    /**
+     * @return array{ambiguous: bool, holes: list<array{seat_no: int, role: string, organization: string}>}
+     */
+    protected function mmspMembershipHoles(Commission $commission): array
+    {
+        if (! $commission->isCanonicalProfile()) {
+            return ['ambiguous' => false, 'holes' => []];
+        }
+
+        $commission->loadMissing('members');
+        $occupied = [];
+        foreach ($commission->members as $member) {
+            if ($member->status !== 'active') {
+                continue;
+            }
+            $seat = (int) $member->canonical_seat_no;
+            if ($seat < 1 && ! empty($member->is_substitute)) {
+                $seat = (int) $member->replaces_member_number;
+            }
+            if ($seat >= 1 && $seat <= 3) {
+                $occupied[$seat] = true;
+            }
+        }
+
+        $standard = [
+            1 => [CanonicalCommissionGovernance::ROLE_PREDSJEDNIK, CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION],
+            2 => [CanonicalCommissionGovernance::ROLE_SEKRETAR, CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION],
+            3 => [CanonicalCommissionGovernance::ROLE_SPOLJASNJI, CommissionProfileConfig::MMSP_ASSOCIATION_AFFILIATION],
+        ];
+        $activeRoles = [];
+        foreach ($commission->members as $member) {
+            if ($member->status !== 'active' || ! in_array($member->canonical_seat, CanonicalCommissionGovernance::ROLES, true)) {
+                continue;
+            }
+            $activeRoles[$member->canonical_seat] = true;
+        }
+        $openSeats = [];
+        foreach ($standard as $seat => $assignment) {
+            if (! isset($occupied[$seat])) {
+                $openSeats[] = $seat;
+            }
+        }
+        $assigned = [];
+        foreach ($openSeats as $seat) {
+            $previous = $commission->members
+                ->filter(function (CommissionMember $member) use ($seat) {
+                    return empty($member->is_substitute)
+                        && (int) $member->canonical_seat_no === $seat
+                        && in_array($member->canonical_seat, CanonicalCommissionGovernance::ROLES, true);
+                })
+                ->sortByDesc('id')
+                ->first();
+            if ($previous === null || isset($activeRoles[$previous->canonical_seat])) {
+                continue;
+            }
+            $assigned[$seat] = [
+                'role' => $previous->canonical_seat,
+                'organization' => $this->mmspOrganizationForRole($previous->canonical_seat, $previous->organization),
+            ];
+            $activeRoles[$previous->canonical_seat] = true;
+        }
+        $holes = [];
+        foreach ($openSeats as $seat) {
+            if (isset($assigned[$seat])) {
+                $role = $assigned[$seat]['role'];
+                $organization = $assigned[$seat]['organization'];
+            } else {
+                [$role, $organization] = $standard[$seat];
+                if (isset($activeRoles[$role])) {
+                    foreach (CanonicalCommissionGovernance::ROLES as $candidate) {
+                        if (! isset($activeRoles[$candidate])) {
+                            $role = $candidate;
+                            $organization = $this->mmspOrganizationForRole($candidate, null);
+                            break;
+                        }
+                    }
+                }
+                $activeRoles[$role] = true;
+            }
+            $holes[] = [
+                'seat_no' => $seat,
+                'role' => $role,
+                'organization' => $organization,
+            ];
+        }
+
+        return ['ambiguous' => false, 'holes' => $holes];
+    }
+
+    protected function mmspOrganizationForRole(string $role, ?string $stored): string
+    {
+        $stored = trim((string) $stored);
+        if ($stored !== '') {
+            return $stored;
+        }
+
+        return $role === CanonicalCommissionGovernance::ROLE_SPOLJASNJI
+            ? CommissionProfileConfig::MMSP_ASSOCIATION_AFFILIATION
+            : CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION;
     }
 
     /**

@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\UpNumber;
 use App\Models\User;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
+use App\Services\Competitions\Commission\CanonicalCommissionAdministrationService;
 use App\Services\Competitions\Commission\CanonicalCommissionGovernance;
 use App\Support\CommissionProfileConfig;
 use Database\Seeders\RoleSeeder;
@@ -136,7 +137,9 @@ class CommissionCreateSharedFormTest extends TestCase
         $this->assertStringContainsString('Podrška mikro, malim i srednjim preduzećima', $html);
         $this->assertStringContainsString('value="'.CompetitionProfileResolver::TYPE_CANONICAL.'"', $html);
         $this->assertStringNotContainsString('value="canonical"', $html);
-        $this->assertStringContainsString('name="members[0][mmsp_function]"', $html);
+        $this->assertStringNotContainsString('name="members[0][mmsp_function]"', $html);
+        $this->assertStringNotContainsString('external_category', $html);
+        $this->assertStringNotContainsString('name="members[0][organization]"', $html);
         $this->assertStringNotContainsString('name="members[0][position]"', $html);
         $this->assertStringNotContainsString('pm_function', $html);
         $this->assertStringContainsString('name="members[2][canonical_seat_no]"', $html);
@@ -146,9 +149,9 @@ class CommissionCreateSharedFormTest extends TestCase
         $this->assertStringNotContainsString('Ženske političke mreže', $html);
         $this->assertStringNotContainsString('Udruženja preduzetnica', $html);
         $this->assertStringNotContainsString('zene_mreza', $html);
-        $this->assertEquals(3, substr_count($html, 'value="predsjednik"'));
-        $this->assertEquals(3, substr_count($html, 'value="sekretar"'));
-        $this->assertEquals(3, substr_count($html, 'value="spoljasnji"'));
+        $this->assertStringNotContainsString('value="predsjednik"', $html);
+        $this->assertStringNotContainsString('value="sekretar"', $html);
+        $this->assertStringNotContainsString('value="spoljasnji"', $html);
         $this->assertStringContainsString('sva 3 redovna mjesta', $html);
         $this->assertStringNotContainsString('>Mjesto 1<', $html);
         $this->assertStringNotContainsString('>Mjesto 2<', $html);
@@ -157,6 +160,7 @@ class CommissionCreateSharedFormTest extends TestCase
         $this->assertStringContainsString('Sekretar Komisije', $html);
         $this->assertStringContainsString('Član Komisije', $html);
         $this->assertStringContainsString('Opština Kotor', $html);
+        $this->assertStringContainsString('Udruženje hotelijera Kotor', $html);
         $this->assertMatchesRegularExpression('/name="members\[0\]\[name\]"[^>]*required/', $html);
         $this->assertMatchesRegularExpression('/name="members\[2\]\[email\]"[^>]*required/', $html);
     }
@@ -447,8 +451,9 @@ class CommissionCreateSharedFormTest extends TestCase
         );
         $this->assertTrue($commission->activeMembers->every(fn (CommissionMember $member) => $member->member_type === null && $member->user_id !== null));
         $external = $commission->activeMembers->firstWhere('canonical_seat', CanonicalCommissionGovernance::ROLE_SPOLJASNJI);
-        $this->assertSame('udruzenje', $external->external_category);
-        $this->assertSame('Udruženje primjer', $external->organization);
+        $this->assertNull($external->external_category);
+        $this->assertSame('Udruženje hotelijera Kotor', $external->organization);
+        $this->assertSame(3, (int) $external->canonical_seat_no);
         $this->assertTrue($commission->activeMembers
             ->whereIn('canonical_seat', [CanonicalCommissionGovernance::ROLE_PREDSJEDNIK, CanonicalCommissionGovernance::ROLE_SEKRETAR])
             ->every(fn (CommissionMember $member) => $member->external_category === null && $member->organization === 'Opština Kotor'));
@@ -470,13 +475,16 @@ class CommissionCreateSharedFormTest extends TestCase
         $this->assertSame(1, substr_count($html, 'Sekretar Komisije'));
         $this->assertSame(1, substr_count($html, '>Član Komisije<'));
         $this->assertStringContainsString('Opština Kotor', $html);
-        $this->assertStringContainsString('Poslovno ili strukovno udruženje', $html);
-        $this->assertStringContainsString('Udruženje primjer', $html);
+        $this->assertStringContainsString('Udruženje hotelijera Kotor', $html);
+        $this->assertStringNotContainsString('Poslovno ili strukovno udruženje', $html);
+        $this->assertStringNotContainsString('Udruženje primjer', $html);
         $this->assertStringContainsString('Aktivan', $html);
-        $this->assertStringContainsString('Sačuvaj podatke člana', $html);
-        $this->assertSame(3, substr_count($html, 'Izmijeni podatke'));
-        $this->assertStringNotContainsString('data-testid="mmsp-member-edit" open', $html);
-        $this->assertStringNotContainsString('Možete dodati još <strong>1 zamjenskog člana</strong>', $html);
+        $this->assertStringNotContainsString('Izmijeni podatke', $html);
+        $this->assertStringNotContainsString('data-testid="mmsp-member-edit"', $html);
+        $this->assertStringNotContainsString('name="password"', $html);
+        $this->assertStringContainsString('Možete dodati još <strong>1 zamjenskog člana</strong>', $html);
+        $this->assertStringContainsString('style="color: var(--primary); font-weight: 700;">Izmijeni komisiju', $html);
+        $this->assertSame(4, substr_count($html, '>Obriši<'));
 
         Mail::assertSent(CommissionMemberAdded::class, 3);
     }
@@ -493,6 +501,12 @@ class CommissionCreateSharedFormTest extends TestCase
 
         $commission = Commission::query()->latest('id')->firstOrFail();
         $today = now()->toDateString();
+        $mandateStart = \Carbon\CarbonImmutable::parse($commission->start_date->toDateString(), 'Europe/Belgrade')->startOfDay();
+        $this->assertTrue($commission->mandate_starts_at->timezone('Europe/Belgrade')->equalTo($mandateStart));
+        $this->assertTrue($commission->mandate_ends_at->timezone('Europe/Belgrade')->equalTo(
+            app(CanonicalCommissionGovernance::class)->policy()->commissionMandateEndsAt($mandateStart)
+        ));
+        $this->assertNull($commission->appointment_reference);
 
         $this->actingAs($admin)
             ->post(route('admin.competitions.canonical-commission.establish', $competition), [
@@ -501,12 +515,10 @@ class CommissionCreateSharedFormTest extends TestCase
                 'appointed_on' => $today,
                 'mandate_starts_on' => $today,
             ])
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasErrors(['error' => CanonicalCommissionAdministrationService::ALREADY_ASSIGNED_MESSAGE]);
 
         $commission->refresh();
-        $this->assertNotNull($commission->appointment_reference);
-        $this->assertNotNull($commission->mandate_starts_at);
-        $this->assertNotNull($commission->mandate_ends_at);
+        $this->assertNull($commission->appointment_reference);
 
         $members = $commission->activeMembers()->with('user')->orderBy('canonical_seat_no')->get();
         $nonPresidentRoles = [
@@ -592,22 +604,28 @@ class CommissionCreateSharedFormTest extends TestCase
         );
 
         $withoutPresident = $this->makeMmspDraft();
-        $this->assertStoreRejected($admin, $this->mmspCommissionPayload($withoutPresident, [
-            1 => ['name' => 'Clan Jedan', 'email' => 'mnp1.'.uniqid().'@kotor.me', 'position' => 'clan'],
-            2 => ['name' => 'Clan Dva', 'email' => 'mnp2.'.uniqid().'@kotor.me', 'position' => 'clan'],
-            3 => ['name' => 'Clan Tri', 'email' => 'mnp3.'.uniqid().'@kotor.me', 'position' => 'clan'],
-        ]), 'members', $withoutPresident);
-        $this->assertSame(
-            CommissionProfileConfig::MMSP_FUNCTION_INCOMPLETE_MESSAGE,
-            session('errors')->first('members')
-        );
+        $this->actingAs($admin)
+            ->post(route('admin.commissions.store'), $this->mmspCommissionPayload($withoutPresident, [
+                1 => ['name' => 'Clan Jedan', 'email' => 'mnp1.'.uniqid().'@kotor.me', 'position' => 'clan'],
+                2 => ['name' => 'Clan Dva', 'email' => 'mnp2.'.uniqid().'@kotor.me', 'position' => 'clan'],
+                3 => ['name' => 'Clan Tri', 'email' => 'mnp3.'.uniqid().'@kotor.me', 'position' => 'clan'],
+            ]))
+            ->assertSessionHasNoErrors();
+        $assigned = $withoutPresident->fresh()->commission->activeMembers->keyBy('canonical_seat');
+        $this->assertSame('predsjednik', $assigned[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->position);
+        $this->assertSame(1, (int) $assigned[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->canonical_seat_no);
+        $this->assertSame(2, (int) $assigned[CanonicalCommissionGovernance::ROLE_SEKRETAR]->canonical_seat_no);
+        $this->assertSame(3, (int) $assigned[CanonicalCommissionGovernance::ROLE_SPOLJASNJI]->canonical_seat_no);
 
         $twoPresidents = $this->makeMmspDraft();
-        $this->assertStoreRejected($admin, $this->mmspCommissionPayload($twoPresidents, [
-            1 => ['name' => 'Predsjednik A', 'email' => 'mtp1.'.uniqid().'@kotor.me', 'position' => 'predsjednik'],
-            2 => ['name' => 'Predsjednik B', 'email' => 'mtp2.'.uniqid().'@kotor.me', 'position' => 'predsjednik'],
-            3 => ['name' => 'Clan Tri', 'email' => 'mtp3.'.uniqid().'@kotor.me', 'position' => 'clan'],
-        ]), 'members', $twoPresidents);
+        $this->actingAs($admin)
+            ->post(route('admin.commissions.store'), $this->mmspCommissionPayload($twoPresidents, [
+                1 => ['name' => 'Predsjednik A', 'email' => 'mtp1.'.uniqid().'@kotor.me', 'position' => 'predsjednik'],
+                2 => ['name' => 'Predsjednik B', 'email' => 'mtp2.'.uniqid().'@kotor.me', 'position' => 'predsjednik'],
+                3 => ['name' => 'Clan Tri', 'email' => 'mtp3.'.uniqid().'@kotor.me', 'position' => 'clan'],
+            ]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(1, $twoPresidents->fresh()->commission->activeMembers()->where('position', 'predsjednik')->count());
     }
 
     public function test_mmsp_rejects_member_type_and_non_mmsp_calls(): void
@@ -643,19 +661,9 @@ class CommissionCreateSharedFormTest extends TestCase
         $admin = $this->userWithRole('konkurs_admin');
         $competition = $this->makeMmspDraft();
 
-        $duplicateFunction = $this->mmspCommissionPayload($competition);
-        $duplicateFunction['members'][1]['mmsp_function'] = 'predsjednik';
-        unset($duplicateFunction['members'][1]['external_category']);
-        $duplicateFunction['members'][1]['organization'] = 'Opština Kotor';
-        $this->assertStoreRejected($admin, $duplicateFunction, 'members', $competition);
-        $this->assertSame(
-            CommissionProfileConfig::MMSP_FUNCTION_INCOMPLETE_MESSAGE,
-            session('errors')->first('members')
-        );
-
-        $missingCategory = $this->mmspCommissionPayload($competition);
-        unset($missingCategory['members'][2]['external_category']);
-        $this->assertStoreRejected($admin, $missingCategory, 'members.2.external_category', $competition);
+        $invalidCategory = $this->mmspCommissionPayload($competition);
+        $invalidCategory['members'][2]['external_category'] = 'zene_mreza';
+        $this->assertStoreRejected($admin, $invalidCategory, 'members.2.external_category', $competition);
         $this->assertSame(
             CanonicalCommissionGovernance::EXTERNAL_CATEGORY_MESSAGE,
             session('errors')->first('members.2.external_category')
@@ -667,14 +675,6 @@ class CommissionCreateSharedFormTest extends TestCase
         $this->assertSame(
             CanonicalCommissionGovernance::MUNICIPAL_CATEGORY_MESSAGE,
             session('errors')->first('members.0.external_category')
-        );
-
-        $blankOrganization = $this->mmspCommissionPayload($competition);
-        $blankOrganization['members'][2]['organization'] = '   ';
-        $this->assertStoreRejected($admin, $blankOrganization, 'members.2.organization', $competition);
-        $this->assertSame(
-            CommissionProfileConfig::MMSP_ORGANIZATION_REQUIRED_MESSAGE,
-            session('errors')->first('members.2.organization')
         );
 
         $blankName = $this->mmspCommissionPayload($competition);
@@ -833,11 +833,11 @@ class CommissionCreateSharedFormTest extends TestCase
         $this->assertStringContainsString($member->name, $html);
         $this->assertStringContainsString($email, $html);
         $this->assertStringContainsString('Predsjednik Komisije', $html);
-        $this->assertStringContainsString('Pripadnost: Opština Kotor', $html);
-        $this->assertStringContainsString('Izmijeni podatke', $html);
-        $this->assertStringContainsString('value="'.$member->name.'"', $html);
-        $this->assertStringContainsString('value="'.$email.'"', $html);
-        $this->assertStringNotContainsString('data-testid="mmsp-member-edit" open', $html);
+        $this->assertStringContainsString('Opština Kotor', $html);
+        $this->assertStringNotContainsString('Izmijeni podatke', $html);
+        $this->assertStringNotContainsString('value="'.$member->name.'"', $html);
+        $this->assertStringContainsString($email, $html);
+        $this->assertStringNotContainsString('data-testid="mmsp-member-edit"', $html);
 
         $show = route('admin.commissions.show', $commission);
         $this->actingAs($admin)
@@ -861,9 +861,9 @@ class CommissionCreateSharedFormTest extends TestCase
 
         $afterFirst = $this->actingAs($admin)->get($show)->assertOk()->getContent();
         $this->assertStringContainsString('Prva ispravka', $afterFirst);
-        $this->assertStringContainsString('Pripadnost: Opština Kotor', $afterFirst);
-        $this->assertStringContainsString('Izmijeni podatke', $afterFirst);
-        $this->assertStringNotContainsString('data-testid="mmsp-member-edit" open', $afterFirst);
+        $this->assertStringContainsString('Opština Kotor', $afterFirst);
+        $this->assertStringNotContainsString('Izmijeni podatke', $afterFirst);
+        $this->assertStringNotContainsString('data-testid="mmsp-member-edit"', $afterFirst);
 
         $this->actingAs($admin)
             ->from($show)
@@ -897,7 +897,7 @@ class CommissionCreateSharedFormTest extends TestCase
         $this->assertSame(CanonicalCommissionGovernance::ROLE_SEKRETAR, $filled->fresh()->canonical_seat);
 
         $reopened = $this->actingAs($admin)->get($show)->assertOk()->getContent();
-        $this->assertStringContainsString('data-testid="mmsp-member-edit" open', $reopened);
+        $this->assertStringNotContainsString('data-testid="mmsp-member-edit"', $reopened);
 
         $youthCompetition = $this->makeOmladinskoDraft();
         $this->actingAs($admin)
@@ -931,7 +931,7 @@ class CommissionCreateSharedFormTest extends TestCase
             ->get(route('admin.commissions.show', $commission))
             ->assertOk()
             ->getContent();
-        $this->assertSame(3, substr_count($html, '>Obriši<'));
+        $this->assertSame(4, substr_count($html, '>Obriši<'));
         $this->assertStringNotContainsString('Dodaj novog člana', $html);
 
         $this->actingAs($admin)
@@ -951,8 +951,8 @@ class CommissionCreateSharedFormTest extends TestCase
             ->assertOk()
             ->getContent();
         $this->assertStringContainsString('Dodaj novog člana', $openHtml);
-        $this->assertStringContainsString('name="mmsp_function"', $openHtml);
-        $this->assertStringContainsString('value="sekretar"', $openHtml);
+        $this->assertStringNotContainsString('name="mmsp_function"', $openHtml);
+        $this->assertStringNotContainsString('external_category', $openHtml);
         $this->assertStringNotContainsString('name="member_type"', $openHtml);
         $this->assertStringNotContainsString('name="pm_function"', $openHtml);
 
@@ -972,9 +972,6 @@ class CommissionCreateSharedFormTest extends TestCase
                 'name' => 'Nova Sekretarka',
                 'email' => 'sekretar.'.uniqid().'@kotor.me',
                 'password' => 'password12',
-                'mmsp_function' => CanonicalCommissionGovernance::ROLE_SEKRETAR,
-                'canonical_seat_no' => $removed->canonical_seat_no,
-                'organization' => 'Opština Kotor',
             ])
             ->assertSessionHasNoErrors();
 
@@ -1026,17 +1023,20 @@ class CommissionCreateSharedFormTest extends TestCase
             'appointed_at' => now(),
         ]);
 
-        foreach ([$withSession, $appointed] as $member) {
-            $this->actingAs($admin)
-                ->delete(route('admin.commissions.members.delete', $member))
-                ->assertRedirect(route('admin.commissions.show', $commission))
-                ->assertSessionHasErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
-            $this->assertNotNull($member->fresh());
-        }
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.members.delete', $withSession))
+            ->assertRedirect(route('admin.commissions.show', $commission))
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
+        $this->assertSame('inactive', $withSession->fresh()->status);
+        $this->assertNull($withSession->fresh()->canonical_active_seat_no);
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.members.delete', $appointed))
+            ->assertRedirect(route('admin.commissions.show', $commission))
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
+        $this->assertNull($appointed->fresh());
 
-        $this->assertSame(3, $commission->members()->count());
+        $this->assertSame(2, $commission->members()->count());
         $this->assertNotNull($attendance->fresh());
-        $this->assertSame('Rješenje 01-7/26', $appointed->fresh()->appointment_reference);
         $this->assertSame(1, CommissionSessionAttendance::query()->count());
     }
 
@@ -1106,7 +1106,8 @@ class CommissionCreateSharedFormTest extends TestCase
                 'appointed_on' => $today,
                 'mandate_starts_on' => $today,
             ])
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasErrors(['error' => CanonicalCommissionAdministrationService::ALREADY_ASSIGNED_MESSAGE]);
+        $this->assertTrue(CommissionMember::query()->where('commission_id', $commission->id)->whereNotNull('canonical_seat')->doesntExist());
 
         $members = $commission->activeMembers()->with('user')->orderBy('canonical_seat_no')->get();
         $nonPresidentRoles = [

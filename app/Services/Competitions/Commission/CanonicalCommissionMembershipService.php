@@ -2,6 +2,7 @@
 
 namespace App\Services\Competitions\Commission;
 
+use App\Models\Application;
 use App\Models\Commission;
 use App\Models\CommissionGovernanceConflict;
 use App\Models\CommissionMember;
@@ -9,6 +10,8 @@ use App\Models\CommissionMemberReplacement;
 use App\Models\User;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
 use App\Services\Competitions\ProcessWriteResult;
+use App\Support\CommissionProfileConfig;
+use App\Support\MmspCommissionMembershipGuard;
 use App\Support\Pib;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -199,6 +202,175 @@ class CanonicalCommissionMembershipService
     }
 
     /**
+     * Administrative substitute from the shared youth form.
+     * The previous member and the substitute change in one transaction. No appointment
+     * act is written and the formal 15-day vacancy clock is not started.
+     * A failure after the previous member is marked inactive rolls that member back to active.
+     */
+    public function recordAdministrativeSubstitute(
+        CommissionMember $replaced,
+        User $user,
+        string $name,
+        string $organization,
+        User $actor,
+    ): CommissionMember {
+        try {
+            return DB::transaction(function () use ($replaced, $user, $name, $organization, $actor) {
+                $locked = CommissionMember::query()->whereKey($replaced->id)->lockForUpdate()->firstOrFail();
+                $commission = Commission::query()->whereKey($locked->commission_id)->lockForUpdate()->firstOrFail();
+
+                if (! $commission->isCanonicalProfile()) {
+                    throw new \RuntimeException(CanonicalCommissionGovernance::NOT_CANONICAL_MESSAGE);
+                }
+                if ($locked->status !== 'active' || $locked->replaced_at !== null || ! empty($locked->is_substitute)) {
+                    throw new \RuntimeException(CanonicalCommissionGovernance::MEMBER_INACTIVE_MESSAGE);
+                }
+
+                $seatNo = (int) $locked->canonical_seat_no;
+                $role = (string) $locked->canonical_seat;
+                $sameSeat = CommissionMember::query()
+                    ->where('commission_id', $commission->id)
+                    ->where('status', 'active')
+                    ->where('id', '!=', $locked->id)
+                    ->where(function ($query) use ($seatNo, $role) {
+                        $query->where('canonical_seat_no', $seatNo)
+                            ->orWhere('canonical_seat', $role);
+                    })
+                    ->lockForUpdate()
+                    ->exists();
+                if (! in_array($seatNo, [1, 2, 3], true)
+                    || ! in_array($role, CanonicalCommissionGovernance::ROLES, true)
+                    || $sameSeat
+                    || CommissionMemberReplacement::query()->where('vacated_member_id', $locked->id)->exists()
+                    || $commission->hasActiveSubstitute()) {
+                    throw new \RuntimeException(CommissionProfileConfig::MMSP_HOLE_AMBIGUOUS_MESSAGE);
+                }
+
+                $category = null;
+                if ($role === CanonicalCommissionGovernance::ROLE_SPOLJASNJI) {
+                    $stored = $locked->external_category;
+                    $stored = is_string($stored) && trim($stored) !== '' ? trim($stored) : null;
+                    if ($stored !== null && ! in_array($stored, CanonicalCommissionGovernance::EXTERNAL_CATEGORIES, true)) {
+                        throw new \RuntimeException(CanonicalCommissionGovernance::EXTERNAL_CATEGORY_MESSAGE);
+                    }
+                    $category = $stored;
+                }
+
+                $categoryReason = $this->governance->externalCategoryBlockReason($role, $category);
+                if ($categoryReason !== null) {
+                    throw new \RuntimeException($categoryReason);
+                }
+
+                $user->loadMissing('role');
+                if ($user->role?->name !== 'komisija' || $user->activation_status !== 'active') {
+                    throw new \RuntimeException(CanonicalCommissionAdministrationService::USER_ROLE_MESSAGE);
+                }
+                $isApplicant = Application::query()
+                    ->where('user_id', $user->id)
+                    ->whereHas('competition', fn ($query) => $query->where('commission_id', $commission->id))
+                    ->exists();
+                if ($isApplicant) {
+                    throw new \RuntimeException(CanonicalCommissionAdministrationService::APPLICANT_MESSAGE);
+                }
+
+                $now = CarbonImmutable::now($this->governance->policy()->publicationTimezone());
+                $locked->update([
+                    'status' => 'inactive',
+                    'canonical_active_user_id' => null,
+                    'canonical_active_seat' => null,
+                    'canonical_active_seat_no' => null,
+                ]);
+
+                $alreadyMember = (int) $user->id === (int) $locked->user_id
+                    || CommissionMember::query()
+                        ->where('commission_id', $commission->id)
+                        ->where('user_id', $user->id)
+                        ->where('status', 'active')
+                        ->exists();
+                if ($alreadyMember) {
+                    throw new \RuntimeException('Ovaj korisnik je već član komisije.');
+                }
+
+                $member = CommissionMember::query()->create([
+                    'commission_id' => $commission->id,
+                    'user_id' => $user->id,
+                    'name' => $name,
+                    'position' => $role === CanonicalCommissionGovernance::ROLE_PREDSJEDNIK ? 'predsjednik' : 'clan',
+                    'member_type' => null,
+                    'organization' => $organization,
+                    'is_substitute' => true,
+                    'replaces_member_number' => $seatNo,
+                    'canonical_seat_no' => $seatNo,
+                    'canonical_seat' => $role,
+                    'external_category' => $category,
+                    'appointment_reference' => null,
+                    'appointed_at' => null,
+                    'status' => 'active',
+                    'canonical_active_user_id' => $user->id,
+                    'canonical_active_seat' => $role,
+                    'canonical_active_seat_no' => $seatNo,
+                ]);
+
+                $locked->update([
+                    'replaced_at' => $now,
+                    'replaced_by_member_id' => $member->id,
+                ]);
+
+                return $member;
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            throw new \RuntimeException($this->uniqueViolationMessage($exception), 0, $exception);
+        }
+    }
+
+    /**
+     * Ends a temporary substitution and restores the previous member.
+     * A substitute with scores, declarations or other records stays inactive.
+     * The 15-day vacancy row is never written here.
+     */
+    public function removeAdministrativeSubstitute(CommissionMember $substitute): void
+    {
+        DB::transaction(function () use ($substitute) {
+            $locked = CommissionMember::query()->whereKey($substitute->id)->lockForUpdate()->firstOrFail();
+            if (empty($locked->is_substitute) || $locked->status !== 'active') {
+                throw new \RuntimeException(CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE);
+            }
+
+            $previousMembers = CommissionMember::query()
+                ->where('replaced_by_member_id', $locked->id)
+                ->lockForUpdate()
+                ->get();
+            $previous = $previousMembers->count() === 1 ? $previousMembers->first() : null;
+            $formalClock = $previous !== null && (
+                CommissionMemberReplacement::query()->where('vacated_member_id', $previous->id)->exists()
+                || CommissionMemberReplacement::query()->where('replacement_member_id', $locked->id)->exists()
+            );
+            if ($previous === null || $formalClock) {
+                throw new \RuntimeException(CommissionProfileConfig::MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE);
+            }
+
+            $keepRecordedSubstitute = MmspCommissionMembershipGuard::substituteRemovalBlockReason($locked) !== null;
+            $locked->update([
+                'status' => $keepRecordedSubstitute ? 'inactive' : $locked->status,
+                'canonical_active_user_id' => null,
+                'canonical_active_seat' => null,
+                'canonical_active_seat_no' => null,
+            ]);
+            $previous->update([
+                'status' => 'active',
+                'replaced_at' => null,
+                'replaced_by_member_id' => null,
+                'canonical_active_user_id' => $previous->user_id,
+                'canonical_active_seat' => $previous->canonical_seat,
+                'canonical_active_seat_no' => $previous->canonical_seat_no,
+            ]);
+            if (! $keepRecordedSubstitute) {
+                $locked->delete();
+            }
+        });
+    }
+
+    /**
      * Persists represented-company PIB conflict evidence for active members (idempotent).
      */
     public function recordPibConflicts(Commission $commission, User $actor): int
@@ -303,26 +475,6 @@ class CanonicalCommissionMembershipService
             if ($normalizedPib === null) {
                 return [ProcessWriteResult::failed(self::INVALID_PIB_MESSAGE), null];
             }
-        }
-
-        $collisions = $this->governance->pibCollisions($locked, $normalizedPib);
-        if ($collisions->isNotEmpty()) {
-            foreach ($collisions as $collision) {
-                CommissionGovernanceConflict::query()->create([
-                    'commission_id' => $locked->id,
-                    'user_id' => $user->id,
-                    'commission_member_id' => null,
-                    'competition_id' => $collision['competition_id'],
-                    'application_id' => $collision['application_id'],
-                    'conflict_type' => CommissionGovernanceConflict::TYPE_REPRESENTED_COMPANY_PIB,
-                    'normalized_value' => $collision['normalized'],
-                    'reason' => CanonicalCommissionGovernance::PIB_CONFLICT_MESSAGE,
-                    'detected_at' => now(),
-                    'detected_by_user_id' => $actor->id,
-                ]);
-            }
-
-            return [ProcessWriteResult::failed(CanonicalCommissionGovernance::PIB_CONFLICT_MESSAGE), null];
         }
 
         if ($existingSharedMember !== null) {

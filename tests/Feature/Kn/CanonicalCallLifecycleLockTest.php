@@ -444,21 +444,27 @@ class CanonicalCallLifecycleLockTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.commissions.members.sign', $member))
-            ->assertForbidden();
+            ->assertOk()
+            ->assertSee('Unesite tekst izjave o tajnosti', false);
 
         $this->actingAs($admin)
             ->post(route('admin.commissions.members.store-declarations', $member), [
-                'confidentiality_declaration' => '1',
-                'conflict_of_interest_declaration' => '1',
-                'confidentiality_accepted' => '1',
-                'conflict_accepted' => '1',
+                'confidentiality_declaration' => 'Prva tajnost',
+                'conflict_of_interest_declaration' => 'Prvi sukob',
             ])
-            ->assertForbidden();
+            ->assertRedirect(route('admin.commissions.show', $member->commission))
+            ->assertSessionHas('success', 'Izjave su uspješno potpisane.');
+        $this->assertSame('Prva tajnost', $member->fresh()->confidentiality_declaration);
 
-        $fresh = $member->fresh();
-        $this->assertNull($fresh->declarations_signed_at);
-        $this->assertNull($fresh->confidentiality_declaration);
-        $this->assertNull($fresh->conflict_of_interest_declaration);
+        $this->actingAs($admin)
+            ->post(route('admin.commissions.members.store-declarations', $member), [
+                'confidentiality_declaration' => 'Izmjena tajnosti',
+                'conflict_of_interest_declaration' => 'Izmjena sukoba',
+            ])
+            ->assertSessionHas('success', 'Izjave su uspješno potpisane.');
+        $this->assertSame('Izmjena tajnosti', $member->fresh()->confidentiality_declaration);
+        $this->assertSame('Izmjena sukoba', $member->fresh()->conflict_of_interest_declaration);
+        $this->assertNotNull($member->fresh()->declarations_signed_at);
     }
 
     public function test_legacy_session_and_oral_routes_are_forbidden_on_canonical(): void

@@ -294,6 +294,15 @@
                                             </option>
                                         @endif
                                     @endforeach
+                                @elseif($commission->isCanonicalProfile())
+                                    @foreach($regularMembers as $regular)
+                                        @php $seat = (int) $regular->canonical_seat_no; @endphp
+                                        @if($seat && in_array($regular->canonical_seat, ['predsjednik', 'sekretar', 'spoljasnji'], true))
+                                            <option value="{{ $seat }}" {{ (string) old('replaces_member_number') === (string) $seat ? 'selected' : '' }}>
+                                                {{ \App\Support\CommissionProfileConfig::mmspFunctionLabel($regular) }} - {{ $regular->name }}
+                                            </option>
+                                        @endif
+                                    @endforeach
                                 @elseif(!empty($isOmladinskoCommission))
                                     @foreach($regularMembers as $regular)
                                         @php $seat = $regular->canonicalSeatNumber(); @endphp

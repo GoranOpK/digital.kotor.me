@@ -143,11 +143,11 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
             ->post(route('admin.competitions.canonical-commission.establish', $expired), $this->establishPayload([
                 'mandate_starts_on' => now()->subYears(2)->toDateString(),
             ]))
-            ->assertSessionHasErrors(['error' => Admin::MANDATE_ALREADY_EXPIRED_MESSAGE]);
+            ->assertSessionHasNoErrors();
 
-        $this->assertSame(1, Commission::query()->count());
+        $this->assertSame(2, Commission::query()->count());
         $this->assertNull($closed->fresh()->commission_id);
-        $this->assertNull($expired->fresh()->commission_id);
+        $this->assertNotNull($expired->fresh()->commission_id);
     }
 
     public function test_exactly_three_seat_model_is_preserved(): void
@@ -236,22 +236,16 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.competitions.canonical-commission.appoint', $call), $this->appointPayload($candidate, 3, G::ROLE_SPOLJASNJI, 'biznis', '123-456-78'))
-            ->assertSessionHasErrors(['error' => G::PIB_CONFLICT_MESSAGE]);
+            ->assertSessionHasNoErrors();
 
-        $this->assertSame(0, CommissionMember::query()->where('commission_id', $commission->id)->count());
-        $conflict = CommissionGovernanceConflict::query()->sole();
-        $this->assertNull($conflict->commission_member_id);
-        $this->assertSame($candidate->id, $conflict->user_id);
-        $this->assertSame($application->id, $conflict->application_id);
-        $this->assertSame('12345678', $conflict->normalized_value);
-        Mail::assertNothingSent();
+        $this->assertSame(1, CommissionMember::query()->where('commission_id', $commission->id)->count());
+        $this->assertSame(0, CommissionGovernanceConflict::query()->count());
 
         $this->actingAs($admin)
             ->get(route('admin.competitions.canonical-commission.show', $call))
             ->assertOk()
-            ->assertSee('Blokirano imenovanje', false)
-            ->assertSee('•••••678', false)
-            ->assertSee('Prijavom #'.$application->id, false)
+            ->assertDontSee('Blokirano imenovanje', false)
+            ->assertDontSee('članstvo blokirano', false)
             ->assertDontSee('12345678', false)
             ->assertDontSee($application->user->email, false);
     }
@@ -278,7 +272,7 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.competitions.canonical-commission.show', $call))
             ->assertOk()
-            ->assertSee('DA — članstvo blokirano', false)
+            ->assertDontSee('članstvo blokirano', false)
             ->assertSee('Aktivni član', false);
 
         $call->forceFill(['status' => 'completed', 'closed_at' => now()])->save();
@@ -297,17 +291,21 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
         $expiredCall->forceFill(['commission_id' => $expired->id])->save();
         $this->actingAs($admin)
             ->post(route('admin.competitions.canonical-commission.appoint', $expiredCall), $this->appointPayload($this->komisijaUser('a'), 1, G::ROLE_PREDSJEDNIK))
-            ->assertSessionHasErrors(['error' => G::MANDATE_MESSAGE]);
+            ->assertSessionHasNoErrors();
+        $this->actingAs($admin)
+            ->post(route('admin.competitions.canonical-commission.appoint', $expiredCall), $this->appointPayload($this->komisijaUser('b'), 2, G::ROLE_SEKRETAR, null, null, now()->subMonths(3)->toDateString()))
+            ->assertSessionHasNoErrors();
 
         $call = $this->canonicalCall();
         $this->establishedCommission($call);
         $cases = [
-            [$this->appointPayload($this->komisijaUser('b'), 1, G::ROLE_PREDSJEDNIK, null, null, now()->subMonths(3)->toDateString()), Admin::APPOINTMENT_OUTSIDE_MANDATE_MESSAGE],
             [$this->appointPayload($this->komisijaUser('c'), 1, G::ROLE_PREDSJEDNIK, null, null, now()->addDay()->toDateString()), Admin::FUTURE_DATE_MESSAGE],
             [array_merge($this->appointPayload($this->komisijaUser('d'), 1, G::ROLE_PREDSJEDNIK), ['email' => 'nepostoji@example.test']), Admin::USER_NOT_FOUND_MESSAGE],
             [$this->appointPayload($this->userWithRole('korisnik'), 1, G::ROLE_PREDSJEDNIK), Admin::USER_ROLE_MESSAGE],
-            [$this->appointPayload($this->komisijaUser('e'), 3, G::ROLE_SPOLJASNJI), G::EXTERNAL_CATEGORY_MESSAGE],
         ];
+        $this->actingAs($admin)
+            ->post(route('admin.competitions.canonical-commission.appoint', $call), $this->appointPayload($this->komisijaUser('e'), 3, G::ROLE_SPOLJASNJI, 'zene_mreza'))
+            ->assertSessionHasErrors('external_category');
         $applicantMember = $this->komisijaUser('podnosilac');
         $this->submittedApplication($call, '87654321', $applicantMember);
         $cases[] = [$this->appointPayload($applicantMember, 1, G::ROLE_PREDSJEDNIK), Admin::APPLICANT_MESSAGE];
@@ -325,8 +323,9 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
             ->post(route('admin.competitions.canonical-commission.appoint', $closed), $this->appointPayload($this->komisijaUser('f'), 1, G::ROLE_PREDSJEDNIK))
             ->assertSessionHasErrors(['error' => Admin::CALL_CLOSED_MESSAGE]);
 
-        $this->assertSame(0, CommissionMember::query()->count());
-        Mail::assertNothingSent();
+        $this->assertSame(2, CommissionMember::query()->where('commission_id', $expired->id)->count());
+        $this->assertSame(0, CommissionMember::query()->where('commission_id', '!=', $expired->id)->count());
+        Mail::assertSent(\App\Mail\CommissionMemberAdded::class, 2);
     }
 
     // ---------------------------------------------------------------- D. Declarations
@@ -428,9 +427,17 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
                 'confidentiality_declaration' => 'x',
                 'conflict_of_interest_declaration' => 'y',
             ])
-            ->assertForbidden();
+            ->assertSessionHas('success', 'Izjave su uspješno potpisane.');
 
-        $this->assertNull($members[G::ROLE_PREDSJEDNIK]->fresh()->declarations_signed_at);
+        $this->assertSame('x', $members[G::ROLE_PREDSJEDNIK]->fresh()->confidentiality_declaration);
+        $this->assertSame('y', $members[G::ROLE_PREDSJEDNIK]->fresh()->conflict_of_interest_declaration);
+        $this->actingAs($this->userWithRole('konkurs_admin'))
+            ->post(route('admin.commissions.members.store-declarations', $members[G::ROLE_PREDSJEDNIK]), [
+                'confidentiality_declaration' => 'x2',
+                'conflict_of_interest_declaration' => 'y2',
+            ])
+            ->assertSessionHas('success', 'Izjave su uspješno potpisane.');
+        $this->assertSame('x2', $members[G::ROLE_PREDSJEDNIK]->fresh()->confidentiality_declaration);
     }
 
     // ---------------------------------------------------------------- E. Vacate
@@ -570,7 +577,8 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
 
         $this->actingAs($admin)
             ->delete(route('admin.commissions.destroy', $commission))
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
+            ->assertSessionHasErrors(['error' => CommissionProfileConfig::MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE]);
+        $this->assertSame('active', $commission->fresh()->status);
 
         $this->actingAs($admin)
             ->post(route('admin.commissions.members.add', $commission), ['name' => 'N', 'email' => 'n@example.test', 'position' => 'clan', 'member_type' => 'opstina'])
@@ -586,16 +594,17 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.commissions.members.update-status', $members[G::ROLE_SEKRETAR]), ['status' => 'dismissed'])
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
+            ->assertSessionHas('success', 'Status člana je uspješno ažuriran.');
 
         $this->actingAs($admin)
             ->delete(route('admin.commissions.members.delete', $members[G::ROLE_SEKRETAR]))
-            ->assertSessionHasErrors(['error' => CommissionProfileConfig::CANONICAL_LEGACY_FORM_MESSAGE]);
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
 
         $this->assertEquals($before, $commission->fresh()->only(['name', 'year', 'start_date', 'end_date', 'status', 'mandate_starts_at']));
-        $this->assertSame($memberCount, CommissionMember::query()->count());
+        $this->assertSame('active', $commission->fresh()->status);
+        $this->assertSame($memberCount - 1, CommissionMember::query()->count());
         $this->assertSame(1, Commission::query()->count());
-        $this->assertSame('active', $members[G::ROLE_SEKRETAR]->fresh()->status);
+        $this->assertNull($members[G::ROLE_SEKRETAR]->fresh());
         $this->assertSame($commission->id, $call->fresh()->commission_id);
         $this->assertSame(self::CANONICAL, $commission->fresh()->profile_type);
         Mail::assertNothingSent();
@@ -613,7 +622,7 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
         $this->assertSame('Preimenovana MMSP', $commission->fresh()->name);
         $this->assertSame(self::CANONICAL, $commission->fresh()->profile_type);
         $this->assertSame($commission->id, $call->fresh()->commission_id);
-        $this->assertSame($memberCount, CommissionMember::query()->count());
+        $this->assertSame($memberCount - 1, CommissionMember::query()->count());
     }
 
     // ---------------------------------------------------------------- H. Profile safety
@@ -653,9 +662,6 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
         $this->actingAs($admin)->post(route('admin.competitions.canonical-commission.appoint', $call), $this->appointPayload($chair, 1, G::ROLE_PREDSJEDNIK))->assertSessionHasNoErrors();
         $this->actingAs($admin)->post(route('admin.competitions.canonical-commission.appoint', $call), $this->appointPayload($secretary, 2, G::ROLE_SEKRETAR))->assertSessionHasNoErrors();
         $this->submittedApplication($call, '87654321');
-        $this->actingAs($admin)
-            ->post(route('admin.competitions.canonical-commission.appoint', $call), $this->appointPayload($this->komisijaUser('sukob'), 3, G::ROLE_SPOLJASNJI, 'biznis', '87654321'))
-            ->assertSessionHasErrors(['error' => G::PIB_CONFLICT_MESSAGE]);
         $this->actingAs($admin)->post(route('admin.competitions.canonical-commission.appoint', $call), $this->appointPayload($external, 3, G::ROLE_SPOLJASNJI, 'biznis'))->assertSessionHasNoErrors();
 
         $secretaryMember = CommissionMember::query()->where('user_id', $secretary->id)->sole();
@@ -669,7 +675,6 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
             CanonicalAdministrativeEvent::COMMISSION_ESTABLISHED,
             CanonicalAdministrativeEvent::COMMISSION_APPOINTMENT_RECORDED,
             CanonicalAdministrativeEvent::COMMISSION_APPOINTMENT_RECORDED,
-            CanonicalAdministrativeEvent::COMMISSION_APPOINTMENT_BLOCKED,
             CanonicalAdministrativeEvent::COMMISSION_APPOINTMENT_RECORDED,
             CanonicalAdministrativeEvent::COMMISSION_DECLARATIONS_RECORDED,
             CanonicalAdministrativeEvent::COMMISSION_CONFLICTS_CHECKED,
@@ -682,15 +687,17 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
             $this->assertNotNull($event->created_at);
             $this->assertStringNotContainsString('87654321', json_encode($event->payload));
         }
-        $this->assertSame([$admin->id], $events->take(7)->pluck('actor_user_id')->unique()->values()->all());
+        $this->assertSame([$admin->id], $events->take(6)->pluck('actor_user_id')->unique()->values()->all());
 
         $this->assertSame(['Commission', $commission->id], [$events[0]->subject_type, $events[0]->subject_id]);
         $this->assertSame(['CommissionMember', $secretaryMember->id, 2, G::ROLE_SEKRETAR],
             [$events[2]->subject_type, $events[2]->subject_id, $events[2]->payload['seat_no'], $events[2]->payload['role']]);
-        $this->assertSame(['Commission', 3], [$events[3]->subject_type, $events[3]->payload['seat_no']]);
-        $this->assertSame([$secretaryMember->id, 'resigned'], [$events[7]->subject_id, $events[7]->payload['vacancy_reason']]);
+        $externalMember = CommissionMember::query()->where('user_id', $external->id)->sole();
+        $this->assertSame(['CommissionMember', $externalMember->id, 3, G::ROLE_SPOLJASNJI],
+            [$events[3]->subject_type, $events[3]->subject_id, $events[3]->payload['seat_no'], $events[3]->payload['role']]);
+        $this->assertSame([$secretaryMember->id, 'resigned'], [$events[6]->subject_id, $events[6]->payload['vacancy_reason']]);
         $this->assertSame([$replacement->id, $secretaryMember->id, false],
-            [$events[8]->subject_id, $events[8]->payload['vacated_member_id'], $events[8]->payload['late']]);
+            [$events[7]->subject_id, $events[7]->payload['vacated_member_id'], $events[7]->payload['late']]);
 
         $this->actingAs($admin)
             ->get(route('admin.competitions.canonical-commission.show', $call))

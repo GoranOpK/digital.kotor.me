@@ -200,12 +200,6 @@ class CanonicalCommissionGovernance
             $users[$member->user_id] = true;
         }
 
-        foreach ($active as $member) {
-            if ($this->memberHasPibConflict($commission, $member)) {
-                return self::PIB_CONFLICT_MESSAGE;
-            }
-        }
-
         return null;
     }
 
@@ -221,8 +215,17 @@ class CanonicalCommissionGovernance
 
     public function externalCategoryBlockReason(string $role, ?string $category): ?string
     {
+        if (is_string($category)) {
+            $category = trim($category);
+            $category = $category === '' ? null : $category;
+        }
+
         if ($role === self::ROLE_SPOLJASNJI) {
-            return in_array($category, self::EXTERNAL_CATEGORIES, true) ? null : self::EXTERNAL_CATEGORY_MESSAGE;
+            if ($category === null || in_array($category, self::EXTERNAL_CATEGORIES, true)) {
+                return null;
+            }
+
+            return self::EXTERNAL_CATEGORY_MESSAGE;
         }
 
         return $category === null ? null : self::MUNICIPAL_CATEGORY_MESSAGE;
@@ -310,15 +313,7 @@ class CanonicalCommissionGovernance
 
         $structural = $this->structuralCompletenessBlockReason($commission);
         if ($structural !== null) {
-            return $structural === self::PIB_CONFLICT_MESSAGE ? $structural : self::COMMISSION_INCOMPLETE_MESSAGE;
-        }
-
-        if (! $this->mandateIsValid($commission, $at)) {
-            return self::MANDATE_MESSAGE;
-        }
-
-        if (! $member->hasSignedDeclarations()) {
-            return self::DECLARATIONS_MESSAGE;
+            return self::COMMISSION_INCOMPLETE_MESSAGE;
         }
 
         return null;

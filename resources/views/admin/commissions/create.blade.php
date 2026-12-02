@@ -257,7 +257,9 @@
                     @error('members')
                         <div class="error-message" style="margin-bottom: 12px;">{{ $message }}</div>
                     @enderror
-                    @if(!empty($isThreeSeatCommissionForm))
+                    @if(!empty($isCanonicalCommissionForm))
+                        @include('admin.commissions.partials.create-mmsp-members')
+                    @elseif(!empty($isThreeSeatCommissionForm))
                         @include('admin.commissions.partials.create-omladinsko-members')
                     @else
                         @include('admin.commissions.partials.create-zensko-members')
