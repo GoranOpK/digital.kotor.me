@@ -96,6 +96,7 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
     // Profil korisnika
     Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/crps', [\App\Http\Controllers\ProfileController::class, 'updateForeignBranchCrps'])->name('profile.crps.update');
     Route::put('/profile/password', [\App\Http\Controllers\ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
     // NL-02 — kanonska Newsletter pretplata (User-bound; bez e-mail SSOT)

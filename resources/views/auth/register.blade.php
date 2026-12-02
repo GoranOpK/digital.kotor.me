@@ -206,7 +206,7 @@
 
                 <div class="form-group conditional-field" id="crps_group">
                     <label for="crps_number" class="form-label">CRPS registracioni broj <span class="required">*</span></label>
-                    <input type="text" name="crps_number" id="crps_number" class="form-control{{ $errors->has('crps_number') ? ' error' : '' }}" maxlength="{{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::MAX_INPUT_LENGTH }}" value="{{ old('crps_number') }}" placeholder="npr. 5-0006453">
+                    <input type="text" name="crps_number" id="crps_number" class="form-control{{ $errors->has('crps_number') ? ' error' : '' }}" value="{{ old('crps_number') }}" placeholder="npr. 5-0006453">
                     <div class="form-note">{{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::INPUT_HINT }}</div>
                     <div class="form-error{{ $errors->has('crps_number') ? ' show' : '' }}" id="crps_number_error">{{ $errors->first('crps_number') }}</div>
                 </div>

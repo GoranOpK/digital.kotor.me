@@ -358,7 +358,6 @@
                         <label for="crps_number" class="form-label">Broj registracije u CRPS <span class="required">*</span></label>
                         <input type="text" name="crps_number" id="crps_number" class="form-control"
                                value="{{ old('crps_number', $subjectIdentity->crpsNumber) }}"
-                               maxlength="{{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::MAX_INPUT_LENGTH }}"
                                placeholder="npr. 5-0006453"
                                @if($isEntrepreneur) required @endif>
                         <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">
@@ -434,7 +433,6 @@
                         @if($domesticIdentifiersEditable)
                         <input type="text" name="crps_number" id="authorized_entity_crps" class="form-control"
                                value="{{ old('crps_number', $subjectIdentity->crpsNumber) }}"
-                               maxlength="{{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::MAX_INPUT_LENGTH }}"
                                placeholder="npr. 5-0006453">
                         @else
                         <input type="text" id="authorized_entity_crps" class="form-control"
@@ -483,6 +481,30 @@
                 </div>
             </form>
         </div>
+
+        @if(\App\Http\Controllers\ProfileController::foreignBranchCrpsEditable($user, $subjectIdentity->userType))
+        <div class="profile-card">
+            <h2>Broj registracije u CRPS</h2>
+            <form method="POST" action="{{ route('profile.crps.update') }}">
+                @csrf
+                @method('PUT')
+                <div class="form-group">
+                    <label for="foreign_branch_crps" class="form-label">Broj registracije u CRPS <span class="required">*</span></label>
+                    <input type="text" id="foreign_branch_crps" name="crps_number" class="form-control"
+                           value="{{ old('crps_number', $subjectIdentity->crpsNumber) }}"
+                           placeholder="npr. 6-0006453">
+                    <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">
+                        {{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::INPUT_HINT }}
+                        Koristi se pri kreiranju novih prijava.
+                    </div>
+                    @error('crps_number')
+                        <div class="form-error">{{ $message }}</div>
+                    @enderror
+                </div>
+                <button type="submit" class="btn btn-primary">Sačuvaj CRPS broj</button>
+            </form>
+        </div>
+        @endif
 
         <div class="profile-card">
             <h2>Newsletter</h2>

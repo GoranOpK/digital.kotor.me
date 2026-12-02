@@ -79,6 +79,12 @@ final class CanonicalHttpIdentityService
         $this->mirror->sync($user, $snapshot);
     }
 
+    public function updateForeignBranchCrpsNumber(User $user, string $crpsNumber): void
+    {
+        $this->guard->assertCanonicalHttpWriteAllowed();
+        $this->writer->updateForeignBranchCrpsNumber($user, $crpsNumber);
+    }
+
     public function updateAdminIdentityContact(User $user, string $firstName, string $lastName, ?string $phone): void
     {
         if (! $this->guard->canonicalHttpWriteAllowed()) {

@@ -22,6 +22,7 @@ use Throwable;
  * createForUser() preserves Step 4 create-only semantics.
  * updatePhysicalPersonGraph() is the narrow Step 7 same-branch FL updater.
  * updateLiveGraph() is the Step 8 same-subject live updater for HTTP profile/admin.
+ * updateForeignBranchCrpsNumber() changes only the stored DSPD CRPS number.
  */
 final class CanonicalIdentityWriter
 {
@@ -184,6 +185,52 @@ final class CanonicalIdentityWriter
                     PlatformIdentity::SUBJECT_LEGAL_ENTITY => $this->updateLiveLegalEntity($platform, $snapshot),
                     default => throw new CanonicalIdentityWriteException('Canonical live update does not support this subject type.'),
                 };
+            });
+        } catch (CanonicalIdentityWriteException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            throw new CanonicalIdentityWriteException('Canonical identity live update failed.', 0, $e);
+        }
+    }
+
+    /**
+     * In-place CRPS correction for an existing DSPD graph.
+     * Does not rebuild the branch and does not write any other identifier.
+     */
+    public function updateForeignBranchCrpsNumber(User $user, string $crpsNumber): PlatformIdentity
+    {
+        if (! $this->crpsValidator->isValid($crpsNumber, CrpsIdentifierValidator::MARK_FOREIGN_BRANCH)) {
+            throw new CanonicalIdentityWriteException('Invalid CRPS number.');
+        }
+
+        try {
+            return DB::transaction(function () use ($user, $crpsNumber) {
+                $platform = PlatformIdentity::query()
+                    ->where('user_id', $user->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($platform === null) {
+                    throw new CanonicalIdentityWriteException('Platform identity does not exist for this user.');
+                }
+
+                if ($platform->subject_type !== PlatformIdentity::SUBJECT_FOREIGN_BRANCH) {
+                    throw new CanonicalIdentityWriteException('Canonical update refuses subject-type transitions.');
+                }
+
+                $branch = ForeignBranchIdentity::query()
+                    ->where('platform_identity_id', $platform->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($branch === null) {
+                    throw new CanonicalIdentityWriteException('Foreign branch identity does not exist for this platform.');
+                }
+
+                $branch->crps_number = $crpsNumber;
+                $branch->save();
+
+                return $platform->refresh();
             });
         } catch (CanonicalIdentityWriteException $e) {
             throw $e;

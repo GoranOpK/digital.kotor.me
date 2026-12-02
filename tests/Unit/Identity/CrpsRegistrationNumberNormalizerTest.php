@@ -85,6 +85,14 @@ class CrpsRegistrationNumberNormalizerTest extends TestCase
         $tooLong = $normalizer->normalize(str_repeat('5', 31));
         $this->assertSame(CrpsRegistrationNumberNormalizer::MESSAGE_TOO_LONG, $tooLong->message());
         $this->assertNull($tooLong->value());
+
+        $validPrefix = '6'.str_repeat(' ', 8).'-'.str_repeat(' ', 9).'0006453/006';
+        $this->assertSame(30, mb_strlen($validPrefix));
+        $this->assertTrue($normalizer->normalize($validPrefix)->accepted());
+        $prefixPlusOne = $normalizer->normalize($validPrefix.'9');
+        $this->assertFalse($prefixPlusOne->accepted());
+        $this->assertSame(CrpsRegistrationNumberNormalizer::MESSAGE_TOO_LONG, $prefixPlusOne->message());
+        $this->assertNull($prefixPlusOne->value());
     }
 
     public function test_blank_input_is_left_empty(): void

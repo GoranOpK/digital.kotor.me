@@ -3,6 +3,7 @@
 namespace Tests\Feature\Identity;
 
 use App\Identity\CanonicalIdentityReader;
+use App\Identity\IdentitySnapshot;
 use App\Identity\CanonicalIdentityWriter;
 use App\Identity\Runtime\CurrentIdentityResolver;
 use App\Identity\Runtime\DerivedUserTypeMirror;
@@ -44,7 +45,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
     {
         $html = $this->get('/register')->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/id="crps_number"[^>]*maxlength="30"/', $html);
+        $this->assertCrpsInputHasNoMaxLength($html, 'crps_number');
         $this->assertStringContainsString(CrpsRegistrationNumberNormalizer::INPUT_HINT, $html);
         $this->assertStringContainsString("['jmb', 'authorized_jmb', 'representative_jmb', 'pib']", $html);
         $this->assertStringNotContainsString("'pib', 'crps_number'", $html);
@@ -121,6 +122,14 @@ class CrpsRegistrationNumberInputTest extends TestCase
             'crps_number' => 'CRPS registracioni broj nije ispravan.',
         ]);
 
+        $this->post('/register', $this->entrepreneurPayload('ent.toolong@example.test', [
+            'crps_number' => $this->crpsLongerThanThirtyWhosePrefixIsValid(1),
+            'pib' => $this->validPib(514),
+            'jmb' => $this->validJmb(514),
+        ]))->assertSessionHasErrors([
+            'crps_number' => CrpsRegistrationNumberNormalizer::MESSAGE_TOO_LONG,
+        ]);
+
         $this->assertSame(0, User::query()->count());
     }
 
@@ -156,7 +165,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
         ]);
 
         $page = $this->actingAs($doo)->get(route('identity.completion.create'))->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/id="crps_number"[^>]*maxlength="30"/', $page);
+        $this->assertCrpsInputHasNoMaxLength($page, 'crps_number');
         $this->assertStringContainsString(CrpsRegistrationNumberNormalizer::INPUT_HINT, $page);
         $this->assertMatchesRegularExpression('/id="pib"[^>]*maxlength="8"/', $page);
 
@@ -212,7 +221,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
     {
         $entrepreneur = $this->seedEntrepreneur(81);
         $profile = $this->actingAs($entrepreneur)->get(route('profile.edit'))->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/id="crps_number"[^>]*maxlength="30"/', $profile);
+        $this->assertCrpsInputHasNoMaxLength($profile, 'crps_number');
         $this->assertStringContainsString(CrpsRegistrationNumberNormalizer::INPUT_HINT, $profile);
         $this->assertMatchesRegularExpression('/id="entrepreneur_pib"[^>]*maxlength="8"/', $profile);
 
@@ -238,7 +247,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
         $doo = $this->domesticCompany(UserType::LIMITED_LIABILITY_COMPANY, LegalEntityIdentity::FORM_DOO, 5, 82);
         $other = $this->domesticCompany(UserType::JOINT_STOCK_COMPANY, LegalEntityIdentity::FORM_AD, 4, 83);
         $dooPage = $this->actingAs($doo)->get(route('profile.edit'))->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/id="authorized_entity_crps"[^>]*maxlength="30"/', $dooPage);
+        $this->assertCrpsInputHasNoMaxLength($dooPage, 'authorized_entity_crps');
         $this->assertStringContainsString('name="crps_number"', $dooPage);
         $this->assertStringNotContainsString('readonly', $this->crpsTag($dooPage, 'authorized_entity_crps'));
 
@@ -256,18 +265,117 @@ class CrpsRegistrationNumberInputTest extends TestCase
         $this->assertSame($this->validJmb(82), (new CanonicalIdentityReader)->forUser($doo->fresh())->legalEntity->authorizedPerson->jmb);
     }
 
-    public function test_foreign_branch_can_register_crps_but_profile_has_no_separate_editor(): void
+    public function test_profile_edit_stores_formatted_crps_for_every_collected_legal_form(): void
+    {
+        $entrepreneur = $this->seedEntrepreneur(91);
+        $this->assertProfileCrpsEdit($entrepreneur, 'crps_number', '1 - 0006453 / 006', '10006453', $this->entrepreneurProfilePayload($entrepreneur, [
+            'crps_number' => '1 - 0006453 / 006',
+            'entrepreneur_business_name' => 'Radnja 91',
+            'pib' => $this->validPib(91),
+            'jmb' => $this->validJmb(91),
+        ]));
+
+        $companies = [
+            [UserType::GENERAL_PARTNERSHIP, LegalEntityIdentity::FORM_OD, 2, 92, '2-0006453', '20006453'],
+            [UserType::LIMITED_PARTNERSHIP, LegalEntityIdentity::FORM_KD, 3, 93, '3 - 0006453', '30006453'],
+            [UserType::JOINT_STOCK_COMPANY, LegalEntityIdentity::FORM_AD, 4, 94, '4-0006453/006', '40006453'],
+            [UserType::LIMITED_LIABILITY_COMPANY, LegalEntityIdentity::FORM_DOO, 5, 95, '5 - 0006453 / 006', '50006453'],
+        ];
+        foreach ($companies as [$type, $form, $mark, $serial, $input, $expected]) {
+            $company = $this->domesticCompany($type, $form, $mark, $serial);
+            $this->assertProfileCrpsEdit($company, 'authorized_entity_crps', $input, $expected, $this->companyProfilePayload($company, [
+                'crps_number' => $input,
+                'jmb' => $this->validJmb($serial),
+            ]));
+        }
+    }
+
+    public function test_foreign_branch_profile_saves_crps_without_changing_other_identifiers_or_applications(): void
     {
         $this->post('/register', $this->dspdPayload('dspd.profile@example.test', [
-            'crps_number' => '6 - 0006453 / 006',
+            'crps_number' => '60000001',
         ]))->assertSessionHasNoErrors();
 
         $user = User::query()->where('email', 'dspd.profile@example.test')->firstOrFail();
-        $this->assertSame('60006453', $this->storedCrps($user));
         $user->forceFill(['email_verified_at' => now()])->save();
+        $before = (new CanonicalIdentityReader)->forUser($user);
+        $application = $this->submittedApplication($user, 'preduzetnici_mikro_mala_i_srednja_preduzeca', '60000001');
 
         $html = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
-        $this->assertStringNotContainsString('name="crps_number"', $html);
+        $this->assertCrpsInputHasNoMaxLength($html, 'foreign_branch_crps');
+        $this->assertStringContainsString(CrpsRegistrationNumberNormalizer::INPUT_HINT, $html);
+        $this->assertStringContainsString('value="60000001"', $this->crpsTag($html, 'foreign_branch_crps'));
+
+        $this->actingAs($user)
+            ->from(route('profile.edit'))
+            ->put(route('profile.update'), [
+                'first_name' => 'Novo',
+                'last_name' => 'Ime',
+                'email' => $user->email,
+                'phone' => '+38267000099',
+                'address' => 'Njegoševa 12',
+                'city' => 'Kotor',
+                'user_type' => UserType::LEGACY_FOREIGN_BRANCH,
+                'company_name' => 'Drugi naziv',
+                'pib' => $this->validPib(499),
+                'crps_number' => '6-0006453/006',
+            ])
+            ->assertForbidden();
+
+        $this->assertSame('60000001', $this->storedCrps($user->fresh()));
+        $this->assertForeignBranchIdentifiersUnchanged($user, $before);
+
+        $this->actingAs($user)
+            ->from(route('profile.edit'))
+            ->put(route('profile.crps.update'), [
+                'crps_number' => '5-0006453',
+                'pib' => $this->validPib(498),
+                'first_name' => 'Novo',
+                'jmb' => $this->validJmb(498),
+            ])
+            ->assertSessionHasErrors([
+                'crps_number' => 'CRPS registracioni broj ne odgovara dijelu stranog privrednog društva.',
+            ])
+            ->assertRedirect(route('profile.edit'));
+
+        $this->actingAs($user)
+            ->from(route('profile.edit'))
+            ->put(route('profile.crps.update'), [
+                'crps_number' => $this->crpsLongerThanThirtyWhosePrefixIsValid(6),
+            ])
+            ->assertSessionHasErrors([
+                'crps_number' => CrpsRegistrationNumberNormalizer::MESSAGE_TOO_LONG,
+            ]);
+
+        $this->assertSame('60000001', $this->storedCrps($user->fresh()));
+        $this->assertForeignBranchIdentifiersUnchanged($user, $before);
+        $this->assertSame('60000001', $application->fresh()->crps_number);
+
+        $this->actingAs($user)
+            ->put(route('profile.crps.update'), [
+                'crps_number' => '6 - 0006453 / 006',
+                'pib' => $this->validPib(497),
+                'first_name' => 'Novo',
+                'jmb' => $this->validJmb(497),
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('profile.edit'));
+
+        $this->assertSame('60006453', $this->storedCrps($user->fresh()));
+        $this->assertForeignBranchIdentifiersUnchanged($user, $before);
+        $this->assertSame('60000001', $application->fresh()->crps_number);
+        $this->assertSame('submitted', $application->fresh()->status);
+
+        $reloaded = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
+        $this->assertStringContainsString('value="60006453"', $this->crpsTag($reloaded, 'foreign_branch_crps'));
+
+        config(['identity.canonical_write' => false]);
+        $locked = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
+        $this->assertStringNotContainsString('id="foreign_branch_crps"', $locked);
+        $this->actingAs($user)
+            ->put(route('profile.crps.update'), ['crps_number' => '6-0000001'])
+            ->assertForbidden();
+        $this->assertSame('60006453', $this->storedCrps($user->fresh()));
     }
 
     private function storedCrps(User $user): ?string
@@ -482,5 +590,90 @@ class CrpsRegistrationNumberInputTest extends TestCase
         preg_match('/<input[^>]*id="'.preg_quote($id, '/').'"[^>]*>/', $html, $matches);
 
         return $matches[0] ?? '';
+    }
+
+    private function assertCrpsInputHasNoMaxLength(string $html, string $id): void
+    {
+        $tag = $this->crpsTag($html, $id);
+        $this->assertNotSame('', $tag, $id);
+        $this->assertStringNotContainsString('maxlength', $tag, $id);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function assertProfileCrpsEdit(User $user, string $fieldId, string $input, string $expected, array $payload): void
+    {
+        $payload['crps_number'] = $input;
+        $original = $this->storedCrps($user);
+        $before = (new CanonicalIdentityReader)->forUser($user);
+        $pib = $before->physicalPerson?->pib ?? $before->legalEntity?->pib;
+        $jmb = $before->physicalPerson?->jmb ?? $before->legalEntity?->authorizedPerson?->jmb;
+        $application = $this->submittedApplication($user, 'zensko', (string) $original);
+
+        $page = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
+        $this->assertCrpsInputHasNoMaxLength($page, $fieldId);
+        $this->assertStringContainsString(CrpsRegistrationNumberNormalizer::INPUT_HINT, $page);
+
+        $invalid = $payload;
+        $invalid['crps_number'] = str_starts_with($expected, '1') ? '5-0006453' : '1-0006453';
+        $this->actingAs($user)
+            ->from(route('profile.edit'))
+            ->put(route('profile.update'), $invalid)
+            ->assertSessionHasErrors('crps_number')
+            ->assertRedirect(route('profile.edit'));
+        $this->assertSame($original, $this->storedCrps($user->fresh()));
+
+        $tooLong = $payload;
+        $tooLong['crps_number'] = $this->crpsLongerThanThirtyWhosePrefixIsValid((int) $expected[0]);
+        $this->actingAs($user)
+            ->from(route('profile.edit'))
+            ->put(route('profile.update'), $tooLong)
+            ->assertSessionHasErrors([
+                'crps_number' => CrpsRegistrationNumberNormalizer::MESSAGE_TOO_LONG,
+            ]);
+        $this->assertSame($original, $this->storedCrps($user->fresh()));
+
+        $this->actingAs($user)
+            ->put(route('profile.update'), $payload)
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertSame($expected, $this->storedCrps($user->fresh()));
+        $after = (new CanonicalIdentityReader)->forUser($user->fresh());
+        $this->assertSame($pib, $after->physicalPerson?->pib ?? $after->legalEntity?->pib);
+        $this->assertSame($jmb, $after->physicalPerson?->jmb ?? $after->legalEntity?->authorizedPerson?->jmb);
+        $this->assertSame($original, $application->fresh()->crps_number);
+        $this->assertSame('submitted', $application->fresh()->status);
+
+        $reloaded = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
+        $this->assertStringContainsString('value="'.$expected.'"', $this->crpsTag($reloaded, $fieldId));
+    }
+
+    private function assertForeignBranchIdentifiersUnchanged(User $user, IdentitySnapshot $before): void
+    {
+        $saved = (new CanonicalIdentityReader)->forUser($user->fresh())->foreignBranch;
+        $stored = $before->foreignBranch;
+        $this->assertNotNull($saved);
+        $this->assertNotNull($stored);
+        $this->assertSame($stored->pib, $saved->pib);
+        $this->assertSame($stored->foreignCompanyName, $saved->foreignCompanyName);
+        $this->assertSame($stored->branchNameInMontenegro, $saved->branchNameInMontenegro);
+        $this->assertSame($stored->streetAndNumber, $saved->streetAndNumber);
+        $this->assertSame($stored->city, $saved->city);
+        $this->assertSame($stored->representative?->firstName, $saved->representative?->firstName);
+        $this->assertSame($stored->representative?->lastName, $saved->representative?->lastName);
+        $this->assertSame($stored->representative?->jmb, $saved->representative?->jmb);
+        $this->assertSame($stored->representative?->passportNumber, $saved->representative?->passportNumber);
+        $this->assertSame(UserType::LEGACY_FOREIGN_BRANCH, $user->fresh()->user_type);
+    }
+
+    private function crpsLongerThanThirtyWhosePrefixIsValid(int $mark): string
+    {
+        $prefix = $mark.str_repeat(' ', 8).'-'.str_repeat(' ', 9).'0006453/006';
+        $this->assertSame(30, mb_strlen($prefix));
+        $this->assertTrue((new CrpsRegistrationNumberNormalizer)->normalize($prefix)->accepted());
+
+        return $prefix.'9';
     }
 }
