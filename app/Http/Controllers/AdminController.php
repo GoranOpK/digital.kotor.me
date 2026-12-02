@@ -3653,10 +3653,55 @@ class AdminController extends Controller
             2 => [CanonicalCommissionGovernance::ROLE_SEKRETAR, CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION],
             3 => [CanonicalCommissionGovernance::ROLE_SPOLJASNJI, CommissionProfileConfig::MMSP_ASSOCIATION_AFFILIATION],
         ];
-        $holes = [];
-        foreach ($standard as $seat => [$role, $organization]) {
-            if (isset($occupied[$seat])) {
+        $activeRoles = [];
+        foreach ($commission->members as $member) {
+            if ($member->status !== 'active' || ! in_array($member->canonical_seat, CanonicalCommissionGovernance::ROLES, true)) {
                 continue;
+            }
+            $activeRoles[$member->canonical_seat] = true;
+        }
+        $openSeats = [];
+        foreach ($standard as $seat => $assignment) {
+            if (! isset($occupied[$seat])) {
+                $openSeats[] = $seat;
+            }
+        }
+        $assigned = [];
+        foreach ($openSeats as $seat) {
+            $previous = $commission->members
+                ->filter(function (CommissionMember $member) use ($seat) {
+                    return empty($member->is_substitute)
+                        && (int) $member->canonical_seat_no === $seat
+                        && in_array($member->canonical_seat, CanonicalCommissionGovernance::ROLES, true);
+                })
+                ->sortByDesc('id')
+                ->first();
+            if ($previous === null || isset($activeRoles[$previous->canonical_seat])) {
+                continue;
+            }
+            $assigned[$seat] = [
+                'role' => $previous->canonical_seat,
+                'organization' => $this->mmspOrganizationForRole($previous->canonical_seat, $previous->organization),
+            ];
+            $activeRoles[$previous->canonical_seat] = true;
+        }
+        $holes = [];
+        foreach ($openSeats as $seat) {
+            if (isset($assigned[$seat])) {
+                $role = $assigned[$seat]['role'];
+                $organization = $assigned[$seat]['organization'];
+            } else {
+                [$role, $organization] = $standard[$seat];
+                if (isset($activeRoles[$role])) {
+                    foreach (CanonicalCommissionGovernance::ROLES as $candidate) {
+                        if (! isset($activeRoles[$candidate])) {
+                            $role = $candidate;
+                            $organization = $this->mmspOrganizationForRole($candidate, null);
+                            break;
+                        }
+                    }
+                }
+                $activeRoles[$role] = true;
             }
             $holes[] = [
                 'seat_no' => $seat,
@@ -3666,6 +3711,18 @@ class AdminController extends Controller
         }
 
         return ['ambiguous' => false, 'holes' => $holes];
+    }
+
+    protected function mmspOrganizationForRole(string $role, ?string $stored): string
+    {
+        $stored = trim((string) $stored);
+        if ($stored !== '') {
+            return $stored;
+        }
+
+        return $role === CanonicalCommissionGovernance::ROLE_SPOLJASNJI
+            ? CommissionProfileConfig::MMSP_ASSOCIATION_AFFILIATION
+            : CommissionProfileConfig::MMSP_MUNICIPAL_AFFILIATION;
     }
 
     /**

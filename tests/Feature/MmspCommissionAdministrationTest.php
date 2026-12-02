@@ -444,6 +444,68 @@ class MmspCommissionAdministrationTest extends TestCase
         $this->assertSame(1, $president->fresh()->evaluationScores()->count());
     }
 
+    public function test_older_commission_keeps_its_stored_function_when_an_empty_seat_is_filled(): void
+    {
+        $admin = $this->admin();
+        $competition = $this->competition();
+        $this->actingAs($admin)->post(route('admin.commissions.store'), $this->payload($competition))->assertSessionHasNoErrors();
+        $commission = $competition->fresh()->commission;
+        $president = $commission->members()->where('canonical_seat', 'predsjednik')->firstOrFail();
+        $secretary = $commission->members()->where('canonical_seat', 'sekretar')->firstOrFail();
+        $president->update(['canonical_seat_no' => 2]);
+        $secretary->update(['canonical_seat_no' => 1]);
+        $application = Application::create([
+            'competition_id' => $competition->id,
+            'user_id' => $admin->id,
+            'applicant_type' => 'preduzetnica',
+            'business_stage' => 'započinjanje',
+            'status' => 'submitted',
+            'business_plan_name' => 'Plan',
+            'founder_name' => 'Podnosilac',
+            'submitted_at' => now(),
+            'redni_broj' => 1,
+        ]);
+        $president->evaluationScores()->create([
+            'application_id' => $application->id,
+            'canonical_seat_no' => 2,
+            'completed_at' => now(),
+            'documents_complete' => true,
+            'criterion_1' => 4,
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.members.delete', $president))
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
+        $this->actingAs($admin)->post(route('admin.commissions.members.add', $commission), [
+            'name' => 'Novi predsjednik',
+            'email' => 'stari-raspored-predsjednik.'.uniqid().'@kotor.me',
+            'password' => 'password12',
+        ])->assertSessionHasNoErrors();
+
+        $restoredPresident = $commission->members()->where('status', 'active')->where('canonical_seat_no', 2)->firstOrFail();
+        $this->assertSame('predsjednik', $restoredPresident->canonical_seat);
+        $this->assertSame('predsjednik', $restoredPresident->position);
+        $this->assertSame('Opština Kotor', $restoredPresident->organization);
+        $this->assertNull($restoredPresident->declarations_signed_at);
+        $this->assertSame('inactive', $president->fresh()->status);
+        $this->assertSame(1, $president->fresh()->evaluationScores()->count());
+
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.members.delete', $secretary))
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
+        $this->assertNull($secretary->fresh());
+        $this->actingAs($admin)->post(route('admin.commissions.members.add', $commission), [
+            'name' => 'Novi sekretar',
+            'email' => 'stari-raspored-sekretar.'.uniqid().'@kotor.me',
+            'password' => 'password12',
+        ])->assertSessionHasNoErrors();
+
+        $restoredSecretary = $commission->members()->where('status', 'active')->where('canonical_seat_no', 1)->firstOrFail();
+        $this->assertSame('sekretar', $restoredSecretary->canonical_seat);
+        $this->assertSame('Opština Kotor', $restoredSecretary->organization);
+        $this->assertNull(app(CanonicalCommissionGovernance::class)->structuralCompletenessBlockReason($commission->fresh()));
+    }
+
     public function test_empty_commission_can_be_deleted_and_commission_with_history_cannot(): void
     {
         $admin = $this->admin();
@@ -696,7 +758,7 @@ class MmspCommissionAdministrationTest extends TestCase
             ] as $role) {
                 $member = $commission->activeMembers()->where('canonical_seat', $role)->firstOrFail();
                 $member->user->forceFill(['email_verified_at' => now()])->save();
-                $this->recordSignedDeclarations($admin, $competition, $member);
+                $this->assertNull($member->fresh()->declarations_signed_at);
                 $members[$role] = $member->fresh();
             }
             $this->assertNull(app(CanonicalCommissionGovernance::class)->structuralCompletenessBlockReason($commission->fresh()));
