@@ -358,11 +358,12 @@
                         <label for="crps_number" class="form-label">Broj registracije u CRPS <span class="required">*</span></label>
                         <input type="text" name="crps_number" id="crps_number" class="form-control"
                                value="{{ old('crps_number', $subjectIdentity->crpsNumber) }}"
-                               maxlength="8"
-                               inputmode="numeric"
-                               pattern="[0-9]{8}"
-                               placeholder="8 cifara"
+                               maxlength="{{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::MAX_INPUT_LENGTH }}"
+                               placeholder="npr. 5-0006453"
                                @if($isEntrepreneur) required @endif>
+                        <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">
+                            {{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::INPUT_HINT }}
+                        </div>
                         @error('crps_number')
                             <div class="form-error">{{ $message }}</div>
                         @enderror
@@ -433,10 +434,8 @@
                         @if($domesticIdentifiersEditable)
                         <input type="text" name="crps_number" id="authorized_entity_crps" class="form-control"
                                value="{{ old('crps_number', $subjectIdentity->crpsNumber) }}"
-                               maxlength="8"
-                               inputmode="numeric"
-                               pattern="[0-9]{8}"
-                               placeholder="8 cifara">
+                               maxlength="{{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::MAX_INPUT_LENGTH }}"
+                               placeholder="npr. 5-0006453">
                         @else
                         <input type="text" id="authorized_entity_crps" class="form-control"
                                value="{{ $subjectIdentity->crpsNumber }}"
@@ -447,6 +446,7 @@
                         @enderror
                         <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">
                             @if($domesticIdentifiersEditable)
+                                {{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::INPUT_HINT }}
                                 Koristi se pri kreiranju novih prijava.
                             @else
                                 CRPS se ne može mijenjati na ovoj stranici.

@@ -206,8 +206,9 @@
 
                 <div class="form-group conditional-field" id="crps_group">
                     <label for="crps_number" class="form-label">CRPS registracioni broj <span class="required">*</span></label>
-                    <input type="text" name="crps_number" id="crps_number" class="form-control" maxlength="8" inputmode="numeric" placeholder="8 cifara" value="{{ old('crps_number') }}">
-                    <div class="form-error" id="crps_number_error"></div>
+                    <input type="text" name="crps_number" id="crps_number" class="form-control{{ $errors->has('crps_number') ? ' error' : '' }}" maxlength="{{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::MAX_INPUT_LENGTH }}" value="{{ old('crps_number') }}" placeholder="npr. 5-0006453">
+                    <div class="form-note">{{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::INPUT_HINT }}</div>
+                    <div class="form-error{{ $errors->has('crps_number') ? ' show' : '' }}" id="crps_number_error">{{ $errors->first('crps_number') }}</div>
                 </div>
 
                 <div class="identity-block conditional-field" id="authorized_person_group">
@@ -499,7 +500,7 @@
                 if (el) el.addEventListener('change', updateVisibility);
             });
 
-            ['jmb', 'authorized_jmb', 'representative_jmb', 'pib', 'crps_number'].forEach(function (id) {
+            ['jmb', 'authorized_jmb', 'representative_jmb', 'pib'].forEach(function (id) {
                 const el = document.getElementById(id);
                 if (!el) return;
                 el.addEventListener('input', function () {

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Requests\Concerns\NormalizesCrpsRegistrationNumber;
 use App\Identity\CanonicalIdentityReadException;
 use App\Identity\CanonicalIdentityReader;
 use App\Identity\Runtime\CanonicalIdentifierUniqueness;
@@ -12,6 +13,7 @@ use App\Identity\Validation\JmbIdentifierValidator;
 use App\Models\PhysicalPersonIdentity;
 use App\Models\User;
 use App\Security\JmbEncryptedReadException;
+use App\Rules\AcceptsCrpsRegistrationNumber;
 use App\Rules\ValidCrps;
 use App\Rules\ValidPib;
 use App\Support\KotorAddress;
@@ -23,6 +25,8 @@ use Illuminate\Validation\Validator;
 
 class ProfileUpdateRequest extends FormRequest
 {
+    use NormalizesCrpsRegistrationNumber;
+
     protected function prepareForValidation(): void
     {
         [$street, $city] = KotorAddress::normalizeStreetAndCityInputs(
@@ -49,6 +53,7 @@ class ProfileUpdateRequest extends FormRequest
         }
 
         $this->merge($merge);
+        $this->normalizeCrpsRegistrationNumber();
     }
 
     /**
@@ -109,10 +114,14 @@ class ProfileUpdateRequest extends FormRequest
                 $rules['entrepreneur_business_name'] = ['required', 'string', 'max:255'];
                 $rules['pib'] = ['bail', 'required', 'string', 'regex:/^[0-9]{8}$/', new ValidPib];
                 $rules['crps_number'] = [
+                    'bail',
                     'required',
                     'string',
-                    'regex:/^[0-9]{8}$/',
-                    new ValidCrps(CrpsIdentifierValidator::MARK_ENTREPRENEUR),
+                    new AcceptsCrpsRegistrationNumber,
+                    new ValidCrps(
+                        CrpsIdentifierValidator::MARK_ENTREPRENEUR,
+                        'CRPS registracioni broj ne odgovara preduzetniku.'
+                    ),
                 ];
             } else {
                 $rules['entrepreneur_business_name'] = ['nullable', 'string', 'max:255'];
@@ -129,7 +138,7 @@ class ProfileUpdateRequest extends FormRequest
             ];
             $rules['company_name'] = ['required', 'string', 'max:255'];
             if ($this->domesticCompanyTypeForValidation() !== null) {
-                $rules['crps_number'] = ['nullable', 'string', 'regex:/^[0-9]{8}$/'];
+                $rules['crps_number'] = ['nullable', 'string', new AcceptsCrpsRegistrationNumber];
                 $rules['jmb'] = $this->authorizedPersonUsesPassport()
                     ? ['nullable']
                     : ['nullable', 'string', 'regex:/^[0-9]{13}$/'];
