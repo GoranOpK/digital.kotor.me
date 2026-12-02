@@ -2,12 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\NormalizesCrpsRegistrationNumber;
 use App\Identity\CountryCatalog;
 use App\Identity\PhoneCallingCodeCatalog;
 use App\Identity\Runtime\CanonicalIdentifierUniqueness;
 use App\Identity\Validation\CrpsIdentifierValidator;
 use App\Identity\Validation\JmbIdentifierValidator;
 use App\Models\PhysicalPersonIdentity;
+use App\Rules\AcceptsCrpsRegistrationNumber;
 use App\Rules\ValidCrps;
 use App\Rules\ValidJmb;
 use App\Rules\ValidPib;
@@ -19,9 +21,16 @@ use Illuminate\Validation\Rules\Password;
 
 class RegisterSubjectRequest extends FormRequest
 {
+    use NormalizesCrpsRegistrationNumber;
+
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeCrpsRegistrationNumber();
     }
 
     /**
@@ -68,7 +77,7 @@ class RegisterSubjectRequest extends FormRequest
         if ($this->isEntrepreneur()) {
             $rules['entrepreneur_business_name'] = ['required', 'string', 'max:255'];
             $rules['pib'] = ['bail', 'required', 'string', 'regex:/^[0-9]{8}$/', new ValidPib];
-            $rules['crps_number'] = ['required', 'string', 'regex:/^[0-9]{8}$/', new ValidCrps(CrpsIdentifierValidator::MARK_ENTREPRENEUR)];
+            $rules['crps_number'] = $this->crpsRules(CrpsIdentifierValidator::MARK_ENTREPRENEUR);
         }
 
         if ($this->isLegalEntityBranch()) {
@@ -260,7 +269,7 @@ class RegisterSubjectRequest extends FormRequest
 
         if (UserType::requiresCrps($stored)) {
             $mark = $this->crpsMarkFor($stored);
-            $rules['crps_number'] = ['required', 'string', 'regex:/^[0-9]{8}$/', new ValidCrps($mark)];
+            $rules['crps_number'] = $this->crpsRules($mark);
         }
 
         if ($documentType === PhysicalPersonIdentity::DOCUMENT_JMB) {
@@ -285,7 +294,7 @@ class RegisterSubjectRequest extends FormRequest
             'foreign_company_name' => ['required', 'string', 'max:255'],
             'branch_name_in_montenegro' => ['required', 'string', 'max:255'],
             'pib' => ['bail', 'required', 'string', 'regex:/^[0-9]{8}$/', new ValidPib],
-            'crps_number' => ['required', 'string', 'regex:/^[0-9]{8}$/', new ValidCrps(CrpsIdentifierValidator::MARK_FOREIGN_BRANCH)],
+            'crps_number' => $this->crpsRules(CrpsIdentifierValidator::MARK_FOREIGN_BRANCH),
             'representative_first_name' => ['required', 'string', 'max:255'],
             'representative_last_name' => ['required', 'string', 'max:255'],
             'representative_id_document_type' => ['required', 'in:'.PhysicalPersonIdentity::DOCUMENT_JMB.','.PhysicalPersonIdentity::DOCUMENT_PASSPORT],
@@ -456,6 +465,20 @@ class RegisterSubjectRequest extends FormRequest
         return $this->isEntrepreneur()
             || $this->isLegalEntityBranch()
             || $this->input('user_type') === UserType::FOREIGN_BRANCH;
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private function crpsRules(int $mark): array
+    {
+        return [
+            'bail',
+            'required',
+            'string',
+            new AcceptsCrpsRegistrationNumber,
+            new ValidCrps($mark, $this->crpsMarkMessage($this->storedUserType())),
+        ];
     }
 
     private function crpsMarkFor(string $type): ?int

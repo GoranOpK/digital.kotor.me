@@ -141,7 +141,8 @@
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
                         <label for="crps_number" class="form-label">CRPS registracioni broj <span class="required">*</span></label>
-                        <input id="crps_number" name="crps_number" type="text" inputmode="numeric" maxlength="8" class="form-control @error('crps_number') error @enderror" value="{{ $old('crps_number') }}" required>
+                        <input id="crps_number" name="crps_number" type="text" class="form-control @error('crps_number') error @enderror" value="{{ $old('crps_number') }}" placeholder="npr. 5-0006453" required>
+                        <div class="form-note">{{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::INPUT_HINT }}</div>
                         @error('crps_number')<div class="form-error">{{ $message }}</div>@enderror
                     </div>
                 </div>
@@ -217,7 +218,8 @@
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
                         <label for="crps_number" class="form-label">CRPS registracioni broj <span class="required">*</span></label>
-                        <input id="crps_number" name="crps_number" type="text" inputmode="numeric" maxlength="8" class="form-control @error('crps_number') error @enderror" value="{{ $old('crps_number') }}" required>
+                        <input id="crps_number" name="crps_number" type="text" class="form-control @error('crps_number') error @enderror" value="{{ $old('crps_number') }}" placeholder="npr. 5-0006453" required>
+                        <div class="form-note">{{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::INPUT_HINT }}</div>
                         @error('crps_number')<div class="form-error">{{ $message }}</div>@enderror
                     </div>
                 </div>

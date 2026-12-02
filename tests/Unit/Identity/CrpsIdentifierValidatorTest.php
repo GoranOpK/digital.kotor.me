@@ -44,8 +44,17 @@ class CrpsIdentifierValidatorTest extends TestCase
     {
         $pass = Validator::make(['crps' => '10000001'], ['crps' => [new ValidCrps(1)]]);
         $fail = Validator::make(['crps' => '20000001'], ['crps' => [new ValidCrps(1)]]);
+        $zero = Validator::make(['crps' => '10000000'], ['crps' => [new ValidCrps(1)]]);
 
         $this->assertFalse($pass->fails());
         $this->assertTrue($fail->fails());
+        $this->assertSame(
+            ['CRPS registracioni broj ne odgovara izabranom pravnom obliku.'],
+            $fail->errors()->get('crps')
+        );
+        $this->assertSame(
+            ['CRPS registracioni broj nije ispravan.'],
+            $zero->errors()->get('crps')
+        );
     }
 }

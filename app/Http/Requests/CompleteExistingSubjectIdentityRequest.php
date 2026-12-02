@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\NormalizesCrpsRegistrationNumber;
 use App\Identity\CountryCatalog;
 use App\Identity\PhoneCallingCodeCatalog;
 use App\Identity\Runtime\CanonicalIdentifierUniqueness;
@@ -13,6 +14,7 @@ use App\Security\JmbLookupException;
 use App\Identity\Validation\CrpsIdentifierValidator;
 use App\Identity\Validation\JmbIdentifierValidator;
 use App\Models\PhysicalPersonIdentity;
+use App\Rules\AcceptsCrpsRegistrationNumber;
 use App\Rules\ValidCrps;
 use App\Rules\ValidJmb;
 use App\Rules\ValidPib;
@@ -23,7 +25,14 @@ use Illuminate\Validation\Rule;
 
 class CompleteExistingSubjectIdentityRequest extends FormRequest
 {
+    use NormalizesCrpsRegistrationNumber;
+
     private ?ExistingSubjectIdentityEligibilityResult $eligibilityResult = null;
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeCrpsRegistrationNumber();
+    }
 
     public function authorize(): bool
     {
@@ -176,7 +185,13 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
         $rules = [
             'legal_name' => ['required', 'string', 'max:255'],
             'pib' => ['bail', 'required', 'string', 'regex:/^[0-9]{8}$/', new ValidPib],
-            'crps_number' => ['required', 'string', 'regex:/^[0-9]{8}$/', new ValidCrps(CrpsIdentifierValidator::MARK_DOO)],
+            'crps_number' => [
+                'bail',
+                'required',
+                'string',
+                new AcceptsCrpsRegistrationNumber,
+                new ValidCrps(CrpsIdentifierValidator::MARK_DOO, 'CRPS registracioni broj ne odgovara izabranom pravnom obliku.'),
+            ],
             'authorized_first_name' => ['required', 'string', 'max:255'],
             'authorized_last_name' => ['required', 'string', 'max:255'],
             'authorized_id_document_type' => ['required', 'string', Rule::in([
@@ -209,7 +224,13 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
             'residential_status' => ['required', 'string', Rule::in(['resident', 'non-resident'])],
             'entrepreneur_business_name' => ['required', 'string', 'max:255'],
             'pib' => ['bail', 'required', 'string', 'regex:/^[0-9]{8}$/', new ValidPib],
-            'crps_number' => ['required', 'string', 'regex:/^[0-9]{8}$/', new ValidCrps(CrpsIdentifierValidator::MARK_ENTREPRENEUR)],
+            'crps_number' => [
+            'bail',
+            'required',
+            'string',
+            new AcceptsCrpsRegistrationNumber,
+            new ValidCrps(CrpsIdentifierValidator::MARK_ENTREPRENEUR, 'CRPS registracioni broj ne odgovara preduzetniku.'),
+        ],
         ];
 
         if ($residential === 'resident') {

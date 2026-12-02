@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Http\Requests\UpdateForeignBranchCrpsRequest;
 use App\Http\Requests\UserNameUpdateRequest;
+use App\Identity\Runtime\ForeignBranchCrpsEditor;
 use App\Identity\Runtime\UserNameService;
 use App\Identity\Runtime\CurrentIdentityResolver;
 use App\Identity\CanonicalIdentityReadException;
@@ -151,6 +153,29 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('dashboard')->with('success', 'Profil je uspješno ažuriran.');
+    }
+
+    public function updateForeignBranchCrps(UpdateForeignBranchCrpsRequest $request): RedirectResponse
+    {
+        try {
+            app(CanonicalHttpIdentityService::class)->updateForeignBranchCrpsNumber(
+                $request->user(),
+                (string) $request->validated('crps_number')
+            );
+        } catch (IdentityMutationDeniedException $e) {
+            abort(403, $e->getMessage());
+        } catch (CanonicalIdentityWriteException) {
+            return back()->withErrors([
+                'crps_number' => 'CRPS registracioni broj nije ispravan.',
+            ])->withInput();
+        }
+
+        return redirect()->route('profile.edit')->with('success', 'CRPS registracioni broj je uspješno sačuvan.');
+    }
+
+    public static function foreignBranchCrpsEditable(User $user, ?string $displayedType): bool
+    {
+        return app(ForeignBranchCrpsEditor::class)->editable($user, $displayedType);
     }
 
     /**
