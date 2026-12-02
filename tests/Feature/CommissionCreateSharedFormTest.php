@@ -140,6 +140,9 @@ class CommissionCreateSharedFormTest extends TestCase
         $this->assertStringNotContainsString('name="members[0][mmsp_function]"', $html);
         $this->assertStringNotContainsString('external_category', $html);
         $this->assertStringNotContainsString('name="members[0][organization]"', $html);
+        $this->assertStringNotContainsString('name="members[1][organization]"', $html);
+        $this->assertStringContainsString('name="members[2][organization]"', $html);
+        $this->assertStringContainsString('value="Udruženje hotelijera Kotor"', $html);
         $this->assertStringNotContainsString('name="members[0][position]"', $html);
         $this->assertStringNotContainsString('pm_function', $html);
         $this->assertStringContainsString('name="members[2][canonical_seat_no]"', $html);
@@ -452,7 +455,7 @@ class CommissionCreateSharedFormTest extends TestCase
         $this->assertTrue($commission->activeMembers->every(fn (CommissionMember $member) => $member->member_type === null && $member->user_id !== null));
         $external = $commission->activeMembers->firstWhere('canonical_seat', CanonicalCommissionGovernance::ROLE_SPOLJASNJI);
         $this->assertNull($external->external_category);
-        $this->assertSame('Udruženje hotelijera Kotor', $external->organization);
+        $this->assertSame('Udruženje primjer', $external->organization);
         $this->assertSame(3, (int) $external->canonical_seat_no);
         $this->assertTrue($commission->activeMembers
             ->whereIn('canonical_seat', [CanonicalCommissionGovernance::ROLE_PREDSJEDNIK, CanonicalCommissionGovernance::ROLE_SEKRETAR])
@@ -475,9 +478,9 @@ class CommissionCreateSharedFormTest extends TestCase
         $this->assertSame(1, substr_count($html, 'Sekretar Komisije'));
         $this->assertSame(1, substr_count($html, '>Član Komisije<'));
         $this->assertStringContainsString('Opština Kotor', $html);
-        $this->assertStringContainsString('Udruženje hotelijera Kotor', $html);
+        $this->assertStringContainsString('Udruženje primjer', $html);
         $this->assertStringNotContainsString('Poslovno ili strukovno udruženje', $html);
-        $this->assertStringNotContainsString('Udruženje primjer', $html);
+        $this->assertStringNotContainsString('Udruženje hotelijera Kotor', $html);
         $this->assertStringContainsString('Aktivan', $html);
         $this->assertStringNotContainsString('Izmijeni podatke', $html);
         $this->assertStringNotContainsString('data-testid="mmsp-member-edit"', $html);

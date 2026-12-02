@@ -493,6 +493,15 @@
                             Minimum 8 karaktera. Obavezno ako član ne postoji u sistemu.
                         </div>
                     </div>
+                    @php
+                        $externalHole = collect($mmspOpenHoles)->first(fn ($hole) => ($hole['role'] ?? null) === \App\Services\Competitions\Commission\CanonicalCommissionGovernance::ROLE_SPOLJASNJI);
+                    @endphp
+                    @if($externalHole)
+                        <div class="form-group">
+                            <label class="form-label">Organizacija</label>
+                            <input type="text" name="organization" class="form-control" value="{{ old('organization', $externalHole['organization']) }}" maxlength="255">
+                        </div>
+                    @endif
                     <button type="submit" class="btn-sm btn-success">Dodaj člana</button>
                 </form>
             </div>

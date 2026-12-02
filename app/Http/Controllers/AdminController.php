@@ -2601,7 +2601,10 @@ class AdminController extends Controller
             $mappedMembers[$index]['position'] = $position;
             $mappedMembers[$index]['canonical_seat'] = $role;
             $mappedMembers[$index]['canonical_seat_no'] = $seatNo;
-            $mappedMembers[$index]['organization'] = $organization;
+            $submittedOrganization = trim((string) ($members[$index]['organization'] ?? ''));
+            $mappedMembers[$index]['organization'] = $role === CanonicalCommissionGovernance::ROLE_SPOLJASNJI && $submittedOrganization !== ''
+                ? $submittedOrganization
+                : $organization;
             $mappedMembers[$index]['external_category'] = null;
         }
 
@@ -3189,6 +3192,7 @@ class AdminController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'nullable|required_without:user_id|email|max:255',
             'password' => 'nullable|string|min:8',
+            'organization' => 'nullable|string|max:255',
             'canonical_seat_no' => 'nullable|integer|in:1,2,3',
         ], [
             'name.required' => 'Ime i prezime je obavezno.',
@@ -3217,7 +3221,10 @@ class AdminController extends Controller
         }
         $seatNo = (int) $hole['seat_no'];
         $function = $hole['role'];
-        $organization = $hole['organization'];
+        $submittedOrganization = trim((string) ($validated['organization'] ?? ''));
+        $organization = $function === CanonicalCommissionGovernance::ROLE_SPOLJASNJI && $submittedOrganization !== ''
+            ? $submittedOrganization
+            : $hole['organization'];
         $category = null;
 
         $userId = $validated['user_id'] ?? null;
