@@ -444,6 +444,65 @@ class MmspCommissionAdministrationTest extends TestCase
         $this->assertSame(1, $president->fresh()->evaluationScores()->count());
     }
 
+    public function test_third_member_organization_is_entered_on_create_and_when_the_seat_is_refilled(): void
+    {
+        $admin = $this->admin();
+        $competition = $this->competition();
+        $payload = $this->payload($competition);
+        $payload['members'][0]['organization'] = 'Druga opština';
+        $payload['members'][1]['organization'] = 'Druga opština';
+        $payload['members'][2]['organization'] = 'Turistička organizacija Kotor';
+
+        $this->actingAs($admin)->post(route('admin.commissions.store'), $payload)->assertSessionHasNoErrors();
+        $commission = $competition->fresh()->commission;
+        $this->assertSame('Opština Kotor', $commission->members()->where('canonical_seat', 'predsjednik')->firstOrFail()->organization);
+        $this->assertSame('Opština Kotor', $commission->members()->where('canonical_seat', 'sekretar')->firstOrFail()->organization);
+        $external = $commission->members()->where('canonical_seat', 'spoljasnji')->firstOrFail();
+        $this->assertSame('Turistička organizacija Kotor', $external->organization);
+        $this->actingAs($admin)
+            ->get(route('admin.commissions.show', $commission))
+            ->assertOk()
+            ->assertSee('Turistička organizacija Kotor', false);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.members.delete', $external))
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
+        $this->actingAs($admin)
+            ->get(route('admin.commissions.show', $commission))
+            ->assertOk()
+            ->assertSee('name="organization"', false)
+            ->assertSee('value="Udruženje hotelijera Kotor"', false);
+        $this->actingAs($admin)->post(route('admin.commissions.members.add', $commission), [
+            'name' => 'Novi clan',
+            'email' => 'novi.clan.'.uniqid().'@kotor.me',
+            'password' => 'password12',
+            'organization' => 'Udruženje privrednika',
+        ])->assertSessionHasNoErrors();
+        $refilled = $commission->members()->where('status', 'active')->where('canonical_seat', 'spoljasnji')->firstOrFail();
+        $this->assertSame('Udruženje privrednika', $refilled->organization);
+        $this->actingAs($admin)
+            ->get(route('admin.commissions.show', $commission))
+            ->assertOk()
+            ->assertSee('Udruženje privrednika', false);
+
+        $president = $commission->members()->where('status', 'active')->where('canonical_seat', 'predsjednik')->firstOrFail();
+        $this->actingAs($admin)
+            ->delete(route('admin.commissions.members.delete', $president))
+            ->assertSessionHas('success', 'Član komisije je uspješno obrisan.');
+        $presidentForm = $this->actingAs($admin)->get(route('admin.commissions.show', $commission))->assertOk()->getContent();
+        $this->assertStringNotContainsString('name="organization"', $presidentForm);
+        $this->actingAs($admin)->post(route('admin.commissions.members.add', $commission), [
+            'name' => 'Novi predsjednik',
+            'email' => 'novi.predsjednik.'.uniqid().'@kotor.me',
+            'password' => 'password12',
+            'organization' => 'Druga opština',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(
+            'Opština Kotor',
+            $commission->members()->where('status', 'active')->where('canonical_seat', 'predsjednik')->firstOrFail()->organization
+        );
+    }
+
     public function test_older_commission_keeps_its_stored_function_when_an_empty_seat_is_filled(): void
     {
         $admin = $this->admin();
