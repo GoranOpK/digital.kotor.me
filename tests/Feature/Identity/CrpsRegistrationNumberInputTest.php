@@ -378,6 +378,28 @@ class CrpsRegistrationNumberInputTest extends TestCase
         $this->assertSame('60006453', $this->storedCrps($user->fresh()));
     }
 
+    public function test_user_who_is_not_a_foreign_branch_cannot_use_the_foreign_branch_crps_route(): void
+    {
+        $entrepreneur = $this->seedEntrepreneur(71);
+        $entrepreneurCrps = $this->storedCrps($entrepreneur);
+        $this->actingAs($entrepreneur)
+            ->put(route('profile.crps.update'), ['crps_number' => '6-0006453/006'])
+            ->assertForbidden();
+        $this->assertSame($entrepreneurCrps, $this->storedCrps($entrepreneur->fresh()));
+
+        $company = $this->domesticCompany(UserType::LIMITED_LIABILITY_COMPANY, LegalEntityIdentity::FORM_DOO, 5, 72);
+        $companyCrps = $this->storedCrps($company);
+        $this->actingAs($company)
+            ->put(route('profile.crps.update'), ['crps_number' => '6-0006453'])
+            ->assertForbidden();
+        $this->assertSame($companyCrps, $this->storedCrps($company->fresh()));
+
+        $physical = $this->makeKorisnik(['jmb' => $this->validJmb(73), 'email' => 'fl.crps-route@example.test']);
+        $this->actingAs($physical)
+            ->put(route('profile.crps.update'), ['crps_number' => '6-0006453'])
+            ->assertForbidden();
+    }
+
     private function storedCrps(User $user): ?string
     {
         $snapshot = (new CanonicalIdentityReader)->forUser($user);
