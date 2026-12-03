@@ -143,7 +143,7 @@ class RegisterSubjectRequest extends FormRequest
             'pib.required' => 'Unesite PIB.',
             'pib.regex' => 'PIB mora imati tačno 8 cifara.',
             'crps_number.required' => 'Unesite CRPS registracioni broj.',
-            'crps_number.regex' => 'CRPS registracioni broj mora imati tačno 8 cifara.',
+            'crps_number.regex' => CrpsRegistrationNumberNormalizer::MESSAGE_EXACT_LENGTH,
             'legal_name.required' => 'Unesite puni naziv pravnog lica.',
             'authorized_first_name.required' => 'Unesite ime ovlašćenog lica.',
             'authorized_last_name.required' => 'Unesite prezime ovlašćenog lica.',

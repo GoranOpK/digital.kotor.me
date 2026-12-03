@@ -483,7 +483,7 @@ class ProfileUpdateRequest extends FormRequest
             'passport_number.unique' => 'Broj pasoša je već u upotrebi.',
             'entrepreneur_business_name.required' => 'Unesite naziv preduzetnika.',
             'crps_number.required' => 'Unesite CRPS registracioni broj.',
-            'crps_number.regex' => 'CRPS registracioni broj mora imati tačno 8 cifara.',
+            'crps_number.regex' => CrpsRegistrationNumberNormalizer::MESSAGE_EXACT_LENGTH,
         ];
 
         if ($this->resultingIsEntrepreneur()) {

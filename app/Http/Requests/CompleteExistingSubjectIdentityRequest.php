@@ -105,7 +105,7 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
             'pib.required' => 'Unesite PIB.',
             'pib.regex' => 'PIB mora imati tačno 8 cifara.',
             'crps_number.required' => 'Unesite CRPS registracioni broj.',
-            'crps_number.regex' => 'CRPS registracioni broj mora imati tačno 8 cifara.',
+            'crps_number.regex' => CrpsRegistrationNumberNormalizer::MESSAGE_EXACT_LENGTH,
             'street_and_number.required' => 'Unesite ulicu i broj.',
             'city.required' => 'Unesite grad.',
             'phone_calling_code.required' => 'Izaberite pozivni broj.',

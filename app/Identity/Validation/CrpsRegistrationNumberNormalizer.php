@@ -3,8 +3,10 @@
 namespace App\Identity\Validation;
 
 /**
- * Turns a typed or pasted CRPS registration number into the 8-digit base number.
- * A change number after the slash is ignored and is not appended.
+ * Derives the eight-digit CRPS base used only for in-memory validation.
+ * The stored registration number remains the trimmed text that was entered,
+ * including the dash, internal spaces, slash and change number.
+ * A change number is not appended to the base.
  * Letters and surplus digits are rejected, not stripped.
  */
 final class CrpsRegistrationNumberNormalizer
@@ -17,7 +19,7 @@ final class CrpsRegistrationNumberNormalizer
 
     public const MESSAGE_INVALID_STRUCTURE = 'CRPS registracioni broj nije ispravne strukture.';
 
-    public const MESSAGE_EXACT_LENGTH = 'CRPS registracioni broj mora imati tačno 8 cifara.';
+    public const MESSAGE_EXACT_LENGTH = 'CRPS registracioni broj mora sadržati odgovarajuću identifikacionu oznaku i sedmocifreni redni broj.';
 
     public const MESSAGE_TOO_LONG = 'CRPS registracioni broj može imati najviše 30 karaktera.';
 
