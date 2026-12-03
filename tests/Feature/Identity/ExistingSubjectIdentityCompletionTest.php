@@ -450,9 +450,9 @@ class ExistingSubjectIdentityCompletionTest extends TestCase
 
         $this->app->instance(ExistingSubjectIdentitySnapshotMapper::class, new class extends ExistingSubjectIdentitySnapshotMapper
         {
-            public function fromValidated(User $user, string $branch, array $validated, ?string $crpsNumberOriginal = null): IdentitySnapshot
+            public function fromValidated(User $user, string $branch, array $validated): IdentitySnapshot
             {
-                $snapshot = parent::fromValidated($user, $branch, $validated, $crpsNumberOriginal);
+                $snapshot = parent::fromValidated($user, $branch, $validated);
 
                 return new IdentitySnapshot(
                     userId: $snapshot->userId,
@@ -503,9 +503,9 @@ class ExistingSubjectIdentityCompletionTest extends TestCase
         // type differs, forcing the real final mirror to call User::save().
         $this->app->instance(ExistingSubjectIdentitySnapshotMapper::class, new class extends ExistingSubjectIdentitySnapshotMapper
         {
-            public function fromValidated(User $user, string $branch, array $validated, ?string $crpsNumberOriginal = null): IdentitySnapshot
+            public function fromValidated(User $user, string $branch, array $validated): IdentitySnapshot
             {
-                $snapshot = parent::fromValidated($user, $branch, $validated, $crpsNumberOriginal);
+                $snapshot = parent::fromValidated($user, $branch, $validated);
                 $legal = $snapshot->legalEntity;
 
                 return new IdentitySnapshot(
@@ -523,7 +523,6 @@ class ExistingSubjectIdentityCompletionTest extends TestCase
                         authorizedPerson: $legal->authorizedPerson,
                         pib: $legal->pib,
                         crpsNumber: $legal->crpsNumber,
-                        crpsNumberOriginal: $legal->crpsNumberOriginal,
                     ),
                 );
             }

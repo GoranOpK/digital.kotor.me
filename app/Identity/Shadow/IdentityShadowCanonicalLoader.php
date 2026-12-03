@@ -111,7 +111,6 @@ class IdentityShadowCanonicalLoader
                 entrepreneurBusinessName: $fl->entrepreneur_business_name,
                 pib: $fl->pib,
                 crpsNumber: $fl->crps_number,
-                crpsNumberOriginal: $fl->crps_number_original,
             ),
         );
     }

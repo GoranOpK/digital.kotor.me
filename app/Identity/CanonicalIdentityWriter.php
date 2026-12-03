@@ -4,7 +4,6 @@ namespace App\Identity;
 
 use App\Identity\Validation\CrpsIdentifierValidator;
 use App\Identity\Validation\CrpsRegistrationNumberNormalizer;
-use App\Identity\Validation\CrpsRegistrationNumberRecord;
 use App\Identity\Validation\JmbIdentifierValidator;
 use App\Identity\Validation\PibIdentifierValidator;
 use App\Models\ForeignBranchIdentity;
@@ -132,8 +131,7 @@ final class CanonicalIdentityWriter
                 $fl->is_entrepreneur = $person->isEntrepreneur;
                 $fl->entrepreneur_business_name = $person->entrepreneurBusinessName;
                 $fl->pib = $person->pib;
-                $fl->crps_number = $person->crpsNumber;
-                $fl->crps_number_original = $this->storedCrpsOriginal($person->crpsNumberOriginal);
+                $fl->crps_number = $this->storedCrps($person->crpsNumber);
                 $fl->street_and_number = $person->streetAndNumber;
                 $fl->city = $person->city;
                 $fl->save();
@@ -200,10 +198,10 @@ final class CanonicalIdentityWriter
      * In-place CRPS correction for an existing DSPD graph.
      * Does not rebuild the branch and does not write any other identifier.
      */
-    public function updateForeignBranchCrpsNumber(User $user, string $crpsNumber, ?string $crpsNumberOriginal = null): PlatformIdentity
+    public function updateForeignBranchCrpsNumber(User $user, string $crpsNumber): PlatformIdentity
     {
         try {
-            return DB::transaction(function () use ($user, $crpsNumber, $crpsNumberOriginal) {
+            return DB::transaction(function () use ($user, $crpsNumber) {
                 $platform = PlatformIdentity::query()
                     ->where('user_id', $user->id)
                     ->lockForUpdate()
@@ -226,15 +224,9 @@ final class CanonicalIdentityWriter
                     throw new CanonicalIdentityWriteException('Foreign branch identity does not exist for this platform.');
                 }
 
-                [$normalized, $original] = CrpsRegistrationNumberRecord::fromSubmission(
-                    $branch->crps_number,
-                    $branch->crps_number_original,
-                    $crpsNumber,
-                    $crpsNumberOriginal,
-                );
-                $this->assertCrpsPair($normalized, $original, CrpsIdentifierValidator::MARK_FOREIGN_BRANCH);
-                $branch->crps_number = $normalized;
-                $branch->crps_number_original = $original;
+                $stored = $this->storedCrps($crpsNumber);
+                $this->assertStoredCrps($stored, CrpsIdentifierValidator::MARK_FOREIGN_BRANCH);
+                $branch->crps_number = $stored;
                 $branch->save();
 
                 return $platform->refresh();
@@ -252,7 +244,7 @@ final class CanonicalIdentityWriter
         $person = $snapshot->physicalPerson;
         $this->assertOptionalIdentifier($person->jmb);
         $this->assertOptionalPib($person->pib);
-        $this->assertCrpsPair($person->crpsNumber, $person->crpsNumberOriginal);
+        $this->assertStoredCrps($person->crpsNumber);
         $this->assertOptionalCountry($person->residenceCountryCode);
 
         $fl = PhysicalPersonIdentity::query()
@@ -274,8 +266,7 @@ final class CanonicalIdentityWriter
         $fl->is_entrepreneur = $person->isEntrepreneur;
         $fl->entrepreneur_business_name = $person->entrepreneurBusinessName;
         $fl->pib = $person->pib;
-        $fl->crps_number = $person->crpsNumber;
-        $fl->crps_number_original = $this->storedCrpsOriginal($person->crpsNumberOriginal);
+        $fl->crps_number = $this->storedCrps($person->crpsNumber);
         $fl->street_and_number = $person->streetAndNumber;
         $fl->city = $person->city;
         $fl->save();
@@ -289,7 +280,7 @@ final class CanonicalIdentityWriter
         $legal = $snapshot->legalEntity;
         $this->assertOptionalIdentifier($legal->authorizedPerson?->jmb);
         $this->assertOptionalPib($legal->pib);
-        $this->assertCrpsPair($legal->crpsNumber, $legal->crpsNumberOriginal);
+        $this->assertStoredCrps($legal->crpsNumber);
         $this->assertOptionalCountry($legal->authorizedPerson?->passportIssuingCountryCode);
 
         $pl = LegalEntityIdentity::query()
@@ -304,8 +295,7 @@ final class CanonicalIdentityWriter
         $pl->legal_form = $legal->legalForm;
         $pl->legal_name = $legal->legalName;
         $pl->pib = $legal->pib;
-        $pl->crps_number = $legal->crpsNumber;
-        $pl->crps_number_original = $this->storedCrpsOriginal($legal->crpsNumberOriginal);
+        $pl->crps_number = $this->storedCrps($legal->crpsNumber);
         $pl->street_and_number = $legal->streetAndNumber;
         $pl->city = $legal->city;
         $pl->save();
@@ -370,7 +360,7 @@ final class CanonicalIdentityWriter
 
         $this->assertOptionalIdentifier($fl->jmb);
         $this->assertOptionalPib($fl->pib);
-        $this->assertCrpsPair($fl->crpsNumber, $fl->crpsNumberOriginal);
+        $this->assertStoredCrps($fl->crpsNumber);
         $this->assertOptionalCountry($fl->residenceCountryCode);
     }
 
@@ -545,42 +535,40 @@ final class CanonicalIdentityWriter
     private function assertSnapshotCrps(IdentitySnapshot $snapshot): void
     {
         if ($snapshot->physicalPerson !== null) {
-            $this->assertCrpsPair($snapshot->physicalPerson->crpsNumber, $snapshot->physicalPerson->crpsNumberOriginal);
+            $this->assertStoredCrps($snapshot->physicalPerson->crpsNumber);
         }
 
         if ($snapshot->legalEntity !== null) {
-            $this->assertCrpsPair($snapshot->legalEntity->crpsNumber, $snapshot->legalEntity->crpsNumberOriginal);
+            $this->assertStoredCrps($snapshot->legalEntity->crpsNumber);
         }
 
         if ($snapshot->foreignBranch !== null) {
-            $this->assertCrpsPair($snapshot->foreignBranch->crpsNumber, $snapshot->foreignBranch->crpsNumberOriginal);
+            $this->assertStoredCrps($snapshot->foreignBranch->crpsNumber);
         }
     }
 
-    private function assertCrpsPair(?string $normalized, ?string $original, ?int $expectedMark = null): void
+    private function assertStoredCrps(?string $crps, ?int $expectedMark = null): void
     {
-        if ($normalized !== null && ! $this->crpsValidator->isValid($normalized, $expectedMark)) {
-            throw new CanonicalIdentityWriteException('Invalid CRPS number.');
-        }
-
-        $original = $this->storedCrpsOriginal($original);
-        if ($original === null) {
+        $stored = $this->storedCrps($crps);
+        if ($stored === null) {
             return;
         }
 
-        if ($normalized === null || mb_strlen($original) > CrpsRegistrationNumberNormalizer::MAX_INPUT_LENGTH) {
-            throw new CanonicalIdentityWriteException('CRPS original does not match the normalized number.');
-        }
-
-        $result = (new CrpsRegistrationNumberNormalizer)->normalize($original);
-        if (! $result->accepted() || $result->value() !== $normalized) {
-            throw new CanonicalIdentityWriteException('CRPS original does not match the normalized number.');
+        $result = (new CrpsRegistrationNumberNormalizer)->normalize($stored);
+        if (! $result->accepted() || ! $this->crpsValidator->isValid($result->value(), $expectedMark)) {
+            throw new CanonicalIdentityWriteException('Invalid CRPS number.');
         }
     }
 
-    private function storedCrpsOriginal(?string $original): ?string
+    private function storedCrps(?string $crps): ?string
     {
-        return is_string($original) && $original !== '' ? $original : null;
+        if (! is_string($crps)) {
+            return null;
+        }
+
+        $trimmed = trim($crps);
+
+        return $trimmed === '' ? null : $trimmed;
     }
 
     private function assertOptionalCountry(?string $code): void
@@ -604,8 +592,7 @@ final class CanonicalIdentityWriter
             'is_entrepreneur' => $fl->isEntrepreneur,
             'entrepreneur_business_name' => $fl->entrepreneurBusinessName,
             'pib' => $fl->pib,
-            'crps_number' => $fl->crpsNumber,
-            'crps_number_original' => $this->storedCrpsOriginal($fl->crpsNumberOriginal),
+            'crps_number' => $this->storedCrps($fl->crpsNumber),
             'street_and_number' => $fl->streetAndNumber,
             'city' => $fl->city,
         ]);
@@ -621,8 +608,7 @@ final class CanonicalIdentityWriter
             'legal_form' => $pl->legalForm,
             'legal_name' => $pl->legalName,
             'pib' => $pl->pib,
-            'crps_number' => $pl->crpsNumber,
-            'crps_number_original' => $this->storedCrpsOriginal($pl->crpsNumberOriginal),
+            'crps_number' => $this->storedCrps($pl->crpsNumber),
             'street_and_number' => $pl->streetAndNumber,
             'city' => $pl->city,
         ]);
@@ -648,8 +634,7 @@ final class CanonicalIdentityWriter
             'foreign_company_name' => $dspd->foreignCompanyName,
             'branch_name_in_montenegro' => $dspd->branchNameInMontenegro,
             'pib' => $dspd->pib,
-            'crps_number' => $dspd->crpsNumber,
-            'crps_number_original' => $this->storedCrpsOriginal($dspd->crpsNumberOriginal),
+            'crps_number' => $this->storedCrps($dspd->crpsNumber),
             'street_and_number' => $dspd->streetAndNumber,
             'city' => $dspd->city,
         ]);

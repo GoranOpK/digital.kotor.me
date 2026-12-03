@@ -228,7 +228,6 @@ class HomeController extends Controller
                 $validated,
                 $jmb,
                 $storedUserType,
-                $request->capturedCrpsRegistrationNumber(),
             );
         } catch (IdentityMutationDeniedException $e) {
             abort(403, $e->getMessage());
@@ -243,8 +242,6 @@ class HomeController extends Controller
             } elseif (str_contains($message, 'pasoš') || str_contains($message, 'paso')) {
                 $field = 'passport_number';
             }
-
-            $request->restoreCapturedCrpsRegistrationNumberForRedisplay();
 
             return back()->withErrors([
                 $field => $message === 'Canonical registration failed.' || $message === 'Canonical identity create failed.'

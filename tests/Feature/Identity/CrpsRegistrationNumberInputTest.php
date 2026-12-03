@@ -57,31 +57,30 @@ class CrpsRegistrationNumberInputTest extends TestCase
     public function test_registration_stores_formatted_crps_for_every_collected_legal_form(): void
     {
         $cases = [
-            'entrepreneur' => [$this->entrepreneurPayload('ent.format@example.test', [
+            'entrepreneur' => $this->entrepreneurPayload('ent.format@example.test', [
                 'crps_number' => '1 - 0006453 / 006',
-            ]), '10006453'],
-            'od' => [$this->legalPayload(UserType::GENERAL_PARTNERSHIP, 'od.format@example.test', 2, [
+            ]),
+            'od' => $this->legalPayload(UserType::GENERAL_PARTNERSHIP, 'od.format@example.test', 2, [
                 'crps_number' => '2-0006453',
-            ]), '20006453'],
-            'kd' => [$this->legalPayload(UserType::LIMITED_PARTNERSHIP, 'kd.format@example.test', 3, [
+            ]),
+            'kd' => $this->legalPayload(UserType::LIMITED_PARTNERSHIP, 'kd.format@example.test', 3, [
                 'crps_number' => '3 - 0006453',
-            ]), '30006453'],
-            'ad' => [$this->legalPayload(UserType::JOINT_STOCK_COMPANY, 'ad.format@example.test', 4, [
+            ]),
+            'ad' => $this->legalPayload(UserType::JOINT_STOCK_COMPANY, 'ad.format@example.test', 4, [
                 'crps_number' => '4-0006453/006',
-            ]), '40006453'],
-            'doo' => [$this->legalPayload(UserType::LIMITED_LIABILITY_COMPANY, 'doo.format@example.test', 5, [
+            ]),
+            'doo' => $this->legalPayload(UserType::LIMITED_LIABILITY_COMPANY, 'doo.format@example.test', 5, [
                 'crps_number' => '5 - 0006453 / 006',
-            ]), '50006453'],
-            'dspd' => [$this->dspdPayload('dspd.format@example.test', [
-                'crps_number' => '6-0006453/006',
-            ]), '60006453'],
+            ]),
+            'dspd' => $this->dspdPayload('dspd.format@example.test', [
+                'crps_number' => '6-0006453/123456',
+            ]),
         ];
 
-        foreach ($cases as [$payload, $expected]) {
+        foreach ($cases as $payload) {
             $this->post('/register', $payload)->assertSessionHasNoErrors()->assertRedirect();
             $user = User::query()->where('email', $payload['email'])->firstOrFail();
-            $this->assertSame($expected, $this->storedCrps($user));
-            $this->assertSame($payload['crps_number'], $this->storedCrpsOriginal($user));
+            $this->assertSame($payload['crps_number'], $this->storedCrps($user));
             Auth::logout();
         }
     }
@@ -197,8 +196,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ->assertRedirect();
 
         $legal = LegalEntityIdentity::query()->firstOrFail();
-        $this->assertSame('50006453', $legal->crps_number);
-        $this->assertSame('5 - 0006453 / 006', $legal->crps_number_original);
+        $this->assertSame('5 - 0006453 / 006', $legal->crps_number);
         $this->assertSame('12345672', $legal->pib);
 
         $entrepreneur = $this->makeKorisnik([
@@ -227,8 +225,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ->assertRedirect();
 
         $person = PhysicalPersonIdentity::query()->firstOrFail();
-        $this->assertSame('10006453', $person->crps_number);
-        $this->assertSame('1-0006453/006', $person->crps_number_original);
+        $this->assertSame('1-0006453/006', $person->crps_number);
     }
 
     public function test_profile_edit_stores_formatted_crps_without_changing_submitted_applications(): void
@@ -251,7 +248,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('dashboard'));
 
-        $this->assertSame('10006453', $this->storedCrps($entrepreneur->fresh()));
+        $this->assertSame('1 - 0006453 / 006', $this->storedCrps($entrepreneur->fresh()));
         $this->assertSame($this->validPib(81), $this->physicalPerson($entrepreneur)->pib);
         foreach ($submitted as $type => $application) {
             $this->assertSame($application->crps_number, $application->fresh()->crps_number, $type);
@@ -273,7 +270,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ]))
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('50006453', $this->storedCrps($doo->fresh()));
+        $this->assertSame('5-0006453/006', $this->storedCrps($doo->fresh()));
         $this->assertSame($storedOther, $this->storedCrps($other->fresh()));
         $this->assertSame($this->validPib(82), (new CanonicalIdentityReader)->forUser($doo->fresh())->legalEntity->pib);
         $this->assertSame($this->validJmb(82), (new CanonicalIdentityReader)->forUser($doo->fresh())->legalEntity->authorizedPerson->jmb);
@@ -375,13 +372,12 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('profile.edit'));
 
-        $this->assertSame('60006453', $this->storedCrps($user->fresh()));
+        $this->assertSame('6 - 0006453 / 006', $this->storedCrps($user->fresh()));
         $this->assertForeignBranchIdentifiersUnchanged($user, $before);
         $this->assertSame('60000001', $application->fresh()->crps_number);
         $this->assertSame('submitted', $application->fresh()->status);
 
         $reloaded = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
-        $this->assertSame('6 - 0006453 / 006', $this->storedCrpsOriginal($user->fresh()));
         $this->assertStringContainsString('value="6 - 0006453 / 006"', $this->crpsTag($reloaded, 'foreign_branch_crps'));
 
         config(['identity.canonical_write' => false]);
@@ -390,7 +386,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
         $this->actingAs($user)
             ->put(route('profile.crps.update'), ['crps_number' => '6-0000001'])
             ->assertForbidden();
-        $this->assertSame('60006453', $this->storedCrps($user->fresh()));
+        $this->assertSame('6 - 0006453 / 006', $this->storedCrps($user->fresh()));
     }
 
     public function test_user_who_is_not_a_foreign_branch_cannot_use_the_foreign_branch_crps_route(): void
@@ -433,8 +429,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
 
             $user = User::query()->where('email', 'doo.format.'.$serial.'@example.test')->firstOrFail();
             $user->forceFill(['email_verified_at' => now()])->save();
-            $this->assertSame('50006453', $this->storedCrps($user));
-            $this->assertSame($format, $this->storedCrpsOriginal($user));
+            $this->assertSame($format, $this->storedCrps($user));
 
             $profile = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
             $this->assertStringContainsString('value="'.$format.'"', $this->crpsTag($profile, 'authorized_entity_crps'));
@@ -451,16 +446,13 @@ class CrpsRegistrationNumberInputTest extends TestCase
         ]))->assertSessionHasNoErrors()->assertRedirect();
 
         $user = User::query()->where('email', 'ad.spoof@example.test')->firstOrFail();
-        $this->assertSame('40006453', $this->storedCrps($user));
-        $this->assertSame('4 - 0006453 / 006', $this->storedCrpsOriginal($user));
+        $this->assertSame('4 - 0006453 / 006', $this->storedCrps($user));
     }
 
     public function test_other_profile_changes_keep_the_stored_original_and_legacy_rows_keep_the_fallback(): void
     {
         $legacy = $this->seedEntrepreneur(731);
         $legacyCrps = $this->storedCrps($legacy);
-        $this->assertNull($this->storedCrpsOriginal($legacy));
-
         $legacyPage = $this->actingAs($legacy)->get(route('profile.edit'))->assertOk()->getContent();
         $this->assertStringContainsString('value="'.$legacyCrps.'"', $this->crpsTag($legacyPage, 'crps_number'));
 
@@ -475,7 +467,6 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame($legacyCrps, $this->storedCrps($legacy->fresh()));
-        $this->assertNull($this->storedCrpsOriginal($legacy->fresh()));
         $this->assertSame('Dobrota', (new CanonicalIdentityReader)->forUser($legacy->fresh())->city);
 
         $formatted = '1 - 0006453 / 006';
@@ -487,8 +478,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
                 'jmb' => $this->validJmb(731),
             ]))
             ->assertSessionHasNoErrors();
-        $this->assertSame('10006453', $this->storedCrps($legacy->fresh()));
-        $this->assertSame($formatted, $this->storedCrpsOriginal($legacy->fresh()));
+        $this->assertSame($formatted, $this->storedCrps($legacy->fresh()));
 
         $this->actingAs($legacy)
             ->put(route('profile.update'), $this->entrepreneurProfilePayload($legacy, [
@@ -501,8 +491,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ]))
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('10006453', $this->storedCrps($legacy->fresh()));
-        $this->assertSame($formatted, $this->storedCrpsOriginal($legacy->fresh()));
+        $this->assertSame($formatted, $this->storedCrps($legacy->fresh()));
         $this->assertSame('Radnja bez izmjene CRPS', (new CanonicalIdentityReader)->forUser($legacy->fresh())->physicalPerson->entrepreneurBusinessName);
 
         $revised = '1-0006453/007';
@@ -515,8 +504,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
                 'jmb' => $this->validJmb(731),
             ]))
             ->assertSessionHasNoErrors();
-        $this->assertSame('10006453', $this->storedCrps($legacy->fresh()));
-        $this->assertSame($revised, $this->storedCrpsOriginal($legacy->fresh()));
+        $this->assertSame($revised, $this->storedCrps($legacy->fresh()));
 
         $admin = User::factory()->create([
             'role_id' => Role::where('name', 'admin')->firstOrFail()->id,
@@ -534,8 +522,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ])
             ->assertRedirect(route('admin.users.show', $legacy));
 
-        $this->assertSame('10006453', $this->storedCrps($legacy->fresh()));
-        $this->assertSame($revised, $this->storedCrpsOriginal($legacy->fresh()));
+        $this->assertSame($revised, $this->storedCrps($legacy->fresh()));
         $this->actingAs($admin)
             ->get(route('admin.users.show', $legacy))
             ->assertOk()
@@ -626,15 +613,6 @@ class CrpsRegistrationNumberInputTest extends TestCase
         return $snapshot->physicalPerson?->crpsNumber
             ?? $snapshot->legalEntity?->crpsNumber
             ?? $snapshot->foreignBranch?->crpsNumber;
-    }
-
-    private function storedCrpsOriginal(User $user): ?string
-    {
-        $snapshot = (new CanonicalIdentityReader)->forUser($user);
-
-        return $snapshot->physicalPerson?->crpsNumberOriginal
-            ?? $snapshot->legalEntity?->crpsNumberOriginal
-            ?? $snapshot->foreignBranch?->crpsNumberOriginal;
     }
 
     /**
@@ -918,8 +896,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('dashboard'));
 
-        $this->assertSame($expected, $this->storedCrps($user->fresh()));
-        $this->assertSame($input, $this->storedCrpsOriginal($user->fresh()));
+        $this->assertSame($input, $this->storedCrps($user->fresh()));
         $after = (new CanonicalIdentityReader)->forUser($user->fresh());
         $this->assertSame($pib, $after->physicalPerson?->pib ?? $after->legalEntity?->pib);
         $this->assertSame($jmb, $after->physicalPerson?->jmb ?? $after->legalEntity?->authorizedPerson?->jmb);

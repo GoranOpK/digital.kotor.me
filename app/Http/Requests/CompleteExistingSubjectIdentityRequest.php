@@ -12,6 +12,7 @@ use App\Identity\Runtime\ExistingSubjectIdentityStoredJmb;
 use App\Security\JmbEncryptedReadException;
 use App\Security\JmbLookupException;
 use App\Identity\Validation\CrpsIdentifierValidator;
+use App\Identity\Validation\CrpsRegistrationNumberNormalizer;
 use App\Identity\Validation\JmbIdentifierValidator;
 use App\Models\PhysicalPersonIdentity;
 use App\Rules\AcceptsCrpsRegistrationNumber;
@@ -124,8 +125,6 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): void
     {
-        $this->restoreCapturedCrpsRegistrationNumberForRedisplay();
-
         $failed = $validator->failed();
         $reason = is_array($failed) && $failed !== [] ? (string) array_key_first($failed) : 'validation';
 
@@ -321,13 +320,13 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
         }
 
         $crps = $this->input('crps_number');
+        $base = is_string($crps) ? (new CrpsRegistrationNumberNormalizer)->acceptedBase($crps) : null;
         if (
             ! in_array($result->branch, [
                 ExistingSubjectIdentityEligibilityResult::BRANCH_DOO,
                 ExistingSubjectIdentityEligibilityResult::BRANCH_PREDUZETNIK,
             ], true)
-            || ! is_string($crps)
-            || ! preg_match('/^[0-9]{8}$/', $crps)
+            || $base === null
         ) {
             return;
         }
@@ -336,12 +335,12 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
             ? CrpsIdentifierValidator::MARK_DOO
             : CrpsIdentifierValidator::MARK_ENTREPRENEUR;
         $crpsValidator = new CrpsIdentifierValidator;
-        if ($crpsValidator->isValid($crps, $mark)) {
+        if ($crpsValidator->isValid($base, $mark)) {
             return;
         }
 
         $validator->errors()->forget('crps_number');
-        if (! $crpsValidator->isValid($crps)) {
+        if (! $crpsValidator->isValid($base)) {
             $validator->errors()->add('crps_number', 'CRPS registracioni broj nije ispravan.');
 
             return;

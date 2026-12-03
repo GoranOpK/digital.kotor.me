@@ -76,11 +76,8 @@ class ProfileController extends Controller
         } catch (IdentityMutationDeniedException $e) {
             abort(403, $e->getMessage());
         } catch (IdentityUseGateException|CanonicalIdentityReadException|JmbEncryptedReadException $e) {
-            $request->restoreCapturedCrpsRegistrationNumberForRedisplay();
-
             return back()->withErrors(['user_type' => 'Identitet nije dostupan za izmjenu.'])->withInput();
         } catch (CanonicalIdentityWriteException $e) {
-            $request->restoreCapturedCrpsRegistrationNumberForRedisplay();
             if (str_contains($e->getMessage(), 'PIB')) {
                 return back()->withErrors(['pib' => $e->getMessage() === 'PIB je već registrovan.' ? $e->getMessage() : 'PIB nije ispravan.'])->withInput();
             }
@@ -164,13 +161,10 @@ class ProfileController extends Controller
             app(CanonicalHttpIdentityService::class)->updateForeignBranchCrpsNumber(
                 $request->user(),
                 (string) $request->validated('crps_number'),
-                $request->capturedCrpsRegistrationNumber(),
             );
         } catch (IdentityMutationDeniedException $e) {
             abort(403, $e->getMessage());
         } catch (CanonicalIdentityWriteException) {
-            $request->restoreCapturedCrpsRegistrationNumberForRedisplay();
-
             return back()->withErrors([
                 'crps_number' => 'CRPS registracioni broj nije ispravan.',
             ])->withInput();

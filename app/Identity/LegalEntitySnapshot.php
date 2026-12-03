@@ -12,7 +12,6 @@ final readonly class LegalEntitySnapshot
         public ?PersonInRoleSnapshot $authorizedPerson = null,
         public ?string $pib = null,
         public ?string $crpsNumber = null,
-        public ?string $crpsNumberOriginal = null,
     ) {
     }
 }

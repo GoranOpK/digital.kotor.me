@@ -9,6 +9,7 @@ use App\Identity\CanonicalIdentityReader;
 use App\Identity\Runtime\CanonicalIdentifierUniqueness;
 use App\Identity\Runtime\CurrentIdentityResolver;
 use App\Identity\Validation\CrpsIdentifierValidator;
+use App\Identity\Validation\CrpsRegistrationNumberNormalizer;
 use App\Identity\Validation\JmbIdentifierValidator;
 use App\Models\PhysicalPersonIdentity;
 use App\Models\User;
@@ -299,17 +300,18 @@ class ProfileUpdateRequest extends FormRequest
     private function refineEntrepreneurIdentifiers(Validator $validator): void
     {
         $crps = $this->input('crps_number');
-        if (! is_string($crps) || ! preg_match('/^[0-9]{8}$/', $crps)) {
+        $base = is_string($crps) ? (new CrpsRegistrationNumberNormalizer)->acceptedBase($crps) : null;
+        if ($base === null) {
             return;
         }
 
         $validatorInstance = new CrpsIdentifierValidator;
-        if ($validatorInstance->isValid($crps, CrpsIdentifierValidator::MARK_ENTREPRENEUR)) {
+        if ($validatorInstance->isValid($base, CrpsIdentifierValidator::MARK_ENTREPRENEUR)) {
             return;
         }
 
         $validator->errors()->forget('crps_number');
-        if (! $validatorInstance->isValid($crps)) {
+        if (! $validatorInstance->isValid($base)) {
             $validator->errors()->add('crps_number', 'CRPS registracioni broj nije ispravan.');
 
             return;
@@ -401,17 +403,18 @@ class ProfileUpdateRequest extends FormRequest
         }
 
         $crps = $this->input('crps_number');
-        if (! is_string($crps) || ! preg_match('/^[0-9]{8}$/', $crps) || $validator->errors()->has('crps_number')) {
+        $base = is_string($crps) ? (new CrpsRegistrationNumberNormalizer)->acceptedBase($crps) : null;
+        if ($base === null || $validator->errors()->has('crps_number')) {
             return;
         }
 
         $crpsValidator = new CrpsIdentifierValidator;
-        if ($crpsValidator->isValid($crps, $mark)) {
+        if ($crpsValidator->isValid($base, $mark)) {
             return;
         }
 
         $validator->errors()->forget('crps_number');
-        if (! $crpsValidator->isValid($crps)) {
+        if (! $crpsValidator->isValid($base)) {
             $validator->errors()->add('crps_number', 'CRPS registracioni broj nije ispravan.');
 
             return;

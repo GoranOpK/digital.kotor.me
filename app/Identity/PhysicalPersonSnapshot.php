@@ -18,7 +18,6 @@ final readonly class PhysicalPersonSnapshot
         public ?string $entrepreneurBusinessName = null,
         public ?string $pib = null,
         public ?string $crpsNumber = null,
-        public ?string $crpsNumberOriginal = null,
     ) {
     }
 }

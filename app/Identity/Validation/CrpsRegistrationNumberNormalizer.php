@@ -66,4 +66,11 @@ final class CrpsRegistrationNumberNormalizer
 
         return CrpsRegistrationNumberNormalization::rejected(self::MESSAGE_INVALID_STRUCTURE);
     }
+
+    public function acceptedBase(string $input): ?string
+    {
+        $result = $this->normalize($input);
+
+        return $result->accepted() ? $result->value() : null;
+    }
 }

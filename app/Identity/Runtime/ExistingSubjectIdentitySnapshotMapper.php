@@ -17,7 +17,7 @@ class ExistingSubjectIdentitySnapshotMapper
     /**
      * @param  array<string, mixed>  $validated
      */
-    public function fromValidated(User $user, string $branch, array $validated, ?string $crpsNumberOriginal = null): IdentitySnapshot
+    public function fromValidated(User $user, string $branch, array $validated): IdentitySnapshot
     {
         $mobile = PhoneCallingCodeCatalog::compose(
             (string) $validated['phone_calling_code'],
@@ -31,14 +31,14 @@ class ExistingSubjectIdentitySnapshotMapper
             : trim((string) $validated['city']);
 
         if ($branch === ExistingSubjectIdentityEligibilityResult::BRANCH_DOO) {
-            return $this->dooSnapshot($user, $validated, $mobile, $street, $city, $crpsNumberOriginal);
+            return $this->dooSnapshot($user, $validated, $mobile, $street, $city);
         }
 
         if ($branch === ExistingSubjectIdentityEligibilityResult::BRANCH_PHYSICAL_PERSON) {
             return $this->physicalPersonSnapshot($user, $validated, $mobile, $street, $city);
         }
 
-        return $this->preduzetnikSnapshot($user, $validated, $mobile, $street, $city, $crpsNumberOriginal);
+        return $this->preduzetnikSnapshot($user, $validated, $mobile, $street, $city);
     }
 
     private function confirmedAddress(User $user, string $submitted): string
@@ -53,7 +53,7 @@ class ExistingSubjectIdentitySnapshotMapper
     /**
      * @param  array<string, mixed>  $validated
      */
-    private function dooSnapshot(User $user, array $validated, string $mobile, string $street, string $city, ?string $crpsNumberOriginal = null): IdentitySnapshot
+    private function dooSnapshot(User $user, array $validated, string $mobile, string $street, string $city): IdentitySnapshot
     {
         $documentType = (string) $validated['authorized_id_document_type'];
         $isJmb = $documentType === PhysicalPersonIdentity::DOCUMENT_JMB;
@@ -80,7 +80,6 @@ class ExistingSubjectIdentitySnapshotMapper
                 ),
                 pib: (string) $validated['pib'],
                 crpsNumber: (string) $validated['crps_number'],
-                crpsNumberOriginal: $this->originalForStoredCrps($validated['crps_number'] ?? null, $crpsNumberOriginal),
             ),
         );
     }
@@ -88,7 +87,7 @@ class ExistingSubjectIdentitySnapshotMapper
     /**
      * @param  array<string, mixed>  $validated
      */
-    private function preduzetnikSnapshot(User $user, array $validated, string $mobile, string $street, string $city, ?string $crpsNumberOriginal = null): IdentitySnapshot
+    private function preduzetnikSnapshot(User $user, array $validated, string $mobile, string $street, string $city): IdentitySnapshot
     {
         $httpResidential = (string) $validated['residential_status'];
         $canonicalResidential = $httpResidential === 'non-resident'
@@ -122,18 +121,8 @@ class ExistingSubjectIdentitySnapshotMapper
                 entrepreneurBusinessName: trim((string) $validated['entrepreneur_business_name']),
                 pib: (string) $validated['pib'],
                 crpsNumber: (string) $validated['crps_number'],
-                crpsNumberOriginal: $this->originalForStoredCrps($validated['crps_number'] ?? null, $crpsNumberOriginal),
             ),
         );
-    }
-
-    private function originalForStoredCrps(mixed $crpsNumber, ?string $crpsNumberOriginal): ?string
-    {
-        if (! is_string($crpsNumber) || $crpsNumber === '') {
-            return null;
-        }
-
-        return is_string($crpsNumberOriginal) && $crpsNumberOriginal !== '' ? $crpsNumberOriginal : null;
     }
 
     /**

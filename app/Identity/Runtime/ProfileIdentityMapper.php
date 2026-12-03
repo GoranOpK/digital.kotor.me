@@ -6,8 +6,6 @@ use App\Identity\CanonicalIdentityReadException;
 use App\Identity\CanonicalIdentityReader;
 use App\Security\JmbEncryptedReadException;
 use App\Identity\IdentitySnapshot;
-use App\Identity\Validation\CrpsRegistrationNumberCapture;
-use App\Identity\Validation\CrpsRegistrationNumberRecord;
 use App\Identity\LegalEntitySnapshot;
 use App\Identity\PersonInRoleSnapshot;
 use App\Identity\PhysicalPersonSnapshot;
@@ -97,7 +95,6 @@ final class ProfileIdentityMapper
         $businessName = $fl->entrepreneurBusinessName;
         $pib = $fl->pib;
         $crpsNumber = $fl->crpsNumber;
-        $crpsNumberOriginal = $fl->crpsNumberOriginal;
 
         if ($isEntrepreneur) {
             if ($request->exists('entrepreneur_business_name') || $request->exists('company_name')) {
@@ -114,13 +111,8 @@ final class ProfileIdentityMapper
             }
             if ($request->exists('crps_number')) {
                 $incomingCrps = $request->input('crps_number');
-                if (is_string($incomingCrps) && $incomingCrps !== '') {
-                    [$crpsNumber, $crpsNumberOriginal] = CrpsRegistrationNumberRecord::fromSubmission(
-                        $fl->crpsNumber,
-                        $fl->crpsNumberOriginal,
-                        $incomingCrps,
-                        CrpsRegistrationNumberCapture::get($request),
-                    );
+                if (is_string($incomingCrps) && trim($incomingCrps) !== '') {
+                    $crpsNumber = trim($incomingCrps);
                 }
             }
         }
@@ -146,7 +138,6 @@ final class ProfileIdentityMapper
                 entrepreneurBusinessName: $businessName,
                 pib: $pib,
                 crpsNumber: $crpsNumber,
-                crpsNumberOriginal: $crpsNumberOriginal,
             ),
         );
     }
@@ -165,7 +156,6 @@ final class ProfileIdentityMapper
         $person = $pl->authorizedPerson;
         $jmb = $person->jmb;
         $crpsNumber = $pl->crpsNumber;
-        $crpsNumberOriginal = $pl->crpsNumberOriginal;
         if ($this->domesticCompanyForm($this->registrationMapper->legalForm($incomingType))) {
             if ($person->idDocumentType !== PhysicalPersonIdentity::DOCUMENT_PASSPORT) {
                 $postedJmb = trim((string) $request->input('jmb', ''));
@@ -175,12 +165,7 @@ final class ProfileIdentityMapper
             }
             $postedCrps = trim((string) $request->input('crps_number', ''));
             if ($postedCrps !== '') {
-                [$crpsNumber, $crpsNumberOriginal] = CrpsRegistrationNumberRecord::fromSubmission(
-                    $pl->crpsNumber,
-                    $pl->crpsNumberOriginal,
-                    $postedCrps,
-                    CrpsRegistrationNumberCapture::get($request),
-                );
+                $crpsNumber = $postedCrps;
             }
         }
 
@@ -206,9 +191,8 @@ final class ProfileIdentityMapper
                     passportNumber: $person->passportNumber,
                     passportIssuingCountryCode: $person->passportIssuingCountryCode,
                 ),
-                pib: $request->has('pib') ? ($request->input('pib') ?: null) : $pl->pib,
-                crpsNumber: $crpsNumber,
-                crpsNumberOriginal: $crpsNumberOriginal,
+                    pib: $request->has('pib') ? ($request->input('pib') ?: null) : $pl->pib,
+                    crpsNumber: $crpsNumber,
             ),
         );
     }
@@ -263,7 +247,6 @@ final class ProfileIdentityMapper
                     entrepreneurBusinessName: $fl->entrepreneurBusinessName,
                     pib: $fl->pib,
                     crpsNumber: $fl->crpsNumber,
-                    crpsNumberOriginal: $fl->crpsNumberOriginal,
                 ),
             );
         }
@@ -294,7 +277,6 @@ final class ProfileIdentityMapper
                     ),
                     pib: $pl->pib,
                     crpsNumber: $pl->crpsNumber,
-                    crpsNumberOriginal: $pl->crpsNumberOriginal,
                 ),
             );
         }

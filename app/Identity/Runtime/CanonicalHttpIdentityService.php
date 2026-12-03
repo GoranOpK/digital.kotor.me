@@ -32,7 +32,6 @@ final class CanonicalHttpIdentityService
         array $validated,
         ?string $jmb,
         string $storedUserType,
-        ?string $crpsNumberOriginal = null,
     ): User {
         $this->guard->assertSubjectCreationAllowed();
 
@@ -49,9 +48,9 @@ final class CanonicalHttpIdentityService
         ];
 
         try {
-            return DB::transaction(function () use ($account, $userData, $validated, $jmb, $storedUserType, $crpsNumberOriginal) {
+            return DB::transaction(function () use ($account, $userData, $validated, $jmb, $storedUserType) {
                 $user = User::create($account);
-                $snapshot = $this->registrationMapper->snapshot($user, $userData, $validated, $jmb, $storedUserType, $crpsNumberOriginal);
+                $snapshot = $this->registrationMapper->snapshot($user, $userData, $validated, $jmb, $storedUserType);
                 $this->uniqueness->assertAvailableForSnapshot($snapshot);
                 $this->writer->createForUser($user, $snapshot);
                 $this->mirror->sync($user, $snapshot);
@@ -80,10 +79,10 @@ final class CanonicalHttpIdentityService
         $this->mirror->sync($user, $snapshot);
     }
 
-    public function updateForeignBranchCrpsNumber(User $user, string $crpsNumber, ?string $crpsNumberOriginal = null): void
+    public function updateForeignBranchCrpsNumber(User $user, string $crpsNumber): void
     {
         $this->guard->assertCanonicalHttpWriteAllowed();
-        $this->writer->updateForeignBranchCrpsNumber($user, $crpsNumber, $crpsNumberOriginal);
+        $this->writer->updateForeignBranchCrpsNumber($user, $crpsNumber);
     }
 
     public function updateAdminIdentityContact(User $user, string $firstName, string $lastName, ?string $phone): void

@@ -18,6 +18,7 @@ class CrpsRegistrationNumberNormalizerTest extends TestCase
             '5 - 0006453 / 006',
             '  50006453/006  ',
             '5-0006453 / 6',
+            '5-0006453/123456',
         ];
 
         foreach ($formats as $format) {

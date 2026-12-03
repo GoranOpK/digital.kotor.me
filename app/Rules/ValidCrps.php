@@ -3,6 +3,7 @@
 namespace App\Rules;
 
 use App\Identity\Validation\CrpsIdentifierValidator;
+use App\Identity\Validation\CrpsRegistrationNumberNormalizer;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -16,12 +17,25 @@ class ValidCrps implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $validator = new CrpsIdentifierValidator;
-        if ($validator->isValid($value, $this->expectedMark)) {
+        if (! is_string($value) && ! is_int($value)) {
+            $fail('CRPS registracioni broj nije ispravan.');
+
             return;
         }
 
-        if ($this->expectedMark !== null && $validator->isValid($value)) {
+        $base = (new CrpsRegistrationNumberNormalizer)->acceptedBase((string) $value);
+        if ($base === null) {
+            $fail('CRPS registracioni broj nije ispravan.');
+
+            return;
+        }
+
+        $validator = new CrpsIdentifierValidator;
+        if ($validator->isValid($base, $this->expectedMark)) {
+            return;
+        }
+
+        if ($this->expectedMark !== null && $validator->isValid($base)) {
             $fail($this->markMismatchMessage ?? 'CRPS registracioni broj ne odgovara izabranom pravnom obliku.');
 
             return;
