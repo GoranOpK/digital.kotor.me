@@ -8,6 +8,7 @@ final class CrpsRegistrationNumberNormalization
         private readonly bool $empty,
         private readonly ?string $value,
         private readonly ?string $message,
+        private readonly ?string $original = null,
     ) {
     }
 
@@ -16,9 +17,9 @@ final class CrpsRegistrationNumberNormalization
         return new self(true, null, null);
     }
 
-    public static function normalized(string $value): self
+    public static function normalized(string $value, string $original): self
     {
-        return new self(false, $value, null);
+        return new self(false, $value, null, $original);
     }
 
     public static function rejected(string $message): self
@@ -44,5 +45,10 @@ final class CrpsRegistrationNumberNormalization
     public function message(): ?string
     {
         return $this->message;
+    }
+
+    public function original(): ?string
+    {
+        return $this->original;
     }
 }

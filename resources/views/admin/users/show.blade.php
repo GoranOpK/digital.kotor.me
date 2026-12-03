@@ -52,6 +52,11 @@
                     <dt class="text-sm font-medium text-gray-500">Tip korisnika</dt>
                     <dd class="text-sm text-gray-900">{{ $subjectIdentity->userType ?? 'N/A' }}</dd>
 
+                    @if($subjectIdentity->crpsNumber)
+                        <dt class="text-sm font-medium text-gray-500">CRPS registracioni broj</dt>
+                        <dd class="text-sm text-gray-900">{{ $subjectIdentity->crpsNumber }}</dd>
+                    @endif
+
                     <dt class="text-sm font-medium text-gray-500">Status prebivališta</dt>
                     <dd class="text-sm text-gray-900">{{ $subjectIdentity->residentialStatus ?? 'N/A' }}</dd>
 

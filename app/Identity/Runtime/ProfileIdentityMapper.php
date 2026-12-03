@@ -111,7 +111,9 @@ final class ProfileIdentityMapper
             }
             if ($request->exists('crps_number')) {
                 $incomingCrps = $request->input('crps_number');
-                $crpsNumber = is_string($incomingCrps) && $incomingCrps !== '' ? $incomingCrps : $fl->crpsNumber;
+                if (is_string($incomingCrps) && trim($incomingCrps) !== '') {
+                    $crpsNumber = trim($incomingCrps);
+                }
             }
         }
 
@@ -189,8 +191,8 @@ final class ProfileIdentityMapper
                     passportNumber: $person->passportNumber,
                     passportIssuingCountryCode: $person->passportIssuingCountryCode,
                 ),
-                pib: $request->has('pib') ? ($request->input('pib') ?: null) : $pl->pib,
-                crpsNumber: $crpsNumber,
+                    pib: $request->has('pib') ? ($request->input('pib') ?: null) : $pl->pib,
+                    crpsNumber: $crpsNumber,
             ),
         );
     }

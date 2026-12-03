@@ -3,8 +3,10 @@
 namespace App\Identity\Validation;
 
 /**
- * Turns a typed or pasted CRPS registration number into the 8-digit base number.
- * A change number after the slash is ignored and is not appended.
+ * Derives the eight-digit CRPS base used only for in-memory validation.
+ * The stored registration number remains the trimmed text that was entered,
+ * including the dash, internal spaces, slash and change number.
+ * A change number is not appended to the base.
  * Letters and surplus digits are rejected, not stripped.
  */
 final class CrpsRegistrationNumberNormalizer
@@ -17,7 +19,7 @@ final class CrpsRegistrationNumberNormalizer
 
     public const MESSAGE_INVALID_STRUCTURE = 'CRPS registracioni broj nije ispravne strukture.';
 
-    public const MESSAGE_EXACT_LENGTH = 'CRPS registracioni broj mora imati tačno 8 cifara.';
+    public const MESSAGE_EXACT_LENGTH = 'CRPS registracioni broj mora sadržati odgovarajuću identifikacionu oznaku i sedmocifreni redni broj.';
 
     public const MESSAGE_TOO_LONG = 'CRPS registracioni broj može imati najviše 30 karaktera.';
 
@@ -52,11 +54,11 @@ final class CrpsRegistrationNumberNormalizer
         }
 
         if (preg_match('/^[0-9]{8}$/u', $base) === 1) {
-            return CrpsRegistrationNumberNormalization::normalized($base);
+            return CrpsRegistrationNumberNormalization::normalized($base, $trimmed);
         }
 
         if (preg_match('/^([0-9])\s*-\s*([0-9]{7})$/u', $base, $matches) === 1) {
-            return CrpsRegistrationNumberNormalization::normalized($matches[1].$matches[2]);
+            return CrpsRegistrationNumberNormalization::normalized($matches[1].$matches[2], $trimmed);
         }
 
         $digitCount = strlen((string) preg_replace('/\D/u', '', $base));
@@ -65,5 +67,12 @@ final class CrpsRegistrationNumberNormalizer
         }
 
         return CrpsRegistrationNumberNormalization::rejected(self::MESSAGE_INVALID_STRUCTURE);
+    }
+
+    public function acceptedBase(string $input): ?string
+    {
+        $result = $this->normalize($input);
+
+        return $result->accepted() ? $result->value() : null;
     }
 }

@@ -8,16 +8,14 @@ trait NormalizesCrpsRegistrationNumber
 {
     protected function normalizeCrpsRegistrationNumber(): void
     {
-        if (! $this->exists('crps_number')) {
+        $this->request->remove('crps_number_original');
+        $this->query->remove('crps_number_original');
+
+        if (! $this->exists('crps_number') || ! is_string($this->input('crps_number'))) {
             return;
         }
 
-        $raw = $this->input('crps_number');
-        if (! is_string($raw)) {
-            return;
-        }
-
-        $result = (new CrpsRegistrationNumberNormalizer)->normalize($raw);
+        $result = (new CrpsRegistrationNumberNormalizer)->normalize($this->input('crps_number'));
         if ($result->isEmpty()) {
             $this->merge(['crps_number' => '']);
 
@@ -25,7 +23,7 @@ trait NormalizesCrpsRegistrationNumber
         }
 
         if ($result->accepted()) {
-            $this->merge(['crps_number' => $result->value()]);
+            $this->merge(['crps_number' => $result->original()]);
         }
     }
 }

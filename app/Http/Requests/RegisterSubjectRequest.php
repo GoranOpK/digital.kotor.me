@@ -7,6 +7,7 @@ use App\Identity\CountryCatalog;
 use App\Identity\PhoneCallingCodeCatalog;
 use App\Identity\Runtime\CanonicalIdentifierUniqueness;
 use App\Identity\Validation\CrpsIdentifierValidator;
+use App\Identity\Validation\CrpsRegistrationNumberNormalizer;
 use App\Identity\Validation\JmbIdentifierValidator;
 use App\Models\PhysicalPersonIdentity;
 use App\Rules\AcceptsCrpsRegistrationNumber;
@@ -142,7 +143,7 @@ class RegisterSubjectRequest extends FormRequest
             'pib.required' => 'Unesite PIB.',
             'pib.regex' => 'PIB mora imati tačno 8 cifara.',
             'crps_number.required' => 'Unesite CRPS registracioni broj.',
-            'crps_number.regex' => 'CRPS registracioni broj mora imati tačno 8 cifara.',
+            'crps_number.regex' => CrpsRegistrationNumberNormalizer::MESSAGE_EXACT_LENGTH,
             'legal_name.required' => 'Unesite puni naziv pravnog lica.',
             'authorized_first_name.required' => 'Unesite ime ovlašćenog lica.',
             'authorized_last_name.required' => 'Unesite prezime ovlašćenog lica.',
@@ -333,7 +334,8 @@ class RegisterSubjectRequest extends FormRequest
         }
 
         $crps = $this->input('crps_number');
-        if (! is_string($crps) || ! preg_match('/^[0-9]{8}$/', $crps)) {
+        $base = is_string($crps) ? (new CrpsRegistrationNumberNormalizer)->acceptedBase($crps) : null;
+        if ($base === null) {
             return;
         }
 
@@ -343,12 +345,12 @@ class RegisterSubjectRequest extends FormRequest
         }
 
         $validatorInstance = new CrpsIdentifierValidator;
-        if ($validatorInstance->isValid($crps, $mark)) {
+        if ($validatorInstance->isValid($base, $mark)) {
             return;
         }
 
         $validator->errors()->forget('crps_number');
-        if (! $validatorInstance->isValid($crps)) {
+        if (! $validatorInstance->isValid($base)) {
             $validator->errors()->add('crps_number', 'CRPS registracioni broj nije ispravan.');
 
             return;

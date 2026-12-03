@@ -160,7 +160,7 @@ class ProfileController extends Controller
         try {
             app(CanonicalHttpIdentityService::class)->updateForeignBranchCrpsNumber(
                 $request->user(),
-                (string) $request->validated('crps_number')
+                (string) $request->validated('crps_number'),
             );
         } catch (IdentityMutationDeniedException $e) {
             abort(403, $e->getMessage());

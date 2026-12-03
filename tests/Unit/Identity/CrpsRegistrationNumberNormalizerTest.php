@@ -18,6 +18,7 @@ class CrpsRegistrationNumberNormalizerTest extends TestCase
             '5 - 0006453 / 006',
             '  50006453/006  ',
             '5-0006453 / 6',
+            '5-0006453/123456',
         ];
 
         foreach ($formats as $format) {
@@ -25,6 +26,7 @@ class CrpsRegistrationNumberNormalizerTest extends TestCase
 
             $this->assertTrue($result->accepted(), $format);
             $this->assertSame('50006453', $result->value(), $format);
+            $this->assertSame(trim($format), $result->original(), $format);
         }
     }
 
@@ -67,6 +69,10 @@ class CrpsRegistrationNumberNormalizerTest extends TestCase
 
         $tooMany = $normalizer->normalize('500064531');
         $this->assertFalse($tooMany->accepted());
+        $this->assertSame(
+            'CRPS registracioni broj mora sadržati odgovarajuću identifikacionu oznaku i sedmocifreni redni broj.',
+            CrpsRegistrationNumberNormalizer::MESSAGE_EXACT_LENGTH
+        );
         $this->assertSame(CrpsRegistrationNumberNormalizer::MESSAGE_EXACT_LENGTH, $tooMany->message());
         $this->assertNotSame('50006453', $tooMany->value());
 
