@@ -25,16 +25,17 @@ final class RegistrationIdentityMapper
         array $validated,
         ?string $jmb,
         string $storedUserType,
+        ?string $crpsNumberOriginal = null,
     ): IdentitySnapshot {
         if (UserType::isForeignBranch($storedUserType)) {
-            return $this->dspdSnapshot($user, $userData, $validated, $jmb);
+            return $this->dspdSnapshot($user, $userData, $validated, $jmb, $crpsNumberOriginal);
         }
 
         if (UserType::isLegalEntity($storedUserType)) {
-            return $this->legalSnapshot($user, $userData, $validated, $jmb, $storedUserType);
+            return $this->legalSnapshot($user, $userData, $validated, $jmb, $storedUserType, $crpsNumberOriginal);
         }
 
-        return $this->physicalSnapshot($user, $userData, $validated, $jmb, $storedUserType);
+        return $this->physicalSnapshot($user, $userData, $validated, $jmb, $storedUserType, $crpsNumberOriginal);
     }
 
     /**
@@ -47,6 +48,7 @@ final class RegistrationIdentityMapper
         array $validated,
         ?string $jmb,
         string $storedUserType,
+        ?string $crpsNumberOriginal = null,
     ): IdentitySnapshot {
         $legacyResidential = $userData['residential_status'] ?? $validated['residential_status'] ?? null;
         $canonicalResidential = $legacyResidential === 'non-resident'
@@ -97,6 +99,9 @@ final class RegistrationIdentityMapper
                     : null,
                 pib: $isEntrepreneur ? ($validated['pib'] ?? null) : null,
                 crpsNumber: $isEntrepreneur ? ($validated['crps_number'] ?? null) : null,
+                crpsNumberOriginal: $isEntrepreneur
+                    ? $this->originalForStoredCrps($validated['crps_number'] ?? null, $crpsNumberOriginal)
+                    : null,
             ),
         );
     }
@@ -111,6 +116,7 @@ final class RegistrationIdentityMapper
         array $validated,
         ?string $jmb,
         string $storedUserType,
+        ?string $crpsNumberOriginal = null,
     ): IdentitySnapshot {
         $authorized = $this->personInRole(
             (string) $validated['authorized_first_name'],
@@ -138,6 +144,9 @@ final class RegistrationIdentityMapper
                 authorizedPerson: $authorized,
                 pib: $validated['pib'] ?? null,
                 crpsNumber: $requiresCrps ? ($validated['crps_number'] ?? null) : null,
+                crpsNumberOriginal: $requiresCrps
+                    ? $this->originalForStoredCrps($validated['crps_number'] ?? null, $crpsNumberOriginal)
+                    : null,
             ),
         );
     }
@@ -151,6 +160,7 @@ final class RegistrationIdentityMapper
         array $userData,
         array $validated,
         ?string $jmb,
+        ?string $crpsNumberOriginal = null,
     ): IdentitySnapshot {
         $representative = $this->personInRole(
             (string) $validated['representative_first_name'],
@@ -176,6 +186,7 @@ final class RegistrationIdentityMapper
                 representative: $representative,
                 pib: $validated['pib'] ?? null,
                 crpsNumber: $validated['crps_number'] ?? null,
+                crpsNumberOriginal: $this->originalForStoredCrps($validated['crps_number'] ?? null, $crpsNumberOriginal),
             ),
         );
     }
@@ -205,6 +216,15 @@ final class RegistrationIdentityMapper
             passportNumber: $type === PhysicalPersonIdentity::DOCUMENT_PASSPORT ? $passport : null,
             passportIssuingCountryCode: $type === PhysicalPersonIdentity::DOCUMENT_PASSPORT ? $country : null,
         );
+    }
+
+    private function originalForStoredCrps(mixed $crpsNumber, ?string $crpsNumberOriginal): ?string
+    {
+        if (! is_string($crpsNumber) || $crpsNumber === '') {
+            return null;
+        }
+
+        return is_string($crpsNumberOriginal) && $crpsNumberOriginal !== '' ? $crpsNumberOriginal : null;
     }
 
     public function legalForm(string $userType): string

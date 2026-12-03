@@ -72,7 +72,7 @@ class ExistingSubjectIdentityCompletionController extends Controller
         $user = $request->user();
 
         try {
-            $service->complete($user, $request->validated());
+            $service->complete($user, $request->validated(), $request->capturedCrpsRegistrationNumber());
         } catch (IdentityUseGateException|IdentityMutationDeniedException|CanonicalIdentityWriteException $e) {
             abort(403, $e->getMessage());
         }

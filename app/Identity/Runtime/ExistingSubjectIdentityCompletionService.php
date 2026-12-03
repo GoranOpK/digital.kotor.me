@@ -27,7 +27,7 @@ final class ExistingSubjectIdentityCompletionService
     /**
      * @param  array<string, mixed>  $validated
      */
-    public function complete(User $user, array $validated): string
+    public function complete(User $user, array $validated, ?string $crpsNumberOriginal = null): string
     {
         $this->guard->assertCanonicalHttpWriteAllowed();
 
@@ -54,7 +54,7 @@ final class ExistingSubjectIdentityCompletionService
         $branch = $before->branch;
 
         try {
-            $outcome = DB::transaction(function () use ($user, $validated, $branch): string {
+            $outcome = DB::transaction(function () use ($user, $validated, $branch, $crpsNumberOriginal): string {
                 User::query()->whereKey($user->id)->lockForUpdate()->first();
                 $lockedUser = $user->fresh();
                 if ($lockedUser === null) {
@@ -75,7 +75,7 @@ final class ExistingSubjectIdentityCompletionService
                     throw new IdentityMutationDeniedException('Dopuna identiteta subjekta nije dozvoljena.');
                 }
 
-                $snapshot = $this->mapper->fromValidated($lockedUser, $branch, $validated);
+                $snapshot = $this->mapper->fromValidated($lockedUser, $branch, $validated, $crpsNumberOriginal);
                 $this->assertDeclaredJmbAvailable($snapshot, (int) $lockedUser->id, $branch);
                 $this->assertDeclaredPibAvailable($snapshot, (int) $lockedUser->id);
                 $this->writer->createForUser($lockedUser, $snapshot);

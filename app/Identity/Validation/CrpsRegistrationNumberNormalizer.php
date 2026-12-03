@@ -52,11 +52,11 @@ final class CrpsRegistrationNumberNormalizer
         }
 
         if (preg_match('/^[0-9]{8}$/u', $base) === 1) {
-            return CrpsRegistrationNumberNormalization::normalized($base);
+            return CrpsRegistrationNumberNormalization::normalized($base, $trimmed);
         }
 
         if (preg_match('/^([0-9])\s*-\s*([0-9]{7})$/u', $base, $matches) === 1) {
-            return CrpsRegistrationNumberNormalization::normalized($matches[1].$matches[2]);
+            return CrpsRegistrationNumberNormalization::normalized($matches[1].$matches[2], $trimmed);
         }
 
         $digitCount = strlen((string) preg_replace('/\D/u', '', $base));

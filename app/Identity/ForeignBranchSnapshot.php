@@ -12,6 +12,7 @@ final readonly class ForeignBranchSnapshot
         public ?PersonInRoleSnapshot $representative = null,
         public ?string $pib = null,
         public ?string $crpsNumber = null,
+        public ?string $crpsNumberOriginal = null,
     ) {
     }
 }

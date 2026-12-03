@@ -25,6 +25,7 @@ class CrpsRegistrationNumberNormalizerTest extends TestCase
 
             $this->assertTrue($result->accepted(), $format);
             $this->assertSame('50006453', $result->value(), $format);
+            $this->assertSame(trim($format), $result->original(), $format);
         }
     }
 

@@ -34,6 +34,7 @@ final class IdentityCanonicalGraphFingerprint
             'entrepreneur_business_name' => $fl?->entrepreneurBusinessName,
             'pib' => $fl?->pib,
             'crps_number' => $fl?->crpsNumber,
+            'crps_number_original' => $fl?->crpsNumberOriginal,
             'street_and_number' => $fl?->streetAndNumber,
             'city' => $fl?->city,
         ];
@@ -59,6 +60,7 @@ final class IdentityCanonicalGraphFingerprint
             'entrepreneur_business_name' => self::outerTrim($fl->entrepreneur_business_name),
             'pib' => self::outerTrim($fl->pib),
             'crps_number' => self::outerTrim($fl->crps_number),
+            'crps_number_original' => self::outerTrim($fl->crps_number_original),
             'street_and_number' => $fl->street_and_number,
             'city' => $fl->city,
         ];

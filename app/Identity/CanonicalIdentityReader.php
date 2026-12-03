@@ -78,6 +78,7 @@ final class CanonicalIdentityReader
                 entrepreneurBusinessName: $fl->entrepreneur_business_name,
                 pib: $fl->pib,
                 crpsNumber: $fl->crps_number,
+                crpsNumberOriginal: $fl->crps_number_original,
             ),
         );
     }
@@ -113,6 +114,7 @@ final class CanonicalIdentityReader
                 ),
                 pib: $pl->pib,
                 crpsNumber: $pl->crps_number,
+                crpsNumberOriginal: $pl->crps_number_original,
             ),
         );
     }
@@ -148,6 +150,7 @@ final class CanonicalIdentityReader
                 ),
                 pib: $dspd->pib,
                 crpsNumber: $dspd->crps_number,
+                crpsNumberOriginal: $dspd->crps_number_original,
             ),
         );
     }

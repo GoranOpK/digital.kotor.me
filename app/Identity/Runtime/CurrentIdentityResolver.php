@@ -6,6 +6,7 @@ use App\Identity\CanonicalIdentityReadException;
 use App\Identity\CanonicalIdentityReader;
 use App\Identity\IdentityRollout;
 use App\Identity\IdentitySnapshot;
+use App\Identity\Validation\CrpsRegistrationNumberRecord;
 use App\Models\PhysicalPersonIdentity;
 use App\Models\PlatformIdentity;
 use App\Models\User;
@@ -163,7 +164,7 @@ final class CurrentIdentityResolver
             $pib = $fl->pib;
             $company = $fl->entrepreneurBusinessName;
             $passport = $fl->passportNumber;
-            $crpsNumber = $fl->crpsNumber;
+            $crpsNumber = CrpsRegistrationNumberRecord::display($fl->crpsNumber, $fl->crpsNumberOriginal);
             $residential = $fl->residentialStatus === PhysicalPersonIdentity::RESIDENTIAL_NON_RESIDENT
                 ? 'non-resident'
                 : ($fl->residentialStatus === PhysicalPersonIdentity::RESIDENTIAL_RESIDENT ? 'resident' : $fl->residentialStatus);
@@ -175,7 +176,7 @@ final class CurrentIdentityResolver
             $pib = $pl->pib;
             $company = $pl->legalName;
             $passport = $pl->authorizedPerson?->passportNumber;
-            $crpsNumber = $pl->crpsNumber;
+            $crpsNumber = CrpsRegistrationNumberRecord::display($pl->crpsNumber, $pl->crpsNumberOriginal);
         } elseif ($snapshot->foreignBranch !== null) {
             $fb = $snapshot->foreignBranch;
             $firstName = $fb->representative?->firstName;
@@ -184,7 +185,7 @@ final class CurrentIdentityResolver
             $pib = $fb->pib;
             $company = $fb->foreignCompanyName;
             $passport = $fb->representative?->passportNumber;
-            $crpsNumber = $fb->crpsNumber;
+            $crpsNumber = CrpsRegistrationNumberRecord::display($fb->crpsNumber, $fb->crpsNumberOriginal);
         }
 
         return new SubjectIdentityView(

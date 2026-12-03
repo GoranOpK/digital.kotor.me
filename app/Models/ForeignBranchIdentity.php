@@ -16,6 +16,7 @@ class ForeignBranchIdentity extends Model
         'branch_name_in_montenegro',
         'pib',
         'crps_number',
+        'crps_number_original',
         'street_and_number',
         'city',
     ];

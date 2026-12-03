@@ -124,6 +124,8 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): void
     {
+        $this->restoreCapturedCrpsRegistrationNumberForRedisplay();
+
         $failed = $validator->failed();
         $reason = is_array($failed) && $failed !== [] ? (string) array_key_first($failed) : 'validation';
 

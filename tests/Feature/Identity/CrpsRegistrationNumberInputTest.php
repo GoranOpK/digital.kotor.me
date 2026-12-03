@@ -12,6 +12,7 @@ use App\Models\Application;
 use App\Models\Competition;
 use App\Models\LegalEntityIdentity;
 use App\Models\PhysicalPersonIdentity;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\UserType;
 use Database\Seeders\RoleSeeder;
@@ -80,6 +81,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
             $this->post('/register', $payload)->assertSessionHasNoErrors()->assertRedirect();
             $user = User::query()->where('email', $payload['email'])->firstOrFail();
             $this->assertSame($expected, $this->storedCrps($user));
+            $this->assertSame($payload['crps_number'], $this->storedCrpsOriginal($user));
             Auth::logout();
         }
     }
@@ -128,6 +130,14 @@ class CrpsRegistrationNumberInputTest extends TestCase
             'jmb' => $this->validJmb(514),
         ]))->assertSessionHasErrors([
             'crps_number' => CrpsRegistrationNumberNormalizer::MESSAGE_TOO_LONG,
+        ]);
+
+        $this->post('/register', $this->entrepreneurPayload('ent.suffix@example.test', [
+            'crps_number' => '1-0006453/',
+            'pib' => $this->validPib(515),
+            'jmb' => $this->validJmb(515),
+        ]))->assertSessionHasErrors([
+            'crps_number' => CrpsRegistrationNumberNormalizer::MESSAGE_INVALID_STRUCTURE,
         ]);
 
         $this->assertSame(0, User::query()->count());
@@ -186,8 +196,10 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect();
 
-        $this->assertSame('50006453', LegalEntityIdentity::query()->firstOrFail()->crps_number);
-        $this->assertSame('12345672', LegalEntityIdentity::query()->firstOrFail()->pib);
+        $legal = LegalEntityIdentity::query()->firstOrFail();
+        $this->assertSame('50006453', $legal->crps_number);
+        $this->assertSame('5 - 0006453 / 006', $legal->crps_number_original);
+        $this->assertSame('12345672', $legal->pib);
 
         $entrepreneur = $this->makeKorisnik([
             'email' => 'completion.ent@example.test',
@@ -214,7 +226,9 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect();
 
-        $this->assertSame('10006453', PhysicalPersonIdentity::query()->firstOrFail()->crps_number);
+        $person = PhysicalPersonIdentity::query()->firstOrFail();
+        $this->assertSame('10006453', $person->crps_number);
+        $this->assertSame('1-0006453/006', $person->crps_number_original);
     }
 
     public function test_profile_edit_stores_formatted_crps_without_changing_submitted_applications(): void
@@ -367,7 +381,8 @@ class CrpsRegistrationNumberInputTest extends TestCase
         $this->assertSame('submitted', $application->fresh()->status);
 
         $reloaded = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
-        $this->assertStringContainsString('value="60006453"', $this->crpsTag($reloaded, 'foreign_branch_crps'));
+        $this->assertSame('6 - 0006453 / 006', $this->storedCrpsOriginal($user->fresh()));
+        $this->assertStringContainsString('value="6 - 0006453 / 006"', $this->crpsTag($reloaded, 'foreign_branch_crps'));
 
         config(['identity.canonical_write' => false]);
         $locked = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
@@ -400,6 +415,210 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_each_accepted_format_is_stored_and_shown_unchanged(): void
+    {
+        $formats = [
+            '50006453',
+            '5-0006453',
+            '5 - 0006453',
+            '5-0006453/006',
+            '5 - 0006453 / 006',
+        ];
+
+        foreach ($formats as $index => $format) {
+            $serial = 20 + $index;
+            $this->post('/register', $this->legalPayload(UserType::LIMITED_LIABILITY_COMPANY, 'doo.format.'.$serial.'@example.test', $serial, [
+                'crps_number' => $format,
+            ]))->assertSessionHasNoErrors()->assertRedirect();
+
+            $user = User::query()->where('email', 'doo.format.'.$serial.'@example.test')->firstOrFail();
+            $user->forceFill(['email_verified_at' => now()])->save();
+            $this->assertSame('50006453', $this->storedCrps($user));
+            $this->assertSame($format, $this->storedCrpsOriginal($user));
+
+            $profile = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
+            $this->assertStringContainsString('value="'.$format.'"', $this->crpsTag($profile, 'authorized_entity_crps'));
+            $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee($format, false);
+            Auth::logout();
+        }
+    }
+
+    public function test_client_supplied_original_field_is_ignored(): void
+    {
+        $this->post('/register', $this->legalPayload(UserType::JOINT_STOCK_COMPANY, 'ad.spoof@example.test', 30, [
+            'crps_number' => '4 - 0006453 / 006',
+            'crps_number_original' => '9-9999999/999',
+        ]))->assertSessionHasNoErrors()->assertRedirect();
+
+        $user = User::query()->where('email', 'ad.spoof@example.test')->firstOrFail();
+        $this->assertSame('40006453', $this->storedCrps($user));
+        $this->assertSame('4 - 0006453 / 006', $this->storedCrpsOriginal($user));
+    }
+
+    public function test_other_profile_changes_keep_the_stored_original_and_legacy_rows_keep_the_fallback(): void
+    {
+        $legacy = $this->seedEntrepreneur(731);
+        $legacyCrps = $this->storedCrps($legacy);
+        $this->assertNull($this->storedCrpsOriginal($legacy));
+
+        $legacyPage = $this->actingAs($legacy)->get(route('profile.edit'))->assertOk()->getContent();
+        $this->assertStringContainsString('value="'.$legacyCrps.'"', $this->crpsTag($legacyPage, 'crps_number'));
+
+        $this->actingAs($legacy)
+            ->put(route('profile.update'), $this->entrepreneurProfilePayload($legacy, [
+                'phone' => '+38267111731',
+                'city' => 'Dobrota',
+                'pib' => $this->validPib(731),
+                'jmb' => $this->validJmb(731),
+                'crps_number' => $legacyCrps,
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($legacyCrps, $this->storedCrps($legacy->fresh()));
+        $this->assertNull($this->storedCrpsOriginal($legacy->fresh()));
+        $this->assertSame('Dobrota', (new CanonicalIdentityReader)->forUser($legacy->fresh())->city);
+
+        $formatted = '1 - 0006453 / 006';
+        $this->actingAs($legacy)
+            ->put(route('profile.update'), $this->entrepreneurProfilePayload($legacy, [
+                'crps_number' => $formatted,
+                'city' => 'Dobrota',
+                'pib' => $this->validPib(731),
+                'jmb' => $this->validJmb(731),
+            ]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame('10006453', $this->storedCrps($legacy->fresh()));
+        $this->assertSame($formatted, $this->storedCrpsOriginal($legacy->fresh()));
+
+        $this->actingAs($legacy)
+            ->put(route('profile.update'), $this->entrepreneurProfilePayload($legacy, [
+                'phone' => '+38267111732',
+                'entrepreneur_business_name' => 'Radnja bez izmjene CRPS',
+                'crps_number' => $formatted,
+                'city' => 'Dobrota',
+                'pib' => $this->validPib(731),
+                'jmb' => $this->validJmb(731),
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('10006453', $this->storedCrps($legacy->fresh()));
+        $this->assertSame($formatted, $this->storedCrpsOriginal($legacy->fresh()));
+        $this->assertSame('Radnja bez izmjene CRPS', (new CanonicalIdentityReader)->forUser($legacy->fresh())->physicalPerson->entrepreneurBusinessName);
+
+        $revised = '1-0006453/007';
+        $this->actingAs($legacy)
+            ->put(route('profile.update'), $this->entrepreneurProfilePayload($legacy, [
+                'crps_number' => $revised,
+                'city' => 'Dobrota',
+                'entrepreneur_business_name' => 'Radnja bez izmjene CRPS',
+                'pib' => $this->validPib(731),
+                'jmb' => $this->validJmb(731),
+            ]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame('10006453', $this->storedCrps($legacy->fresh()));
+        $this->assertSame($revised, $this->storedCrpsOriginal($legacy->fresh()));
+
+        $admin = User::factory()->create([
+            'role_id' => Role::where('name', 'admin')->firstOrFail()->id,
+            'activation_status' => 'active',
+            'email_verified_at' => now(),
+        ]);
+        $this->actingAs($admin)
+            ->put(route('admin.users.update', $legacy), [
+                'first_name' => 'Mila',
+                'last_name' => 'Milić',
+                'email' => $legacy->email,
+                'phone' => '+38267111733',
+                'role_id' => $legacy->role_id,
+                'activation_status' => 'active',
+            ])
+            ->assertRedirect(route('admin.users.show', $legacy));
+
+        $this->assertSame('10006453', $this->storedCrps($legacy->fresh()));
+        $this->assertSame($revised, $this->storedCrpsOriginal($legacy->fresh()));
+        $this->actingAs($admin)
+            ->get(route('admin.users.show', $legacy))
+            ->assertOk()
+            ->assertSee($revised, false);
+    }
+
+    public function test_new_competition_forms_receive_the_original_and_locked_applications_stay_unchanged(): void
+    {
+        $company = $this->domesticCompany(UserType::LIMITED_LIABILITY_COMPANY, LegalEntityIdentity::FORM_DOO, 5, 740);
+        $historical = '50000740';
+        $competition = $this->openCompetition('omladinsko');
+        $locked = Application::create([
+            'competition_id' => $competition->id,
+            'user_id' => $company->id,
+            'applicant_type' => 'privredno_drustvo',
+            'registration_form' => UserType::LIMITED_LIABILITY_COMPANY,
+            'business_stage' => 'razvoj',
+            'business_area' => 'Usluge',
+            'business_plan_name' => 'Podneseni plan omladinsko',
+            'is_registered' => true,
+            'crps_number' => $historical,
+            'pib' => $this->validPib(740),
+            'status' => 'submitted',
+            'submitted_at' => now(),
+        ]);
+
+        $original = '5 - 0006453 / 006';
+        $this->actingAs($company)
+            ->put(route('profile.update'), $this->companyProfilePayload($company, [
+                'crps_number' => $original,
+                'jmb' => $this->validJmb(740),
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $locked->refresh();
+        $this->assertSame($historical, $locked->crps_number);
+        $this->assertSame('submitted', $locked->status);
+        $this->assertStringContainsString('CRPS broj: '.$historical, $locked->getObrazacTextForEmail());
+        $this->assertStringNotContainsString($original, $locked->getObrazacTextForEmail());
+
+        $lockedForm = $this->actingAs($company)
+            ->get(route('applications.create', $competition).'?application_id='.$locked->id)
+            ->assertOk()
+            ->getContent();
+        $this->assertMatchesRegularExpression(
+            '/name="crps_number"[^>]*value="'.preg_quote($historical, '/').'"/',
+            $lockedForm
+        );
+
+        foreach (['omladinsko', 'zensko'] as $type) {
+            $open = $this->openCompetition($type);
+            $token = $this->issueStartToken($company, $open);
+            $html = $this->actingAs($company)
+                ->get(route('applications.create', ['competition' => $open, 'start_token' => $token]))
+                ->assertOk()
+                ->getContent();
+            $this->assertMatchesRegularExpression(
+                '/name="crps_number"[^>]*value="'.preg_quote($original, '/').'"/',
+                $html
+            );
+
+            $this->actingAs($company)
+                ->post(route('applications.store', $open), [
+                    'save_as_draft' => '1',
+                    'start_context_token' => $token,
+                    'business_plan_name' => 'Novi plan '.$type,
+                    'business_area' => 'Usluge',
+                    'doo_jmbg' => $this->validJmb(740),
+                    'crps_number' => $original,
+                    'pib' => $this->validPib(740),
+                ])
+                ->assertSessionHasNoErrors();
+
+            $draft = Application::query()->where('user_id', $company->id)->where('competition_id', $open->id)->firstOrFail();
+            $this->assertSame('draft', $draft->status);
+            $this->assertSame($original, $draft->crps_number);
+            $this->assertStringContainsString('CRPS broj: '.$original, $draft->getObrazacTextForEmail());
+        }
+
+        $this->assertSame($historical, $locked->fresh()->crps_number);
+        $this->assertSame('submitted', $locked->fresh()->status);
+    }
+
     private function storedCrps(User $user): ?string
     {
         $snapshot = (new CanonicalIdentityReader)->forUser($user);
@@ -407,6 +626,15 @@ class CrpsRegistrationNumberInputTest extends TestCase
         return $snapshot->physicalPerson?->crpsNumber
             ?? $snapshot->legalEntity?->crpsNumber
             ?? $snapshot->foreignBranch?->crpsNumber;
+    }
+
+    private function storedCrpsOriginal(User $user): ?string
+    {
+        $snapshot = (new CanonicalIdentityReader)->forUser($user);
+
+        return $snapshot->physicalPerson?->crpsNumberOriginal
+            ?? $snapshot->legalEntity?->crpsNumberOriginal
+            ?? $snapshot->foreignBranch?->crpsNumberOriginal;
     }
 
     /**
@@ -578,6 +806,35 @@ class CrpsRegistrationNumberInputTest extends TestCase
         ], $overrides);
     }
 
+    private function openCompetition(string $type): Competition
+    {
+        return Competition::create([
+            'title' => 'Original CRPS '.$type.' '.uniqid(),
+            'description' => 'Test',
+            'type' => $type,
+            'status' => 'published',
+            'year' => (int) now()->format('Y'),
+            'budget' => 10000,
+            'deadline_days' => 20,
+            'start_date' => now()->subDay()->toDateString(),
+            'end_date' => now()->addDays(20)->toDateString(),
+            'published_at' => now()->subDay(),
+        ]);
+    }
+
+    private function issueStartToken(User $user, Competition $competition): string
+    {
+        $response = $this->actingAs($user)->post(route('applications.start', $competition), [
+            'business_stage' => 'razvoj',
+        ]);
+        $response->assertRedirect();
+        $query = [];
+        parse_str((string) parse_url((string) $response->headers->get('Location'), PHP_URL_QUERY), $query);
+        $this->assertArrayHasKey('start_token', $query);
+
+        return $query['start_token'];
+    }
+
     private function submittedApplication(User $user, string $type, string $crps): Application
     {
         $competition = Competition::create([
@@ -662,6 +919,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
             ->assertRedirect(route('dashboard'));
 
         $this->assertSame($expected, $this->storedCrps($user->fresh()));
+        $this->assertSame($input, $this->storedCrpsOriginal($user->fresh()));
         $after = (new CanonicalIdentityReader)->forUser($user->fresh());
         $this->assertSame($pib, $after->physicalPerson?->pib ?? $after->legalEntity?->pib);
         $this->assertSame($jmb, $after->physicalPerson?->jmb ?? $after->legalEntity?->authorizedPerson?->jmb);
@@ -669,7 +927,7 @@ class CrpsRegistrationNumberInputTest extends TestCase
         $this->assertSame('submitted', $application->fresh()->status);
 
         $reloaded = $this->actingAs($user)->get(route('profile.edit'))->assertOk()->getContent();
-        $this->assertStringContainsString('value="'.$expected.'"', $this->crpsTag($reloaded, $fieldId));
+        $this->assertStringContainsString('value="'.$input.'"', $this->crpsTag($reloaded, $fieldId));
     }
 
     private function assertForeignBranchIdentifiersUnchanged(User $user, IdentitySnapshot $before): void

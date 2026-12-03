@@ -88,9 +88,34 @@ class CanonicalIdentityWriterTest extends TestCase
         $this->assertSame('Radnja Ana', $fl->entrepreneur_business_name);
         $this->assertSame('12345672', $fl->pib);
         $this->assertSame('10000001', $fl->crps_number);
+        $this->assertNull($fl->crps_number_original);
         $this->assertSame(UserType::ENTREPRENEUR, $user->fresh()->user_type);
         $this->assertSame(0, LegalEntityIdentity::query()->count());
         $this->assertSame(0, ForeignBranchIdentity::query()->count());
+    }
+
+    public function test_create_rejects_an_original_that_does_not_match_the_normalized_crps(): void
+    {
+        $user = $this->makeKorisnik(['user_type' => UserType::ENTREPRENEUR]);
+        $snapshot = $this->flSnapshot($user, [
+            'person' => [
+                'isEntrepreneur' => true,
+                'entrepreneurBusinessName' => 'Radnja Ana',
+                'pib' => '12345672',
+                'crpsNumber' => '10000001',
+                'crpsNumberOriginal' => '2-0006453',
+            ],
+        ]);
+
+        try {
+            $this->writer->createForUser($user, $snapshot);
+            $this->fail('An inconsistent CRPS original must not be stored.');
+        } catch (CanonicalIdentityWriteException $e) {
+            $this->assertSame('CRPS original does not match the normalized number.', $e->getMessage());
+        }
+
+        $this->assertSame(0, PlatformIdentity::query()->count());
+        $this->assertSame(0, PhysicalPersonIdentity::query()->count());
     }
 
     public function test_creates_nonresident_physical_person_with_residence_country(): void

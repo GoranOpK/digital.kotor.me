@@ -30,6 +30,7 @@ class LegalEntityIdentity extends Model
         'legal_name',
         'pib',
         'crps_number',
+        'crps_number_original',
         'street_and_number',
         'city',
     ];

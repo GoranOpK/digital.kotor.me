@@ -76,6 +76,7 @@ class IdentityCanonicalGraphFingerprintTest extends TestCase
             'entrepreneur_business_name',
             'pib',
             'crps_number',
+            'crps_number_original',
             'street_and_number',
             'city',
         ], array_keys($fromSnapshot));

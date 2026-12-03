@@ -32,6 +32,7 @@ class PhysicalPersonIdentity extends Model
         'entrepreneur_business_name',
         'pib',
         'crps_number',
+        'crps_number_original',
         'street_and_number',
         'city',
     ];
