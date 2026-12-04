@@ -63,6 +63,10 @@ class RegisterSubjectRequest extends FormRequest
 
         $userType = $this->input('user_type');
 
+        if ($userType === UserType::PHYSICAL_PERSON) {
+            $rules['registers_as_entrepreneur'] = ['required', 'in:0,1'];
+        }
+
         if ($userType === UserType::PHYSICAL_PERSON || $this->isEntrepreneur()) {
             $rules = array_merge($rules, $this->naturalPersonRules($countryCodes));
         }
@@ -139,6 +143,8 @@ class RegisterSubjectRequest extends FormRequest
             'passport_number.required' => 'Unesite broj pasoša.',
             'residence_country_code.required' => 'Izaberite državu prebivališta.',
             'residence_country_code.in' => 'Izaberite državu prebivališta iz liste.',
+            'registers_as_entrepreneur.required' => 'Izaberite da li se registrujete kao preduzetnik.',
+            'registers_as_entrepreneur.in' => 'Izaberite da li se registrujete kao preduzetnik.',
             'entrepreneur_business_name.required' => 'Unesite naziv preduzetnika.',
             'pib.required' => 'Unesite PIB.',
             'pib.regex' => 'PIB mora imati tačno 8 cifara.',
@@ -415,7 +421,9 @@ class RegisterSubjectRequest extends FormRequest
     private function isEntrepreneur(): bool
     {
         if ($this->input('user_type') === UserType::PHYSICAL_PERSON) {
-            return $this->affirmativeEntrepreneurChoice($this->input('registers_as_entrepreneur'));
+            $choice = $this->input('registers_as_entrepreneur');
+
+            return $choice === 1 || $choice === '1';
         }
 
         return $this->input('user_type') === UserType::REGISTRATION_GROUP_BUSINESS
@@ -438,23 +446,6 @@ class RegisterSubjectRequest extends FormRequest
         return is_string($businessType)
             && UserType::isLegalEntity($businessType)
             && $businessType !== UserType::ENTREPRENEUR;
-    }
-
-    private function affirmativeEntrepreneurChoice(mixed $value): bool
-    {
-        if (is_bool($value)) {
-            return $value;
-        }
-
-        if (is_int($value)) {
-            return $value === 1;
-        }
-
-        if (! is_string($value)) {
-            return false;
-        }
-
-        return in_array(strtolower(trim($value)), ['1', 'da', 'yes', 'true'], true);
     }
 
     private function isNaturalPersonBranch(): bool

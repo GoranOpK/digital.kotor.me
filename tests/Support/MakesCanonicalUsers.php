@@ -86,6 +86,7 @@ trait MakesCanonicalUsers
             'address' => 'Njegoševa 12',
             'city' => 'Podgorica',
             'residential_status' => 'resident',
+            'registers_as_entrepreneur' => '0',
             'jmb' => $this->validJmb(10),
         ], $overrides);
     }
