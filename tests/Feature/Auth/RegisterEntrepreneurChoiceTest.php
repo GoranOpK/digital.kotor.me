@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Identity\CanonicalIdentityWriter;
+use App\Models\Competition;
 use App\Models\ForeignBranchIdentity;
 use App\Models\LegalEntityIdentity;
 use App\Models\PhysicalPersonIdentity;
@@ -11,11 +13,13 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\MakesCanonicalUsers;
+use Tests\Support\MakesIdentitySnapshots;
 use Tests\TestCase;
 
 class RegisterEntrepreneurChoiceTest extends TestCase
 {
     use MakesCanonicalUsers;
+    use MakesIdentitySnapshots;
     use RefreshDatabase;
 
     private const CHOICE_MESSAGE = 'Izaberite da li se registrujete kao preduzetnik.';
@@ -50,21 +54,74 @@ class RegisterEntrepreneurChoiceTest extends TestCase
 
     public function test_physical_person_must_choose_yes_or_no(): void
     {
-        foreach ([null, '', '2', 'da', 'true'] as $choice) {
-            $email = 'missing-choice-'.md5((string) $choice).'@example.test';
-            $payload = $this->registrationHttpPayload($email, [
-                'jmb' => $this->validJmb(410),
-            ]);
-            unset($payload['registers_as_entrepreneur']);
-            if ($choice !== null) {
-                $payload['registers_as_entrepreneur'] = $choice;
-            }
+        $payload = $this->registrationHttpPayload('missing-choice@example.test', [
+            'jmb' => $this->validJmb(410),
+        ]);
+        unset($payload['registers_as_entrepreneur']);
 
-            $this->post('/register', $payload)
-                ->assertSessionHasErrors(['registers_as_entrepreneur' => self::CHOICE_MESSAGE]);
-            $this->assertGuest();
-            $this->assertFalse(User::query()->where('email', $email)->exists());
-        }
+        $this->post('/register', $payload)
+            ->assertSessionHasErrors(['registers_as_entrepreneur' => self::CHOICE_MESSAGE]);
+        $this->assertGuest();
+        $this->assertFalse(User::query()->where('email', 'missing-choice@example.test')->exists());
+    }
+
+    /**
+     * @return array<string, array{0: mixed}>
+     */
+    public static function rejectedEntrepreneurChoices(): array
+    {
+        return [
+            'empty string' => [''],
+            'string two' => ['2'],
+            'padded zero' => ['01'],
+            'decimal string' => ['1.0'],
+            'word da' => ['da'],
+            'word true' => ['true'],
+            'boolean true' => [true],
+            'boolean false' => [false],
+            'integer two' => [2],
+            'float one' => [1.0],
+            'float zero' => [0.0],
+            'string array' => [['1']],
+            'integer array' => [[1]],
+            'zero array' => [['0']],
+        ];
+    }
+
+    #[DataProvider('rejectedEntrepreneurChoices')]
+    public function test_non_exact_zero_and_one_values_are_rejected(mixed $choice): void
+    {
+        $email = 'rejected-choice-'.md5(json_encode($choice)).'@example.test';
+        $payload = $this->registrationHttpPayload($email, [
+            'jmb' => $this->validJmb(414),
+            'registers_as_entrepreneur' => $choice,
+        ]);
+
+        $this->post('/register', $payload)
+            ->assertSessionHasErrors(['registers_as_entrepreneur' => self::CHOICE_MESSAGE]);
+        $this->assertGuest();
+        $this->assertFalse(User::query()->where('email', $email)->exists());
+    }
+
+    public function test_integer_zero_and_one_follow_the_same_choice_as_their_strings(): void
+    {
+        $this->post('/register', $this->registrationHttpPayload('int.zero@example.test', [
+            'registers_as_entrepreneur' => 0,
+            'jmb' => $this->validJmb(415),
+        ]))->assertRedirect(route('verification.notice', absolute: false));
+
+        $physical = User::query()->where('email', 'int.zero@example.test')->firstOrFail();
+        $this->assertSame(UserType::PHYSICAL_PERSON, $physical->user_type);
+        $this->assertFalse(PhysicalPersonIdentity::query()->firstOrFail()->is_entrepreneur);
+
+        $this->post('/logout');
+        $this->post('/register', $this->registrationHttpPayload('int.one@example.test', [
+            'registers_as_entrepreneur' => 1,
+            'jmb' => $this->validJmb(416),
+        ]))
+            ->assertSessionHasErrors(['entrepreneur_business_name', 'pib', 'crps_number'])
+            ->assertSessionDoesntHaveErrors('registers_as_entrepreneur');
+        $this->assertFalse(User::query()->where('email', 'int.one@example.test')->exists());
     }
 
     public function test_yes_without_pib_and_crps_is_rejected(): void
@@ -187,5 +244,65 @@ class RegisterEntrepreneurChoiceTest extends TestCase
         $this->assertSame(UserType::LEGACY_FOREIGN_BRANCH, $user->user_type);
         $this->assertSame($this->validCrps(6, 480), ForeignBranchIdentity::query()->value('crps_number'));
         $this->assertSame(0, PhysicalPersonIdentity::query()->count());
+    }
+
+    public function test_existing_physical_person_without_pib_or_crps_can_use_the_portal(): void
+    {
+        $user = $this->makeKorisnik([
+            'email' => 'existing.fl@example.test',
+            'user_type' => UserType::PHYSICAL_PERSON,
+            'jmb' => $this->validJmb(430),
+        ]);
+        (new CanonicalIdentityWriter)->createForUser($user, $this->flSnapshot($user, [
+            'person' => [
+                'jmb' => $this->validJmb(430),
+            ],
+        ]));
+
+        $identity = PhysicalPersonIdentity::query()->firstOrFail();
+        $this->assertFalse($identity->is_entrepreneur);
+        $this->assertNull($identity->pib);
+        $this->assertNull($identity->crps_number);
+
+        $this->post('/login', [
+            'email' => 'existing.fl@example.test',
+            'password' => 'password',
+        ])->assertRedirect();
+        $this->assertAuthenticatedAs($user);
+
+        $this->get('/dashboard')->assertOk();
+        $this->get('/profile')->assertOk();
+
+        $youth = $this->publishedCompetition('omladinsko', 'Poziv mladi');
+        $women = $this->publishedCompetition('zensko', 'Poziv zene');
+        $companies = $this->publishedCompetition('preduzetnici_mikro_mala_i_srednja_preduzeca', 'Poziv mmsp');
+
+        $this->get(route('competitions.index'))->assertOk();
+        $this->get(route('competitions.index', ['type' => 'omladinsko']))->assertOk()->assertSee($youth->title);
+        $this->get(route('competitions.index', ['type' => 'zensko']))->assertOk()->assertSee($women->title);
+        $this->get(route('competitions.index', ['type' => 'preduzetnici_mikro_mala_i_srednja_preduzeca']))->assertOk()->assertSee($companies->title);
+        $this->get(route('competitions.show', $youth))->assertOk()->assertSee($youth->title);
+        $this->get(route('competitions.show', $women))->assertOk()->assertSee($women->title);
+        $this->get(route('competitions.show', $companies))->assertOk()->assertSee($companies->title);
+
+        $identity->refresh();
+        $this->assertFalse($identity->is_entrepreneur);
+        $this->assertNull($identity->pib);
+        $this->assertNull($identity->crps_number);
+    }
+
+    private function publishedCompetition(string $type, string $title): Competition
+    {
+        return Competition::query()->create([
+            'title' => $title,
+            'description' => 'Opis',
+            'start_date' => now()->subDays(2)->toDateString(),
+            'end_date' => now()->addDays(18)->toDateString(),
+            'type' => $type,
+            'status' => 'published',
+            'year' => (int) now()->year,
+            'deadline_days' => 20,
+            'published_at' => now()->subDays(2),
+        ]);
     }
 }

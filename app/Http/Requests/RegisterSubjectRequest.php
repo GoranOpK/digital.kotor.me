@@ -64,7 +64,14 @@ class RegisterSubjectRequest extends FormRequest
         $userType = $this->input('user_type');
 
         if ($userType === UserType::PHYSICAL_PERSON) {
-            $rules['registers_as_entrepreneur'] = ['required', 'in:0,1'];
+            $rules['registers_as_entrepreneur'] = [
+                'required',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($this->entrepreneurChoice($value) === null) {
+                        $fail('Izaberite da li se registrujete kao preduzetnik.');
+                    }
+                },
+            ];
         }
 
         if ($userType === UserType::PHYSICAL_PERSON || $this->isEntrepreneur()) {
@@ -144,7 +151,6 @@ class RegisterSubjectRequest extends FormRequest
             'residence_country_code.required' => 'Izaberite državu prebivališta.',
             'residence_country_code.in' => 'Izaberite državu prebivališta iz liste.',
             'registers_as_entrepreneur.required' => 'Izaberite da li se registrujete kao preduzetnik.',
-            'registers_as_entrepreneur.in' => 'Izaberite da li se registrujete kao preduzetnik.',
             'entrepreneur_business_name.required' => 'Unesite naziv preduzetnika.',
             'pib.required' => 'Unesite PIB.',
             'pib.regex' => 'PIB mora imati tačno 8 cifara.',
@@ -421,13 +427,27 @@ class RegisterSubjectRequest extends FormRequest
     private function isEntrepreneur(): bool
     {
         if ($this->input('user_type') === UserType::PHYSICAL_PERSON) {
-            $choice = $this->input('registers_as_entrepreneur');
-
-            return $choice === 1 || $choice === '1';
+            return $this->entrepreneurChoice($this->input('registers_as_entrepreneur')) === true;
         }
 
         return $this->input('user_type') === UserType::REGISTRATION_GROUP_BUSINESS
             && $this->input('business_type') === UserType::ENTREPRENEUR;
+    }
+
+    /**
+     * True for yes, false for no, null for every other type or representation.
+     */
+    private function entrepreneurChoice(mixed $value): ?bool
+    {
+        if ($value === 1 || $value === '1') {
+            return true;
+        }
+
+        if ($value === 0 || $value === '0') {
+            return false;
+        }
+
+        return null;
     }
 
     private function isLegalEntityBranch(): bool
