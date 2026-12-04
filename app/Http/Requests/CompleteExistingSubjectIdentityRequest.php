@@ -334,21 +334,18 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
         $mark = $result->branch === ExistingSubjectIdentityEligibilityResult::BRANCH_DOO
             ? CrpsIdentifierValidator::MARK_DOO
             : CrpsIdentifierValidator::MARK_ENTREPRENEUR;
-        $crpsValidator = new CrpsIdentifierValidator;
-        if ($crpsValidator->isValid($base, $mark)) {
+        $message = (new CrpsIdentifierValidator)->diagnosticMessage(
+            $base,
+            $mark,
+            $result->branch === ExistingSubjectIdentityEligibilityResult::BRANCH_PREDUZETNIK
+                ? 'CRPS registracioni broj ne odgovara preduzetniku.'
+                : 'CRPS registracioni broj ne odgovara izabranom pravnom obliku.'
+        );
+        if ($message === null) {
             return;
         }
 
         $validator->errors()->forget('crps_number');
-        if (! $crpsValidator->isValid($base)) {
-            $validator->errors()->add('crps_number', 'CRPS registracioni broj nije ispravan.');
-
-            return;
-        }
-
-        $message = $result->branch === ExistingSubjectIdentityEligibilityResult::BRANCH_PREDUZETNIK
-            ? 'CRPS registracioni broj ne odgovara preduzetniku.'
-            : 'CRPS registracioni broj ne odgovara izabranom pravnom obliku.';
         $validator->errors()->add('crps_number', $message);
     }
 

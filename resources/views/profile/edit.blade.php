@@ -146,13 +146,14 @@
 
                 @php
                     $legalEntityProfile = \App\Http\Controllers\ProfileController::domesticCompanyProfile($subjectIdentity->userType);
+                    $privateInstitutionProfile = \App\Support\UserType::isPrivateInstitution($subjectIdentity->userType);
                     $profileFirstName = app(\App\Identity\Runtime\UserNameService::class)->isAccountOnly($user)
                         ? $user->first_name
                         : $subjectIdentity->firstName;
                     $profileLastName = app(\App\Identity\Runtime\UserNameService::class)->isAccountOnly($user)
                         ? $user->last_name
                         : $subjectIdentity->lastName;
-                    $domesticIdentifiersEditable = $legalEntityProfile
+                    $domesticIdentifiersEditable = ($legalEntityProfile || $privateInstitutionProfile)
                         && (bool) config('identity.canonical_read')
                         && (bool) config('identity.canonical_write');
                     $authorizedUsesPassport = false;
@@ -373,7 +374,7 @@
                 @if($isLegalEntityIdentity)
                 <div id="companyNameFields" class="{{ $isLegalEntity ? '' : 'conditional-field' }}" style="{{ $isLegalEntity ? '' : 'display: none;' }}">
                     <div class="form-group">
-                        <label for="company_name" class="form-label" id="companyNameLabel">Naziv privrednog subjekta <span class="required">*</span></label>
+                        <label for="company_name" class="form-label" id="companyNameLabel">{{ $privateInstitutionProfile ? 'Puni naziv pravnog lica' : 'Naziv privrednog subjekta' }} <span class="required">*</span></label>
                         <input type="text" name="company_name" id="company_name" class="form-control"
                                value="{{ old('company_name', $subjectIdentity->companyName) }}"
                                maxlength="255"
@@ -400,7 +401,7 @@
                             Poreski identifikacioni broj (8 cifara)
                         </div>
                     </div>
-                    @if($legalEntityProfile)
+                    @if($legalEntityProfile || $privateInstitutionProfile)
                     <div class="form-group">
                         <label for="authorized_person_jmb" class="form-label">JMB ovlašćenog lica</label>
                         @if($domesticIdentifiersEditable && ! $authorizedUsesPassport)

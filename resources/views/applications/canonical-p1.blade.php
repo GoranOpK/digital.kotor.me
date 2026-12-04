@@ -537,7 +537,9 @@
                     <strong>Napomena:</strong> Obrazac je određen prema registrovanom identitetu na nalogu i ne može se mijenjati.
                 </p>
                 <p style="margin: 0; font-weight: 600;">
-                    {{ $isEntrepreneur ? 'Preduzetnik — Obrazac P1a' : 'Privredno društvo (DOO) — Obrazac P1b' }}
+                    {{ $form->legal_form === \App\Support\CanonicalLegalForm::USTANOVA
+                        ? \App\Support\PrivateInstitutionDisplay::MMSP_FORM_HEADING
+                        : ($isEntrepreneur ? 'Preduzetnik — Obrazac P1a' : 'Privredno društvo (DOO) — Obrazac P1b') }}
                 </p>
             </div>
 

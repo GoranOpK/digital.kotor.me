@@ -3,7 +3,7 @@
 namespace App\Identity\Validation;
 
 /**
- * Derives the eight-digit CRPS base used only for in-memory validation.
+ * Derives the eight- or nine-digit CRPS base used only for in-memory validation.
  * The stored registration number remains the trimmed text that was entered,
  * including the dash, internal spaces, slash and change number.
  * A change number is not appended to the base.
@@ -57,12 +57,34 @@ final class CrpsRegistrationNumberNormalizer
             return CrpsRegistrationNumberNormalization::normalized($base, $trimmed);
         }
 
+        if (preg_match('/^[0-9]{9}$/u', $base) === 1) {
+            $mark = (int) substr($base, 0, 2);
+            if ($mark >= CrpsIdentifierValidator::MARK_OTHER_BUSINESS && $mark <= CrpsIdentifierValidator::MARK_EEIG) {
+                return CrpsRegistrationNumberNormalization::normalized($base, $trimmed);
+            }
+
+            return CrpsRegistrationNumberNormalization::rejected(self::MESSAGE_EXACT_LENGTH);
+        }
+
         if (preg_match('/^([0-9])\s*-\s*([0-9]{7})$/u', $base, $matches) === 1) {
+            if ($matches[1] === '0') {
+                return CrpsRegistrationNumberNormalization::rejected(self::MESSAGE_INVALID_STRUCTURE);
+            }
+
             return CrpsRegistrationNumberNormalization::normalized($matches[1].$matches[2], $trimmed);
         }
 
+        if (preg_match('/^([0-9]{2})\s*-\s*([0-9]{7})$/u', $base, $matches) === 1) {
+            $mark = (int) $matches[1];
+            if ($mark >= CrpsIdentifierValidator::MARK_OTHER_BUSINESS && $mark <= CrpsIdentifierValidator::MARK_EEIG) {
+                return CrpsRegistrationNumberNormalization::normalized($matches[1].$matches[2], $trimmed);
+            }
+
+            return CrpsRegistrationNumberNormalization::rejected(self::MESSAGE_INVALID_STRUCTURE);
+        }
+
         $digitCount = strlen((string) preg_replace('/\D/u', '', $base));
-        if ($digitCount !== 8) {
+        if ($digitCount !== 8 && $digitCount !== 9) {
             return CrpsRegistrationNumberNormalization::rejected(self::MESSAGE_EXACT_LENGTH);
         }
 

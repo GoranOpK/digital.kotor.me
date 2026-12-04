@@ -170,6 +170,7 @@ class HomeController extends Controller
                 UserType::LIMITED_PARTNERSHIP,
                 UserType::JOINT_STOCK_COMPANY,
                 UserType::LIMITED_LIABILITY_COMPANY,
+                UserType::PRIVATE_INSTITUTION,
             ],
         ]);
     }

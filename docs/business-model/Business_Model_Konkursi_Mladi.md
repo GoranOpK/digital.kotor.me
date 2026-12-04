@@ -7,17 +7,17 @@
 **Modul:** Konkursi
 **Namespace:** KN
 **Status dokumenta:** USVOJEN
-**Verzija:** 1.0.33
-**Datum:** 2026-11-10
+**Verzija:** 1.0.35
+**Datum:** 2026-12-04
 
 Povezani dokumenti:
 
 * Registar oznaka: **KN-RG-001 v1.0.48** — `docs/reference/Registar-skracenica-i-oznaka-dokumentacije-Konkursi.md` (USVOJENO)
 * Zajednički poslovni model: **KN-BM-001 v0.2.11** — `docs/business-model/Business_Model_Konkursi.md` (USVOJENO)
 * Zajedničke funkcionalnosti modula Konkursi: **KN-FS-001 v0.2.13** — `docs/functional-specifications/Functional-Specification_Konkursi.md` (USVOJENO)
-* Funkcionalni profil konkursa za podršku preduzetništvu mladih: **KN-FS-002 v1.0.40** — `docs/functional-specifications/Functional-Specification_Konkursi_Mladi.md` (USVOJEN)
+* Funkcionalni profil konkursa za podršku preduzetništvu mladih: **KN-FS-002 v1.0.42** — `docs/functional-specifications/Functional-Specification_Konkursi_Mladi.md` (USVOJEN)
 * Zajednička tehnička specifikacija modula Konkursi: **KN-TS-001 v0.1.0** — `docs/technical-specifications/Technical-Specification_Konkursi.md` (NACRT)
-* Tehnička specifikacija profila mladih: **KN-TS-002 v1.0.36** — `docs/technical-specifications/Technical-Specification_Konkursi_Mladi.md` (USVOJEN)
+* Tehnička specifikacija profila mladih: **KN-TS-002 v1.0.38** — `docs/technical-specifications/Technical-Specification_Konkursi_Mladi.md` (USVOJEN)
 
 ---
 
@@ -87,6 +87,8 @@ Povezani dokumenti:
 | 1.0.31 | 2026-11-10 | PM-ODL-01. `BM-ML-045`: nepotpuni identifikacioni podaci ne blokiraju radni Word predlog. Postojeći identitet ulazi u dokument. Ako red nije moguće sastaviti, oznaka prijave su naziv projekta i identifikator prijave, bez predstavljanja naziva projekta kao pravnog identiteta. Nedostajući podaci se ne dopisuju. Rang, iznosi, ocjene i završni tok ostaju. ŽP i MMSP nijesu dirani. |
 | 1.0.32 | 2026-11-10 | PM-ODL-IDENT-03. `BM-ML-045`: sačuvano ime i prezime iz M1 obrasca ili kanonskog identiteta ulazi u Word odluku. Za planirano neregistrovano društvo izvor je polje „Ime i prezime podnosioca prijave“. Naziv projekta i naziv planiranog društva nijesu to ime. Oznaka prijave ostaje samo kada ime nije dostupno. ŽP i MMSP nijesu dirani. |
 | 1.0.33 | 2026-11-10 | PM-CLOSE-01. `BM-ML-045`: nakon uspješnog čuvanja Word odluke predsjednik se vraća na ekran odluke. Potvrda, preuzimanje sačuvanog dokumenta i zatvaranje prikazuju se na tom ekranu. Generisanje ne šalje dokument automatski. Uslovi čuvanja i zatvaranja ostaju. ŽP i MMSP nijesu dirani. |
+| 1.0.34 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1. Privatna ustanova može podnijeti Obrazac M1b. Ne ulazi u listu DOO, AD, OD i KD i ne postaje privredno društvo u kanonskom identitetu. Postojeći uslovi, kriterijumi, bodovanje, rangiranje i odluke ostaju. Dopuna `BM-ML-009`. |
+| 1.0.35 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R2, odluke 8–11. Zaglavlje PU prijave je „Obrazac M1b (za oblik registracije PU)“. Pregledi, Komisija i rang-liste prikazuju „PU – Privatna ustanova“ iz sačuvanog oblika prijave. Paketi 3 i 4 i njihova dokumentacija ostaju; korisnički naziv paketa za PU ne naziva ustanovu društvom. Odluka za PU glasi „[naziv], koju zastupa ovlašćeno lice [ime i prezime]“, iz sačuvanih podataka prijave. Bodovanje, rangiranje, finansiranje i prava ostalih oblika se ne mijenjaju. |
 
 Napomena:
 
@@ -731,6 +733,10 @@ Neregistrovano fizičko lice prije kreiranja prijave bira namjeru:
 Namjera se čuva uz prijavu i određuje obrazac i dokumentacioni paket. Registrovani pravni oblik preuzima se iz korisničkog identiteta. Korisnik ne može u prijavi krivotvoriti ni proizvoljno promijeniti postojeći registrovani pravni oblik.
 
 Nevladino udruženje, nevladina fondacija, sportska organizacija i dio stranog privrednog društva ne klasifikuju se automatski kao privredno društvo podobno za ovaj profil. Ne uvodi se youth kategorija `ostalo` kao zamjena za privredno društvo.
+
+DK-IDENTITY-INSTITUTIONS-01-R1 daje privatnoj ustanovi pravo podnošenja Obrasca M1b. Privatna ustanova ostaje zaseban pravni oblik. Ne postaje DOO, AD, OD, KD ni član klasifikacije privrednih društava. Tehnička oznaka obrasca ne mijenja kanonski `legal_form`. Pristup obrascu ne znači da su svi uslovi konkursa automatski ispunjeni.
+
+DK-IDENTITY-INSTITUTIONS-01-R2, odluke 8–11. Zaglavlje prijave privatne ustanove glasi „Obrazac M1b (za oblik registracije PU)“. Korisnički pregled, ekran Komisije, preliminarna i konačna rang-lista, administrativni pregled i štampani prikaz pravnog oblika glase „PU – Privatna ustanova“. Prikaz čita sačuvani pravni oblik prijave. Istorijske prijave i njihovi sačuvani identiteti se ne mijenjaju. Započinjanje koristi postojeći paket 3, a razvoj postojeći paket 4, uključujući statut i karton deponovanih potpisa. Ne uvodi se poseban paket ni novi prilog. U tekstu koji vidi samo privatna ustanova ne koristi se naziv paketa koji ustanovu predstavlja kao privredno društvo. Zajednički nazivi paketa za DOO, AD, OD i KD ostaju. U odluci Komisije, isključivo za privatnu ustanovu, rečenica glasi „[naziv privatne ustanove], koju zastupa ovlašćeno lice [ime i prezime]“. Ime i naziv dolaze iz sačuvanog identiteta prijave. Aktuelni profil se ne uzima umjesto tih podataka i nedostajući podatak se ne dopisuje. Za ostale oblike postojeće rečenice ostaju. Bodovanje, rangiranje i finansiranje se ne mijenjaju. Tehnička oznaka `privredno_drustvo` i dalje bira tok Obrasca M1b i ne predstavlja pravni oblik.
 
 Fizičko lice i preduzetnik moraju imati prebivalište na teritoriji opštine Kotor, a privredno društvo mora imati sjedište na teritoriji opštine Kotor.
 

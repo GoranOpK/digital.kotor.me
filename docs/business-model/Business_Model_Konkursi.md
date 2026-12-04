@@ -7,8 +7,8 @@
 **Modul:** Konkursi
 **Namespace:** KN
 **Status dokumenta:** USVOJENO
-**Verzija:** 0.2.13
-**Datum:** 2026-10-27
+**Verzija:** 0.2.15
+**Datum:** 2026-12-04
 
 ---
 
@@ -32,6 +32,8 @@
 | 0.2.11 / KN-PATCH-BM-004 | 2026-09-03 | PO-HYBRID-1…5 USVOJENO (hybrid reconciliation). Lokalni KN-BM-001 ostaje kanonski Odluka BM; remote „Zajednički“ ne zamjenjuje. Apsorbovane kompatibilne apstrakcije (tip→profil→instanca→poziv; konfigurabilne sposobnosti; jedna aktivna konačna prijava bez withdraw). KEEP: 5 statusa (FS), OPTION D, post-submit lock, Komisija=3, KN-BR-004/005 za ovu Odluku. REJECT: dual meaning KN-BM-001; BM-KN-015 withdraw kao universal; women-5 kao common; BM-ML-040 raniji gate. Call frequency = PROFILE/LEGAL/CONFIG; youth Q2/2. poziv i specijalizacije = PROFILE PENDING (Document ID ne dodijeljen). NEW KN-BR = NO. Status ostaje USVOJENO. KN-PRO/KN-TS/kod nijesu mijenjani. |
 | 0.2.12 / KN-PATCH-BM-005 | 2026-09-30 | **PO DECISION — CANONICAL MAX TWO APPLICATIONS** (KN-SYNC-008A). Za ovu Odluku (kanonski MMSP) apstrakcija „jedna aktivna konačna prijava“ iz 0.2.11 važi po **vrsti subvencije**: jedna prijava = jedna vrsta; subjekt (normalizovani PIB) smije imati najviše 2 konačne prijave u godišnjem pozivu, za različite vrste; podrška najviše za 1 (KN-BR-024; provođenje u KN-SYNC-008). Required-funds osnova za čl.19 (KN-BR-026/027) = P2 „ukupna vrijednost ulaganja“. Žensko / mladi modeli nepromijenjeni. Izmijenjen KN-BR-024. Status ostaje USVOJENO. |
 | 0.2.13 / KN-PATCH-BM-024 | 2026-10-27 | **KN-D01 USVOJENO.** Za MMSP ovog dokumenta: jedna konačna prijava = tačno jedna vrsta subvencije; najviše dvije konačne prijave po normalizovanom PIB-u u istom godišnjem pozivu; dvije prijave moraju biti za različite vrste; treća prijava i ponavljanje iste vrste nijesu dozvoljeni; drugi nalog sa istim PIB-om ne zaobilazi limit; najviše jedna dodijeljena podrška po privrednom subjektu. Žensko i omladinsko nepromijenjeni. Već upisani tekst KN-BR-024 ostaje. Oznaka `KN-PATCH-BM-005` u redu 0.2.12 nije identifikator KN-D01; registrovani `KN-PATCH-BM-005` ostaje izmjena KN-BM-003. Rečenica iz reda 0.2.12 o osnovici „ukupna vrijednost ulaganja“ nije dio KN-D01 i ne mijenja KN-BR-026 ni KN-BR-027. Status ostaje USVOJENO. |
+| 0.2.14 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1. Privatna ustanova može podnijeti Obrazac P1b. Pravo pristupa obrascu je odvojeno od klasifikacije subjekta kao privrednog društva. Kanonski pravni oblik ostaje PU. Uslovi konkursa, kriterijumi i odluke se ne mijenjaju. Dopuna §13.1. Status ostaje USVOJENO. |
+| 0.2.15 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R2, odluka 12. Za privatnu ustanovu zaglavlje je „Obrazac P1b (za oblik registracije PU)“, a pravni oblik u pregledu, na Komisiji, rang-listi i u generisanom dokumentu je „PU – Privatna ustanova“. Prikazi „Privredno društvo (DOO)“ i „Privredno društvo“ se za PU ne koriste. Dokumentacija, podobnost, bodovanje, rangiranje i odlučivanje se ne mijenjaju. Društvo zadržava postojeći prikaz. Dopuna §13.1. Status ostaje USVOJENO. |
 
 Napomena:
 
@@ -648,8 +650,11 @@ Ne projektuje se UI forma.
 |----------------|---------|-------|
 | Preduzetnik | P1a | čl.14, čl.16, P1a |
 | Društvo / MMSP | P1b | čl.14, čl.16, P1b |
+| Privatna ustanova | P1b | DK-IDENTITY-INSTITUTIONS-01-R1 |
 
-P1b je u fizičkom obrascu naslovljen kao DOO. BM koristi P1b za društvo/MMSP kako je propisano, bez korekcije izvora.
+P1b je u fizičkom obrascu naslovljen kao DOO. BM koristi P1b za društvo/MMSP kako je propisano, bez korekcije izvora. Privatna ustanova koristi isti obrazac P1b, ali ne postaje društvo ni DOO. Pristup obrascu ne uvodi novi kriterijum podobnosti.
+
+DK-IDENTITY-INSTITUTIONS-01-R2, odluka 12. Zaglavlje prijave privatne ustanove glasi „Obrazac P1b (za oblik registracije PU)“. Pregled prijave, ekran Komisije, rang-lista, administrativni prikaz i generisani dokument u kome se navodi pravni oblik prikazuju „PU – Privatna ustanova“. Prikazi „Privredno društvo (DOO)“ i „Privredno društvo“ odnose se na društvo, ne na privatnu ustanovu. Dokumentacija koju korisnik dostavlja, kriterijumi podobnosti, bodovanje, rangiranje i postupak odlučivanja ostaju.
 
 ## 13.2 Obavezna polja P1a (čl.16 + P1a)
 

@@ -21,6 +21,8 @@ final class UserType
 
     public const LIMITED_PARTNERSHIP = 'Komanditno društvo';
 
+    public const PRIVATE_INSTITUTION = 'Privatna ustanova';
+
     public const NGO_ASSOCIATION = 'Nevladino udruženje';
 
     public const NGO_FOUNDATION = 'Nevladina fondacija';
@@ -55,6 +57,7 @@ final class UserType
             self::LIMITED_PARTNERSHIP,
             self::NGO_ASSOCIATION,
             self::SPORTS_ORGANIZATION,
+            self::PRIVATE_INSTITUTION,
         ];
     }
 
@@ -131,6 +134,26 @@ final class UserType
     }
 
     /**
+     * Pravni oblici u registracionom meniju. PU stoji neposredno nakon KD.
+     * Kanonski `legal_form` ostaje `private_institution`, odvojen od DOO, AD, OD i KD.
+     *
+     * @return list<string>
+     */
+    public static function registrationLegalEntityStorageValues(): array
+    {
+        $values = self::canonicalLegalEntityStorageValues();
+        $partnership = array_search(self::LIMITED_PARTNERSHIP, $values, true);
+        array_splice(
+            $values,
+            $partnership === false ? count($values) : $partnership + 1,
+            0,
+            [self::PRIVATE_INSTITUTION]
+        );
+
+        return $values;
+    }
+
+    /**
      * Allowed Obrazac 1 registration_form values: historical dropdown labels
      * plus canonical legal-entity storage values used by start-context.
      *
@@ -145,6 +168,7 @@ final class UserType
                 self::LIMITED_PARTNERSHIP,
                 self::LIMITED_LIABILITY_COMPANY,
                 self::JOINT_STOCK_COMPANY,
+                self::PRIVATE_INSTITUTION,
                 self::LEGACY_FOREIGN_BRANCH,
                 self::LEGACY_ASSOCIATION_BUNDLE,
                 self::LEGACY_INSTITUTION_BUNDLE,
@@ -167,6 +191,7 @@ final class UserType
             self::LIMITED_PARTNERSHIP,
             self::JOINT_STOCK_COMPANY,
             self::LIMITED_LIABILITY_COMPANY,
+            self::PRIVATE_INSTITUTION,
             self::FOREIGN_BRANCH,
         ], true);
     }
@@ -186,9 +211,15 @@ final class UserType
      */
     public static function mysqlEnumValues(): array
     {
-        return array_values(array_unique(array_merge(
+        $withoutInstitution = array_values(array_filter(
             self::canonicalStorageValues(),
-            self::retainedLegacyStorageValues()
+            fn (string $value): bool => $value !== self::PRIVATE_INSTITUTION
+        ));
+
+        return array_values(array_unique(array_merge(
+            $withoutInstitution,
+            self::retainedLegacyStorageValues(),
+            [self::PRIVATE_INSTITUTION]
         )));
     }
 
@@ -197,6 +228,10 @@ final class UserType
      */
     public static function allowedProfileWriteValues(?string $current): array
     {
+        if ($current === self::PRIVATE_INSTITUTION) {
+            return [self::PRIVATE_INSTITUTION];
+        }
+
         if (self::isNaturalPerson($current)) {
             return self::naturalPersonStorageValues();
         }
@@ -204,7 +239,7 @@ final class UserType
         if (self::isLegalEntity($current) || self::isRetainedLegacy($current)) {
             $allowed = array_values(array_filter(
                 self::allowedNewWriteValues(),
-                fn (string $value): bool => self::isLegalEntity($value)
+                fn (string $value): bool => self::isLegalEntity($value) && $value !== self::PRIVATE_INSTITUTION
             ));
 
             if (is_string($current) && $current !== '' && ! in_array($current, $allowed, true)) {
@@ -233,9 +268,15 @@ final class UserType
         return $type === self::ENTREPRENEUR;
     }
 
+    public static function isPrivateInstitution(?string $type): bool
+    {
+        return $type === self::PRIVATE_INSTITUTION;
+    }
+
     public static function isLegalEntity(?string $type): bool
     {
-        return in_array($type, self::allLegalEntityStorageValues(), true);
+        return self::isPrivateInstitution($type)
+            || in_array($type, self::allLegalEntityStorageValues(), true);
     }
 
     public static function isCanonical(?string $type): bool
@@ -262,6 +303,7 @@ final class UserType
             self::JOINT_STOCK_COMPANY => 'AD',
             self::GENERAL_PARTNERSHIP => 'OD',
             self::LIMITED_PARTNERSHIP => 'KD',
+            self::PRIVATE_INSTITUTION => 'PU',
             self::NGO_ASSOCIATION => 'NVO',
             self::NGO_FOUNDATION => 'NVO_FONDACIJA',
             self::SPORTS_ORGANIZATION => 'SPORTSKA_ORGANIZACIJA',
@@ -279,7 +321,7 @@ final class UserType
         $code = self::canonicalCode($type);
 
         return match ($code) {
-            'DOO', 'AD', 'OD', 'KD' => $code.' — '.$type,
+            'DOO', 'AD', 'OD', 'KD', 'PU' => $code.' — '.$type,
             default => $type,
         };
     }
@@ -306,7 +348,7 @@ final class UserType
     public static function registrationLegalEntityOptions(): array
     {
         $options = [];
-        foreach (self::canonicalLegalEntityStorageValues() as $value) {
+        foreach (self::registrationLegalEntityStorageValues() as $value) {
             $options[$value] = self::displayLabel($value);
         }
 

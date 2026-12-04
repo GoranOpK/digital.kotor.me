@@ -144,7 +144,18 @@ class MmspDecisionProposalBuilder
         }
 
         $person = trim((string) $form->person_name);
-        if ($form->legal_form === CanonicalLegalForm::DRUSTVO) {
+        if ($form->legal_form === CanonicalLegalForm::USTANOVA) {
+            $company = trim((string) $form->company_name);
+            if ($company === '' || $person === '') {
+                throw ValidationException::withMessages([
+                    'decision' => 'Odluka se ne može generisati jer prijavi nedostaje naziv ustanove ili ovlašćeno lice.',
+                ]);
+            }
+
+            return $company.', '.\App\Support\PrivateInstitutionDisplay::LEGAL_FORM.', koju zastupa ovlašćeno lice '.$person;
+        }
+
+        if (CanonicalLegalForm::usesCompanyForm($form->legal_form)) {
             $company = trim((string) $form->company_name);
             if ($company === '' || $person === '') {
                 throw ValidationException::withMessages([

@@ -554,13 +554,15 @@
                 <div class="form-section form-section-compact">
                     <label class="form-label form-label-large">1. Preduzetnica/Društvo:</label>
                     @php
-                        $applicantLabel = $application->applicant_type === 'preduzetnica'
+                        $applicantLabel = \App\Support\PrivateInstitutionDisplay::isRegistration($application->registration_form)
+                            ? \App\Support\PrivateInstitutionDisplay::LEGAL_FORM
+                            : ($application->applicant_type === 'preduzetnica'
                             ? 'Preduzetnica'
                             : ($application->applicant_type === 'doo'
                                 ? 'DOO'
                                 : ($application->applicant_type === 'fizicko_lice'
                                     ? 'Fizičko lice'
-                                    : 'Ostalo'));
+                                    : 'Ostalo')));
                     @endphp
                     <input type="text" class="form-control form-control-readonly" value="{{ $applicantLabel }} - {{ $application->user->name }}" readonly>
                 </div>

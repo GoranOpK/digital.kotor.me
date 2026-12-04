@@ -30,17 +30,13 @@ class ValidCrps implements ValidationRule
             return;
         }
 
-        $validator = new CrpsIdentifierValidator;
-        if ($validator->isValid($base, $this->expectedMark)) {
-            return;
+        $message = (new CrpsIdentifierValidator)->diagnosticMessage(
+            $base,
+            $this->expectedMark,
+            $this->markMismatchMessage ?? 'CRPS registracioni broj ne odgovara izabranom pravnom obliku.'
+        );
+        if ($message !== null) {
+            $fail($message);
         }
-
-        if ($this->expectedMark !== null && $validator->isValid($base)) {
-            $fail($this->markMismatchMessage ?? 'CRPS registracioni broj ne odgovara izabranom pravnom obliku.');
-
-            return;
-        }
-
-        $fail('CRPS registracioni broj nije ispravan.');
     }
 }

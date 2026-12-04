@@ -21,8 +21,19 @@
             <div>
                 <h3 class="text-lg font-semibold mb-4">Osnovni podaci</h3>
                 <dl class="space-y-2">
-                    <dt class="text-sm font-medium text-gray-500">Ime i prezime</dt>
-                    <dd class="text-sm text-gray-900">{{ $user->name }}</dd>
+                    @if(\App\Support\UserType::isPrivateInstitution($subjectIdentity->userType))
+                        <dt class="text-sm font-medium text-gray-500">Pravni oblik</dt>
+                        <dd class="text-sm text-gray-900">{{ \App\Support\UserType::displayLabel($subjectIdentity->userType) }}</dd>
+
+                        <dt class="text-sm font-medium text-gray-500">Puni naziv pravnog lica</dt>
+                        <dd class="text-sm text-gray-900">{{ $subjectIdentity->companyName ?: 'N/A' }}</dd>
+
+                        <dt class="text-sm font-medium text-gray-500">Ime i prezime ovlašćenog lica</dt>
+                        <dd class="text-sm text-gray-900">{{ trim((string) ($subjectIdentity->firstName ?? '').' '.(string) ($subjectIdentity->lastName ?? '')) ?: 'N/A' }}</dd>
+                    @else
+                        <dt class="text-sm font-medium text-gray-500">Ime i prezime</dt>
+                        <dd class="text-sm text-gray-900">{{ $user->name }}</dd>
+                    @endif
 
                     <dt class="text-sm font-medium text-gray-500">Email</dt>
                     <dd class="text-sm text-gray-900">{{ $user->email }}</dd>
@@ -50,7 +61,12 @@
                 <h3 class="text-lg font-semibold mb-4">Dodatni podaci</h3>
                 <dl class="space-y-2">
                     <dt class="text-sm font-medium text-gray-500">Tip korisnika</dt>
-                    <dd class="text-sm text-gray-900">{{ $subjectIdentity->userType ?? 'N/A' }}</dd>
+                    <dd class="text-sm text-gray-900">{{ \App\Support\UserType::isPrivateInstitution($subjectIdentity->userType) ? \App\Support\UserType::displayLabel($subjectIdentity->userType) : ($subjectIdentity->userType ?? 'N/A') }}</dd>
+
+                    @if(\App\Support\UserType::isPrivateInstitution($subjectIdentity->userType))
+                        <dt class="text-sm font-medium text-gray-500">PIB</dt>
+                        <dd class="text-sm text-gray-900">{{ $subjectIdentity->pib ?: 'N/A' }}</dd>
+                    @endif
 
                     @if($subjectIdentity->crpsNumber)
                         <dt class="text-sm font-medium text-gray-500">CRPS registracioni broj</dt>

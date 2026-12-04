@@ -8,18 +8,18 @@
 **Namespace:** KN
 **Tip konkursa:** Konkurs za podršku preduzetništvu mladih
 **Status dokumenta:** USVOJEN
-**Verzija:** 1.0.40
-**Datum:** 2026-11-10
+**Verzija:** 1.0.42
+**Datum:** 2026-12-04
 
 Povezani dokumenti:
 
 * Registar oznaka: **KN-RG-001 v1.0.48** — `docs/reference/Registar-skracenica-i-oznaka-dokumentacije-Konkursi.md` (USVOJENO)
 * Zajednički poslovni model modula Konkursi: **KN-BM-001 v0.2.11** — `docs/business-model/Business_Model_Konkursi.md` (USVOJENO)
-* Poslovni profil mladih: **KN-BM-002 v1.0.33** — `docs/business-model/Business_Model_Konkursi_Mladi.md` (USVOJEN)
+* Poslovni profil mladih: **KN-BM-002 v1.0.35** — `docs/business-model/Business_Model_Konkursi_Mladi.md` (USVOJEN)
 * Zajedničke funkcionalnosti modula Konkursi: **KN-FS-001 v0.2.13** — `docs/functional-specifications/Functional-Specification_Konkursi.md` (USVOJENO)
 * Funkcionalna specifikacija ženskog preduzetništva: **KN-FS-003 v1.0.21** — `docs/functional-specifications/Functional-Specification_Konkursi_Zensko_Preduzetnistvo.md` (USVOJEN) — **samo strukturni obrazac i uporedni izvor**; nije poslovni izvor pravila mladih
 * Zajednička tehnička specifikacija modula Konkursi: **KN-TS-001 v0.1.0** — `docs/technical-specifications/Technical-Specification_Konkursi.md` (NACRT)
-* Tehnička specifikacija profila mladih: **KN-TS-002 v1.0.36** — `docs/technical-specifications/Technical-Specification_Konkursi_Mladi.md` (USVOJEN)
+* Tehnička specifikacija profila mladih: **KN-TS-002 v1.0.38** — `docs/technical-specifications/Technical-Specification_Konkursi_Mladi.md` (USVOJEN)
 
 Ovaj dokument **ne** mijenja `KN-BM-001` niti `KN-BM-002`.
 
@@ -80,6 +80,8 @@ Ovaj dokument **ne** tvrdi da je opisano ponašanje već implementirano na Platf
 | 1.0.38 | 2026-11-10 | PM-ODL-01, usklađeno sa KN-BM-002 v1.0.31. §23.9: nepotpuni identifikacioni podaci ne blokiraju generisanje radnog Word predloga. Postojeći identitet se uključuje. Ako red nije moguće sastaviti, oznaka prijave su naziv projekta i identifikator prijave. Naziv projekta se tada ne predstavlja kao pravni identitet. Nedostajući podaci se ne dopisuju. Indeks ostaje 142/142. ŽP i MMSP nijesu dirani. |
 | 1.0.39 | 2026-11-10 | PM-ODL-IDENT-03, usklađeno sa KN-BM-002 v1.0.32. §23.9: sačuvano ime iz M1 ili kanonskog identiteta ulazi u Word odluku. Za planirano društvo izvor je „Ime i prezime podnosioca prijave“. Oznaka prijave ostaje rezervni prikaz. Indeks ostaje 142/142. ŽP i MMSP nijesu dirani. |
 | 1.0.40 | 2026-11-10 | PM-CLOSE-01, usklađeno sa KN-BM-002 v1.0.33. §23.9: uspješno generisanje vraća predsjednika na ekran odluke. Poruka o uspjehu, „Preuzmi odluku“ i „Zatvori konkurs“ prikazuju se na osvježenom ekranu. Automatsko slanje DOCX odgovora prestaje. Indeks ostaje 142/142. ŽP i MMSP nijesu dirani. |
+| 1.0.41 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1, usklađeno sa KN-BM-002 v1.0.34. Privatna ustanova pokreće i čuva Obrazac M1b. `registration_form` čuva `Privatna ustanova`. `company_legal_form` ostaje prazan. Prikaz Komisiji koristi oznaku PU. Uslovi konkursa se ne mijenjaju. |
+| 1.0.42 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R2, usklađeno sa KN-BM-002 v1.0.35. Zaglavlje je „Obrazac M1b (za oblik registracije PU)“. Pregled prijave, Komisija, preliminarna i konačna rang-lista i administrativni pregled prikazuju „PU – Privatna ustanova“ iz `registration_form`. Paketi ostaju 3 i 4. Korisnički naziv paketa i nazivi priloga za PU ne nazivaju ustanovu društvom. Word odluka sadrži „[naziv], koju zastupa ovlašćeno lice [ime i prezime]“ iz sačuvanih polja prijave. Promjena profila ne mijenja tu rečenicu. Bonus planirane registracije se ne dodjeljuje zbog tehničke oznake. |
 
 Napomena:
 

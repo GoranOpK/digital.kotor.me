@@ -262,6 +262,7 @@ final class IdentityCensusService
             UserType::ENTREPRENEUR => [PlatformIdentity::SUBJECT_PHYSICAL_PERSON, null, true],
             UserType::GENERAL_PARTNERSHIP => [PlatformIdentity::SUBJECT_LEGAL_ENTITY, LegalEntityIdentity::FORM_OD, false],
             UserType::LIMITED_PARTNERSHIP => [PlatformIdentity::SUBJECT_LEGAL_ENTITY, LegalEntityIdentity::FORM_KD, false],
+            UserType::PRIVATE_INSTITUTION => [PlatformIdentity::SUBJECT_LEGAL_ENTITY, LegalEntityIdentity::FORM_PRIVATE_INSTITUTION, false],
             UserType::LIMITED_LIABILITY_COMPANY => [PlatformIdentity::SUBJECT_LEGAL_ENTITY, LegalEntityIdentity::FORM_DOO, false],
             UserType::JOINT_STOCK_COMPANY => [PlatformIdentity::SUBJECT_LEGAL_ENTITY, LegalEntityIdentity::FORM_AD, false],
             UserType::NGO_ASSOCIATION => [PlatformIdentity::SUBJECT_LEGAL_ENTITY, LegalEntityIdentity::FORM_NVO_ASSOCIATION, false],
@@ -430,6 +431,7 @@ final class IdentityCensusService
         $crpsRequired = in_array($legalForm, [
             LegalEntityIdentity::FORM_OD,
             LegalEntityIdentity::FORM_KD,
+            LegalEntityIdentity::FORM_PRIVATE_INSTITUTION,
             LegalEntityIdentity::FORM_AD,
             LegalEntityIdentity::FORM_DOO,
         ], true);

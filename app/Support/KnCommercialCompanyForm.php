@@ -101,6 +101,10 @@ final class KnCommercialCompanyForm
             return '(za oblik registracije '.$code.')';
         }
 
+        if (PrivateInstitutionDisplay::isRegistration($registrationForm)) {
+            return PrivateInstitutionDisplay::REGISTRATION_HEADING;
+        }
+
         return match ($applicantType) {
             KnApplicationClassification::FORM_PREDUZETNICA,
             KnApplicationClassification::FORM_PREDUZETNIK,

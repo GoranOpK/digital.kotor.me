@@ -14,6 +14,8 @@ class LegalEntityIdentity extends Model
 
     public const FORM_KD = 'kd';
 
+    public const FORM_PRIVATE_INSTITUTION = 'private_institution';
+
     public const FORM_AD = 'ad';
 
     public const FORM_DOO = 'doo';

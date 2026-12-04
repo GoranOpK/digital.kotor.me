@@ -79,7 +79,7 @@ class RegisterSubjectRequest extends FormRequest
         }
 
         if ($userType === UserType::REGISTRATION_GROUP_LEGAL_ENTITY) {
-            $rules['business_type'] = ['required', 'in:'.implode(',', UserType::canonicalLegalEntityStorageValues())];
+            $rules['business_type'] = ['required', 'in:'.implode(',', UserType::registrationLegalEntityStorageValues())];
         }
 
         if ($userType === UserType::REGISTRATION_GROUP_BUSINESS) {
@@ -356,19 +356,17 @@ class RegisterSubjectRequest extends FormRequest
             return;
         }
 
-        $validatorInstance = new CrpsIdentifierValidator;
-        if ($validatorInstance->isValid($base, $mark)) {
+        $message = (new CrpsIdentifierValidator)->diagnosticMessage(
+            $base,
+            $mark,
+            $this->crpsMarkMessage($this->storedUserType())
+        );
+        if ($message === null) {
             return;
         }
 
         $validator->errors()->forget('crps_number');
-        if (! $validatorInstance->isValid($base)) {
-            $validator->errors()->add('crps_number', 'CRPS registracioni broj nije ispravan.');
-
-            return;
-        }
-
-        $validator->errors()->add('crps_number', $this->crpsMarkMessage($this->storedUserType()));
+        $validator->errors()->add('crps_number', $message);
     }
 
     private function refineUniqueness(Validator $validator): void
@@ -502,6 +500,7 @@ class RegisterSubjectRequest extends FormRequest
             UserType::LIMITED_PARTNERSHIP => CrpsIdentifierValidator::MARK_KD,
             UserType::JOINT_STOCK_COMPANY => CrpsIdentifierValidator::MARK_AD,
             UserType::LIMITED_LIABILITY_COMPANY => CrpsIdentifierValidator::MARK_DOO,
+            UserType::PRIVATE_INSTITUTION => CrpsIdentifierValidator::MARK_INSTITUTION,
             UserType::FOREIGN_BRANCH => CrpsIdentifierValidator::MARK_FOREIGN_BRANCH,
             default => null,
         };

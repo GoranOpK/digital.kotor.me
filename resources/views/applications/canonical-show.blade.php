@@ -37,7 +37,9 @@
     $totalUploads = $uploadRows->count();
     $uploadProgress = $totalUploads > 0 ? (int) round(($uploadedUploads / $totalUploads) * 100) : 0;
     $tipPrijave = $form
-        ? ($form->legal_form === \App\Support\CanonicalLegalForm::PREDUZETNIK ? 'Preduzetnik' : 'Privredno društvo')
+        ? ($form->legal_form === \App\Support\CanonicalLegalForm::USTANOVA
+            ? \App\Support\PrivateInstitutionDisplay::LEGAL_FORM
+            : ($form->legal_form === \App\Support\CanonicalLegalForm::PREDUZETNIK ? 'Preduzetnik' : 'Privredno društvo'))
         : '—';
     $isFinallySubmitted = $application->finalClaim !== null || $application->submitted_at !== null || $application->status !== 'draft';
     $p1Complete = $form && (

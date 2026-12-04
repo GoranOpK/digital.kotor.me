@@ -5,7 +5,7 @@
 **Oznaka dokumenta:** EP-TS-001
 **Modul:** e-Plaćanje
 **Status dokumenta:** U IZRADI
-**Verzija:** 1.0.15
+**Verzija:** 1.0.16
 
 ---
 
@@ -39,6 +39,7 @@
 | 1.0.13 | 2026-08-21 | EP-PATCH-TS-011 — Faza 9 admin transaction operations IMPLEMENTED locally. Read-only pregled + capability-gated inquiry. Nije production complete. |
 | 1.0.14 | 2026-08-22 | EP-PATCH-TS-012 — Faza 10 audit/security hardening IMPLEMENTED locally. EP-specific catalog audit + immutable historical provider identity. PO-10.1/PO-10.2 USVOJENO. Nije production complete. |
 | 1.0.15 | 2026-08-22 | EP-PATCH-TS-013 — Faza 11 real 17/41 catalog + availability IMPLEMENTED locally. Idempotent import, default inactive, #18 excluded. Purpose/model/code/reference OPEN. Bankart NOT IMPLEMENTED. Nije production complete. |
+| 1.0.16 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1. `UserType::canonicalStorageValues()` i `isCanonical()` uključuju `Privatna ustanova`. `EpCanonicalCatalog` dodaje PU u skupove koji već sadrže DOO, AD, OD i KD. Administrativni izbor dostupnosti prati taj skup. Iznosi, računi i gateway se ne mijenjaju. Nevladina fondacija ostaje van skupa. |
 
 Napomena:
 
@@ -164,7 +165,7 @@ Administrator platforme (`admin` / `superadmin`) upravlja vrstama i računima na
 Generički engine (`App\Services\Payments\PaymentAvailabilityService`) evaluira dostupnost kataloga prema platformskom identitetu. Ne redefiniše `users.user_type`.
 
 - Tabele: `payment_type_availabilities`, `payment_account_availabilities`
-- Input: kanonskih 8 `UserType` storage vrijednosti; `resident` / `non-resident` samo za Fizičko lice i Preduzetnika
+- Input: kanonske `UserType` storage vrijednosti, uključujući `Privatna ustanova` od v1.0.16; `resident` / `non-resident` samo za Fizičko lice i Preduzetnika. PU prati dostupnost DOO, AD, OD i KD.
 - Fail-closed: nema poklapanja = NOT AVAILABLE
 - Intersection: aktivna vrsta + type rule + aktivan račun + account rule
 - Outcome: `available` / `not_available` / `residential_declaration_required`

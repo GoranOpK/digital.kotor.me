@@ -67,7 +67,7 @@ final class MmspP3Form
 
         $value = match ($form->legal_form) {
             CanonicalLegalForm::PREDUZETNIK => $form->person_name,
-            CanonicalLegalForm::DRUSTVO => $form->company_name,
+            CanonicalLegalForm::DRUSTVO, CanonicalLegalForm::USTANOVA => $form->company_name,
             default => null,
         };
         $value = is_string($value) ? trim($value) : '';

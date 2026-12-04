@@ -156,7 +156,8 @@ final class ProfileIdentityMapper
         $person = $pl->authorizedPerson;
         $jmb = $person->jmb;
         $crpsNumber = $pl->crpsNumber;
-        if ($this->domesticCompanyForm($this->registrationMapper->legalForm($incomingType))) {
+        $legalForm = $this->registrationMapper->legalForm($incomingType);
+        if ($this->domesticCompanyForm($legalForm) || $legalForm === LegalEntityIdentity::FORM_PRIVATE_INSTITUTION) {
             if ($person->idDocumentType !== PhysicalPersonIdentity::DOCUMENT_PASSPORT) {
                 $postedJmb = trim((string) $request->input('jmb', ''));
                 if ($postedJmb !== '') {
@@ -177,7 +178,7 @@ final class ProfileIdentityMapper
             streetAndNumber: (string) $request->input('address'),
             city: (string) $request->input('city'),
             legalEntity: new LegalEntitySnapshot(
-                legalForm: $this->registrationMapper->legalForm($incomingType),
+                legalForm: $legalForm,
                 legalName: $request->filled('company_name')
                     ? trim((string) $request->input('company_name'))
                     : $pl->legalName,

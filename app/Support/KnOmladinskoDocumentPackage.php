@@ -37,16 +37,22 @@ final class KnOmladinskoDocumentPackage
         public readonly ?string $applicantType,
         public readonly ?string $businessStage,
         public readonly bool $isRegistered,
+        public readonly ?string $registrationForm = null,
     ) {
     }
 
-    public static function resolve(?string $applicantType, ?string $businessStage, bool $isRegistered): self
-    {
+    public static function resolve(
+        ?string $applicantType,
+        ?string $businessStage,
+        bool $isRegistered,
+        ?string $registrationForm = null,
+    ): self {
         return new self(
             self::packageNumber($applicantType, $businessStage),
             $applicantType,
             $businessStage,
             $isRegistered,
+            $registrationForm,
         );
     }
 
@@ -55,7 +61,8 @@ final class KnOmladinskoDocumentPackage
         return self::resolve(
             $application->applicant_type,
             $application->business_stage,
-            (bool) $application->is_registered
+            (bool) $application->is_registered,
+            is_string($application->registration_form) ? $application->registration_form : null,
         );
     }
 
@@ -84,6 +91,19 @@ final class KnOmladinskoDocumentPackage
     }
 
     public function title(): string
+    {
+        if (PrivateInstitutionDisplay::isRegistration($this->registrationForm)) {
+            return match ($this->number) {
+                3 => 'Privatna ustanova koja započinje poslovanje (biznis nije stariji od godinu dana u trenutku raspisivanja konkursa ili tek planira otpočinjanje)',
+                4 => 'Privatna ustanova koja planira razvoj poslovanja',
+                default => $this->sharedTitle(),
+            };
+        }
+
+        return $this->sharedTitle();
+    }
+
+    private function sharedTitle(): string
     {
         return match ($this->number) {
             1 => 'Preduzetnici koje započinju biznis (čiji biznisi nisu stariji od godinu dana u trenutku raspisivanja konkursa ili tek planiraju otpočinjanje)',
@@ -250,7 +270,17 @@ final class KnOmladinskoDocumentPackage
             }
         }
 
-        return $filtered;
+        if (! PrivateInstitutionDisplay::isRegistration($this->registrationForm)) {
+            return $filtered;
+        }
+
+        return array_map(
+            fn (string $label): string => strtr($label, [
+                'Važeći Statut društva' => 'Važeći Statut ustanove',
+                'na ime društva' => 'na ime ustanove',
+            ]),
+            $filtered,
+        );
     }
 
     /**

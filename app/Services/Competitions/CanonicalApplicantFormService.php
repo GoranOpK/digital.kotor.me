@@ -141,7 +141,7 @@ final class CanonicalApplicantFormService
                 'legal_form' => $legalForm,
             ];
             $profilePib = null;
-            if ($legalForm === CanonicalLegalForm::DRUSTVO) {
+            if (CanonicalLegalForm::usesCompanyForm($legalForm)) {
                 [$profileFields, $profilePib] = $this->p1bProfileSeed($user);
                 $formAttributes = array_merge($formAttributes, $profileFields);
             }
@@ -433,7 +433,7 @@ final class CanonicalApplicantFormService
         $values = [
             'subsidy_type' => $text('subsidy_type', 64),
             'person_name' => $text('person_name'),
-            'company_name' => $legalForm === CanonicalLegalForm::DRUSTVO ? $text('company_name') : null,
+            'company_name' => CanonicalLegalForm::usesCompanyForm($legalForm) ? $text('company_name') : null,
             'address' => $text('address'),
             'activity_code' => $text('activity_code', 16),
             'employee_count' => null,

@@ -295,6 +295,8 @@ class CompetitionsController extends Controller
                     $canonicalApplicantTypeLabel = 'Preduzetnik — Obrazac P1a';
                 } elseif ($canonicalLegalForm === CanonicalLegalForm::DRUSTVO) {
                     $canonicalApplicantTypeLabel = 'Privredno društvo (DOO) — Obrazac P1b';
+                } elseif ($canonicalLegalForm === CanonicalLegalForm::USTANOVA) {
+                    $canonicalApplicantTypeLabel = \App\Support\PrivateInstitutionDisplay::MMSP_FORM_HEADING;
                 }
             }
         }
@@ -329,7 +331,10 @@ class CompetitionsController extends Controller
             $omladinskoPackage = KnOmladinskoDocumentPackage::resolve(
                 $previewApplicantType,
                 KnApplicationClassification::STAGE_ZAPOCINJANJE,
-                $knIsRegisteredBusiness
+                $knIsRegisteredBusiness,
+                \App\Support\UserType::isPrivateInstitution(is_string($userType) ? $userType : null)
+                    ? \App\Support\UserType::PRIVATE_INSTITUTION
+                    : null,
             );
             $defaultDocuments = $omladinskoPackage->displayedDocumentTypes();
         } elseif ($previewApplicantType === 'preduzetnica' || $previewApplicantType === 'fizicko_lice' || $previewApplicantType === 'doo' || $previewApplicantType === 'ostalo') {
@@ -444,7 +449,9 @@ class CompetitionsController extends Controller
             array_unshift($requiredDocuments, 'Popunjenu formu za biznis plan (obrazac 2)');
             array_unshift($requiredDocuments, $competition->type === 'omladinsko'
                 ? 'Prijavu na konkurs za podsticaj preduzetništva mladih (obrazac 1b)'
-                : 'Obrazac 1b – privredno društvo');
+                : (\App\Support\UserType::isPrivateInstitution(is_string($userType) ? $userType : null)
+                    ? 'Obrazac 1b'
+                    : 'Obrazac 1b – privredno društvo'));
         } else {
             array_unshift($requiredDocuments, 'Popunjena forma za biznis plan (Obrazac 2)');
             array_unshift($requiredDocuments, 'Prijava na konkurs (Obrazac 1a ili 1b)');
@@ -460,7 +467,14 @@ class CompetitionsController extends Controller
                 ['privredno_drustvo', KnApplicationClassification::STAGE_ZAPOCINJANJE],
                 ['privredno_drustvo', KnApplicationClassification::STAGE_RAZVOJ],
             ] as [$type, $stage]) {
-                $package = KnOmladinskoDocumentPackage::resolve($type, $stage, $knIsRegisteredBusiness);
+                $package = KnOmladinskoDocumentPackage::resolve(
+                    $type,
+                    $stage,
+                    $knIsRegisteredBusiness,
+                    $type === 'privredno_drustvo' && \App\Support\UserType::isPrivateInstitution(is_string($userType) ? $userType : null)
+                        ? \App\Support\UserType::PRIVATE_INSTITUTION
+                        : null,
+                );
                 $omladinskoPreviewMaps[$type][$stage] = [
                     'items' => $package->previewItems(),
                 ];

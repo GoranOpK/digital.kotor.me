@@ -420,7 +420,7 @@
                                     <td>{{ $application->business_plan_name }}</td>
                                     <td>{{ ($application->isOmladinskoProfile() ? app(\App\Services\Competitions\YouthDecisionApplicantIdentity::class)->display($application) : ($application->user->name ?? 'N/A')) }}</td>
                                     <td>
-                                        {{ $application->applicant_type === 'preduzetnica' ? 'Preduzetnica' : ($application->applicant_type === 'doo' ? 'DOO' : ($application->applicant_type === 'fizicko_lice' ? 'Fizičko lice' : 'Ostalo')) }} - 
+                                        {{ \App\Support\PrivateInstitutionDisplay::isRegistration($application->registration_form) ? \App\Support\PrivateInstitutionDisplay::LEGAL_FORM : ($application->applicant_type === 'preduzetnica' ? 'Preduzetnica' : ($application->applicant_type === 'doo' ? 'DOO' : ($application->applicant_type === 'fizicko_lice' ? 'Fizičko lice' : 'Ostalo'))) }} -
                                         {{ $application->business_stage === 'započinjanje' ? 'Započinjanje' : 'Razvoj' }}
                                     </td>
                                     <td style="text-align: center;">
@@ -479,7 +479,7 @@
                                     <td>{{ $application->business_plan_name }}</td>
                                     <td>{{ ($application->isOmladinskoProfile() ? app(\App\Services\Competitions\YouthDecisionApplicantIdentity::class)->display($application) : ($application->user->name ?? 'N/A')) }}</td>
                                     <td>
-                                        {{ $application->applicant_type === 'preduzetnica' ? 'Preduzetnica' : ($application->applicant_type === 'doo' ? 'DOO' : ($application->applicant_type === 'fizicko_lice' ? 'Fizičko lice' : 'Ostalo')) }} - 
+                                        {{ \App\Support\PrivateInstitutionDisplay::isRegistration($application->registration_form) ? \App\Support\PrivateInstitutionDisplay::LEGAL_FORM : ($application->applicant_type === 'preduzetnica' ? 'Preduzetnica' : ($application->applicant_type === 'doo' ? 'DOO' : ($application->applicant_type === 'fizicko_lice' ? 'Fizičko lice' : 'Ostalo'))) }} -
                                         {{ $application->business_stage === 'započinjanje' ? 'Započinjanje' : 'Razvoj' }}
                                     </td>
                                     <td style="text-align: center;">
@@ -539,7 +539,7 @@
                                 <td>{{ $application->business_plan_name }}</td>
                                 <td>{{ ($application->isOmladinskoProfile() ? app(\App\Services\Competitions\YouthDecisionApplicantIdentity::class)->display($application) : ($application->user->name ?? 'N/A')) }}</td>
                                 <td>
-                                    {{ $application->applicant_type === 'preduzetnica' ? 'Preduzetnica' : ($application->applicant_type === 'doo' ? 'DOO' : ($application->applicant_type === 'fizicko_lice' ? 'Fizičko lice' : 'Ostalo')) }} - 
+                                    {{ \App\Support\PrivateInstitutionDisplay::isRegistration($application->registration_form) ? \App\Support\PrivateInstitutionDisplay::LEGAL_FORM : ($application->applicant_type === 'preduzetnica' ? 'Preduzetnica' : ($application->applicant_type === 'doo' ? 'DOO' : ($application->applicant_type === 'fizicko_lice' ? 'Fizičko lice' : 'Ostalo'))) }} -
                                     {{ $application->business_stage === 'započinjanje' ? 'Započinjanje' : 'Razvoj' }}
                                 </td>
                                 <td style="text-align: center;">
@@ -598,7 +598,7 @@
                                     <td>{{ $application->business_plan_name }}</td>
                                     <td>{{ ($application->isOmladinskoProfile() ? app(\App\Services\Competitions\YouthDecisionApplicantIdentity::class)->display($application) : ($application->user->name ?? 'N/A')) }}</td>
                                     <td>
-                                        {{ $application->applicant_type === 'preduzetnica' ? 'Preduzetnica' : ($application->applicant_type === 'doo' ? 'DOO' : ($application->applicant_type === 'fizicko_lice' ? 'Fizičko lice' : 'Ostalo')) }} -
+                                        {{ \App\Support\PrivateInstitutionDisplay::isRegistration($application->registration_form) ? \App\Support\PrivateInstitutionDisplay::LEGAL_FORM : ($application->applicant_type === 'preduzetnica' ? 'Preduzetnica' : ($application->applicant_type === 'doo' ? 'DOO' : ($application->applicant_type === 'fizicko_lice' ? 'Fizičko lice' : 'Ostalo'))) }} -
                                         {{ $application->business_stage === 'započinjanje' ? 'Započinjanje' : 'Razvoj' }}
                                     </td>
                                     <td style="text-align: center;">

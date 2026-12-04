@@ -8,8 +8,8 @@
 **Namespace:** KN
 **Tip konkursa:** Žensko preduzetništvo
 **Status dokumenta:** USVOJEN
-**Verzija:** 1.0.24
-**Datum:** 2026-11-09
+**Verzija:** 1.0.25
+**Datum:** 2026-12-04
 
 Povezani dokumenti:
 
@@ -79,6 +79,7 @@ Ovaj dokument **ne** tvrdi da je opisano ponašanje već implementirano na Platf
 | 1.0.22 | 2026-11-08 | ŽP-REZ-01, usklađeno sa KN-BM-003 v1.0.25. §7.10, §7.11, §7.14 i §10.2: Rezime je obavezan za status „Popunjen“ i za konačno podnošenje. Nacrt se može sačuvati bez njega. Tekst od samih razmaka je prazan. Potvrda nedostajućih priloga ne zaobilazi Rezime. Ostali djelovi Obrasca 2 i dalje nijesu uslov predaje. PM i MMSP nijesu dirani. |
 | 1.0.23 | 2026-11-09 | ŽP-KOM-11, usklađeno sa KN-BM-003 v1.0.26. §3.4, §3.5, §4.9, §4.10, §13.5, §13.6, §14.1 i §14.6: tuđe ocjene, napomene, zajednički zbir i preliminarna rang-lista čekaju završen prigovorni postupak i pet zaključanih ocjena svih prijava koje tada imaju pravo na bodovanje. Otvoren rok ili neriješen prigovor ne zaustavlja ocjenjivanje ostalih podobnih prijava. Sopstvene ocjene ostaju dostupne. Posebna tehnička specifikacija ŽP nije otvorena. PM i MMSP nijesu dirani. |
 | 1.0.24 | 2026-11-09 | ŽP-RANK-01, usklađeno sa KN-BM-003 v1.0.27. §4.10 i §14.6 preciziraju već usvojeno automatsko formiranje: dospjeli upis se izvršava na posljednjoj ocjeni, na konačnoj odluci po prigovoru i na direktnom otvaranju liste. Prikaz koristi sačuvani `ranking_position`, uključujući dijeljene pozicije. Ponovljeno otvaranje i zatvoren konkurs ne prepisuju rezultat. Nema schedulera. Poslovni uslovi iz §4.9 ostaju. PM i MMSP nijesu dirani. |
+| 1.0.25 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1, usklađeno sa KN-BM-003 v1.0.28. Privatna ustanova pokreće i čuva prijavu kroz kategoriju `ostalo` i Obrazac 1b. Podaci se preuzimaju iz kanonskog identiteta. Pravila kategorije `ostalo` ostaju. Bodovanje i odluke Komisije se ne mijenjaju. |
 
 Napomena:
 

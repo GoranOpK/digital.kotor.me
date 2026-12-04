@@ -7,10 +7,10 @@
 **Modul:** Konkursi
 **Namespace:** KN
 **Status dokumenta:** USVOJENO
-**Verzija:** 0.2.15
-**Datum:** 2026-10-27
+**Verzija:** 0.2.17
+**Datum:** 2026-12-04
 
-**Poslovni SSOT:** KN-BM-001 v0.2.13 USVOJENO (`docs/business-model/Business_Model_Konkursi.md`; `KN-PATCH-BM-024`)
+**Poslovni SSOT:** KN-BM-001 v0.2.15 USVOJENO (`docs/business-model/Business_Model_Konkursi.md`; `KN-PATCH-BM-024`)
 
 ---
 
@@ -36,6 +36,8 @@
 | 0.2.13 / KN-PATCH-FS-006 | 2026-09-03 | Evidentiranje PO-HYBRID-1…5 u FS. KEEP: 5 statusa; mapiranje `U pripremi`→`draft`, `Podnesena`→`submitted`; OPTION D; post-submit lock; Komisija=3. REJECT: BM-ML-040 raniji gate; BM-KN-015 withdraw kao universal; women-5 kao common; drugi youth status katalog. Call frequency = PROFILE/LEGAL/CONFIG. Youth specializations = PROFILE PENDING (bez novog FR). NEW BUSINESS RULE = NO; NEW KN-FR = NO. Status ostaje USVOJENO. KN-PRO/KN-TS/kod nijesu mijenjani. |
 | 0.2.14 / KN-PATCH-FS-007 | 2026-09-30 | **PO DECISION — CANONICAL MAX TWO APPLICATIONS** (KN-SYNC-008A). KN-FR-042 je **profilno određen**: za kanonski MMSP (`preduzetnici_mikro_mala_i_srednja_preduzeca`) generičko tumačenje „jedna konačno predana prijava po korisniku po Javnom pozivu“ je **zamijenjeno** (čl.19): jedna prijava = tačno jedna vrsta subvencije; korisnik (normalizovani PIB) smije konačno predati najviše **dvije** prijave u istom godišnjem pozivu, samo za **različite** vrste; najviše jedna konačna prijava po vrsti; treća prijava zabranjena; podrška najviše za jednu (KN-SYNC-008). **Žensko / mladi: nepromijenjeno** — najviše 1 konačno predana prijava po User + Competition. Izmijenjeni KN-FR-010, KN-FR-011, KN-FR-042, §6.2 napomena, §8, §9 (`draft`), §14.2 stavka 4. Historijski redovi 0.2.2–0.2.4 se ne mijenjaju. |
 | 0.2.15 / KN-PATCH-FS-022 | 2026-10-27 | Derivacija **KN-D01** iz KN-BM-001 v0.2.13 / `KN-PATCH-BM-024`. Za kanonski MMSP važi KN-BR-024: jedna konačna prijava = jedna vrsta subvencije; najviše dvije konačne prijave po normalizovanom PIB-u u istom godišnjem pozivu; različite vrste; treća prijava i ista vrsta zabranjene; drugi nalog sa istim PIB-om ne zaobilazi limit; najviše jedna dodijeljena podrška po privrednom subjektu. Žensko i omladinsko ostaju na jednoj konačnoj prijavi po User + Competition (FS PO DECISION 2). Nacrt ne zauzima to pravo. Oznaka `KN-PATCH-FS-007` u redu 0.2.14 nije oznaka ove odluke; registrovani `KN-PATCH-FS-007` ostaje izmjena KN-FS-002. Ostale sadržinske izmjene iz reda 0.2.14 ne proglašavaju se ovim redom posebno usvojenim. NEW BUSINESS RULE = NO. Status ostaje USVOJENO. |
+| 0.2.16 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1, usklađeno sa KN-BM-001 v0.2.14. Privatna ustanova pokreće Obrazac P1b. Konkursna oznaka je `pu`, a `applicant_type` prijave je `ostalo`. Kanonski `legal_form` ostaje `private_institution`. Polja i prilozi P1b se primjenjuju bez nove klasifikacije privrednog društva. Status ostaje USVOJENO. |
+| 0.2.17 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R2, usklađeno sa KN-BM-001 v0.2.15. `canonical-p1` i `canonical-show` za `legal_form` `pu` prikazuju „Obrazac P1b (za oblik registracije PU)“ i „PU – Privatna ustanova“. Komisija, rang-lista i identitetska rečenica MMSP odluke koriste isti pravni oblik. `applicant_type` ostaje `ostalo`. Društvo zadržava „Privredno društvo (DOO)“ i „Privredno društvo“. Prilozi, podobnost i odlučivanje se ne mijenjaju. Status ostaje USVOJENO. |
 
 Napomena uz historiju 0.2.3 (red se **ne** mijenja): oznaka „FS PO DECISION 7“ u tom redu je tadašnja numeracija. Od v0.2.4 isto pravilo (jedna konačno predana prijava, User + Competition) evidentirano je kao dio **FS PO DECISION 2 — RESOLVED / USVOJENO** i KN-FR-042. Trenutna numeracija nije FS PO DECISION 7.
 

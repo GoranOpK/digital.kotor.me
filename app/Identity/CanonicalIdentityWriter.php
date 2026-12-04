@@ -33,6 +33,7 @@ final class CanonicalIdentityWriter
     private const LEGAL_FORMS = [
         LegalEntityIdentity::FORM_OD,
         LegalEntityIdentity::FORM_KD,
+        LegalEntityIdentity::FORM_PRIVATE_INSTITUTION,
         LegalEntityIdentity::FORM_AD,
         LegalEntityIdentity::FORM_DOO,
         LegalEntityIdentity::FORM_NVO_ASSOCIATION,
@@ -280,7 +281,7 @@ final class CanonicalIdentityWriter
         $legal = $snapshot->legalEntity;
         $this->assertOptionalIdentifier($legal->authorizedPerson?->jmb);
         $this->assertOptionalPib($legal->pib);
-        $this->assertStoredCrps($legal->crpsNumber);
+        $this->assertLegalEntityCrps($legal);
         $this->assertOptionalCountry($legal->authorizedPerson?->passportIssuingCountryCode);
 
         $pl = LegalEntityIdentity::query()
@@ -479,6 +480,10 @@ final class CanonicalIdentityWriter
             throw new CanonicalIdentityWriteException('Unsupported legal form.');
         }
 
+        if ($pl->legalForm === LegalEntityIdentity::FORM_PRIVATE_INSTITUTION && ($pl->pib === null || trim($pl->pib) === '')) {
+            throw new CanonicalIdentityWriteException('Invalid PIB.');
+        }
+
         $this->assertPersonInRole($pl->authorizedPerson);
     }
 
@@ -539,7 +544,7 @@ final class CanonicalIdentityWriter
         }
 
         if ($snapshot->legalEntity !== null) {
-            $this->assertStoredCrps($snapshot->legalEntity->crpsNumber);
+            $this->assertLegalEntityCrps($snapshot->legalEntity);
         }
 
         if ($snapshot->foreignBranch !== null) {
@@ -555,9 +560,37 @@ final class CanonicalIdentityWriter
         }
 
         $result = (new CrpsRegistrationNumberNormalizer)->normalize($stored);
-        if (! $result->accepted() || ! $this->crpsValidator->isValid($result->value(), $expectedMark)) {
+        if (! $result->accepted()) {
             throw new CanonicalIdentityWriteException('Invalid CRPS number.');
         }
+
+        if ($expectedMark === null) {
+            $parsed = $this->crpsValidator->components($result->value());
+            if ($parsed === null || $parsed['mark'] < 1 || $parsed['mark'] > CrpsIdentifierValidator::MARK_FOREIGN_BRANCH || $parsed['serial'] < 1 || $parsed['serial'] > 9999999) {
+                throw new CanonicalIdentityWriteException('Invalid CRPS number.');
+            }
+
+            return;
+        }
+
+        if (! $this->crpsValidator->isValid($result->value(), $expectedMark)) {
+            throw new CanonicalIdentityWriteException('Invalid CRPS number.');
+        }
+    }
+
+    private function assertLegalEntityCrps(LegalEntitySnapshot $legal): void
+    {
+        if ($legal->legalForm === LegalEntityIdentity::FORM_PRIVATE_INSTITUTION) {
+            if ($this->storedCrps($legal->crpsNumber) === null) {
+                throw new CanonicalIdentityWriteException('Invalid CRPS number.');
+            }
+
+            $this->assertStoredCrps($legal->crpsNumber, CrpsIdentifierValidator::MARK_INSTITUTION);
+
+            return;
+        }
+
+        $this->assertStoredCrps($legal->crpsNumber);
     }
 
     private function storedCrps(?string $crps): ?string

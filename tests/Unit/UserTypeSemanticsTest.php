@@ -8,9 +8,10 @@ use Tests\TestCase;
 
 class UserTypeSemanticsTest extends TestCase
 {
-    public function test_canonical_set_has_exactly_eight_types(): void
+    public function test_canonical_set_includes_the_private_institution(): void
     {
-        $this->assertCount(8, UserType::canonicalStorageValues());
+        $this->assertCount(9, UserType::canonicalStorageValues());
+        $this->assertContains(UserType::PRIVATE_INSTITUTION, UserType::canonicalStorageValues());
         $this->assertSame(UserType::canonicalStorageValues(), UserType::allowedNewWriteValues());
     }
 
@@ -28,6 +29,7 @@ class UserTypeSemanticsTest extends TestCase
             'kd' => [UserType::LIMITED_PARTNERSHIP, false, false, true],
             'nvo' => [UserType::NGO_ASSOCIATION, false, false, true],
             'sportska organizacija' => [UserType::SPORTS_ORGANIZATION, false, false, true],
+            'privatna ustanova' => [UserType::PRIVATE_INSTITUTION, false, false, true],
         ];
     }
 
@@ -93,8 +95,12 @@ class UserTypeSemanticsTest extends TestCase
         $this->assertSame(
             array_values(array_filter(
                 UserType::canonicalStorageValues(),
-                fn (string $value): bool => UserType::isLegalEntity($value)
+                fn (string $value): bool => UserType::isLegalEntity($value) && $value !== UserType::PRIVATE_INSTITUTION
             )),
+            UserType::allowedProfileWriteValues(UserType::LIMITED_LIABILITY_COMPANY)
+        );
+        $this->assertNotContains(
+            UserType::PRIVATE_INSTITUTION,
             UserType::allowedProfileWriteValues(UserType::LIMITED_LIABILITY_COMPANY)
         );
         $this->assertSame(

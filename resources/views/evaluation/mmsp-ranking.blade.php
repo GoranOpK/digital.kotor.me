@@ -550,9 +550,16 @@
             }
             $mmspApplicantName = static function ($row): string {
                 $applicantForm = $row->application->canonicalApplicantForm;
-                $applicantName = $applicantForm?->legal_form === \App\Support\CanonicalLegalForm::DRUSTVO
-                    ? trim((string) $applicantForm->company_name)
-                    : trim((string) ($applicantForm->person_name ?? ''));
+                if ($applicantForm?->legal_form === \App\Support\CanonicalLegalForm::USTANOVA) {
+                    $institution = trim((string) $applicantForm->company_name);
+                    $applicantName = $institution === ''
+                        ? \App\Support\PrivateInstitutionDisplay::LEGAL_FORM
+                        : $institution.' — '.\App\Support\PrivateInstitutionDisplay::LEGAL_FORM;
+                } elseif ($applicantForm?->legal_form === \App\Support\CanonicalLegalForm::DRUSTVO) {
+                    $applicantName = trim((string) $applicantForm->company_name);
+                } else {
+                    $applicantName = trim((string) ($applicantForm->person_name ?? ''));
+                }
                 if ($applicantName === '') {
                     $applicantName = $row->application->founder_name ?? '—';
                 }

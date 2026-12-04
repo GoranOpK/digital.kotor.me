@@ -13,6 +13,8 @@ final class CanonicalLegalForm
 
     public const DRUSTVO = 'drustvo';
 
+    public const USTANOVA = 'pu';
+
     private const DEFINITIONS = [
         self::PREDUZETNIK => [
             'label' => 'Preduzetnik',
@@ -23,6 +25,11 @@ final class CanonicalLegalForm
             'label' => 'Društvo (DOO – mikro, malo ili srednje preduzeće)',
             'form' => 'P1b',
             'applicant_type' => 'privredno_drustvo',
+        ],
+        self::USTANOVA => [
+            'label' => PrivateInstitutionDisplay::LEGAL_FORM,
+            'form' => 'P1b',
+            'applicant_type' => 'ostalo',
         ],
     ];
 
@@ -82,11 +89,23 @@ final class CanonicalLegalForm
             return self::PREDUZETNIK;
         }
 
+        if (UserType::isPrivateInstitution($userType)) {
+            return self::USTANOVA;
+        }
+
         if (KnCommercialCompanyForm::fromUserType($userType) !== null) {
             return self::DRUSTVO;
         }
 
         return null;
+    }
+
+    /**
+     * P1b is the company obrazac. PU uses that obrazac without becoming a privredno društvo.
+     */
+    public static function usesCompanyForm(?string $code): bool
+    {
+        return is_string($code) && self::isValid($code) && self::formCode($code) === 'P1b';
     }
 
     public static function eligibilityMessage(): string

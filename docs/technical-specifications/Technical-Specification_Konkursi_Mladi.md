@@ -8,16 +8,16 @@
 **Namespace:** KN
 **Tip konkursa:** Konkurs za podršku preduzetništvu mladih
 **Status dokumenta:** USVOJEN
-**Verzija:** 1.0.36
-**Datum:** 2026-11-10
+**Verzija:** 1.0.38
+**Datum:** 2026-12-04
 
 Povezani dokumenti:
 
 * Registar oznaka: **KN-RG-001 v1.0.48** — `docs/reference/Registar-skracenica-i-oznaka-dokumentacije-Konkursi.md` (USVOJENO)
 * Zajednički poslovni model modula Konkursi: **KN-BM-001 v0.2.11** — `docs/business-model/Business_Model_Konkursi.md` (USVOJENO)
-* Poslovni profil mladih: **KN-BM-002 v1.0.33** — `docs/business-model/Business_Model_Konkursi_Mladi.md` (USVOJEN)
+* Poslovni profil mladih: **KN-BM-002 v1.0.35** — `docs/business-model/Business_Model_Konkursi_Mladi.md` (USVOJEN)
 * Zajednička funkcionalna specifikacija modula Konkursi: **KN-FS-001 v0.2.13** — `docs/functional-specifications/Functional-Specification_Konkursi.md` (USVOJENO)
-* Funkcionalni profil mladih: **KN-FS-002 v1.0.40** — `docs/functional-specifications/Functional-Specification_Konkursi_Mladi.md` (USVOJEN)
+* Funkcionalni profil mladih: **KN-FS-002 v1.0.42** — `docs/functional-specifications/Functional-Specification_Konkursi_Mladi.md` (USVOJEN)
 * Zajednička tehnička specifikacija modula Konkursi: **KN-TS-001 v0.1.0** — `docs/technical-specifications/Technical-Specification_Konkursi.md` (NACRT)
 * Funkcionalna specifikacija ženskog preduzetništva: **KN-FS-003 v1.0.17** — `docs/functional-specifications/Functional-Specification_Konkursi_Zensko_Preduzetnistvo.md` (USVOJEN) — **samo tehnički i strukturni obrazac**; nije SSOT profila mladih
 
@@ -74,6 +74,8 @@ Ovaj dokument **ne** tvrdi da je opisano ponašanje već implementirano na Platf
 | 1.0.34 | 2026-11-10 | PM-ODL-01, usklađeno sa KN-BM-002 v1.0.31 i KN-FS-002 v1.0.38. §12.14: `winnerRow()` ne odbija generisanje zbog praznog `YouthDecisionApplicantIdentity::line()` ni zbog poklapanja naziva društva i osnivača ili direktora. Nedostajući red dobija oznaku prijave. `ranking_sha256` i dalje čuva `line()` ili prazan string. Nema migracije. ŽP i MMSP nijesu dirani. |
 | 1.0.35 | 2026-11-10 | PM-ODL-IDENT-03, usklađeno sa KN-BM-002 v1.0.32 i KN-FS-002 v1.0.39. §12.14: `line()` za planirano društvo čita `applications.doo_name`, a prazno polje dopunjava imenom iz kanonskog identiteta. Naziv projekta i naziv društva se ne koriste kao ime lica. Nema migracije. ŽP i MMSP nijesu dirani. |
 | 1.0.36 | 2026-11-10 | PM-CLOSE-01, usklađeno sa KN-BM-002 v1.0.33 i KN-FS-002 v1.0.40. §12.14: `generateYouthDecision()` nakon uspješnog `store()` vraća redirect na `evaluation.youth-decision` sa porukom o uspjehu. DOCX se preuzima postojećim `downloadYouthDecision()`. Uslovi `latestValidDocument()` i `closeOmladinskoCompetition()` ostaju. Nema migracije. ŽP i MMSP nijesu dirani. |
+| 1.0.37 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1, usklađeno sa KN-BM-002 v1.0.34 i KN-FS-002 v1.0.41. Za omladinski konkurs PU dobija `applicant_type` `privredno_drustvo` jer postojeći tok M1b odbija `ostalo`. `commercialForm` i `company_legal_form` ostaju prazni. `registration_form` je `Privatna ustanova`. Nema nove ENUM vrijednosti ni izmjene postojećih prijava. |
+| 1.0.38 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R2, usklađeno sa KN-BM-002 v1.0.35 i KN-FS-002 v1.0.42. `obrazacRegistracijaHeading()` za `registration_form` `Privatna ustanova` vraća „(za oblik registracije PU)“. Rang-liste i pregledi čitaju taj sačuvani oblik, ne fallback „Privredno društvo“. `KnOmladinskoDocumentPackage` i dalje bira paket 3 ili 4; naziv i labele priloga se za PU zamjenjuju samo na toj instanci. `YouthDecisionApplicantIdentity::line()` za PU čita `doo_name` i jedno sačuvano lice iz `founder_name` i `director_name`, bez aktuelnog profila. `YouthDecisionDocxWriter` upisuje tu rečenicu u Word. Nema nove kolone ni migracije. |
 
 Napomena:
 

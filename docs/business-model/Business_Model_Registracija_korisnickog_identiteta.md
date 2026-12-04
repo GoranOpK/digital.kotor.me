@@ -6,8 +6,8 @@
 **Naziv:** Poslovni model registracije i korisničkog identiteta Platforme Digital Kotor
 **Namespace / vlasništvo:** DK-* (platformski sloj Digital Kotora)
 **Status dokumenta:** USVOJENO
-**Verzija:** 1.0.7
-**Datum:** 2026-10-14
+**Verzija:** 1.0.9
+**Datum:** 2026-12-04
 
 Povezani dokumenti:
 
@@ -34,6 +34,8 @@ Dokumenti `DK-UC-002`, `DK-FS-002` i `DK-TS-002` **nisu** kreirani ovim korakom.
 | 1.0.5 | 2026-09-08 | PO-usvojeni lifecycle na Izmjena korisničkog profila: Fizičko lice ⇄ Preduzetnik na istom identitetu Fizičkog lica. `is_entrepreneur` je autoritet trenutne klasifikacije. false→true zahtijeva Poslovno ime, PIB i Broj registracije u CRPS. true→false zadržava te podatke, ali ih čini neaktivnim. Reaktivacija koristi zadržane vrijednosti nakon pregleda/izmjene. Nije dozvoljen prelaz Fizičko lice ↔ Pravno lice. Postojeći modulski snapshoti se ne reklasifikuju. Status dokumenta ostaje USVOJENO. |
 | 1.0.6 | 2026-09-12 | PO-usvojeni corrective: legacy obično Fizičko lice bez kompletnog kanonskog identiteta izlazi iz legacy modela kroz postojeći princip Dopune identiteta, declare-on-use. Nema automatskog bulk backfill-a ni pojedinačne ručne SQL migracije. Kanonski identitet nastaje tek uspješnom Dopunom, atomski i jednosmjerno. Legacy polja se ne brišu. Postojeći model Fizičko lice / Preduzetnik, rezidentnost i DOO declare-on-use tok neizmijenjeni. Status dokumenta ostaje USVOJENO. |
 | 1.0.7 | 2026-10-14 | PO odluka (Faza 3B): jedinstveno pravilo PIB-a za Preduzetnika, Pravno lice i Dio stranog privrednog društva. PIB ima tačno 8 cifara; kontrolna cifra se **ne** provjerava; jedinstvenost se provjerava prema postojećem modelu identiteta, uz izuzetak sopstvenog identiteta korisnika; postojanje PIB-a u zvaničnom registru se ne potvrđuje. Zamjenjuje raniju formulaciju „validira se kontrolna cifra prema važećem pravilu“ (poglavlja 7 i 8.3) i zatvara validaciju PIB-a Dijela stranog privrednog društva (poglavlje 9.1). Poglavlja 7, 8.3, 9.1, 10 i 17. Ostala poslovna pravila neizmijenjena. Status dokumenta ostaje USVOJENO. |
+| 1.0.8 | 2026-12-04 | PO odluka DK-IDENTITY-INSTITUTIONS-01: novi kanonski pravni oblik Privatna ustanova (PU), odmah nakon KD. PIB i CRPS su obavezni. CRPS prefiks je 8. Nema dodatne vrste ustanove. Ranije razmatrani model sa šest vrsta ustanova je napušten. Centralni CRPS šifarnik prepoznaje oznake 1–13; aktivne su 1–12, a 13 je prepoznata i neaktivna. Osnova ima osam cifara za jednocifreni prefiks i devet za dvocifreni. Originalni unos se čuva. Legacy kategorija „Ustanova (državne i privatne)“ se ne mapira. Podobnost za postojeće konkurse ŽP, PM i MMSP i katalog e-Plaćanja ostaju neizmijenjeni. Poglavlja 8.1, 8.4 i 8.6. Status dokumenta ostaje USVOJENO. |
+| 1.0.9 | 2026-12-04 | PO odluka DK-IDENTITY-INSTITUTIONS-01-R1 zamjenjuje ograničenje pristupa iz v1.0.8. PU može podnijeti ŽP prijavu kroz kategoriju ostalo i Obrazac 1b, PM prijavu kroz Obrazac M1b i MMSP prijavu kroz Obrazac P1b. e-Plaćanje je dostupno pod istim uslovima kao DOO, AD, OD i KD. Kalendar kulture ostaje na postojećim ulogama; uloga Organizator se ne dodjeljuje pri registraciji. PU ostaje zaseban pravni oblik. Identitet, PIB, CRPS, legacy vrijednost i odsustvo backfill-a iz v1.0.8 ostaju. Poglavlje 8.6. Status dokumenta ostaje USVOJENO. |
 
 Napomena:
 
@@ -356,20 +358,25 @@ Pravni oblik je kontrolisana lista sa **tačno** ovim vrijednostima:
 5. Nevladino udruženje
 6. Nevladina fondacija
 7. Sportska organizacija
+8. Privatna ustanova (PU)
+
+U registracionom meniju „Pravni oblik“ PU stoji neposredno nakon KD. Interni zapisi su odvojeni: `users.user_type` = `Privatna ustanova`, kanonski `legal_form` = `private_institution`, oznaka za prikaz = `PU`.
 
 Ne uvoditi:
 
-- Ustanove;
+- dodatnu vrstu ustanove ili drugu klasifikaciju unutar PU;
 - Ostalo;
 - generički NVO;
 - Dio stranog privrednog društva kao pravni oblik.
+
+Legacy kategorija `Ustanova (državne i privatne)` nije PU i ne dobija automatsko mapiranje.
 
 ## 8.2 Poslovni podaci
 
 - Pravni oblik *
 - Puni naziv pravnog lica *
 - PIB *
-- CRPS registracioni broj * kada je Pravni oblik Ortačko društvo (OD), Komanditno društvo (KD), Akcionarsko društvo (AD) ili Društvo sa ograničenom odgovornošću (DOO)
+- CRPS registracioni broj * kada je Pravni oblik Ortačko društvo (OD), Komanditno društvo (KD), Privatna ustanova (PU), Akcionarsko društvo (AD) ili Društvo sa ograničenom odgovornošću (DOO)
 - Ime ovlašćenog lica *
 - Prezime ovlašćenog lica *
 - Identifikacioni dokument ovlašćenog lica *
@@ -412,6 +419,7 @@ Obavezan je za:
 
 - Ortačko društvo (OD)
 - Komanditno društvo (KD)
+- Privatna ustanova (PU), sa identifikacionom oznakom 8
 - Akcionarsko društvo (AD)
 - Društvo sa ograničenom odgovornošću (DOO)
 
@@ -436,6 +444,20 @@ U V1 Digital Kotor **ne prikuplja** kao dio kanonskog korisničkog identiteta:
 - CRPS registracioni broj za te tri pravne oblike.
 
 Ovo je granica obuhvata V1 kanonskog identiteta. Ne znači da ti subjekti nemaju matični registar, da nemaju registarski identifikator, niti da nikada nemaju CRPS.
+
+Podrška centralnog CRPS šifarnika za oznaku 7 ne uvodi obavezu CRPS broja za ova tri pravna oblika.
+
+## 8.6 Privatna ustanova
+
+Privatna ustanova je jedan pravni oblik. Nema posebno polje vrste ustanove. Ranije razmatrani model sa šest vrsta privatnih ustanova je napušten.
+
+Registracija koristi postojeće podatke pravnog lica. PIB i CRPS broj su obavezni. Očekivani CRPS prefiks je 8. Profil ne služi za samostalnu promjenu pravnog oblika.
+
+Centralni CRPS validator prepoznaje oznake 1–13. Aktivne su 1–12. Oznaka 13, Evropsko ekonomsko interesno udruženje, prepoznaje se u strukturi i odbija se kao neaktivna. Jednocifreni prefiks sa sedmocifrenim serijskim brojem daje osmicifrenu osnovu. Dvocifreni prefiks sa sedmocifrenim serijskim brojem daje devetocifrenu osnovu. Serijski broj je 0000001–9999999. Osnova služi samo validaciji. U bazi ostaje originalni unos, uz trim okolnih razmaka. Jedinstvenost CRPS broja se ne uvodi. Podrška za prefiks ne uvodi odgovarajući pravni oblik u registraciju.
+
+Postojeći nalozi, legacy kategorija `Ustanova (državne i privatne)`, sačuvane prijave i prava ostalih korisnika ostaju neizmijenjeni. Legacy vrijednost se ne mapira i nema backfill-a.
+
+Pristup modulima usvojen odlukom DK-IDENTITY-INSTITUTIONS-01-R1 zamjenjuje ograničenje iz v1.0.8. Privatna ustanova može podnijeti prijavu na konkurs ženskog preduzetništva kroz kategoriju `ostalo` i Obrazac 1b, na omladinski konkurs kroz Obrazac M1b i na MMSP konkurs kroz Obrazac P1b. To je pravo podnošenja uz postojeće konkursne uslove, a ne automatsko ispunjenje svih uslova. PU ne postaje DOO, AD, OD, KD ni privredno društvo u kanonskom identitetu. e-Plaćanje je dostupno pod istim uslovima kao DOO, AD, OD i KD. Iznosi, računi i finansijska pravila se ne mijenjaju. Kalendar kulture koristi postojeće uloge i dozvole. Uloga Organizator se ne dodjeljuje automatski pri registraciji. Nevladina fondacija nije predmet ove odluke.
 
 ---
 

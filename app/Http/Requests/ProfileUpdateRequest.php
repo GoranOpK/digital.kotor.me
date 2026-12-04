@@ -138,7 +138,7 @@ class ProfileUpdateRequest extends FormRequest
                 'regex:'.Pib::REGEX,
             ];
             $rules['company_name'] = ['required', 'string', 'max:255'];
-            if ($this->domesticCompanyTypeForValidation() !== null) {
+            if ($this->domesticCompanyTypeForValidation() !== null || UserType::isPrivateInstitution($currentType)) {
                 $rules['crps_number'] = ['nullable', 'string', new AcceptsCrpsRegistrationNumber];
                 $rules['jmb'] = $this->authorizedPersonUsesPassport()
                     ? ['nullable']
@@ -203,6 +203,7 @@ class ProfileUpdateRequest extends FormRequest
             }
 
             $this->refineDomesticCompanyIdentifiers($validator);
+            $this->refinePrivateInstitutionIdentifiers($validator);
         });
 
         $validator->after(function (Validator $validator): void {
@@ -305,19 +306,17 @@ class ProfileUpdateRequest extends FormRequest
             return;
         }
 
-        $validatorInstance = new CrpsIdentifierValidator;
-        if ($validatorInstance->isValid($base, CrpsIdentifierValidator::MARK_ENTREPRENEUR)) {
+        $message = (new CrpsIdentifierValidator)->diagnosticMessage(
+            $base,
+            CrpsIdentifierValidator::MARK_ENTREPRENEUR,
+            'CRPS registracioni broj ne odgovara preduzetniku.'
+        );
+        if ($message === null) {
             return;
         }
 
         $validator->errors()->forget('crps_number');
-        if (! $validatorInstance->isValid($base)) {
-            $validator->errors()->add('crps_number', 'CRPS registracioni broj nije ispravan.');
-
-            return;
-        }
-
-        $validator->errors()->add('crps_number', 'CRPS registracioni broj ne odgovara preduzetniku.');
+        $validator->errors()->add('crps_number', $message);
     }
 
     private function collectsLegalEntityPib(): bool
@@ -408,19 +407,51 @@ class ProfileUpdateRequest extends FormRequest
             return;
         }
 
-        $crpsValidator = new CrpsIdentifierValidator;
-        if ($crpsValidator->isValid($base, $mark)) {
+        $message = (new CrpsIdentifierValidator)->diagnosticMessage(
+            $base,
+            $mark,
+            'CRPS registracioni broj ne odgovara izabranom pravnom obliku.'
+        );
+        if ($message === null) {
             return;
         }
 
         $validator->errors()->forget('crps_number');
-        if (! $crpsValidator->isValid($base)) {
-            $validator->errors()->add('crps_number', 'CRPS registracioni broj nije ispravan.');
+        $validator->errors()->add('crps_number', $message);
+    }
 
+    private function refinePrivateInstitutionIdentifiers(Validator $validator): void
+    {
+        if (! UserType::isPrivateInstitution($this->currentSubjectType($this->user()))) {
             return;
         }
 
-        $validator->errors()->add('crps_number', 'CRPS registracioni broj ne odgovara izabranom pravnom obliku.');
+        if (! $this->authorizedPersonUsesPassport()) {
+            $jmb = $this->input('jmb');
+            if (is_string($jmb) && preg_match('/^[0-9]{13}$/', $jmb) && ! $validator->errors()->has('jmb')) {
+                if (! (new JmbIdentifierValidator)->isValid($jmb)) {
+                    $validator->errors()->add('jmb', 'JMB nije ispravan.');
+                }
+            }
+        }
+
+        $crps = $this->input('crps_number');
+        $base = is_string($crps) ? (new CrpsRegistrationNumberNormalizer)->acceptedBase($crps) : null;
+        if ($base === null || $validator->errors()->has('crps_number')) {
+            return;
+        }
+
+        $message = (new CrpsIdentifierValidator)->diagnosticMessage(
+            $base,
+            CrpsIdentifierValidator::MARK_INSTITUTION,
+            'CRPS registracioni broj ne odgovara izabranom pravnom obliku.'
+        );
+        if ($message === null) {
+            return;
+        }
+
+        $validator->errors()->forget('crps_number');
+        $validator->errors()->add('crps_number', $message);
     }
 
     private function refineJmbUniqueness(Validator $validator): void

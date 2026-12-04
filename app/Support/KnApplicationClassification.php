@@ -135,6 +135,23 @@ final class KnApplicationClassification
             );
         }
 
+        if (UserType::isPrivateInstitution($userType)) {
+            $applicantType = $isOmladinsko ? self::FORM_PRIVREDNO_DRUSTVO : self::FORM_OSTALO;
+
+            return new self(
+                hasIdentity: true,
+                isUnregisteredPhysicalPerson: false,
+                isExistingEntrepreneur: false,
+                isExistingDoo: false,
+                isOtherLegal: true,
+                isRegisteredBusiness: true,
+                canChoosePlannedForm: false,
+                allowedApplicantTypes: [$applicantType],
+                allowedBusinessStages: [self::STAGE_ZAPOCINJANJE, self::STAGE_RAZVOJ],
+                lockedApplicantType: $applicantType,
+            );
+        }
+
         if ($isOmladinsko) {
             return new self(
                 hasIdentity: true,

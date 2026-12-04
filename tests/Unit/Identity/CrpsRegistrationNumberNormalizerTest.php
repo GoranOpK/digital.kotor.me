@@ -34,7 +34,7 @@ class CrpsRegistrationNumberNormalizerTest extends TestCase
     {
         $normalizer = new CrpsRegistrationNumberNormalizer;
 
-        foreach ([1, 2, 3, 4, 5, 6] as $mark) {
+        foreach ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] as $mark) {
             $result = $normalizer->normalize($mark.' - 0006453 / 006');
 
             $this->assertTrue($result->accepted());
@@ -99,6 +99,46 @@ class CrpsRegistrationNumberNormalizerTest extends TestCase
         $this->assertFalse($prefixPlusOne->accepted());
         $this->assertSame(CrpsRegistrationNumberNormalizer::MESSAGE_TOO_LONG, $prefixPlusOne->message());
         $this->assertNull($prefixPlusOne->value());
+    }
+
+    public function test_two_digit_prefixes_keep_the_original_text_and_reject_unknown_marks(): void
+    {
+        $normalizer = new CrpsRegistrationNumberNormalizer;
+
+        $formatted = $normalizer->normalize('  10 - 0000001 / 12  ');
+        $this->assertTrue($formatted->accepted());
+        $this->assertSame('100000001', $formatted->value());
+        $this->assertSame('10 - 0000001 / 12', $formatted->original());
+
+        $upper = $normalizer->normalize('12-9999999');
+        $this->assertSame('129999999', $upper->value());
+        $this->assertSame('12-9999999', $upper->original());
+
+        $zeroSerial = $normalizer->normalize('8-0000000');
+        $this->assertTrue($zeroSerial->accepted());
+        $this->assertSame('80000000', $zeroSerial->value());
+
+        $inactive = $normalizer->normalize('13 - 0000001');
+        $this->assertTrue($inactive->accepted());
+        $this->assertSame('130000001', $inactive->value());
+        $this->assertSame('13 - 0000001', $inactive->original());
+
+        $this->assertSame(
+            CrpsRegistrationNumberNormalizer::MESSAGE_INVALID_STRUCTURE,
+            $normalizer->normalize('0-0000001')->message()
+        );
+        $this->assertSame(
+            CrpsRegistrationNumberNormalizer::MESSAGE_INVALID_STRUCTURE,
+            $normalizer->normalize('14-0000001')->message()
+        );
+        $this->assertSame(
+            CrpsRegistrationNumberNormalizer::MESSAGE_EXACT_LENGTH,
+            $normalizer->normalize('140000001')->message()
+        );
+        $this->assertSame(
+            CrpsRegistrationNumberNormalizer::MESSAGE_EXACT_LENGTH,
+            $normalizer->normalize('8-000000')->message()
+        );
     }
 
     public function test_blank_input_is_left_empty(): void

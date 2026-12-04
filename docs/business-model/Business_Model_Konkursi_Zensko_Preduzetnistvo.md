@@ -8,8 +8,8 @@
 **Namespace:** KN
 **Tip konkursa:** Žensko preduzetništvo
 **Status dokumenta:** USVOJEN
-**Verzija:** 1.0.27
-**Datum:** 2026-11-09
+**Verzija:** 1.0.28
+**Datum:** 2026-12-04
 
 Povezani dokumenti:
 
@@ -57,6 +57,7 @@ Ovaj dokument **ne** tvrdi da je opisano ponašanje već implementirano na Platf
 | 1.0.25 | 2026-11-08 | ŽP-REZ-01. Rezime Obrasca 2 obavezan je za status „Popunjen“ i za konačno podnošenje prijave. Tekst od samih razmaka smatra se praznim. Nacrt se može sačuvati bez Rezimea. Obaveznost Rezimea ne čini ostale djelove Obrasca 2 obaveznim za predaju. PM i MMSP nijesu dirani. |
 | 1.0.26 | 2026-11-09 | ŽP-KOM-11. Međusobni uvid u tuđe ocjene, napomene i zajednički zbir, kao i preliminarna rang-lista, čekaju završen prigovorni postupak i zaključane ocjene svih pet kanonskih mjesta za prijave koje tada imaju pravo na pozitivno bodovanje. Završetak trenutno podobnih prijava nije dovoljan dok postoji otvoren rok ili neriješen prigovor. Sopstvene ocjene ostaju dostupne. Ocjenjivanje ostalih podobnih prijava se ne zaustavlja. PM i MMSP nijesu dirani. |
 | 1.0.27 | 2026-11-09 | ŽP-RANK-01. Pravila Poglavlja 12.3 i 13.1 nijesu mijenjana. Lista i dalje nastaje tek kada je ocjenjivanje završeno i prigovorni postupak završen, ne samim otvaranjem stranice. Ako je taj završetak već nastupio, a upis preskočen, naredni zahtjev samo bilježi već dospjeli rezultat. KN-FS-003 v1.0.24 opisuje taj upis. PM i MMSP nijesu dirani. |
+| 1.0.28 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1. Privatna ustanova podnosi prijavu kroz postojeću kategoriju `ostalo` i Obrazac 1b. Kanonski pravni oblik ostaje PU. Bodovanje, rangiranje, prigovor, dodjela i odluke Komisije se ne mijenjaju. |
 
 Napomena:
 

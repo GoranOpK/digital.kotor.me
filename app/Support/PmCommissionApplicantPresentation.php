@@ -24,7 +24,9 @@ final class PmCommissionApplicantPresentation
         return match ((string) $application->applicant_type) {
             KnApplicationClassification::FORM_FIZICKO_LICE => 'Fizičko lice',
             KnApplicationClassification::FORM_PREDUZETNIK => 'Preduzetnik',
-            KnApplicationClassification::FORM_PRIVREDNO_DRUSTVO => self::commercialCode($application) ?? 'Privredno društvo',
+            KnApplicationClassification::FORM_PRIVREDNO_DRUSTVO => $application->registration_form === UserType::PRIVATE_INSTITUTION
+                ? PrivateInstitutionDisplay::LEGAL_FORM
+                : (self::commercialCode($application) ?? 'Privredno društvo'),
             KnApplicationClassification::FORM_OSTALO => self::commercialCode($application),
             default => null,
         };

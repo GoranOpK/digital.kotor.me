@@ -106,6 +106,14 @@ class CrpsRegistrationNumberInputTest extends TestCase
             'pib' => $this->validPib(512),
             'jmb' => $this->validJmb(512),
         ]))->assertSessionHasErrors([
+            'crps_number' => 'CRPS registracioni broj ne odgovara preduzetniku.',
+        ]);
+
+        $this->post('/register', $this->entrepreneurPayload('ent.length@example.test', [
+            'crps_number' => '500064531',
+            'pib' => $this->validPib(515),
+            'jmb' => $this->validJmb(515),
+        ]))->assertSessionHasErrors([
             'crps_number' => CrpsRegistrationNumberNormalizer::MESSAGE_EXACT_LENGTH,
         ]);
 

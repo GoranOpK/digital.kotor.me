@@ -214,6 +214,7 @@ final class RegistrationIdentityMapper
             UserType::JOINT_STOCK_COMPANY => LegalEntityIdentity::FORM_AD,
             UserType::GENERAL_PARTNERSHIP => LegalEntityIdentity::FORM_OD,
             UserType::LIMITED_PARTNERSHIP => LegalEntityIdentity::FORM_KD,
+            UserType::PRIVATE_INSTITUTION => LegalEntityIdentity::FORM_PRIVATE_INSTITUTION,
             UserType::NGO_ASSOCIATION => LegalEntityIdentity::FORM_NVO_ASSOCIATION,
             UserType::NGO_FOUNDATION => LegalEntityIdentity::FORM_NVO_FOUNDATION,
             UserType::SPORTS_ORGANIZATION => LegalEntityIdentity::FORM_SPORTS_ORGANIZATION,
@@ -231,7 +232,11 @@ final class RegistrationIdentityMapper
             return PlatformIdentity::SUBJECT_FOREIGN_BRANCH;
         }
 
-        if (UserType::isLegalEntity($userType) && ($userType === UserType::NGO_FOUNDATION || UserType::isCanonical($userType))) {
+        if (UserType::isLegalEntity($userType) && (
+            $userType === UserType::NGO_FOUNDATION
+            || $userType === UserType::PRIVATE_INSTITUTION
+            || UserType::isCanonical($userType)
+        )) {
             return PlatformIdentity::SUBJECT_LEGAL_ENTITY;
         }
 

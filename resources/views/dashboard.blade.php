@@ -259,6 +259,7 @@
     $isResident = $identityResidency === 'resident';
     $isNonResident = $identityResidency === 'non-resident';
     $showLegalEntityIdentity = \App\Http\Controllers\ProfileController::domesticCompanyProfile($identityType);
+    $showPrivateInstitution = \App\Support\UserType::isPrivateInstitution($identityType);
 
     // Određivanje tipa korisnika za prikaz
     if ($isSuperAdmin) {
@@ -276,6 +277,8 @@
         $userTypeLabel = 'Fizičko lice (Rezident)';
     } elseif ($isPhysicalPerson && $isNonResident) {
         $userTypeLabel = 'Fizičko lice (Nerezident)';
+    } elseif (\App\Support\UserType::isPrivateInstitution($identityType)) {
+        $userTypeLabel = \App\Support\UserType::displayLabel($identityType);
     } elseif (filled($identityType)) {
         $userTypeLabel = $identityType;
     } else {
@@ -376,7 +379,7 @@
                     <a href="{{ route('profile.edit') }}" class="btn-edit">Izmijeni</a>
                 </div>
                 <div class="info-grid" style="grid-template-columns: 1fr; gap: 12px;">
-                    @if($showLegalEntityIdentity)
+                    @if($showLegalEntityIdentity || $showPrivateInstitution)
                         @php
                             $authorizedPersonName = trim((string) ($subjectIdentity->firstName ?? '').' '.(string) ($subjectIdentity->lastName ?? ''));
                         @endphp
@@ -385,7 +388,7 @@
                             <span class="info-value">{{ $userTypeLabel }}</span>
                         </div>
                         <div class="info-item">
-                            <span class="info-label">Naziv privrednog subjekta</span>
+                            <span class="info-label">{{ $showPrivateInstitution ? 'Puni naziv pravnog lica' : 'Naziv privrednog subjekta' }}</span>
                             <span class="info-value">{{ $subjectIdentity->companyName ?: 'N/A' }}</span>
                         </div>
                         <div class="info-item">

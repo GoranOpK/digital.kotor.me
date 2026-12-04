@@ -48,8 +48,12 @@
             $brojPrijave = $upBroj . '/' . $redniBroj;
             $applicantType = $lockedApplicantType ?? old('applicant_type', isset($existingApplication) && $existingApplication ? $existingApplication->applicant_type : null);
             $isOmladinsko = $competition->type === 'omladinsko';
+            $shownRegistrationForm = $lockedRegistrationForm ?? ((isset($existingApplication) && $existingApplication) ? $existingApplication->registration_form : null);
+            $isPrivateInstitutionForm = \App\Support\PrivateInstitutionDisplay::isRegistration(is_string($shownRegistrationForm) ? $shownRegistrationForm : null);
             $obrazacLabel = $isOmladinsko ? 'Obrazac M1a/M1b' : 'Obrazac 1a/1b';
-            if (\App\Support\KnApplicationClassification::isM1a($applicantType)) {
+            if ($isPrivateInstitutionForm) {
+                $obrazacLabel = $isOmladinsko ? 'Obrazac M1b' : 'Obrazac 1b';
+            } elseif (\App\Support\KnApplicationClassification::isM1a($applicantType)) {
                 $obrazacLabel = $isOmladinsko ? 'Obrazac M1a' : 'Obrazac 1a – preduzetnica';
             } elseif (\App\Support\KnApplicationClassification::isM1b($applicantType)) {
                 $obrazacLabel = $isOmladinsko ? 'Obrazac M1b' : 'Obrazac 1b – privredno društvo';
@@ -57,7 +61,7 @@
             $obrazacRegistracijaHeading = \App\Support\KnCommercialCompanyForm::obrazacRegistracijaHeading(
                 $lockedCommercialForm ?? null,
                 is_string($applicantType) ? $applicantType : null,
-                $lockedRegistrationForm ?? ((isset($existingApplication) && $existingApplication) ? $existingApplication->registration_form : null)
+                is_string($shownRegistrationForm) ? $shownRegistrationForm : null
             );
             $userProfileAddress = \App\Support\KotorAddress::formatStreetAndCity($subjectIdentity->address, $subjectIdentity->city);
             $existingApplicationModel = (isset($existingApplication) && $existingApplication) ? $existingApplication : null;
@@ -282,7 +286,7 @@
                                     disabled
                                     data-kn-locked="1"
                                 >
-                                <label for="applicant_type_doo">{{ !empty($knIsRegistered) ? 'Privredno društvo' : 'Planiram osnivanje privrednog društva' }}</label>
+                                <label for="applicant_type_doo">{{ \App\Support\PrivateInstitutionDisplay::isRegistration(is_string($lockedRegistrationForm) ? $lockedRegistrationForm : null) ? \App\Support\PrivateInstitutionDisplay::LEGAL_FORM : (!empty($knIsRegistered) ? 'Privredno društvo' : 'Planiram osnivanje privrednog društva') }}</label>
                             </div>
                         </div>
                         @error('applicant_type')
@@ -1248,12 +1252,16 @@
         function toggleFieldsByApplicantType() {
             const selectedType = currentApplicantType();
             const headerLabel = document.getElementById('obrazacLabelHeader');
+            const regHeader = document.getElementById('obrazacRegistracijaHeader');
+            if (knLockedRegistrationForm === 'Privatna ustanova') {
+                if (headerLabel) headerLabel.textContent = knIsOmladinsko ? 'Obrazac M1b' : 'Obrazac 1b';
+                if (regHeader) regHeader.textContent = '(za oblik registracije PU)';
+            } else {
             if (headerLabel) {
                 if (knIsM1a(selectedType)) headerLabel.textContent = knIsOmladinsko ? 'Obrazac M1a' : 'Obrazac 1a – preduzetnica';
                 else if (knIsM1b(selectedType)) headerLabel.textContent = knIsOmladinsko ? 'Obrazac M1b' : 'Obrazac 1b – privredno društvo';
                 else headerLabel.textContent = knIsOmladinsko ? 'Obrazac M1a/M1b' : 'Obrazac 1a/1b';
             }
-            const regHeader = document.getElementById('obrazacRegistracijaHeader');
             if (regHeader) {
                 const commercialHeadings = {doo: 'DOO', ad: 'AD', od: 'OD', kd: 'KD'};
                 if (knLockedCommercialForm && commercialHeadings[knLockedCommercialForm]) {
@@ -1267,6 +1275,7 @@
                 } else {
                     regHeader.textContent = '(za oblik registracije PREDUZETNIK)';
                 }
+            }
             }
             // Resetuj sve obrazce - disable sva polja u sakrivenim sekcijama
             if (obrazac1a) {
