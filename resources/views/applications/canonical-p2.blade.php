@@ -98,6 +98,10 @@
 .canonical-ui-page.mmsp-business-plan .mmsp-p2-remove-row:hover {
     background: #4b5563;
 }
+/* Screen: hide print mirrors (P2 multiline expand). */
+.canonical-ui-page.mmsp-business-plan .print-multiline-value {
+    display: none;
+}
 .canonical-ui-page.mmsp-business-plan .mmsp-dynamic-table input,
 .canonical-ui-page.mmsp-business-plan .mmsp-dynamic-table textarea {
     width: 100%;
@@ -174,9 +178,25 @@
         width:auto !important; height:auto !important; line-height:1.2 !important;
         padding:0 5px !important; font-size:11pt !important;
     }
+    .mmsp-business-plan .mmsp-form-card,
+    .mmsp-business-plan .mmsp-form-section,
+    .mmsp-business-plan form,
+    .mmsp-business-plan fieldset,
+    .mmsp-business-plan .container {
+        overflow:visible !important; height:auto !important; max-height:none !important;
+    }
     .mmsp-business-plan .mmsp-form-group { margin-bottom:6px !important; break-inside:avoid; page-break-inside:avoid; }
-    .mmsp-business-plan .mmsp-form-group:has(textarea) {
+    .mmsp-business-plan .mmsp-form-group:has(textarea),
+    .mmsp-business-plan .mmsp-form-group:has(.print-multiline-value) {
         break-inside:auto !important; page-break-inside:auto !important;
+        overflow:visible !important; height:auto !important; max-height:none !important;
+    }
+    .mmsp-business-plan .print-multiline-value.is-empty {
+        display:none !important; min-height:0 !important; margin:0 !important; padding:0 !important; border:none !important;
+    }
+    .mmsp-business-plan .mmsp-form-group:has(textarea) > .mmsp-form-label,
+    .mmsp-business-plan .mmsp-form-group:has(.print-multiline-value) > .mmsp-form-label {
+        break-after:avoid; page-break-after:avoid;
     }
     .mmsp-business-plan .mmsp-form-label {
         font-size:9.9pt !important; font-weight:600 !important; margin-bottom:2px !important;
@@ -189,12 +209,38 @@
         box-shadow:none !important; background:transparent !important; color:#111 !important;
         min-height:0 !important;
     }
+    /* Textareas do not expand reliably in Chromium/Edge print — use print mirrors. */
     .mmsp-business-plan textarea.mmsp-form-control {
-        border:1px solid #d1d5db !important; background:#fff !important;
-        padding:6px 8px !important; margin-top:2px !important;
-        min-height:5em !important; height:auto !important; max-height:none !important;
-        resize:none !important; overflow:visible !important; field-sizing:content;
-        break-inside:auto; page-break-inside:auto; font-size:10pt !important;
+        display:none !important;
+    }
+    .mmsp-business-plan .print-multiline-value {
+        display:block !important;
+        white-space:pre-wrap;
+        overflow-wrap:anywhere;
+        word-break:break-word;
+        box-sizing:border-box;
+        width:100%;
+        max-width:100%;
+        min-height:2.5em;
+        height:auto !important;
+        max-height:none !important;
+        overflow:visible !important;
+        border:1px solid #d1d5db !important;
+        background:#fff !important;
+        padding:6px 8px !important;
+        margin-top:2px !important;
+        font-size:10pt !important;
+        line-height:1.45 !important;
+        color:#111 !important;
+        break-inside:auto;
+        page-break-inside:auto;
+    }
+    .mmsp-business-plan .mmsp-dynamic-table .print-multiline-value {
+        border:none !important;
+        padding:1px 0 !important;
+        margin-top:0 !important;
+        min-height:0;
+        font-size:9pt !important;
     }
     .mmsp-business-plan .mmsp-form-section > .mmsp-form-row { margin-bottom:6px !important; }
     .mmsp-business-plan .mmsp-form-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; gap:20px !important; }
@@ -300,7 +346,7 @@
     $p2Ready = app(\App\Services\Competitions\CanonicalInvestmentPlanService::class)->finalBlockReason($application) === null;
 @endphp
 
-<div class="canonical-ui-page mmsp-form-page mmsp-business-plan">
+<div class="canonical-ui-page mmsp-form-page mmsp-business-plan" data-print-expand-multiline="1">
     <div class="container mx-auto px-4">
         @include('partials.mmsp-test-preview-notice', ['competition' => $application->competition])
         <div class="mmsp-obrazac-zaglavlje">
@@ -523,9 +569,11 @@
             <script src="{{ asset('js/mmsp-p2-save-label.js') }}?v={{ @filemtime(public_path('js/mmsp-p2-save-label.js')) ?: time() }}"></script>
         @endunless
 
+        <script src="{{ asset('js/obrazac-print-multiline.js') }}?v={{ @filemtime(public_path('js/obrazac-print-multiline.js')) ?: time() }}"></script>
+
         <div class="mmsp-form-card mmsp-p2-actions" style="text-align:center; margin-top:8px; margin-bottom:24px;">
             <button type="button"
-                    onclick="window.print();"
+                    onclick="if (window.obrazacPrintMultiline) { window.obrazacPrintMultiline.sync(); } window.print();"
                     style="background:#0B3D91; color:#fff; padding:10px 24px; min-width:180px; border:0; border-radius:8px; font-weight:600; font-size:14px; cursor:pointer;">
                 Štampaj
             </button>

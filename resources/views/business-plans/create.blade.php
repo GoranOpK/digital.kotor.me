@@ -90,6 +90,36 @@
     .obrazac-zaglavlje-pm .obrazac-broj-i-naslov {
         justify-content: space-between; /* never flex-end — packs Broj to the right */
     }
+    /* Screen: hide print mirrors (Biznis mladih M2 only). */
+    .pm-business-plan-print .print-multiline-value {
+        display: none;
+    }
+    /* Descriptive columns stay wide; numeric columns stay narrow. Žensko is not .pm-business-plan-print. */
+    .pm-business-plan-print #productsServicesTable,
+    .pm-business-plan-print #targetCustomersTable,
+    .pm-business-plan-print #salesLocationsTable,
+    .pm-business-plan-print #pricingTable,
+    .pm-business-plan-print #revenueShareTable,
+    .pm-business-plan-print #businessHistoryTable,
+    .pm-business-plan-print #jobScheduleTable,
+    .pm-business-plan-print #riskMatrixTable,
+    .pm-business-plan-print #employmentStructureTable {
+        table-layout: fixed;
+    }
+    .pm-business-plan-print #productsServicesTable th:nth-child(1),
+    .pm-business-plan-print #targetCustomersTable th:nth-child(1),
+    .pm-business-plan-print #salesLocationsTable th:nth-child(1) { width: 28%; }
+    .pm-business-plan-print #pricingTable th:nth-child(1),
+    .pm-business-plan-print #revenueShareTable th:nth-child(1) { width: 68%; }
+    .pm-business-plan-print #pricingTable th:nth-child(2),
+    .pm-business-plan-print #revenueShareTable th:nth-child(2) { width: 22%; }
+    .pm-business-plan-print #businessHistoryTable th:nth-child(1) { width: 12%; }
+    .pm-business-plan-print #businessHistoryTable th:nth-child(2) { width: 16%; }
+    .pm-business-plan-print #businessHistoryTable th:nth-child(3) { width: 16%; }
+    .pm-business-plan-print #jobScheduleTable th:nth-child(1) { width: 22%; }
+    .pm-business-plan-print #riskMatrixTable th:nth-child(1) { width: 18%; }
+    .pm-business-plan-print #employmentStructureTable th:nth-child(1) { width: 16%; }
+    .pm-business-plan-print #employmentStructureTable th:nth-child(2) { width: 18%; }
 
     @media print {
         @page {
@@ -199,6 +229,109 @@
             page-break-inside: auto;
             break-inside: auto;
         }
+
+        /*
+         * Biznis mladih (M2) only — expand multiline fields for print/PDF.
+         * Scoped via .pm-business-plan-print so Žensko Obrazac 2 is unchanged.
+         * Ancestors that used break-inside:avoid (including groups that only
+         * wrap a table) must be allowed to split, or long cells never leave the page.
+         */
+        .pm-business-plan-print .form-card,
+        .pm-business-plan-print .form-section,
+        .pm-business-plan-print .container,
+        .pm-business-plan-print .form-group:has(textarea),
+        .pm-business-plan-print .form-group:has(.print-multiline-value),
+        .pm-business-plan-print .form-group:has(.dynamic-table) {
+            overflow: visible !important;
+            height: auto !important;
+            max-height: none !important;
+            page-break-inside: auto !important;
+            break-inside: auto !important;
+        }
+        .pm-business-plan-print .form-group:has(textarea) > .form-label,
+        .pm-business-plan-print .form-group:has(.print-multiline-value) > .form-label,
+        .pm-business-plan-print .form-group:has(.dynamic-table) > .form-label {
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+        .pm-business-plan-print textarea.form-control {
+            display: none !important;
+        }
+        .pm-business-plan-print .print-multiline-value {
+            display: block !important;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 100%;
+            min-height: 2.5em;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            border: 1px solid var(--obrazac-input-border) !important;
+            background: #fff !important;
+            padding: 6px 8px !important;
+            margin-top: 2px;
+            font-size: 10pt;
+            line-height: 1.45;
+            color: var(--obrazac-text) !important;
+            page-break-inside: auto;
+            break-inside: auto;
+        }
+        .pm-business-plan-print .print-multiline-value.is-empty {
+            display: none !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+        }
+        .pm-business-plan-print .dynamic-table .print-multiline-value {
+            border: none !important;
+            padding: 1px 0 !important;
+            margin-top: 0;
+            min-height: 0;
+            font-size: 9pt;
+        }
+        /*
+         * Keep every M2 table as a table. Long text stays in its cell and wraps.
+         * Do not set tr/td to display:block — that stacks columns into a list.
+         */
+        .pm-business-plan-print .dynamic-table {
+            display: table !important;
+            width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            break-inside: auto;
+            page-break-inside: auto;
+        }
+        .pm-business-plan-print .dynamic-table thead {
+            display: table-header-group !important;
+        }
+        .pm-business-plan-print .dynamic-table tbody {
+            display: table-row-group !important;
+        }
+        .pm-business-plan-print .dynamic-table tfoot {
+            display: table-footer-group !important;
+        }
+        .pm-business-plan-print .dynamic-table tr {
+            display: table-row !important;
+            height: auto !important;
+            max-height: none !important;
+            break-inside: auto;
+            page-break-inside: auto;
+        }
+        .pm-business-plan-print .dynamic-table th,
+        .pm-business-plan-print .dynamic-table td {
+            display: table-cell !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
         .obrazac-form-page .section-number {
             background: transparent;
             color: var(--primary);
@@ -292,11 +425,14 @@
     }
 </style>
 
-<div class="business-plan-page obrazac-form-page">
+@php
+    $isPmBusinessPlan = $application->competition?->type === 'omladinsko';
+@endphp
+<div class="business-plan-page obrazac-form-page{{ $isPmBusinessPlan ? ' pm-business-plan-print' : '' }}"
+     @if($isPmBusinessPlan) data-print-expand-multiline="1" @endif>
 
     <div class="container mx-auto px-4">
         @php
-            $isPmBusinessPlan = $application->competition?->type === 'omladinsko';
             $businessPlanFormTitle = $isPmBusinessPlan ? 'Obrazac M2' : 'Obrazac 2';
             $upBroj = $application->competition?->upNumber?->number ?? '—';
             $redniBroj = $application->redni_broj ?? '—';
@@ -797,7 +933,13 @@ $pmCanonicalCompanyName = app(\App\Services\Competitions\PmRegisteredDooName::cl
                                     @endphp
                                     @foreach($pricing as $index => $item)
                                         <tr>
-                                            <td><input type="text" name="pricing_table[{{ $index }}][product]" class="form-control" value="{{ $item['product'] ?? '' }}"></td>
+                                            <td>
+                                                @if($isPmBusinessPlan)
+                                                    <textarea name="pricing_table[{{ $index }}][product]" class="form-control" rows="2">{{ $item['product'] ?? '' }}</textarea>
+                                                @else
+                                                    <input type="text" name="pricing_table[{{ $index }}][product]" class="form-control" value="{{ $item['product'] ?? '' }}">
+                                                @endif
+                                            </td>
                                             <td><input type="text" name="pricing_table[{{ $index }}][price]" class="form-control" value="{{ $item['price'] ?? '' }}"></td>
                                             <td class="col-actions"><button type="button" class="btn-secondary" onclick="removeTableRow(this)">Ukloni</button></td>
                                         </tr>
@@ -841,7 +983,13 @@ $pmCanonicalCompanyName = app(\App\Services\Competitions\PmRegisteredDooName::cl
                                     @endphp
                                     @foreach($revenueShare as $index => $item)
                                         <tr>
-                                            <td><input type="text" name="revenue_share_table[{{ $index }}][product]" class="form-control" value="{{ $item['product'] ?? '' }}"></td>
+                                            <td>
+                                                @if($isPmBusinessPlan)
+                                                    <textarea name="revenue_share_table[{{ $index }}][product]" class="form-control" rows="2">{{ $item['product'] ?? '' }}</textarea>
+                                                @else
+                                                    <input type="text" name="revenue_share_table[{{ $index }}][product]" class="form-control" value="{{ $item['product'] ?? '' }}">
+                                                @endif
+                                            </td>
                                             <td><input type="number" name="revenue_share_table[{{ $index }}][share]" class="form-control" value="{{ $item['share'] ?? '' }}" step="0.01" min="0" max="100"></td>
                                             <td class="col-actions"><button type="button" class="btn-secondary" onclick="removeTableRow(this)">Ukloni</button></td>
                                         </tr>
@@ -1557,10 +1705,14 @@ $pmCanonicalCompanyName = app(\App\Services\Competitions\PmRegisteredDooName::cl
 
         @if($canPrintBusinessPlan)
             <div class="form-card no-print" style="text-align: center; margin-top: 8px; margin-bottom: 24px;">
-                <button type="button" class="btn-primary" onclick="window.print();" style="padding: 10px 24px; font-size: 14px; min-width: 180px;">
+                <button type="button" class="btn-primary" onclick="if (window.obrazacPrintMultiline) { window.obrazacPrintMultiline.sync(); } window.print();" style="padding: 10px 24px; font-size: 14px; min-width: 180px;">
                     Štampaj
                 </button>
             </div>
+        @endif
+
+        @if($isPmBusinessPlan)
+            <script src="{{ asset('js/obrazac-print-multiline.js') }}?v={{ @filemtime(public_path('js/obrazac-print-multiline.js')) ?: time() }}"></script>
         @endif
     </div>
 </div>
@@ -1650,6 +1802,12 @@ function addTableRow(tableBodyId, fieldNames) {
                 }
             }
             cell.appendChild(input);
+        } else if (fieldName === 'product' && document.querySelector('.pm-business-plan-print') && (tableBodyId === 'pricingTableBody' || tableBodyId === 'revenueShareTableBody')) {
+            const textarea = document.createElement('textarea');
+            textarea.name = `${tableName}[${rowIndex}][${fieldName}]`;
+            textarea.className = 'form-control';
+            textarea.rows = 2;
+            cell.appendChild(textarea);
         } else {
             const input = document.createElement('input');
             input.type = 'text';
@@ -1704,6 +1862,9 @@ function addTableRow(tableBodyId, fieldNames) {
     row.appendChild(actionCell);
     
     tbody.appendChild(row);
+    if (window.obrazacPrintMultiline) {
+        window.obrazacPrintMultiline.sync();
+    }
 }
 
 function removeTableRow(button) {
