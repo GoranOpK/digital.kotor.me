@@ -7,7 +7,6 @@ use App\Models\CanonicalFinalRanking;
 use App\Models\CanonicalFinalRankingSignature;
 use App\Models\CanonicalInvestmentPlan;
 use App\Models\CanonicalOutcome;
-use App\Models\CanonicalTieResolution;
 use App\Models\CommissionMember;
 use App\Models\CommissionSession;
 use App\Models\Competition;
@@ -28,8 +27,8 @@ use Illuminate\Support\Facades\DB;
  * DRAFT: the chair records support/reject, amount, reason, justification and remarks per ranked
  * application. Drafts never change application status.
  * FINAL CONFIRMATION: one atomic transaction over the complete outcome set.
- *   Lock order: competition → applications (id) → P2 → outcomes → tie resolutions → Commission members.
- *   Re-checks ranking, score/rank integrity, below-30, caps, budget, one-support, ties, Commission, session.
+ *   Lock order: competition → applications (id) → P2 → outcomes → Commission members.
+ *   Re-checks ranking, score/rank integrity, below-30, caps, budget, one-support, tie justification and Commission.
  *   Then supported → approved, unsupported → rejected; everything becomes immutable.
  * SIGNATURES: 3/3 valid seats finalize the ranking and prepare the private Predlog snapshot.
  */
@@ -62,7 +61,6 @@ final class CanonicalOutcomeService
         private readonly CanonicalIndividualScoringService $scoring,
         private readonly CanonicalAmountCapPolicy $caps,
         private readonly CanonicalAllocationPolicy $allocation,
-        private readonly CanonicalTieResolutionService $ties,
         private readonly CanonicalPredlogService $predlog,
     ) {
     }
@@ -210,7 +208,6 @@ final class CanonicalOutcomeService
             $ranked = $applications->filter(fn (Application $application) => $application->ranking_position !== null)->values();
             CanonicalInvestmentPlan::query()->whereIn('application_id', $ranked->pluck('id'))->orderBy('id')->lockForUpdate()->get();
             $outcomes = CanonicalOutcome::query()->where('competition_id', $locked->id)->orderBy('id')->lockForUpdate()->get();
-            $resolutions = CanonicalTieResolution::query()->where('competition_id', $locked->id)->orderBy('id')->lockForUpdate()->get();
             CommissionMember::query()->where('commission_id', $locked->commission_id)->orderBy('id')->lockForUpdate()->get();
 
             $gate = $this->stageBlockReason($locked);
@@ -232,12 +229,8 @@ final class CanonicalOutcomeService
 
             $rows = $this->rankedRows($locked, $ranked);
             $inputs = $outcomes->mapWithKeys(fn (CanonicalOutcome $outcome) => [(int) $outcome->application_id => $this->outcomeInput($outcome)])->all();
-            $adopted = $resolutions
-                ->filter(fn (CanonicalTieResolution $resolution) => $this->ties->adoptedResolutionBlockReason($resolution, $locked) === null)
-                ->values();
-
             $budget = $this->budget($locked);
-            $reason = $this->allocation->setBlockReason($budget, $rows, $inputs, $adopted);
+            $reason = $this->allocation->setBlockReason($budget, $rows, $inputs);
             if ($reason !== null) {
                 return ProcessWriteResult::failed($reason);
             }
@@ -272,10 +265,6 @@ final class CanonicalOutcomeService
 
             foreach ($outcomes as $outcome) {
                 $outcome->forceFill(['final_ranking_id' => $ranking->id, 'confirmed_at' => now()])->save();
-            }
-
-            foreach ($adopted as $resolution) {
-                $resolution->forceFill(['locked_at' => now()])->save();
             }
 
             return ProcessWriteResult::ok($ranking->id, $session?->compliance_warning);
