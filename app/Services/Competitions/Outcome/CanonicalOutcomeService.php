@@ -230,7 +230,7 @@ final class CanonicalOutcomeService
             $rows = $this->rankedRows($locked, $ranked);
             $inputs = $outcomes->mapWithKeys(fn (CanonicalOutcome $outcome) => [(int) $outcome->application_id => $this->outcomeInput($outcome)])->all();
             $budget = $this->budget($locked);
-            $reason = $this->allocation->setBlockReason($budget, $rows, $inputs);
+            $reason = $this->allocation->setBlockReason($budget, $rows, $inputs, requireTieJustification: $existing === null);
             if ($reason !== null) {
                 return ProcessWriteResult::failed($reason);
             }
