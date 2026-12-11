@@ -3,7 +3,6 @@
 namespace App\Services\Competitions\Outcome;
 
 use App\Models\CanonicalOutcome;
-use App\Models\CanonicalTieResolution;
 use App\Services\CanonicalIndividualScoringService;
 use App\Support\CompetitionRanking;
 
@@ -14,8 +13,8 @@ use App\Support\CompetitionRanking;
  * - Supported amount: > 0, ≤ čl.19 legal maximum, Σ supported ≤ Poziv budget.
  * - One supported application per normalized PIB; the other stays ranked with duplicate_beneficiary_support.
  * - Funding follows the frozen rank: an unfunded contender blocks support of any worse rank.
- * - Shared rank at the funding boundary when funds do not cover the whole group: an adopted Commission
- *   majority resolution over the exact tied set decides. Ranks are never renumbered.
+ * - Shared rank at the funding boundary: the chair records the Commission's individual conclusions,
+ *   amounts and justification without a separate electronic vote. Ranks are never renumbered.
  *
  * Contenders are ranked applications with calc ≥ 30 that are not rejected by the Commission or as a
  * duplicate beneficiary. Neither the application id nor business_stage is a funding criterion: the
@@ -59,9 +58,7 @@ final class CanonicalAllocationPolicy
 
     public const TIE_REASON_INVALID_MESSAGE = 'Razlog "nije izabrano pri jednakom rangu" važi samo kada je podržana druga prijava istog ranga, a sredstva ne pokrivaju cijelu grupu.';
 
-    public const MAJORITY_REQUIRED_MESSAGE = 'Pri jednakom rangu na granici sredstava potrebna je usvojena odluka Komisije većinom glasova za tačan skup prijava.';
-
-    public const MAJORITY_MISMATCH_MESSAGE = 'Podržane prijave ne odgovaraju usvojenoj odluci Komisije o jednakom rangu.';
+    public const TIE_JUSTIFICATION_REQUIRED_MESSAGE = 'Kod jednakog ranga, kada raspoloživa sredstva nijesu dovoljna za sve, obrazloženje zaključka Komisije je obavezno.';
 
     public function __construct(
         private readonly CanonicalAmountCapPolicy $caps,
@@ -142,9 +139,8 @@ final class CanonicalAllocationPolicy
      *
      * @param  list<CanonicalRankedRow>  $rows
      * @param  array<int, array{decision: mixed, amount: ?string, reason: ?string, justification: ?string}>  $outcomes  application id => outcome
-     * @param  iterable<CanonicalTieResolution>  $adoptedResolutions
      */
-    public function setBlockReason(string $budget, array $rows, array $outcomes, iterable $adoptedResolutions): ?string
+    public function setBlockReason(string $budget, array $rows, array $outcomes): ?string
     {
         if ($rows === []) {
             return self::NO_RANKED_MESSAGE;
@@ -212,15 +208,13 @@ final class CanonicalAllocationPolicy
         }
         ksort($groups);
 
-        $resolutions = collect($adoptedResolutions)
-            ->filter(fn (CanonicalTieResolution $resolution) => $resolution->status === CanonicalTieResolution::ADOPTED)
-            ->values();
-
-        foreach ($groups as $rank => $members) {
-            $reason = $this->groupBlockReason((int) $rank, $members, $outcomes, $remaining, $resolutions);
+        $availableBeforeRank = $budget;
+        foreach ($groups as $members) {
+            $reason = $this->groupBlockReason($members, $outcomes, $remaining, $availableBeforeRank);
             if ($reason !== null) {
                 return $reason;
             }
+            $availableBeforeRank = bcsub($availableBeforeRank, $this->totalSupported($members, $outcomes), CanonicalAmountCapPolicy::SCALE);
         }
 
         return null;
@@ -245,10 +239,9 @@ final class CanonicalAllocationPolicy
 
     /**
      * @param  list<CanonicalRankedRow>  $members
-     * @param  array<int, array{decision: mixed, reason: ?string}>  $outcomes
-     * @param  \Illuminate\Support\Collection<int, CanonicalTieResolution>  $resolutions
+     * @param  array<int, array{decision: mixed, amount: ?string, reason: ?string, justification: ?string}>  $outcomes
      */
-    private function groupBlockReason(int $rank, array $members, array $outcomes, string $remaining, $resolutions): ?string
+    private function groupBlockReason(array $members, array $outcomes, string $remaining, string $availableBeforeRank): ?string
     {
         $supported = array_values(array_filter($members, fn (CanonicalRankedRow $row) => $this->isSupported($outcomes[$row->id()])));
         $unsupported = array_values(array_filter($members, fn (CanonicalRankedRow $row) => ! $this->isSupported($outcomes[$row->id()])));
@@ -264,20 +257,30 @@ final class CanonicalAllocationPolicy
             }
         }
 
-        if ($supported === [] || $unsupported === []) {
+        if (count($members) < 2) {
             return null;
         }
 
-        $tiedIds = CanonicalTieResolution::normalizeIds(array_map(fn (CanonicalRankedRow $row) => $row->id(), $members));
-        $selectedIds = CanonicalTieResolution::normalizeIds(array_map(fn (CanonicalRankedRow $row) => $row->id(), $supported));
-
-        $resolution = $resolutions->first(fn (CanonicalTieResolution $resolution) => (int) $resolution->shared_rank === $rank
-            && $resolution->tiedIds() === $tiedIds);
-        if ($resolution === null) {
-            return self::MAJORITY_REQUIRED_MESSAGE.' (rang '.$rank.')';
+        // Use the same statutory maximum as the existing scarcity/rejection checks.
+        // The display order within an equal rank does not reserve funds or choose beneficiaries.
+        $groupMaximum = '0.00';
+        foreach ($members as $row) {
+            if ($row->legalMaximum === null) {
+                return CanonicalAmountCapPolicy::BASIS_MISSING_MESSAGE.' (prijava #'.$row->id().')';
+            }
+            $groupMaximum = bcadd($groupMaximum, $row->legalMaximum, CanonicalAmountCapPolicy::SCALE);
         }
 
-        return $resolution->selectedIds() === $selectedIds ? null : self::MAJORITY_MISMATCH_MESSAGE.' (rang '.$rank.')';
+        if (bccomp($availableBeforeRank, $groupMaximum, CanonicalAmountCapPolicy::SCALE) < 0
+            || ($supported !== [] && $unsupported !== [])) {
+            foreach ($members as $row) {
+                if (trim((string) ($outcomes[$row->id()]['justification'] ?? '')) === '') {
+                    return self::TIE_JUSTIFICATION_REQUIRED_MESSAGE.' (prijava #'.$row->id().')';
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
