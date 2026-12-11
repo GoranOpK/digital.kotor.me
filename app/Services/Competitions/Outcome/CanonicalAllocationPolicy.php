@@ -136,11 +136,12 @@ final class CanonicalAllocationPolicy
 
     /**
      * Complete-set validation for atomic final confirmation.
+     * New tie justifications are required only before the first confirmation, not retroactively.
      *
      * @param  list<CanonicalRankedRow>  $rows
      * @param  array<int, array{decision: mixed, amount: ?string, reason: ?string, justification: ?string}>  $outcomes  application id => outcome
      */
-    public function setBlockReason(string $budget, array $rows, array $outcomes): ?string
+    public function setBlockReason(string $budget, array $rows, array $outcomes, bool $requireTieJustification = true): ?string
     {
         if ($rows === []) {
             return self::NO_RANKED_MESSAGE;
@@ -210,7 +211,7 @@ final class CanonicalAllocationPolicy
 
         $availableBeforeRank = $budget;
         foreach ($groups as $members) {
-            $reason = $this->groupBlockReason($members, $outcomes, $remaining, $availableBeforeRank);
+            $reason = $this->groupBlockReason($members, $outcomes, $remaining, $availableBeforeRank, $requireTieJustification);
             if ($reason !== null) {
                 return $reason;
             }
@@ -241,7 +242,7 @@ final class CanonicalAllocationPolicy
      * @param  list<CanonicalRankedRow>  $members
      * @param  array<int, array{decision: mixed, amount: ?string, reason: ?string, justification: ?string}>  $outcomes
      */
-    private function groupBlockReason(array $members, array $outcomes, string $remaining, string $availableBeforeRank): ?string
+    private function groupBlockReason(array $members, array $outcomes, string $remaining, string $availableBeforeRank, bool $requireTieJustification): ?string
     {
         $supported = array_values(array_filter($members, fn (CanonicalRankedRow $row) => $this->isSupported($outcomes[$row->id()])));
         $unsupported = array_values(array_filter($members, fn (CanonicalRankedRow $row) => ! $this->isSupported($outcomes[$row->id()])));
@@ -257,7 +258,7 @@ final class CanonicalAllocationPolicy
             }
         }
 
-        if (count($members) < 2) {
+        if (! $requireTieJustification || count($members) < 2) {
             return null;
         }
 
