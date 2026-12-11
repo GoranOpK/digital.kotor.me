@@ -355,152 +355,88 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
 
     public function test_g_business_stage_gives_no_priority_at_the_boundary(): void
     {
-        [, $members, $competition, $apps] = $this->rankedCompetition($this->boundaryTie('započinjanje', 'razvoj'));
+        [, $members, $competition, $apps] = $this->rankedCompetition($this->boundaryTie('započinjanje', 'razvoj'), thirdSession: false, interviewSession: false);
         [$starter, $razvoj] = [$apps[4], $apps[5]];
-        $this->assertLessThan($razvoj->id, $starter->id);
         $this->fundTopFour($competition, $members, $apps);
-        $this->assertSame([5, 5], [(int) $starter->fresh()->ranking_position, (int) $razvoj->fresh()->ranking_position]);
 
         $this->draft($competition, $members, $starter, 'reject', null, CanonicalOutcome::REASON_INSUFFICIENT_FUNDS);
-        $this->draft($competition, $members, $razvoj, 'reject', null, CanonicalOutcome::REASON_INSUFFICIENT_FUNDS);
-        $this->assertStringStartsWith(A::INSUFFICIENT_FUNDS_INVALID_MESSAGE, (string) $this->confirm($competition, $members)->error);
+        $result = $this->draft($competition, $members, $razvoj, 'reject', null, CanonicalOutcome::REASON_INSUFFICIENT_FUNDS);
+        $this->assertStringStartsWith(A::INSUFFICIENT_FUNDS_INVALID_MESSAGE, (string) $result->error);
 
-        $this->draft($competition, $members, $starter, 'support', '2000');
-        $this->draft($competition, $members, $razvoj, 'reject', null, CanonicalOutcome::REASON_INSUFFICIENT_FUNDS);
-        $this->assertStringStartsWith(A::TIE_REASON_REQUIRED_MESSAGE, (string) $this->confirm($competition, $members)->error);
-
-        $this->draft($competition, $members, $razvoj, 'reject', null, CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED);
-        $this->assertStringStartsWith(A::MAJORITY_REQUIRED_MESSAGE, (string) $this->confirm($competition, $members)->error);
-
-        $this->draft($competition, $members, $starter, 'reject', null, CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED);
-        $this->draft($competition, $members, $razvoj, 'support', '2000');
-        $this->assertStringStartsWith(A::MAJORITY_REQUIRED_MESSAGE, (string) $this->confirm($competition, $members)->error);
-        $this->assertSame(['submitted', 'submitted'], [$starter->fresh()->status, $razvoj->fresh()->status]);
-        $this->assertSame(0, CanonicalFinalRanking::query()->count());
-
-        $ties = app(CanonicalTieResolutionService::class);
-        $proposed = $ties->propose($competition, $members[G::ROLE_PREDSJEDNIK]->user, 5, [$starter->id, $razvoj->id], [$razvoj->id]);
-        $this->assertTrue($proposed->succeeded, (string) $proposed->error);
-        $resolution = CanonicalTieResolution::query()->findOrFail($proposed->recordId);
-        $this->assertTrue($ties->vote($resolution, $members[G::ROLE_PREDSJEDNIK]->user, true)->succeeded);
-        $this->assertTrue($ties->vote($resolution, $members[G::ROLE_SEKRETAR]->user, false)->succeeded);
-        $this->assertTrue($ties->vote($resolution, $members[G::ROLE_SPOLJASNJI]->user, true)->succeeded);
-        $this->assertSame(CanonicalTieResolution::ADOPTED, $resolution->fresh()->status);
-
-        $this->assertTrue($this->confirm($competition, $members)->succeeded);
+        $this->draft($competition, $members, $razvoj, 'support', '2000', justification: 'Komisija je podržala razvoj na osnovu razmotrenih planova.');
+        $result = $this->draft($competition, $members, $starter, 'reject', null, CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED, 'Komisija je obrazložila izbor druge prijave istog ranga.');
+        $this->assertTrue($result->succeeded, (string) $result->error);
         $this->assertSame(['rejected', 'approved'], [$starter->fresh()->status, $razvoj->fresh()->status]);
         $this->assertSame([5, 5], [(int) $starter->fresh()->ranking_position, (int) $razvoj->fresh()->ranking_position]);
+        $this->assertSame(0, CanonicalTieResolution::query()->where('competition_id', $competition->id)->count());
+        $this->assertFalse(CommissionSession::query()->where('competition_id', $competition->id)->whereIn('session_type', [CommissionSession::TYPE_SECOND, CommissionSession::TYPE_THIRD])->exists());
+        $this->assertNull(CanonicalFinalRanking::query()->where('competition_id', $competition->id)->firstOrFail()->final_decision_session_id);
     }
 
-    // H — majority
+    // H — justified individual conclusions without electronic voting
 
-    public function test_h_boundary_tie_requires_adopted_majority_over_exact_tied_set(): void
+    public function test_h_boundary_tie_requires_justification_and_not_electronic_votes(): void
     {
-        [, $members, $competition, $apps] = $this->rankedCompetition($this->boundaryTie('razvoj', 'razvoj'));
+        [, $members, $competition, $apps] = $this->rankedCompetition($this->boundaryTie('razvoj', 'razvoj'), thirdSession: false, interviewSession: false);
         [$a, $b] = [$apps[4], $apps[5]];
         $this->fundTopFour($competition, $members, $apps);
         $this->draft($competition, $members, $a, 'reject', null, CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED);
-        $this->draft($competition, $members, $b, 'support', '2000');
-        $this->assertStringStartsWith(A::MAJORITY_REQUIRED_MESSAGE, (string) $this->confirm($competition, $members)->error);
+        $result = $this->draft($competition, $members, $b, 'support', '2000');
+        $this->assertStringStartsWith(A::TIE_JUSTIFICATION_REQUIRED_MESSAGE, (string) $result->error);
+        $this->assertFalse(CanonicalFinalRanking::query()->where('competition_id', $competition->id)->exists());
 
-        $ties = app(CanonicalTieResolutionService::class);
-        $this->assertSame(CanonicalTieResolutionService::CHAIR_ONLY_MESSAGE, $ties->propose($competition, $members[G::ROLE_SEKRETAR]->user, 5, [$a->id, $b->id], [$b->id])->error);
-        $this->assertSame(CanonicalTieResolutionService::TIED_SET_INVALID_MESSAGE, $ties->propose($competition, $members[G::ROLE_PREDSJEDNIK]->user, 5, [$a->id, $apps[0]->id], [$a->id])->error);
-        $this->assertSame(CanonicalTieResolutionService::SELECTION_INVALID_MESSAGE, $ties->propose($competition, $members[G::ROLE_PREDSJEDNIK]->user, 5, [$a->id, $b->id], [$a->id, $b->id])->error);
-
-        $proposed = $ties->propose($competition, $members[G::ROLE_PREDSJEDNIK]->user, 5, [$b->id, $a->id], [$b->id]);
-        $this->assertTrue($proposed->succeeded, (string) $proposed->error);
-        $resolution = CanonicalTieResolution::query()->findOrFail($proposed->recordId);
-        $this->assertSame(CanonicalTieResolutionService::PENDING_EXISTS_MESSAGE, $ties->propose($competition, $members[G::ROLE_PREDSJEDNIK]->user, 5, [$a->id, $b->id], [$a->id])->error);
-
-        $this->assertTrue($ties->vote($resolution, $members[G::ROLE_PREDSJEDNIK]->user, true)->succeeded);
-        $this->assertSame(CanonicalTieResolutionService::DUPLICATE_VOTE_MESSAGE, $ties->vote($resolution, $members[G::ROLE_PREDSJEDNIK]->user, false)->error);
-        $this->assertSame(G::NOT_MEMBER_MESSAGE, $ties->vote($resolution, $this->komisijaUser('outsider'), true)->error);
-        $this->assertTrue($ties->vote($resolution, $members[G::ROLE_SEKRETAR]->user, true)->succeeded);
-        $this->assertSame(CanonicalTieResolution::PROPOSED, $resolution->fresh()->status);
-        $this->assertStringStartsWith(A::MAJORITY_REQUIRED_MESSAGE, (string) $this->confirm($competition, $members)->error);
-
-        $this->assertTrue($ties->vote($resolution, $members[G::ROLE_SPOLJASNJI]->user, false)->succeeded);
-        $this->assertSame(CanonicalTieResolution::ADOPTED, $resolution->fresh()->status);
-        $this->assertSame(CanonicalTieResolutionService::NOT_PROPOSED_MESSAGE, $ties->vote($resolution, $members[G::ROLE_SPOLJASNJI]->user, true)->error);
-
-        $this->assertSame(A::BUDGET_EXCEEDED_MESSAGE, $this->draft($competition, $members, $a, 'support', '2000')->error);
-        $rejectedSibling = $this->draft($competition, $members, $b, 'reject', null, CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED);
-        $this->assertStringStartsWith(A::TIE_REASON_INVALID_MESSAGE, (string) $rejectedSibling->error);
-        $this->assertSame(CanonicalOutcome::REJECT, CanonicalOutcome::query()->where('application_id', $b->id)->value('decision'));
-
-        $supportedOther = $this->draft($competition, $members, $a, 'support', '2000');
-        $this->assertStringStartsWith(A::MAJORITY_MISMATCH_MESSAGE, (string) $supportedOther->error);
-        $this->assertSame(CanonicalOutcome::SUPPORT, CanonicalOutcome::query()->where('application_id', $a->id)->value('decision'));
-        $this->assertStringStartsWith(A::MAJORITY_MISMATCH_MESSAGE, (string) $this->confirm($competition, $members)->error);
-
-        $rejectedSelected = $this->draft($competition, $members, $a, 'reject', null, CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED);
-        $this->assertStringStartsWith(A::TIE_REASON_INVALID_MESSAGE, (string) $rejectedSelected->error);
-        $this->assertTrue($this->draft($competition, $members, $b, 'support', '2000')->succeeded);
-        $this->assertTrue($this->confirm($competition, $members)->succeeded);
-
-        $locked = $resolution->fresh();
-        $this->assertNotNull($locked->locked_at);
-        $this->assertSame([5, 5], [(int) $a->fresh()->ranking_position, (int) $b->fresh()->ranking_position]);
-        $this->expectException(LogicException::class);
-        $locked->forceFill(['selected_application_ids' => [$a->id]])->save();
-    }
-
-    public function test_h_minority_rejects_proposal_and_unanimous_vote_adopts(): void
-    {
-        [, $members, $competition, $apps] = $this->rankedCompetition($this->boundaryTie('započinjanje', 'započinjanje'));
-        [$a, $b] = [$apps[4], $apps[5]];
-        $this->fundTopFour($competition, $members, $apps);
-        $this->draft($competition, $members, $a, 'support', '2000');
-        $this->draft($competition, $members, $b, 'reject', null, CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED);
-        $this->assertStringStartsWith(A::MAJORITY_REQUIRED_MESSAGE, (string) $this->confirm($competition, $members)->error);
-
-        $ties = app(CanonicalTieResolutionService::class);
-        $first = CanonicalTieResolution::query()->findOrFail($ties->propose($competition, $members[G::ROLE_PREDSJEDNIK]->user, 5, [$a->id, $b->id], [$a->id])->recordId);
-        $ties->vote($first, $members[G::ROLE_PREDSJEDNIK]->user, true);
-        $ties->vote($first, $members[G::ROLE_SEKRETAR]->user, false);
-        $ties->vote($first, $members[G::ROLE_SPOLJASNJI]->user, false);
-        $this->assertSame(CanonicalTieResolution::REJECTED, $first->fresh()->status);
-        $this->assertStringStartsWith(A::MAJORITY_REQUIRED_MESSAGE, (string) $this->confirm($competition, $members)->error);
-
-        $second = CanonicalTieResolution::query()->findOrFail($ties->propose($competition, $members[G::ROLE_PREDSJEDNIK]->user, 5, [$a->id, $b->id], [$a->id])->recordId);
-        foreach ([G::ROLE_PREDSJEDNIK, G::ROLE_SEKRETAR, G::ROLE_SPOLJASNJI] as $role) {
-            $this->assertTrue($ties->vote($second, $members[$role]->user, true)->succeeded);
-        }
-        $this->assertSame(CanonicalTieResolution::ADOPTED, $second->fresh()->status);
-        $this->assertTrue($this->confirm($competition, $members)->succeeded);
-    }
-
-    public function test_h_null_business_stage_tie_is_decided_only_by_majority(): void
-    {
-        [, $members, $competition, $apps] = $this->rankedCompetition($this->boundaryTie(null, null));
-        [$a, $b] = [$apps[4], $apps[5]];
-        $this->assertSame([null, null], [$a->fresh()->business_stage, $b->fresh()->business_stage]);
-        $this->fundTopFour($competition, $members, $apps);
-        $this->draft($competition, $members, $a, 'reject', null, CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED);
-        $this->draft($competition, $members, $b, 'support', '2000');
-        $this->assertStringStartsWith(A::MAJORITY_REQUIRED_MESSAGE, (string) $this->confirm($competition, $members)->error);
-
-        $ties = app(CanonicalTieResolutionService::class);
-        $resolution = CanonicalTieResolution::query()->findOrFail($ties->propose($competition, $members[G::ROLE_PREDSJEDNIK]->user, 5, [$a->id, $b->id], [$b->id])->recordId);
-        foreach ([G::ROLE_PREDSJEDNIK, G::ROLE_SEKRETAR, G::ROLE_SPOLJASNJI] as $role) {
-            $this->assertTrue($ties->vote($resolution, $members[$role]->user, true)->succeeded);
-        }
-        $this->assertSame(CanonicalTieResolution::ADOPTED, $resolution->fresh()->status);
-        $this->assertTrue($this->confirm($competition, $members)->succeeded);
+        $result = $this->draft($competition, $members, $a, 'reject', null, CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED, 'Sredstva nijesu dovoljna za obje prijave; Komisija je obrazložila izbor.');
+        $this->assertStringStartsWith(A::TIE_JUSTIFICATION_REQUIRED_MESSAGE, (string) $result->error);
+        $this->assertTrue($this->draft($competition, $members, $b, 'support', '2000', justification: 'Komisija je obrazložila podršku ovoj prijavi.')->succeeded);
         $this->assertSame(['rejected', 'approved'], [$a->fresh()->status, $b->fresh()->status]);
+        $this->assertSame([5, 5], [(int) $a->fresh()->ranking_position, (int) $b->fresh()->ranking_position]);
+        $this->assertSame(0, CanonicalTieResolution::query()->where('competition_id', $competition->id)->count());
+        $this->assertFalse($this->draft($competition, $members, $a, 'support', '1000')->succeeded);
     }
 
-    public function test_h_replaced_member_cannot_vote(): void
+    public function test_h_boundary_tie_can_share_remaining_budget_without_votes(): void
     {
-        [$commission, $members, $competition, $apps] = $this->rankedCompetition($this->boundaryTie('razvoj', 'razvoj'));
+        [, $members, $competition, $apps] = $this->rankedCompetition($this->boundaryTie(null, null), thirdSession: false, interviewSession: false);
+        [$a, $b] = [$apps[4], $apps[5]];
+        $this->fundTopFour($competition, $members, $apps);
+        $this->assertTrue($this->draft($competition, $members, $a, 'support', '1200', justification: 'Komisija je utvrdila djelimičnu podršku.')->succeeded);
+        $result = $this->draft($competition, $members, $b, 'support', '801', justification: 'Djelimična podrška.');
+        $this->assertSame(A::BUDGET_EXCEEDED_MESSAGE, $result->error);
+        $result = $this->draft($competition, $members, $b, 'support', '800');
+        $this->assertStringStartsWith(A::TIE_JUSTIFICATION_REQUIRED_MESSAGE, (string) $result->error);
+        $this->assertTrue($this->draft($competition, $members, $b, 'support', '800', justification: 'Komisija je raspodijelila ostatak sredstava.')->succeeded);
+        $this->assertSame(['approved', 'approved'], [$a->fresh()->status, $b->fresh()->status]);
+        $this->assertSame([5, 5], [(int) $a->fresh()->ranking_position, (int) $b->fresh()->ranking_position]);
+        $this->assertSame('10000.00', (string) CanonicalFinalRanking::query()->where('competition_id', $competition->id)->firstOrFail()->total_approved);
+        $this->assertSame(0, CanonicalTieResolution::query()->where('competition_id', $competition->id)->count());
+    }
+
+    public function test_h_retired_voting_cannot_create_proposals_or_change_existing_votes(): void
+    {
+        [, $members, $competition, $apps] = $this->rankedCompetition($this->boundaryTie('razvoj', 'razvoj'), thirdSession: false, interviewSession: false);
+        [$a, $b] = [$apps[4], $apps[5]];
+        $chair = $members[G::ROLE_PREDSJEDNIK];
         $ties = app(CanonicalTieResolutionService::class);
-        $resolution = CanonicalTieResolution::query()->findOrFail($ties->propose($competition, $members[G::ROLE_PREDSJEDNIK]->user, 5, [$apps[4]->id, $apps[5]->id], [$apps[4]->id])->recordId);
+        $this->assertSame(CanonicalTieResolutionService::VOTING_RETIRED_MESSAGE, $ties->propose($competition, $chair->user, 5, [$a->id, $b->id], [$b->id])->error);
+        $this->assertSame(0, CanonicalTieResolution::query()->where('competition_id', $competition->id)->count());
 
-        $vacated = app(CanonicalCommissionMembershipService::class)->vacate($members[G::ROLE_SEKRETAR], 'resigned', now(), $this->canonicalActor());
-        $this->assertTrue($vacated->succeeded, (string) $vacated->error);
+        // An existing historic record is preserved, not used as a prerequisite for new outcomes.
+        $resolution = CanonicalTieResolution::query()->create([
+            'competition_id' => $competition->id,
+            'shared_rank' => 5,
+            'tied_application_ids' => [$a->id, $b->id],
+            'selected_application_ids' => [$a->id],
+            'status' => CanonicalTieResolution::PROPOSED,
+            'proposed_by_member_id' => $chair->id,
+        ]);
+        $before = $resolution->getAttributes();
+        $this->assertSame(CanonicalTieResolutionService::VOTING_RETIRED_MESSAGE, $ties->vote($resolution, $chair->user, true)->error);
+        $this->assertSame(0, $resolution->votes()->count());
 
-        $this->assertFalse($ties->vote($resolution, $members[G::ROLE_SEKRETAR]->user, true)->succeeded);
+        $this->fundTopFour($competition, $members, $apps);
+        $this->draft($competition, $members, $a, 'reject', null, CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED, 'Komisija je obrazložila izbor.');
+        $this->assertTrue($this->draft($competition, $members, $b, 'support', '2000', justification: 'Komisija je obrazložila podršku.')->succeeded);
+        $this->assertSame($before, $resolution->fresh()->getAttributes());
         $this->assertSame(0, $resolution->votes()->count());
     }
 
@@ -881,7 +817,7 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
      * @param  list<array{scores: array{0: int, 1: int, 2: int}, type?: string, total?: string, stage?: string, owner?: User, pib?: string, frozen?: bool}>  $specs
      * @return array{0: Commission, 1: array<string, CommissionMember>, 2: Competition, 3: list<Application>}
      */
-    private function rankedCompetition(array $specs, int $budget = 10000, bool $thirdSession = true, bool $formRanking = true): array
+    private function rankedCompetition(array $specs, int $budget = 10000, bool $thirdSession = true, bool $formRanking = true, bool $interviewSession = true): array
     {
         [$commission, $members] = $this->canonicalCommission();
         $competition = Competition::create([
@@ -907,7 +843,9 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
             $apps[] = $app;
         }
 
-        $this->confirmSession($competition, $members, G::PURPOSE_INTERVIEW);
+        if ($interviewSession) {
+            $this->confirmSession($competition, $members, G::PURPOSE_INTERVIEW);
+        }
 
         if ($formRanking) {
             $scoring = app(CanonicalIndividualScoringService::class);

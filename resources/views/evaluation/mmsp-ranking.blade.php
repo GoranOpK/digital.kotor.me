@@ -760,6 +760,12 @@
                     <p class="no-print" style="color: #6b7280; margin-bottom: 24px; font-size: 14px;">
                         Za svaku prijavu u rang listi unesite zaključak komisije i obrazloženje.
                     </p>
+                    <p class="no-print" style="color: #374151; font-size: 14px; margin-bottom: 20px;">
+                        Kod prijava istog ranga, kada sredstva nijesu dovoljna za sve, Komisija utvrđuje raspodjelu van aplikacije.
+                        Predsjednik unosi pojedinačne zaključke, odobrene iznose i obrazloženja.
+                        Posebno elektronsko glasanje i potvrđivanje sjednica nijesu potrebni.
+                        Bodovi i rang-pozicije ostaju nepromijenjeni.
+                    </p>
                     <div class="mmsp-decision-budget-grid" data-testid="mmsp-ranking-budget">
                         <div>
                             <span style="display: block; font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 8px;">Ukupan budžet</span>
