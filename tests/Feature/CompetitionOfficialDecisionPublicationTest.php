@@ -1138,9 +1138,9 @@ class CompetitionOfficialDecisionPublicationTest extends TestCase
         auth()->logout();
         $this->assertHomePanelShowsBusinessDate($copy->business_title, $past);
         $panelItem = $this->homePanelItemHtml($copy->business_title);
-        $this->assertSame(1, substr_count($panelItem, $competition->title));
+        $this->assertStringNotContainsString($competition->title, $panelItem);
         $this->assertMatchesRegularExpression(
-            '/<p[^>]*>\s*'.preg_quote($competition->title, '/').'\s*<\/p>\s*<h3[^>]*>\s*<a href="'.preg_quote(route('notices.public-content', $notice), '/').'"\s+target="_blank"\s+rel="noopener noreferrer"[^>]*>\s*'.preg_quote($copy->business_title, '/').'\s*<\/a>\s*<\/h3>\s*<p[^>]*>\s*Datum objave:/u',
+            '/<p class="obavjestenja-date"[^>]*>\s*Datum objave:[\s\S]*?<\/p>\s*<h3[^>]*>\s*<a href="'.preg_quote(route('notices.public-content', $notice), '/').'"\s+target="_blank"\s+rel="noopener noreferrer"[^>]*>\s*'.preg_quote($copy->business_title, '/').'\s*<\/a>\s*<\/h3>/u',
             $panelItem
         );
         $this->assertSame(1, preg_match_all('/<a\b/u', $panelItem));
