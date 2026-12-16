@@ -196,7 +196,13 @@
                     <a href="{{ route('admin.competitions.show', $omladinskoSecondCall) }}" class="btn" style="background: #1d4ed8; color: #fff;">Otvori drugi Poziv</a>
                 @endif
                 @if(isset($showRankingLink) && $showRankingLink)
-                    <a href="{{ route('admin.competitions.ranking', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
+                    @if(in_array($competition->status, ['closed', 'completed']) && $competition->isOmladinskoProfile())
+                        <a href="{{ route('admin.competitions.youth-ranking-archive', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
+                    @elseif(in_array($competition->status, ['closed', 'completed']) && $competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL)
+                        <a href="{{ route('admin.competitions.mmsp-ranking-archive', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
+                    @else
+                        <a href="{{ route('admin.competitions.ranking', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
+                    @endif
                 @endif
                 @if(! $competition->isOmladinskoProfile() && in_array($competition->status, ['closed', 'completed']) && ((isset($isCompetitionAdmin) && $isCompetitionAdmin) || (isset($isCommissionMember) && $isCommissionMember) || (isset($isChairman) && $isChairman) || (isset($isSuperAdmin) && $isSuperAdmin)))
                     <a href="{{ route('admin.competitions.decision', $competition) }}" class="btn" style="background: #0b3d91; color: #fff;">Pregled odluke</a>
