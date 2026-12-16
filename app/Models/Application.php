@@ -375,10 +375,23 @@ class Application extends Model
     protected static function booted(): void
     {
         static::updating(function (self $application) {
-            if ($application->isDirty(self::CANONICAL_OUTCOME_LOCKED_FIELDS)
-                && $application->isCanonicalProfile()
-                && CanonicalOutcome::query()->where('application_id', $application->id)->whereNotNull('confirmed_at')->exists()) {
-                throw new \LogicException(CanonicalOutcome::CONFIRMED_MESSAGE);
+            if ($application->isDirty(self::CANONICAL_OUTCOME_LOCKED_FIELDS) && $application->isCanonicalProfile()) {
+                $confirmedOutcome = CanonicalOutcome::query()
+                    ->where('application_id', $application->id)
+                    ->whereNotNull('confirmed_at')
+                    ->first(['final_ranking_id']);
+                if ($confirmedOutcome !== null) {
+                    $dirtyLocked = array_intersect(
+                        array_keys($application->getDirty()),
+                        self::CANONICAL_OUTCOME_LOCKED_FIELDS,
+                    );
+                    $terminalStatus = ['status', 'approved_amount', 'rejection_reason'];
+                    $awaitingFinalRanking = $confirmedOutcome->final_ranking_id === null
+                        && array_diff($dirtyLocked, $terminalStatus) === [];
+                    if (! $awaitingFinalRanking) {
+                        throw new \LogicException(CanonicalOutcome::CONFIRMED_MESSAGE);
+                    }
+                }
             }
 
             // JmbDualWrite (saving) touches the encrypted column only when the logical JMBG changes or is cleared;

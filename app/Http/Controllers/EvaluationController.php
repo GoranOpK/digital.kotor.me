@@ -1208,7 +1208,6 @@ class EvaluationController extends Controller
                 && ($member->status ?? null) === 'active',
             'outcomeRows' => ($rankingView['visible'] ?? false) ? $outcomes->rankedRows($competition) : [],
             'outcomeRecords' => ($rankingView['visible'] ?? false) ? $outcomes->outcomesFor($competition) : collect(),
-            'reasonLabels' => \App\Models\CanonicalOutcome::REASON_LABELS,
             'fundingPosition' => ($rankingView['visible'] ?? false) ? $outcomes->fundingPosition($competition) : null,
             'signatories' => $isFinal
                 ? CommissionMember::query()

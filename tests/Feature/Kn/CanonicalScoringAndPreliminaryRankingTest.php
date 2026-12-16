@@ -6,6 +6,8 @@ use App\Models\Application;
 use App\Models\ApplicationComplaint;
 use App\Models\ApplicationCompletenessAssessment;
 use App\Models\CanonicalApplicantForm;
+use App\Models\CanonicalFinalRanking;
+use App\Models\CanonicalOutcome;
 use App\Models\Commission;
 use App\Models\CommissionMember;
 use App\Models\CommissionSession;
@@ -16,6 +18,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\CanonicalIndividualScoringService as S;
 use App\Services\Competitions\Commission\CanonicalCommissionGovernance as G;
+use App\Services\Competitions\Outcome\CanonicalOutcomeService;
 use App\Services\Competitions\Commission\CanonicalCommissionMembershipService;
 use App\Services\Competitions\Commission\CanonicalCommissionSessionService;
 use App\Services\Competitions\CanonicalReviewState;
@@ -345,26 +348,46 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
     {
         [$commission, $members] = $this->canonicalCommission();
         $competition = $this->competition($commission);
-        $pending = $this->finalApplication($competition);
+        $complete = $this->finalApplication($competition);
         $incomplete = $this->finalApplication($competition);
-        $this->confirmOrdinarySession($competition);
-        $this->assertTrue(app(CompletenessAssessmentService::class)
-            ->record($incomplete, $members[G::ROLE_PREDSJEDNIK]->user, ApplicationCompletenessAssessment::INCOMPLETE, 'Nedostaje prilog.')->succeeded);
         $chair = $members[G::ROLE_PREDSJEDNIK]->user;
+        $completeness = app(CompletenessAssessmentService::class);
 
-        $this->assertSame(G::ADMINISTRATIVE_REVIEW_PENDING_MESSAGE, $this->scoring()->canonicalScoreWriteBlockReason($chair, $pending));
-        $this->assertSame(G::ADMINISTRATIVE_REVIEW_PENDING_MESSAGE, $this->scoring()->canonicalScoreWriteBlockReason($chair, $incomplete));
-        $this->assertTrue(app(CompletenessAssessmentService::class)
-            ->record($pending, $chair, ApplicationCompletenessAssessment::COMPLETE)->succeeded);
+        $this->assertTrue($completeness
+            ->record($complete, $chair, ApplicationCompletenessAssessment::COMPLETE)->succeeded);
+        $this->assertSame(0, CommissionSession::query()->where('competition_id', $competition->id)->count());
+        $this->assertNull($this->scoring()->canonicalScoreWriteBlockReason($chair, $complete->fresh()));
+        $this->assertSame(G::SCORING_STAGE_CLOSED_MESSAGE, $this->scoring()->canonicalScoreWriteBlockReason($chair, $incomplete));
+
+        $this->assertTrue($completeness
+            ->record($incomplete, $chair, ApplicationCompletenessAssessment::INCOMPLETE, 'Nedostaje prilog.')->succeeded);
+        $this->assertNotNull(
+            CommissionSession::query()
+                ->where('competition_id', $competition->id)
+                ->where('canonical_purpose', G::PURPOSE_ORDINARY)
+                ->value('held_at')
+        );
+        CommissionSession::query()->where('competition_id', $competition->id)->delete();
+        $this->assertSame(0, CommissionSession::query()->where('competition_id', $competition->id)->count());
+        $this->assertTrue(app(G::class)->administrativeReviewReleased($competition->fresh()));
+        $this->assertSame(S::CANONICAL_REVIEW_UNRESOLVED_MESSAGE, $this->scoring()->canonicalCycleBlockReason($competition->fresh()));
+        $this->assertFalse($this->scoring()->canonicalRankingIsFormed($competition));
+        $this->assertNull($this->scoring()->canonicalScoreWriteBlockReason($chair, $complete->fresh()));
+        $this->score($members[G::ROLE_PREDSJEDNIK], $complete, 40);
 
         Carbon::setTestNow(Carbon::parse('2026-09-14 10:00:01', 'Europe/Belgrade'));
         $this->assertSame(CanonicalReviewState::INCOMPLETE, CanonicalReviewState::resolve($incomplete->fresh()));
+        $this->assertSame(G::SEAT_SCORE_COMPLETED_MESSAGE, $this->scoring()->canonicalScoreWriteBlockReason($chair, $complete->fresh()));
+        $this->assertNull($this->scoring()->canonicalScoreWriteBlockReason($members[G::ROLE_SEKRETAR]->user, $complete->fresh()));
         $this->assertSame(G::SCORING_STAGE_CLOSED_MESSAGE, $this->scoring()->canonicalScoreWriteBlockReason($chair, $incomplete->fresh()));
+        $this->assertSame(S::CANONICAL_CYCLE_INCOMPLETE_MESSAGE, $this->scoring()->canonicalCycleBlockReason($competition->fresh()));
+        $this->assertFalse($this->scoring()->canonicalRankingIsFormed($competition));
         $this->assertForbiddenWith(G::SCORING_STAGE_CLOSED_MESSAGE, fn () => $this->score($members[G::ROLE_PREDSJEDNIK], $incomplete, 40));
         $this->actingAs($chair)
             ->post(route('evaluation.store', $incomplete), array_merge($this->criteriaSumming(40), ['scoring_confirmed' => '1']))
             ->assertForbidden();
-        $this->assertSame(0, EvaluationScore::query()->count());
+        $this->assertSame(1, EvaluationScore::query()->count());
+        $this->assertSame($complete->id, (int) EvaluationScore::query()->sole()->application_id);
     }
 
     public function test_unresolved_complaint_blocks_scoring_until_decided(): void
@@ -394,6 +417,7 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
 
         $this->assertTrue(app(ComplaintService::class)->decide($complaint, $chair, ApplicationComplaint::ACCEPTED, 'Prilog je bio dostavljen.')->succeeded);
         $this->assertSame(CanonicalReviewState::COMPLAINT_RESOLVED, CanonicalReviewState::resolve($application->fresh()));
+        CommissionSession::query()->where('competition_id', $competition->id)->delete();
         $this->assertNull($this->scoring()->canonicalScoreWriteBlockReason($chair, $application->fresh()));
 
         $this->scoreAll($members, $application, [40, 40, 40]);
@@ -425,6 +449,7 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
         $this->assertTrue($complaint->decision_due_at->greaterThan(now()));
 
         $this->assertTrue(app(ComplaintService::class)->decide($complaint, $chair, ApplicationComplaint::REJECTED, 'Prilog nije dostavljen.')->succeeded);
+        CommissionSession::query()->where('competition_id', $competition->id)->delete();
 
         $fresh = $application->fresh();
         $this->assertSame('submitted', $fresh->status);
@@ -722,11 +747,12 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
         $assertScoringBlocked(G::APPLICATION_DEADLINE_OPEN_MESSAGE);
         $this->assertSame(G::APPLICATION_DEADLINE_OPEN_MESSAGE, $completeness->record($application, $chair, ApplicationCompletenessAssessment::COMPLETE)->error);
 
-        // Deadline passed. Scoring stays closed until every submitted application is reviewed.
+        // Deadline passed. Scoring stays closed until this application is reviewed.
         // An electronic session or quorum record is not a prerequisite.
         Carbon::setTestNow(Carbon::parse('2026-09-22 10:00:00', 'Europe/Belgrade'));
         $this->assertTrue($competition->fresh()->isApplicationDeadlinePassed());
-        $assertScoringBlocked(G::ADMINISTRATIVE_REVIEW_PENDING_MESSAGE);
+        $this->assertSame(0, CommissionSession::query()->where('competition_id', $competition->id)->count());
+        $assertScoringBlocked(G::SCORING_STAGE_CLOSED_MESSAGE);
         $this->assertTrue($completeness->record($application, $chair, ApplicationCompletenessAssessment::COMPLETE)->succeeded);
         $this->assertNotNull(
             CommissionSession::query()
@@ -734,6 +760,7 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
                 ->where('canonical_purpose', G::PURPOSE_ORDINARY)
                 ->value('held_at')
         );
+        CommissionSession::query()->where('competition_id', $competition->id)->delete();
 
         foreach ($members as $member) {
             $this->assertNull($this->scoring()->canonicalScoreWriteBlockReason($member->user, $application->fresh()));
@@ -1141,7 +1168,7 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
 
     // F — threshold
 
-    public function test_below_thirty_and_exactly_thirty_are_both_ranked_without_auto_reject_or_outcome(): void
+    public function test_below_thirty_is_rejected_on_formation_and_exactly_thirty_stays_for_the_commission(): void
     {
         [, $members, $competition, [$below, $exact, $top]] = $this->readyCompetition(3);
         $this->scoreAll($members, $below, [30, 30, 29]);
@@ -1158,20 +1185,59 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
         $this->assertSame('30.0000000000', $exactAggregate['final_score_full']);
         $this->assertTrue($exactAggregate['meets_support_threshold']);
 
+        $belowFresh = $below->fresh();
         $this->assertSame(1, (int) $top->fresh()->ranking_position);
         $this->assertSame(2, (int) $exact->fresh()->ranking_position);
-        $this->assertSame(3, (int) $below->fresh()->ranking_position);
+        $this->assertSame(3, (int) $belowFresh->ranking_position);
+        $this->assertSame('29.6666666666', (string) $belowFresh->final_score_calc);
+        $this->assertSame('29.67', (string) $belowFresh->final_score);
+        $this->assertSame('rejected', $belowFresh->status);
+        $this->assertSame(CanonicalOutcome::REASON_LABELS[CanonicalOutcome::REASON_BELOW_30], $belowFresh->rejection_reason);
+        $this->assertNull($belowFresh->commission_decision);
 
-        foreach ([$below, $exact, $top] as $application) {
+        $outcome = CanonicalOutcome::query()->where('application_id', $below->id)->firstOrFail();
+        $this->assertSame(CanonicalOutcome::REJECT, $outcome->decision);
+        $this->assertSame(CanonicalOutcome::REASON_BELOW_30, $outcome->rejection_reason);
+        $this->assertNull($outcome->approved_amount);
+        $this->assertNull($outcome->confirmed_at);
+        $this->assertNull(CanonicalFinalRanking::query()->where('competition_id', $competition->id)->first());
+
+        foreach ([$exact, $top] as $application) {
             $fresh = $application->fresh();
             $this->assertSame('submitted', $fresh->status);
-            $this->assertNull($fresh->commission_decision);
             $this->assertNull($fresh->rejection_reason);
+            $this->assertNull($fresh->commission_decision);
+            $this->assertNull(CanonicalOutcome::query()->where('application_id', $application->id)->first());
         }
 
         $rows = $this->scoring()->canonicalPreliminaryRankingView($competition, $members[G::ROLE_SEKRETAR]->user)['rows'];
         $this->assertSame([$top->id, $exact->id, $below->id], $rows->map(fn ($row) => $row['application']->id)->all());
         $this->assertSame([true, true, false], $rows->pluck('meets_support_threshold')->all());
+
+        $chair = $members[G::ROLE_PREDSJEDNIK]->user;
+        $page = $this->actingAs($chair)->get(route('evaluation.mmsp-ranking', $competition))->assertOk();
+        $html = $page->getContent();
+        $line = strpos($html, 'Ispod praga od 30 bodova');
+        $score = strpos($html, '29.67 / 50');
+        $this->assertNotFalse($line);
+        $this->assertNotFalse($score);
+        $this->assertGreaterThan($line, $score);
+        $page->assertDontSee(route('evaluation.canonical-outcome.draft', [$competition, $below]), false);
+        $page->assertSee(route('evaluation.canonical-outcome.draft', [$competition, $exact]), false);
+        $page->assertSee(route('evaluation.canonical-outcome.draft', [$competition, $top]), false);
+
+        $before = $outcome->fresh()->getAttributes();
+        $this->actingAs($chair)->from(route('evaluation.mmsp-ranking', $competition))
+            ->post(route('evaluation.canonical-outcome.draft', [$competition, $below]), [
+                'decision' => 'reject',
+                'reason' => CanonicalOutcome::REASON_BELOW_30,
+                'justification' => 'Ručni zaključak.',
+            ])
+            ->assertRedirect(route('evaluation.mmsp-ranking', $competition))
+            ->assertSessionHasErrors(['canonical_outcome' => CanonicalOutcomeService::BELOW_THRESHOLD_AUTOMATIC_MESSAGE]);
+        $this->assertSame($before, $outcome->fresh()->getAttributes());
+        $this->assertSame('29.6666666666', (string) $below->fresh()->final_score_calc);
+        $this->assertSame(3, (int) $below->fresh()->ranking_position);
     }
 
     // G — ranking
