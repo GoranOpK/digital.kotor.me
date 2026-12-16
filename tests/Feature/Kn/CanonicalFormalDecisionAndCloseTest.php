@@ -752,7 +752,9 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
     {
         $this->ok($this->draft($competition, $members, $apps[0], 'support', '800'));
         $this->ok($this->draft($competition, $members, $apps[1], 'support', '1500'));
-        $this->ok($this->draft($competition, $members, $apps[2], 'reject', null, CanonicalOutcome::REASON_BELOW_30));
+        $automatic = CanonicalOutcome::query()->where('application_id', $apps[2]->id)->first();
+        $this->assertNotNull($automatic);
+        $this->assertSame(CanonicalOutcome::REASON_BELOW_30, $automatic->rejection_reason);
     }
 
     /**

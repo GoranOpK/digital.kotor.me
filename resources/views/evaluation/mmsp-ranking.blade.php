@@ -538,14 +538,13 @@
         </div>
     @else
         @php
-            $supportThreshold = \App\Services\CanonicalIndividualScoringService::CANONICAL_SUPPORT_THRESHOLD;
             $above = [];
             $below = [];
             foreach ($outcomeRows as $row) {
-                if (bccomp((string) $row->display, $supportThreshold, 2) >= 0) {
-                    $above[] = $row;
-                } else {
+                if ($row->belowThreshold()) {
                     $below[] = $row;
+                } else {
+                    $above[] = $row;
                 }
             }
             $mmspApplicantName = static function ($row): string {
@@ -576,6 +575,18 @@
                 }
 
                 return \App\Models\CanonicalOutcome::REASON_LABELS[$outcome->rejection_reason] ?? null;
+            };
+            $mmspDecisionAuthorLine = static function ($outcome): ?string {
+                if ($outcome?->confirmed_at === null) {
+                    return null;
+                }
+                $name = trim((string) ($outcome->recordedBy?->name ?? ''));
+                $dateText = $outcome->confirmed_at->format('d.m.Y');
+                if ($name !== '' && $dateText !== '') {
+                    return $name.' | '.$dateText;
+                }
+
+                return $name !== '' ? $name : $dateText;
             };
             $mmspScoreClass = static function ($row): string {
                 $score = (float) $row->display;
@@ -745,7 +756,7 @@
                 </div>
                 @endif
 
-                @if($canonicalChair && ! $canonicalRankingIsFinal && count($outcomeRows) > 0)
+                @if($canonicalChair && ! $canonicalRankingIsFinal && count($above) > 0)
                 @php
                     $mmspMoney = static fn ($amount): string => $amount === null || $amount === ''
                         ? '—'
@@ -758,7 +769,15 @@
                 <div class="mmsp-ranking-decision-section no-print" data-testid="mmsp-ranking-conclusions" style="background: transparent; box-shadow: none; padding: 24px 0 0; margin-bottom: 0;">
                     <h2>Zaključak komisije i obrazloženje</h2>
                     <p class="no-print" style="color: #6b7280; margin-bottom: 24px; font-size: 14px;">
-                        Za svaku prijavu u rang listi unesite zaključak komisije i obrazloženje.
+                        Za prijave sa 30 ili više bodova izaberite Podržava ili Odbija. Kod podrške unesite odobreni iznos.
+                        Obrazloženje je obavezno za svako odbijanje i kada je odobreni iznos manji od tražene subvencije.
+                        Šifra odbijanja utvrđuje se automatski. Prijave ispod 30 bodova su automatski odbijene.
+                    </p>
+                    <p class="no-print" style="color: #374151; font-size: 14px; margin-bottom: 20px;">
+                        Kod prijava istog ranga, kada sredstva nijesu dovoljna za sve, Komisija utvrđuje raspodjelu van aplikacije.
+                        Predsjednik unosi pojedinačne zaključke, odobrene iznose i obrazloženja.
+                        Posebno elektronsko glasanje i potvrđivanje sjednica nijesu potrebni.
+                        Bodovi i rang-pozicije ostaju nepromijenjeni.
                     </p>
                     <div class="mmsp-decision-budget-grid" data-testid="mmsp-ranking-budget">
                         <div>
@@ -774,7 +793,7 @@
                             <div class="mmsp-decision-fact">{{ $mmspMoney($mmspRemaining) }}</div>
                         </div>
                     </div>
-                    @foreach($outcomeRows as $row)
+                    @foreach($above as $row)
                         @php
                             $outcome = $outcomeRecords->get($row->id());
                             $belowThreshold = $row->belowThreshold();
@@ -797,12 +816,21 @@
                                     }
                                 }
                             }
-                            $decision = $belowThreshold ? 'reject' : $outcome?->decision;
+                            $decision = $outcome?->decision;
+                            $decisionLocked = $outcome?->isIndividuallyLocked() ?? false;
                             $showAmount = $decision === 'support';
-                            $showReason = $decision === 'reject';
-                            $reasonValue = $belowThreshold
-                                ? \App\Models\CanonicalOutcome::REASON_BELOW_30
-                                : ($outcome?->rejection_reason ?: ($siblingSupported ? \App\Models\CanonicalOutcome::REASON_DUPLICATE_BENEFICIARY_SUPPORT : ''));
+                            $betterSamePibOpen = false;
+                            if ($row->pib !== null) {
+                                foreach ($outcomeRows as $otherRow) {
+                                    if ($otherRow->id() === $row->id() || $otherRow->pib !== $row->pib || $otherRow->rank >= $row->rank || $otherRow->belowThreshold()) {
+                                        continue;
+                                    }
+                                    if ($outcomeRecords->get($otherRow->id()) === null) {
+                                        $betterSamePibOpen = true;
+                                        break;
+                                    }
+                                }
+                            }
                         @endphp
                         <div class="mmsp-ranking-decision-block" data-testid="mmsp-decision-card">
                             <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #e5e7eb; gap: 12px; flex-wrap: wrap;">
@@ -814,7 +842,7 @@
                                         Ocjena: <strong>{{ $mmspScoreText($row) }}</strong>
                                     </p>
                                 </div>
-                                @if($outcome)
+                                @if($decisionLocked)
                                     <span style="display: inline-block; padding: 6px 12px; background: #d1fae5; color: #065f46; border-radius: 6px; font-size: 12px; font-weight: 600;">✓ Zaključeno</span>
                                 @endif
                             </div>
@@ -822,9 +850,55 @@
                                 <p class="mmsp-ranking-note" style="margin: 0 0 12px;">Ispod praga od 30 bodova. Ne može se podržati.</p>
                             @endif
                             @if($siblingSupported)
-                                <p data-testid="mmsp-duplicate-pib" style="margin: 0 0 12px; color: #92400e; font-size: 14px; font-weight: 600;">{{ \App\Services\Competitions\Outcome\CanonicalAllocationPolicy::DUPLICATE_REASON_REQUIRED_MESSAGE }}</p>
+                                <p data-testid="mmsp-duplicate-pib" style="margin: 0 0 12px; color: #92400e; font-size: 14px; font-weight: 600;">{{ \App\Services\Competitions\Outcome\CanonicalAllocationPolicy::DUPLICATE_PIB_AUTOMATIC_NOTE }}</p>
                             @endif
-                            <form method="POST" action="{{ route('evaluation.canonical-outcome.draft', [$competition, $row->application]) }}" class="mmsp-ranking-decision-form no-print" data-mmsp-decision-form data-below-threshold="{{ $belowThreshold ? '1' : '0' }}" data-sibling-supported="{{ $siblingSupported ? '1' : '0' }}" data-cap-message="{{ \App\Services\Competitions\Outcome\CanonicalAmountCapPolicy::AMOUNT_ABOVE_CAP_MESSAGE }}" data-budget-message="{{ \App\Services\Competitions\Outcome\CanonicalAllocationPolicy::BUDGET_EXCEEDED_MESSAGE }}">
+                            @if($betterSamePibOpen)
+                                <p data-testid="mmsp-better-same-pib" style="margin: 0 0 12px; color: #92400e; font-size: 14px; font-weight: 600;">{{ \App\Services\Competitions\Outcome\CanonicalAllocationPolicy::BETTER_SAME_PIB_UNRESOLVED_MESSAGE }}</p>
+                            @endif
+                            @if($outcome && ! $outcome->isSupport() && $mmspReasonText($outcome))
+                                <p class="mmsp-ranking-note" style="margin: 0 0 12px;">Razlog odbijanja: {{ $mmspReasonText($outcome) }}</p>
+                            @endif
+                            @if($decisionLocked)
+                                <p data-testid="mmsp-decision-locked" style="margin: 0 0 16px; color: #065f46; font-weight: 600;">{{ \App\Services\Competitions\Outcome\CanonicalOutcomeService::DECISION_LOCKED_MESSAGE }}</p>
+                                <table class="mmsp-conclusion-table">
+                                    <tbody>
+                                        <tr>
+                                            <th>Zaključak</th>
+                                            <td>{{ $outcome->isSupport() ? 'Podržava' : 'Odbija' }}</td>
+                                        </tr>
+                                        @if($mmspReasonText($outcome))
+                                            <tr>
+                                                <th>Razlog odbijanja</th>
+                                                <td>{{ $mmspReasonText($outcome) }}</td>
+                                            </tr>
+                                        @endif
+                                        <tr>
+                                            <th>Iznos odobrenih sredstava</th>
+                                            <td>{{ $outcome->isSupport() ? $mmspMoneyPlain($outcome->approved_amount) : '—' }}</td>
+                                        </tr>
+                                        @if(filled($outcome->justification))
+                                            <tr>
+                                                <th>Obrazloženje</th>
+                                                <td style="white-space: pre-wrap;">{{ $outcome->justification }}</td>
+                                            </tr>
+                                        @endif
+                                        @if(filled($outcome->remarks))
+                                            <tr>
+                                                <th>Napomene i mišljenja</th>
+                                                <td style="white-space: pre-wrap;">{{ $outcome->remarks }}</td>
+                                            </tr>
+                                        @endif
+                                        @if($mmspDecisionAuthorLine($outcome))
+                                            <tr>
+                                                <th>Unio / Datum</th>
+                                                <td>{{ $mmspDecisionAuthorLine($outcome) }}</td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            @else
+                            <p class="no-print" data-testid="mmsp-decision-lock-notice" style="margin: 0 0 16px; color: #92400e; font-size: 14px; font-weight: 600;">{{ \App\Services\Competitions\Outcome\CanonicalOutcomeService::DECISION_LOCK_NOTICE }}</p>
+                            <form method="POST" action="{{ route('evaluation.canonical-outcome.draft', [$competition, $row->application]) }}" class="mmsp-ranking-decision-form no-print" data-mmsp-decision-form data-cap-message="{{ \App\Services\Competitions\Outcome\CanonicalAmountCapPolicy::AMOUNT_ABOVE_CAP_MESSAGE }}" data-budget-message="{{ \App\Services\Competitions\Outcome\CanonicalAllocationPolicy::BUDGET_EXCEEDED_MESSAGE }}" data-requested-message="{{ \App\Services\Competitions\Outcome\CanonicalAllocationPolicy::AMOUNT_EXCEEDS_REQUESTED_MESSAGE }}">
                                 @csrf
                                 <div style="margin-bottom: 24px;">
                                     <span style="display: block; font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 12px;">Zaključak komisije: *</span>
@@ -858,23 +932,11 @@
                                     </div>
                                     <label class="mmsp-decision-field" data-mmsp-amount {{ $showAmount ? '' : 'hidden' }}>
                                         <span style="display: block; font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 8px;">Iznos odobrenih sredstava</span>
-                                        <input type="text" name="amount" inputmode="decimal" placeholder="Iznos €" value="{{ $showAmount ? $outcome?->approved_amount : '' }}" data-mmsp-amount-input data-legal-maximum="{{ $row->legalMaximum }}" data-available="{{ $availableForRow }}" @disabled(! $showAmount)>
-                                    </label>
-                                    <label class="mmsp-decision-field" data-mmsp-reason {{ $showReason ? '' : 'hidden' }}>
-                                        <span style="display: block; font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 8px;">Razlog odbijanja</span>
-                                        @if($belowThreshold)
-                                            <input type="hidden" name="reason" value="{{ \App\Models\CanonicalOutcome::REASON_BELOW_30 }}">
-                                        @endif
-                                        <select @if(! $belowThreshold) name="reason" @endif data-mmsp-reason-select @disabled($belowThreshold || ! $showReason)>
-                                            <option value="">— razlog odbijanja —</option>
-                                            @foreach($reasonLabels as $code => $label)
-                                                <option value="{{ $code }}" @selected($reasonValue === $code)>{{ $label }}</option>
-                                            @endforeach
-                                        </select>
+                                        <input type="text" name="amount" inputmode="decimal" placeholder="Iznos €" value="{{ $showAmount ? $outcome?->approved_amount : '' }}" data-mmsp-amount-input data-legal-maximum="{{ $row->legalMaximum }}" data-available="{{ $availableForRow }}" data-requested="{{ $requestedSubsidy }}" @disabled(! $showAmount)>
                                     </label>
                                 </div>
                                 <label style="display: block; margin-bottom: 24px;">
-                                    <span style="display: block; font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 8px;">Obrazloženje</span>
+                                    <span style="display: block; font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 8px;">Obrazloženje (obavezno za Odbija; kada je iznos manji od tražene subvencije — i za Podržava)</span>
                                     <textarea name="justification" rows="6" placeholder="Obrazloženje">{{ $outcome?->justification }}</textarea>
                                 </label>
                                 <label style="display: block; margin-bottom: 24px;">
@@ -885,6 +947,7 @@
                                     <button type="submit" class="btn-primary" style="padding: 10px 24px; font-size: 14px; min-width: 160px;">Sačuvaj zaključak</button>
                                 </div>
                             </form>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -893,24 +956,13 @@
                         var sync = function () {
                             var selected = form.querySelector('[data-mmsp-decision]:checked');
                             var decision = selected ? selected.value : '';
-                            var below = form.dataset.belowThreshold === '1';
                             var amountWrap = form.querySelector('[data-mmsp-amount]');
-                            var reasonWrap = form.querySelector('[data-mmsp-reason]');
                             var amount = form.querySelector('[data-mmsp-amount-input]');
-                            var reason = form.querySelector('[data-mmsp-reason-select]');
-                            var showAmount = !below && decision === 'support';
-                            var showReason = below || decision === 'reject';
+                            var showAmount = decision === 'support';
                             if (amountWrap) amountWrap.hidden = !showAmount;
                             if (amount) {
                                 amount.disabled = !showAmount;
                                 if (!showAmount) amount.value = '';
-                            }
-                            if (reasonWrap) reasonWrap.hidden = !showReason;
-                            if (reason && !below) {
-                                reason.disabled = !showReason;
-                                if (showReason && reason.value === '' && form.dataset.siblingSupported === '1') {
-                                    reason.value = 'duplicate_beneficiary_support';
-                                }
                             }
                         };
                         form.querySelectorAll('[data-mmsp-decision]').forEach(function (input) {
@@ -924,6 +976,11 @@
                                 var available = amount.dataset.available;
                                 if (raw === '' || Number.isNaN(Number(raw))) {
                                     amount.setCustomValidity('');
+                                    return;
+                                }
+                                var requested = amount.dataset.requested;
+                                if (requested !== '' && Number(raw) > Number(requested)) {
+                                    amount.setCustomValidity(form.dataset.requestedMessage);
                                     return;
                                 }
                                 if (legal !== '' && Number(raw) > Number(legal)) {
@@ -986,6 +1043,12 @@
                                         <th>Iznos odobrenih sredstava</th>
                                         <td>{{ $outcome->isSupport() ? $mmspMoneyPlain($outcome->approved_amount) : '—' }}</td>
                                     </tr>
+                                    @if($mmspDecisionAuthorLine($outcome))
+                                        <tr>
+                                            <th>Unio / Datum</th>
+                                            <td>{{ $mmspDecisionAuthorLine($outcome) }}</td>
+                                        </tr>
+                                    @endif
                                     @if(filled($outcome->justification))
                                         <tr>
                                             <th>Obrazloženje</th>

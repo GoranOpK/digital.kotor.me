@@ -7,10 +7,10 @@
 **Modul:** Konkursi
 **Namespace:** KN
 **Status dokumenta:** USVOJENO
-**Verzija:** 0.2.17
-**Datum:** 2026-12-04
+**Verzija:** 0.2.18
+**Datum:** 2026-12-16
 
-**Poslovni SSOT:** KN-BM-001 v0.2.15 USVOJENO (`docs/business-model/Business_Model_Konkursi.md`; `KN-PATCH-BM-024`)
+**Poslovni SSOT:** KN-BM-001 v0.2.16 USVOJENO (`docs/business-model/Business_Model_Konkursi.md`; `KN-PATCH-BM-024`; `KN-PATCH-BM-029`)
 
 ---
 
@@ -38,6 +38,7 @@
 | 0.2.15 / KN-PATCH-FS-022 | 2026-10-27 | Derivacija **KN-D01** iz KN-BM-001 v0.2.13 / `KN-PATCH-BM-024`. Za kanonski MMSP važi KN-BR-024: jedna konačna prijava = jedna vrsta subvencije; najviše dvije konačne prijave po normalizovanom PIB-u u istom godišnjem pozivu; različite vrste; treća prijava i ista vrsta zabranjene; drugi nalog sa istim PIB-om ne zaobilazi limit; najviše jedna dodijeljena podrška po privrednom subjektu. Žensko i omladinsko ostaju na jednoj konačnoj prijavi po User + Competition (FS PO DECISION 2). Nacrt ne zauzima to pravo. Oznaka `KN-PATCH-FS-007` u redu 0.2.14 nije oznaka ove odluke; registrovani `KN-PATCH-FS-007` ostaje izmjena KN-FS-002. Ostale sadržinske izmjene iz reda 0.2.14 ne proglašavaju se ovim redom posebno usvojenim. NEW BUSINESS RULE = NO. Status ostaje USVOJENO. |
 | 0.2.16 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1, usklađeno sa KN-BM-001 v0.2.14. Privatna ustanova pokreće Obrazac P1b. Konkursna oznaka je `pu`, a `applicant_type` prijave je `ostalo`. Kanonski `legal_form` ostaje `private_institution`. Polja i prilozi P1b se primjenjuju bez nove klasifikacije privrednog društva. Status ostaje USVOJENO. |
 | 0.2.17 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R2, usklađeno sa KN-BM-001 v0.2.15. `canonical-p1` i `canonical-show` za `legal_form` `pu` prikazuju „Obrazac P1b (za oblik registracije PU)“ i „PU – Privatna ustanova“. Komisija, rang-lista i identitetska rečenica MMSP odluke koriste isti pravni oblik. `applicant_type` ostaje `ostalo`. Društvo zadržava „Privredno društvo (DOO)“ i „Privredno društvo“. Prilozi, podobnost i odlučivanje se ne mijenjaju. Status ostaje USVOJENO. |
+| 0.2.18 / KN-PATCH-FS-027 | 2026-12-16 | Derivacija KN-BM-001 v0.2.16 / `KN-PATCH-BM-029`. Za kanonski MMSP: sjednice i intervju ostaju obaveze i rokovi, bez obavezne elektronske potvrde; bodovanje se otvara po potpunoj prijavi; kriterijumi, formula i prag 30 ostaju; ispod 30 je automatsko odbijanje; pojedinačni zaključak nema elektronsko glasanje i zaključava se prvim uspješnim čuvanjem; obrazloženje je obavezno za odbijanje i za umanjenje tražene subvencije; bolji rang se štiti, a jednak rang nema automatsku prednost; dvije prijave različitih vrsta idu do dodjele, uz podršku samo jednoj; kalkulatori 50% i 80% i limit od 20% ostaju; konačna rang-lista nastaje automatski; datumi tri sjednice u Word odluci se predlažu i ručno ispravljaju samo u dokumentu. Izmijenjeni KN-FR-010, KN-FR-018, KN-FR-023, KN-FR-024, KN-FR-029, KN-FR-030, KN-FR-031, KN-FR-032, KN-FR-042, §6.7, §6.8, §8.1, §10, §11 i §13. Žensko i omladinsko nepromijenjeni. KN-TS, kod i testovi nijesu mijenjani. Status ostaje USVOJENO. |
 
 Napomena uz historiju 0.2.3 (red se **ne** mijenja): oznaka „FS PO DECISION 7“ u tom redu je tadašnja numeracija. Od v0.2.4 isto pravilo (jedna konačno predana prijava, User + Competition) evidentirano je kao dio **FS PO DECISION 2 — RESOLVED / USVOJENO** i KN-FR-042. Trenutna numeracija nije FS PO DECISION 7.
 
@@ -56,7 +57,7 @@ Svaki PATCH dobija:
 - kratak naziv,
 - kratak opis izmjene.
 
-PATCH model: KN-RG-001 / DK-DS-001 §8. Izdat: `KN-PATCH-FS-001` (v0.2.8), `KN-PATCH-FS-002` (v0.2.9), `KN-PATCH-FS-003` (v0.2.10), `KN-PATCH-FS-004` (v0.2.11), `KN-PATCH-FS-005` (v0.2.12), `KN-PATCH-FS-006` (v0.2.13), `KN-PATCH-FS-022` (v0.2.15, KN-D01).
+PATCH model: KN-RG-001 / DK-DS-001 §8. Izdat: `KN-PATCH-FS-001` (v0.2.8), `KN-PATCH-FS-002` (v0.2.9), `KN-PATCH-FS-003` (v0.2.10), `KN-PATCH-FS-004` (v0.2.11), `KN-PATCH-FS-005` (v0.2.12), `KN-PATCH-FS-006` (v0.2.13), `KN-PATCH-FS-022` (v0.2.15, KN-D01), `KN-PATCH-FS-027` (v0.2.18, MMSP tok zaključaka i raspodjele).
 
 ---
 
@@ -64,7 +65,7 @@ PATCH model: KN-RG-001 / DK-DS-001 §8. Izdat: `KN-PATCH-FS-001` (v0.2.8), `KN-P
 
 Dokument predstavlja referentnu funkcionalnu specifikaciju cjeline Konkursi.
 
-U verziji 0.2.15 razrađuje **kako** usvojena poslovna pravila iz KN-BM-001 v0.2.13 treba da se ponašaju u digitalnom servisu za V1, uz sljedivost `KN-BR-*` → `KN-FR-*` → KN-TS = PENDING, uključujući **FS PO DECISION 1**, **FS PO DECISION 2**, **FS PO DECISION 3**, **FS PO DECISION 4** (OPTION D — scoring visibility; `KN-PATCH-FS-002`), **FS PO DECISION 5** (OPTION B — BALANCED, PO CORRECTION: `evaluated` STORED; `KN-PATCH-FS-004`), **FS PO DECISION 6** (OPTION A — kanonski UI labeli statusa prijave; `submitted` → **Podnesena**; `KN-PATCH-FS-005`), **PO-HYBRID-1…5** (`KN-PATCH-FS-006` / `KN-PATCH-BM-004`) i derivaciju **KN-D01** (`KN-PATCH-FS-022` / `KN-PATCH-BM-024`).
+U verziji 0.2.18 razrađuje **kako** usvojena poslovna pravila iz KN-BM-001 v0.2.16 treba da se ponašaju u digitalnom servisu za V1, uz sljedivost `KN-BR-*` → `KN-FR-*` → KN-TS = PENDING, uključujući **FS PO DECISION 1**, **FS PO DECISION 2**, **FS PO DECISION 3**, **FS PO DECISION 4** (OPTION D — scoring visibility; `KN-PATCH-FS-002`), **FS PO DECISION 5** (OPTION B — BALANCED, PO CORRECTION: `evaluated` STORED; `KN-PATCH-FS-004`), **FS PO DECISION 6** (OPTION A — kanonski UI labeli statusa prijave; `submitted` → **Podnesena**; `KN-PATCH-FS-005`), **PO-HYBRID-1…5** (`KN-PATCH-FS-006` / `KN-PATCH-BM-004`), derivaciju **KN-D01** (`KN-PATCH-FS-022` / `KN-PATCH-BM-024`) i MMSP tok sjednica, bodovanja, zaključaka, raspodjele i datuma Word odluke (`KN-PATCH-FS-027` / `KN-PATCH-BM-029`).
 
 Identifikatori `KN-FR-*` su lokalni identifikatori funkcionalnih zahtjeva ovog dokumenta (DK-DS-001 §5, MODULE-INTERNAL; KN-RG-001: `{NS}-FR-001`). **Nisu** Document ID, **nisu** Feature Registry dokument, **nisu** `KN-BR-*` i **nisu** KK `BR-*`.
 
@@ -98,7 +99,7 @@ KN-BM-001 ostaje poslovni SSOT. Ovaj FS **ne** uvodi tiho poslovna pravila mimo 
 
 1. Funkcionalna specifikacija pripada cjelini Konkursi (KN-FS-001).
 
-2. Posljednja usvojena verzija Functional Specification predstavlja jedini izvor istine za funkcionalne zahtjeve. KN-FS-001 **v0.2.15** je **USVOJENO** (formalno PO usvajanje v0.2.12; `KN-PATCH-FS-006` evidentira PO-HYBRID-1…5; `KN-PATCH-FS-022` evidentira derivaciju KN-D01) i predstavlja zaključanu FS baseline i SSOT za izradu KN-TS. Poslovni SSOT ostaje KN-BM-001 v0.2.13 USVOJENO.
+2. Posljednja usvojena verzija Functional Specification predstavlja jedini izvor istine za funkcionalne zahtjeve. KN-FS-001 **v0.2.18** je **USVOJENO** (formalno PO usvajanje v0.2.12; `KN-PATCH-FS-006` evidentira PO-HYBRID-1…5; `KN-PATCH-FS-022` evidentira derivaciju KN-D01; `KN-PATCH-FS-027` usklađuje MMSP tok sa KN-BM-001 v0.2.16) i predstavlja zaključanu FS baseline i SSOT za izradu KN-TS. Poslovni SSOT ostaje KN-BM-001 v0.2.16 USVOJENO.
 
 3. Poglavlja sa statusom USVOJENO mijenjaju se isključivo kroz PATCH.
 
@@ -142,7 +143,7 @@ Svaka izmjena funkcionalnog sadržaja mora biti rezultat usvojene odluke i evide
 
 Cjelina **Konkursi** (`KN`) dokumentuje podršku preduzetnicima i mikro, malim i srednjim preduzećima (MMSP) kroz dodjelu subvencija.
 
-Ovaj dokument razrađuje **kako** usvojena poslovna pravila iz KN-BM-001 v0.2.8 treba da se ponašaju u digitalnom servisu Opštine (`digital.kotor.me` / `www.digital.kotor.me`) za **V1 FUNCTIONAL SCOPE**.
+Ovaj dokument razrađuje **kako** usvojena poslovna pravila iz KN-BM-001 v0.2.16 treba da se ponašaju u digitalnom servisu Opštine (`digital.kotor.me` / `www.digital.kotor.me`) za **V1 FUNCTIONAL SCOPE**.
 
 Terminologija prati **BM PO DECISION 7**: termini iz pravnih i poslovnih izvora zadržavaju se prema stvarnom kontekstu. Ne uvodi se univerzalni zamjenski termin (npr. preduzetnik / društvo / MMSP / DOO; plan ulaganja / biznis plan; Javni poziv / Javni konkurs).
 
@@ -292,12 +293,12 @@ Tužba se **ne** pretvara u žalbu. Žalba se **ne** uvodi.
 | KN-FR-007 | P1a obavezna polja: vrsta subvencije; ime i prezime; JMBG/PIB; adresa; šifra djelatnosti; broj zaposlenih; broj žiro računa; kontakt telefon; e-mail; website; datum registracije u CRPS; naznaka tačnosti / izjava o materijalnoj i krivičnoj odgovornosti; potpis preduzetnika + M.P. | KN-BM §13.2 |
 | KN-FR-008 | P1b obavezna polja: vrsta subvencije; naziv društva; ime i prezime odgovornog lica; PIB društva; sjedište; datum osnivanja; šifra djelatnosti; broj zaposlenih; broj žiro računa; kontakt telefon odgovornog lica; e-mail odgovornog lica; website; naznaka tačnosti; potpis odgovornog lica + M.P. | KN-BM §13.3 |
 | KN-FR-009 | P2 se popunjava elektronski. Struktura I–VII i polja iz KN-BM §14.1 (uključujući sopstveno učešće). FS ne izmišlja polja za P2 IV–VI koja BM nije nabrojao. | KN-BR-077; KN-BM §14 |
-| KN-FR-010 | Vrste subvencija: tačno 3 iz čl.12. Jedna prijava (P1/P2 „vrsta subvencije za koju se aplicira“) nosi **tačno jednu** vrstu. Podnosilac (normalizovani PIB) može konkurisati za najviše 2 različite vrste, tj. najviše 2 konačno predane prijave u istom godišnjem pozivu (KN-FR-042); najviše jedna dodijeljena podrška po privrednom subjektu (KN-BR-024, KN-D01). | KN-BR-023, KN-BR-024; KN-D01 |
+| KN-FR-010 | Vrste subvencija: tačno 3 iz čl.12. Jedna prijava (P1/P2 „vrsta subvencije za koju se aplicira“) nosi **tačno jednu** vrstu. Podnosilac (normalizovani PIB) može konkurisati za najviše 2 različite vrste, tj. najviše 2 konačno predane prijave u istom godišnjem pozivu (KN-FR-042). Obje mogu proći provjeru, bodovanje i rangiranje. Najviše jedna dodijeljena podrška po privrednom subjektu, tek pri dodjeli (KN-BR-024, KN-D01, KN-PATCH-FS-027). | KN-BR-023, KN-BR-024; KN-D01 |
 | KN-FR-011 | **Prije konačne predaje** podnosilac mora moći: unijeti P1a ili P1b; unijeti P2; dodavati i mijenjati potrebne priloge; sačuvati prijavu u statusu **`draft`** (tehnički međuspremnik); vratiti se i nastaviti; mijenjati uneseni sadržaj; brisati `draft` prema **FS PO DECISION 2**. Status **`draft`** je **STORED** kanonski status prijave (**FS PO DECISION 5**); **ne** zauzima pravo na konačno podnošenje iz KN-FR-042 (žensko / mladi: User+Competition=1; kanonski MMSP: najviše 2 po korisniku/PIB, različite vrste). | KN-BR-009; KN-BM §13 | **FS PO DECISION 2 — USVOJENO**; **FS PO DECISION 5 — USVOJENO, OPTION B** |
 | KN-FR-012 | Starost nije uslov učešća. FS ne uvodi starosno polje kao uslov. | KN-BR-017 |
 | KN-FR-040 | **Konačna predaja** je posebna, svjesna radnja podnosioca (**prelaz `draft` → `submitted`**). Sistem evidentira trenutak konačne predaje. Kanonska backend vrijednost statusa prijave nakon predaje je **`submitted`** (**FS PO DECISION 5**). Kanonski UI label za `submitted` je **Podnesena** (**FS PO DECISION 6 — OPTION A**). **„U obradi“ nije** kanonski UI label za status `submitted`. Prijava se tada smatra elektronski podnesenom (KN-BR-009). Tehnički uslovi da sistem izvrši predaju razlikuju se od naknadne poslovne provjere potpunosti od strane Komisije. Ne uvode se dodatne submit validacije kojih nema u KN-BM/Odluci. Nedostatak dokumenta **ne** onemogućava automatski zaprimanje. Prelaz `submitted` → `draft` **nije** dozvoljen bez nove PO odluke. | KN-BR-009 | **FS PO DECISION 2 — USVOJENO**; **FS PO DECISION 5 — USVOJENO, OPTION B**; **FS PO DECISION 6 — USVOJENO, OPTION A** |
 | KN-FR-041 | **Poslije statusa `submitted`** podnosilac ne može mijenjati P1a/P1b, P2, niti dodavati, mijenjati ili brisati priloge, niti brisati predatu prijavu, niti reopen/unlock (**FS PO DECISION 2**). Predati sadržaj je sadržaj koji Komisija pregleda. Nema admin reopen, unlock ni vraćanja podnosiocu na izmjenu bez posebne buduće PO odluke. Prelazi iz `submitted`/`evaluated`/`approved`/`rejected` nazad u `draft` **nisu** dozvoljeni bez nove PO odluke. | KN-BR-009 | **FS PO DECISION 2 — USVOJENO**; **FS PO DECISION 5 — USVOJENO, OPTION B (PO CORRECTION)** |
-| KN-FR-042 | **Profilno pravilo (PO DECISION — CANONICAL MAX TWO APPLICATIONS, 2026-09-30).** **Žensko / mladi (nepromijenjeno):** registrovani korisnik smije konačno podnijeti **samo jednu** prijavu na isti Javni poziv/konkurs (User + Competition). **Kanonski MMSP (`preduzetnici_mikro_mala_i_srednja_preduzeca`) — generičko pravilo zamijenjeno (čl.19):** jedna prijava = tačno jedna vrsta subvencije; korisnik/podnosilac — pravni subjekt identifikovan **normalizovanim PIB-om**, ne samo nalog — smije u istom godišnjem pozivu konačno podnijeti najviše **dvije** prijave, samo za **različite** vrste subvencija; najviše jedna konačna prijava po vrsti; treća prijava je zabranjena i kada koristi preostalu treću vrstu; drugi nalog sa istim PIB-om ne može zaobići ova ograničenja; najviše jedna dodijeljena podrška po privrednom subjektu (KN-BR-024, KN-D01). **Za sve profile:** status **`draft`** prije konačne predaje ne predstavlja konačno podnošenje i **ne** zauzima to pravo trajno; brisanje `draft` prije predaje ne predstavlja korišćenje prava na podnošenje. Nakon prelaza u **`submitted`** druga prijava istog korisnika za isti konkurs nije dozvoljena (žensko / mladi), odnosno prijava preko kanonskog limita nije dozvoljena (kanonski MMSP). Konačno predata prijava ne može se obrisati radi ponovnog apliciranja. Ista osoba smije predati na različite konkurse. Različiti registrovani korisnici smiju predati na isti konkurs. Za žensko / mladi pravilo jedne prijave je dio **FS PO DECISION 2** (eksplicitna PO odluka; nije izvedeno iz KN-BM/Odluke). Za kanonski MMSP pravilo je izvedeno iz KN-BR-024 i KN-D01. Tehnički mehanizam = KN-TS-001. | — | **FS PO DECISION 2 — USVOJENO**; **FS PO DECISION 5 — USVOJENO, OPTION B** |
+| KN-FR-042 | **Profilno pravilo (PO DECISION — CANONICAL MAX TWO APPLICATIONS, 2026-09-30).** **Žensko / mladi (nepromijenjeno):** registrovani korisnik smije konačno podnijeti **samo jednu** prijavu na isti Javni poziv/konkurs (User + Competition). **Kanonski MMSP (`preduzetnici_mikro_mala_i_srednja_preduzeca`) — generičko pravilo zamijenjeno (čl.19):** jedna prijava = tačno jedna vrsta subvencije; korisnik/podnosilac — pravni subjekt identifikovan **normalizovanim PIB-om**, ne samo nalog — smije u istom godišnjem pozivu konačno podnijeti najviše **dvije** prijave, samo za **različite** vrste subvencija; najviše jedna konačna prijava po vrsti; treća prijava je zabranjena i kada koristi preostalu treću vrstu; drugi nalog sa istim PIB-om ne može zaobići ova ograničenja; najviše jedna dodijeljena podrška po privrednom subjektu, i to tek pri dodjeli; obje prijave različitih vrsta mogu proći administrativnu provjeru, bodovanje i rangiranje (KN-BR-024, KN-D01, KN-PATCH-FS-027). **Za sve profile:** status **`draft`** prije konačne predaje ne predstavlja konačno podnošenje i **ne** zauzima to pravo trajno; brisanje `draft` prije predaje ne predstavlja korišćenje prava na podnošenje. Nakon prelaza u **`submitted`** druga prijava istog korisnika za isti konkurs nije dozvoljena (žensko / mladi), odnosno prijava preko kanonskog limita nije dozvoljena (kanonski MMSP). Konačno predata prijava ne može se obrisati radi ponovnog apliciranja. Ista osoba smije predati na različite konkurse. Različiti registrovani korisnici smiju predati na isti konkurs. Za žensko / mladi pravilo jedne prijave je dio **FS PO DECISION 2** (eksplicitna PO odluka; nije izvedeno iz KN-BM/Odluke). Za kanonski MMSP pravilo je izvedeno iz KN-BR-024 i KN-D01. Tehnički mehanizam = KN-TS-001. | — | **FS PO DECISION 2 — USVOJENO**; **FS PO DECISION 5 — USVOJENO, OPTION B** |
 
 Postojeći modul ženskog preduzetništva smije se koristiti samo kao tehnički obrazac za save-then-submit, tehničko čuvanje nacrta, posebnu radnju konačne predaje i evidentiranje trenutka predaje. **Ne** preuzimaju se: izmjena predane prijave; izmjena priloga nakon predaje; hard delete predane prijave; širi legacy katalog van **FS PO DECISION 5**. Status **`evaluated`** je zadržan kao **STORED** kanonski (**PO CORRECTION** FS PO DECISION 5; dokazani women lifecycle). Jedna konačno predana prijava po korisniku po konkursu je **dio FS PO DECISION 2**, ne slijepa kopija ostalih legacy pravila; za kanonski MMSP zamijenjena je modelom dvije prijave za različite vrste (KN-FR-042).
 
@@ -319,12 +320,12 @@ Ne uvodi se pun procesni state machine za sve faze (BM PO DECISION 3 + **FS PO D
 
 | ID | Zahtjev | KN-BR |
 |----|---------|-------|
-| KN-FR-018 | Komisija zakazuje prvu sjednicu najkasnije 7 dana od isteka roka za prijavu i pregleda elektronski zaprimljene prijave. | KN-BR-041 |
+| KN-FR-018 | Komisija zakazuje prvu sjednicu najkasnije 7 dana od isteka roka za prijavu i pregleda elektronski zaprimljene prijave. Rok ostaje obaveza. Elektronska potvrda sjednice nije kapija provjere ni bodovanja. Predloženi datum Word odluke: §6.8. | KN-BR-041 | KN-PATCH-FS-027 |
 | KN-FR-019 | Nakon zaprimanja Komisija pregleda dokumentaciju i utvrđuje potpunost/nepotpunost. Nepotpuna prijava se označava i ne razmatra se dalje, uz pravo na prigovor. Nedostatak formalnih uslova je eliminatorni kriterijum. Ovo **nije** automatska tehnička zabrana zaprimanja pri konačnoj predaji (KN-FR-040). | KN-BR-020 | FS PO DECISION 2 |
 | KN-FR-020 | Komisija obavještava podnosioca nepotpune prijave **registrovanim mailom** o pravu na prigovor putem digitalnog servisa u roku **3 dana** od slanja obavještenja. | KN-BR-042 |
 | KN-FR-021 | Digitalni servis omogućava prigovor u tom roku od 3 dana. | KN-BR-042 |
 | KN-FR-022 | Komisija odlučuje o prihvatanju ili odbijanju prigovora u roku 7 dana od prijema. | KN-BR-043 |
-| KN-FR-023 | Druga sjednica i intervju za potpune prijave: u roku 7 dana od prve sjednice. Intervju zahtijeva prisustvo svih članova (poslovno). FS ne bira Zoom/Teams/Viber integraciju. | KN-BR-044, KN-BR-046, KN-BR-047 |
+| KN-FR-023 | Druga sjednica i intervju za potpune prijave: u roku 7 dana od prve sjednice. Intervju prije ocjenjivanja ostaje obaveza i zahtijeva prisustvo svih članova. Elektronska potvrda intervjua nije kapija bodovanja. FS ne bira Zoom/Teams/Viber integraciju. Predloženi datum Word odluke: §6.8. | KN-BR-044, KN-BR-046, KN-BR-047 | KN-PATCH-FS-027 |
 
 Obavještenje (KN-FR-020): događaj = utvrđena nepotpuna prijava; primalac = podnosilac (registrovani mail); svrha = pravo na prigovor; rok = 3 dana od slanja. SMTP/queue/template = PENDING TS.
 
@@ -334,15 +335,15 @@ Deset pozitivnih kriterijuma: KN-BM §17.1. Tri eliminatorna: KN-BM §17.2 (sva 
 
 | ID | Zahtjev | KN-BR |
 |----|---------|-------|
-| KN-FR-024 | Bodovanje vrše tačno Predsjednik, Član 1 i Član 2. P3 kolone Član 3/Član 4 nisu dodatni članovi. | KN-BR-050, KN-BR-034 |
+| KN-FR-024 | Bodovanje vrše tačno Predsjednik, Član 1 i Član 2. P3 kolone Član 3/Član 4 nisu dodatni članovi. Za kanonski MMSP bodovanje se otvara po pojedinačnoj potpunoj prijavi (KN-BM §17.4). Žensko i omladinsko pravilo vidljivosti ocjena ostaje FS PO DECISION 4. | KN-BR-050, KN-BR-034 | KN-PATCH-FS-027 |
 | KN-FR-025 | Svaki od 3 člana ocjenjuje **svih 10** pozitivnih kriterijuma. | KN-BR-031, KN-BR-034 |
 | KN-FR-026 | Ocjena po kriterijumu je **pojedinačna ocjena člana Komisije** i mora biti **isključivo cijeli broj** 1, 2, 3, 4 ili 5. Nema 0, prazne ocjene, neocijenjenog kriterijuma ni decimalne pojedinačne ocjene. | KN-BR-030 | **FS PO DECISION 3 — USVOJENO, OPCIJA A** |
 | KN-FR-027 | **DURING SCORING:** tokom cijelog procesa bodovanja član Komisije (uključujući Predsjednika) ima uvid **isključivo u sopstvene** individualne ocjene. Nije dovoljno da je samo jedan član završio sopstveni unos da bi vidio tuđe ocjene. Post-scoring gate: KN-FR-035 / **FS PO DECISION 4 — OPTION D**. | KN-BR-035 | **FS PO DECISION 4 — USVOJENO, OPTION D; KN-PATCH-FS-002** |
 | KN-FR-028 | **INPUT:** pojedinačne ocjene članova su cijeli brojevi 1–5 (KN-FR-026). **CALCULATION VALUE:** **Prosjek po kriterijumu** = zbir ocjena sva 3 člana / 3 (Predsjednik, Član 1, Član 2). Primjer: 4 + 3 + 3 = 10; 10 / 3 = 3,333… Prosjek smije imati decimale koje proizlaze iz formule. **Konačna ocjena** = zbir prosječnih ocjena svih 10 kriterijuma; CALCULATION VALUE smije imati decimale koje proizlaze iz formule. **DISPLAY VALUE:** **Konačni/ukupni skor prikazuje se na dvije decimale.** Ne pretvarati pojedinačne ocjene u decimale. Ne uvodi se rounding, floor, ceil ili truncation kao novo **poslovno** pravilo koje mijenja CALCULATION VALUE, prag ili rangiranje. Prag ostaje na stvarno izračunatoj konačnoj ocjeni (KN-FR-029). Ranije „bez decimala“ odnosi se samo na **pojedinačne ocjene članova 1–5**. | KN-BR-036, KN-BR-037 | **FS PO DECISION 3 — USVOJENO, OPCIJA A; KN-PATCH-FS-001** |
-| KN-FR-029 | Plan sa **stvarno izračunatom** konačnom ocjenom ispod 30 bodova ne podržava se. Prag se primjenjuje na konačnu ocjenu formule, bez pretvaranja u cijeli broj. | KN-BR-029 | **FS PO DECISION 3 — USVOJENO, OPCIJA A** |
-| KN-FR-030 | Po završetku ocjenjivanja **automatski** se formira preliminarna rang lista sa bodovima, bez utvrđenih iznosa. | KN-BR-038 |
-| KN-FR-031 | Treća sjednica u roku 7 dana od druge sjednice i intervjua. Konačna rang lista: podržava/odbija, iznos, ime/naziv, vrsta, bodovi, potrebna i odobrena sredstva, potpisi svih članova. Predsjednik unosi zaključke i obrazloženja odbijenih. Kad je evaluacija/bodovanje završeno po funkcionalnim pravilima i prijava nije ranije odbijena, rezultat prelaza je **STORED** status **`evaluated`** (**FS PO DECISION 5**; prelaz `submitted` → `evaluated`). **Ishodi prijave** kroz konačni proces mapiraju se na kanonske statuse **`approved`** / **`rejected`** (prelazi `evaluated` → `approved` | `evaluated` → `rejected`). Odbijanje prije završene evaluacije: `submitted` → `rejected`. Preliminarna/konačna rang-lista **nije** status prijave. | KN-BR-039, KN-BR-040 | **FS PO DECISION 5 — USVOJENO, OPTION B (PO CORRECTION)** |
-| KN-FR-032 | Iznos: ≤ 20% budžeta; ≤ 50% potrebnog, ili ≤ 80% za autentične proizvode/usluge (čl.12 t.1). Raspodjela po konačnoj listi do utroška. | KN-BR-025 … KN-BR-028 |
+| KN-FR-029 | Plan sa **stvarno izračunatom** konačnom ocjenom ispod 30 bodova ne podržava se. Prag se primjenjuje na konačnu ocjenu formule, bez pretvaranja u cijeli broj. Tačno 30 ostaje podobno. Za kanonski MMSP odbijanje ispod 30 nastaje automatski pri formiranju preliminarne rang-liste, bez zaključka predsjednika i bez izmjene bodova i ranga (§6.8). | KN-BR-029 | **FS PO DECISION 3 — USVOJENO, OPCIJA A**; **KN-PATCH-FS-027** |
+| KN-FR-030 | Po završetku ocjenjivanja prijava kojima je bodovanje otvoreno **automatski** se formira preliminarna rang lista sa bodovima, bez utvrđenih iznosa. Prijave ispod 30 ostaju na listi i automatski se odbijaju (KN-FR-029). | KN-BR-038 | KN-PATCH-FS-027 |
+| KN-FR-031 | Treća sjednica u roku 7 dana od druge sjednice i intervjua. Elektronska potvrda sjednice nije kapija. Predsjednik za prijave sa najmanje 30 bodova unosi pojedinačni zaključak podrške ili odbijanja, iznos, obrazloženje i napomenu. Nema elektronskog glasanja. Prvo uspješno čuvanje trajno zaključava taj zaključak. Poslije posljednjeg potrebnog zaključka konačna rang-lista nastaje automatski (§6.8). Konačna rang lista sadrži ime/naziv, vrstu, bodove, potrebna i odobrena sredstva i potpise svih članova. Kad je evaluacija/bodovanje završeno po funkcionalnim pravilima i prijava nije ranije odbijena, rezultat prelaza je **STORED** status **`evaluated`** (**FS PO DECISION 5**; prelaz `submitted` → `evaluated`). Pojedinačno zaključavanje zaključka samo po sebi ne mijenja status prijave. **Ishodi prijave** nastaju kada se formira konačna rang-lista i mapiraju se na **`approved`** / **`rejected`**. Automatsko odbijanje ispod 30 postavlja **`rejected`** već pri tom evidentiranju. Odbijanje prije završene evaluacije: `submitted` → `rejected`. Preliminarna/konačna rang-lista **nije** status prijave. | KN-BR-039, KN-BR-040 | **FS PO DECISION 5 — USVOJENO, OPTION B (PO CORRECTION)**; **KN-PATCH-FS-027** |
+| KN-FR-032 | Iznos: manji od 20% budžeta poziva i udjela vrste u zamrznutoj ukupnoj vrijednosti ulaganja iz P2. Udio je 80% za autentične lokalne proizvode i usluge, a 50% za inovativne proizvode i usluge i za digitalizaciju. Oba kalkulatora primjenjuju limit od 20%. Procenat se skraćuje na cent. Raspodjela po konačnoj listi do utroška, uz zaštitu boljeg ranga (§6.8). Formula bodovanja se ne mijenja. | KN-BR-025 … KN-BR-028 | KN-PATCH-FS-027 |
 | KN-FR-033 | Eliminacija: E2 prethodni izvještaj; E3 plan van vrsta čl.12. | KN-BR-021, KN-BR-022, KN-BR-033 |
 | KN-FR-034 | Eligibility na pregledu: teritorija; krivični postupak; porezi; zakonito poslovanje; zabrana člana Komisije; prethodni izvještaji ove Odluke i ranijih Javnih konkursa (žensko / mladi) ako izvještaji nijesu dostavljeni. | KN-BR-010 … KN-BR-016 |
 | KN-FR-035 | **FS PO DECISION 4 — OPTION D (scoring visibility među članovima Komisije).** **DURING SCORING:** član vidi samo svoje individualne ocjene (KN-FR-027 / KN-BR-035); Predsjednik **nema** širi uvid tokom bodovanja. **POST-SCORING GATE:** individualne ocjene drugih članova i agregatni rezultati (prosjeci / konačni skor) postaju vidljivi članovima Komisije **tek** kada je (1) bodovanje završeno za **cijeli konkurs** i (2) rang-lista formirana. Do tada tuđe individualne ocjene = **NOT VISIBLE** (nije dovoljno da je samo jedan član završio sopstveni unos). `konkurs_admin` **nije** scoring actor i ne dobija ovo pravo po osnovu admin uloge. Isto pravilo za žensko preduzetništvo i preduzetništvo mladih. **Nije** odluka o tome da li podnosilac vidi preliminarnu/konačnu listu niti o javnoj objavi liste. | KN-BR-035, KN-BR-038, KN-BR-040 | **FS PO DECISION 4 — USVOJENO, OPTION D; KN-PATCH-FS-002** |
@@ -360,9 +361,29 @@ Sadržaj Odluke (čl.24, informativno za predlog): ime/naziv korisnika; vrsta; i
 
 ## 6.7 Intervju — digital vs kanal
 
-Usmeni intervju je poslovni korak (KN-BR-044, KN-BR-046). Sjednice **mogu** biti elektronske (zoom/teams ili viber/whatsapp) — **poslovno dozvoljen kanal** (KN-BR-047). FS **ne** bira tehničku integraciju tih platformi (TS ili posebna PO odluka). Zakazivanje i evidencija intervjua **nisu** V1 digitalni workflow.
+Usmeni intervju je poslovni korak i ostaje obaveza prije ocjenjivanja (KN-BR-044, KN-BR-046). Sjednice se zakazuju u rokovima Odluke. Sjednice **mogu** biti elektronske (zoom/teams ili viber/whatsapp) — **poslovno dozvoljen kanal** (KN-BR-047). FS **ne** bira tehničku integraciju tih platformi. Elektronska potvrda sjednice ili intervjua **nije** kapija administrativne provjere, bodovanja ni zaključka (`KN-PATCH-FS-027`).
 
-V1 digitalno obuhvata elektronsko bodovanje P3. Kriterijum 10 (prezentacija plana na intervjuu) ostaje dio P3 i ocjenjuje se nakon održanog intervjua.
+V1 digitalno obuhvata elektronsko bodovanje P3. Kriterijum 10 (prezentacija plana na intervjuu) ostaje dio P3 i ocjenjuje se nakon održanog intervjua. Kriterijumi, skala 1–5, formula i prag 30 ostaju neizmijenjeni (KN-FR-025 … KN-FR-029).
+
+## 6.8 MMSP zaključak, raspodjela i datumi Word odluke
+
+**KN-PATCH-FS-027.** Odnosi se na kanonski MMSP. Žensko i omladinsko preduzetništvo se ovim ne mijenjaju. Poslovni izvor je KN-BM-001 §17.4, §18.1 i §19.1.
+
+Bodovanje potpune prijave ne čeka elektronsku potvrdu sjednice ni intervjua i ne čeka da svaka druga prijava poziva bude riješena. Nepotpuna, nepregledana i prijava sa otvorenim ili odbijenim prigovorom nisu za bodovanje. Preliminarna rang-lista nastaje kada svaka prijava kojoj je bodovanje otvoreno ima ocjene sva tri člana.
+
+Prijava ispod 30 automatski se odbija pri formiranju te liste. Predsjednik za nju ne unosi zaključak. Bodovi i rang ostaju. Već sačuvan ishod se ne prepisuje. Ako je lista formirana ranije, automatsko odbijanje nedostaje, konačna rang-lista još nije potvrđena, a poziv nije zatvoren niti završen, nedostajuće odbijanje se dopisuje bez izmjene bodova, ranga i vremena formiranja. Ponovljeni prolaz ne pravi duplikat. Ako su sve rangirane prijave ispod 30, konačna rang-lista nastaje u tom koraku.
+
+Za prijavu sa najmanje 30 bodova predsjednik bira podršku ili odbijanje i unosi iznos, obrazloženje i napomenu. Šifru odbijanja određuje sistem. Prije čuvanja prikazuje se: „Nakon čuvanja odluka je konačna i ne može se mijenjati.“ Obrazloženje je obavezno za svako takvo odbijanje i kada je iznos manji od tražene subvencije. Cijeli traženi iznos ne traži obrazloženje samo zbog jednakog ranga.
+
+Provjere iznosa, budžeta, jedne podrške i obrazloženja izvršavaju se prije upisa. Neuspješan pokušaj ne zaključava zaključak. Prvo uspješno čuvanje trajno zaključava ishod, iznos, obrazloženje i napomenu. Vrijeme zaključavanja upisuje servis; zahtjev ga ne dostavlja i ne mijenja. Ponovni unos, uključujući direktan HTTP zahtjev, odbija se. Kartica postaje samo za čitanje i prikazuje ime predsjednika i datum unosa. Taj upis ne mijenja status prijave.
+
+Zaključak sačuvan prije ovog zaključavanja, bez vremena zaključavanja i bez konačne rang-liste, ostaje izmjiv do narednog uspješnog čuvanja. Već potvrđena konačna rang-lista se ne prepisuje. Automatsko odbijanje ispod 30 dobija vrijeme zaključavanja tek kada nastane konačna rang-lista.
+
+Poslije posljednjeg potrebnog zaključka konačna rang-lista nastaje automatski, a prijave sa zaključkom tada dobijaju `approved` ili `rejected`. Ako završna provjera ne uspije, posljednji upis se poništava. Ranije zaključani zaključci ostaju. Naknadno usklađivanje interne šifre odbijanja ne mijenja trajno zaključanu odluku. Sačuvano odbijanje Komisije ne postaje nedovoljno sredstava ni neizbor na granici jednakog ranga zbog kasnije dodjele.
+
+Neriješena strogo bolje rangirana prijava rezerviše manji iznos od tražene subvencije i zakonskog maksimuma. Više neriješenih prijava istog PIB-a rezerviše se jednom. Isti rang ne rezerviše sredstva i nema automatsku prednost. Nema elektronskog glasanja. Jednako rang-mjesto se ne prebrojava. Dok je bolje rangirana prijava istog PIB-a neriješena i nije ispod 30, lošije rangirana se ne podržava. Poslije njenog obrazloženog odbijanja, lošije rangirana može biti podržana.
+
+Za Word odluku servis predlaže tri datuma. Prvi je najkasnije zatvaranje prvobitne administrativne provjere: potpuna prijava daje vrijeme te provjere, nepotpuna vrijeme slanja obavještenja; kasnije prihvaćen prigovor prvi datum ne pomjera. Drugi je najkasniji završetak individualne ocjene. Treći je najkasnija izmjena ishoda. Ručna ispravka pri generisanju ulazi samo u dokument i ne mijenja istorijske zapise.
 
 ---
 
@@ -394,15 +415,17 @@ Puna pokrivenost: §15 (80/80). Sažetak:
 | Potpunost dokumentacije | Komisija utvrđuje nakon zaprimanja (checklista čl.14 + P1a/P1b + P2). **Nije** automatska zabrana zaprimanja pri konačnoj predaji | KN-BR-020, KN-BR-080; FS PO DECISION 2 |
 | PDF prilozi | PDF | KN-BR-079 |
 | Starost uvjerenja | ≤ 30 dana | KN-BR-078 |
-| Broj vrsta | max 2 u konkurenciji; max 1 odobrena | KN-BR-024 |
+| Broj vrsta | max 2 u konkurenciji, obje mogu do rangiranja; max 1 odobrena pri dodjeli | KN-BR-024; KN-PATCH-FS-027 |
 | Katalog vrsta | 3 vrste čl.12 | KN-BR-023 |
 | Eligibility | KN-BR-010 … KN-BR-016 | KN-BR-010 … KN-BR-016 |
 | Skala | Pojedinačne ocjene članova: cijeli brojevi 1, 2, 3, 4 ili 5; nema 0 / prazno / neocijenjeno / decimalne pojedinačne ocjene | KN-BR-030; FS PO DECISION 3 |
 | Svih 10 × 3 člana | Predsjednik, Član 1 i Član 2 ocjenjuju svih 10 pozitivnih kriterijuma | KN-BR-034 |
 | Prosjek po kriterijumu | zbir ocjena sva 3 člana / 3 (CALCULATION VALUE; smije imati decimale iz formule); nema poslovnog rounding pravila koje mijenja obračun | KN-BR-036; FS PO DECISION 3; KN-PATCH-FS-001 |
 | Konačna ocjena | zbir 10 prosjeka (CALCULATION VALUE); **konačni/ukupni skor prikazuje se na dvije decimale** (DISPLAY); prag/rangiranje na CALCULATION VALUE | KN-BR-037; FS PO DECISION 3; KN-PATCH-FS-001 |
-| Prag | stvarno izračunata konačna ocjena < 30 → bez podrške | KN-BR-029; FS PO DECISION 3 |
-| Limiti iznosa | 20%; 50% ili 80% | KN-BR-025 … KN-BR-027 |
+| Prag | stvarno izračunata konačna ocjena < 30 → automatsko odbijanje; tačno 30 ostaje podobno | KN-BR-029; FS PO DECISION 3; KN-PATCH-FS-027 |
+| Limiti iznosa | manji od 20% budžeta i 50% ili 80% zamrznutog ulaganja; oba kalkulatora zadržana | KN-BR-025 … KN-BR-027; KN-PATCH-FS-027 |
+| Obrazloženje zaključka | obavezno za odbijanje prijave sa najmanje 30 i za iznos manji od traženog; nije obavezno samo zbog jednakog ranga | KN-BM §19.1; KN-PATCH-FS-027 |
+| Zaključavanje zaključka | prvo uspješno čuvanje zaključava ishod, iznos, obrazloženje i napomenu; neuspješan pokušaj ne zaključava | KN-BM §19.1; KN-PATCH-FS-027 |
 | Bruto plate u planu | ugovor ≥ 12 mj.; subvencionisani period ≤ 6 mj. | KN-BR-071 |
 | Marketing troškovi u P2 / planu ulaganja | website / domen / oglašavanje: planirani period do 12 mjeseci | KN-BR-076 |
 | Rok prigovora | 3 dana od slanja obavještenja | KN-BR-042 |
@@ -493,7 +516,7 @@ Bez Laravel middleware / permission stringova. Tehničko mapiranje postojećeg `
 |----|------|-----------------|-----------|-----------|
 | Podnosilac (preduzetnik / društvo) | sopstvenu prijavu i priloge; obavještenje o nepotpunosti; kanal prigovora | **Prije konačne predaje:** P1a ili P1b, P2, prilozi, tehnički međuspremnik, izmjena sadržaja, konačna predaja. **Poslije konačne predaje:** nema izmjene P1/P2/priloga ni brisanja predane prijave. Prigovor u roku. | ne | Objavljena Odluka na digitalnom servisu (čl.25). Pregled tuđih prijava nije u BM. Vidljivost preliminarne/konačne rang liste **podnosiocu** nije odlučena FS PO DECISION 4. |
 | Član 1, Član 2 | prijave za rad Komisije; **DURING SCORING:** samo sopstvene individualne ocjene (KN-FR-027) | oznaka potpunosti (Komisija); odluka o prigovoru; P3 bodovi | da, svih 10 kriterijuma, 1–5 | **POST-SCORING GATE (FS PO DECISION 4 — OPTION D):** tuđe individualne ocjene + agregati tek kad je bodovanje završeno za cijeli konkurs i rang-lista formirana (KN-FR-035) |
-| Predsjednik Komisije | isto scoring visibility kao član: **DURING SCORING** samo sopstvene ocjene; **nema** dodatnog uvida u tuđe individualne ocjene tokom bodovanja | kao član + zaključci/obrazloženja odbijenih; zatvaranje poziva; Komisija generiše predlog Odluke (KN-FR-037, KN-BR-051) | da, svih 10 kriterijuma, 1–5 | isti POST-SCORING GATE kao članovi (KN-FR-035); uloga predsjednika na listi (zaključci) **nije** ekstra scoring-visibility privilegija tokom bodovanja |
+| Predsjednik Komisije | isto scoring visibility kao član: **DURING SCORING** samo sopstvene ocjene; **nema** dodatnog uvida u tuđe individualne ocjene tokom bodovanja | kao član + pojedinačni zaključak za prijave sa najmanje 30; prvo uspješno čuvanje je trajno i ponovni unos se odbija (§6.8); zatvaranje poziva; Komisija generiše predlog Odluke (KN-FR-037, KN-BR-051) | da, svih 10 kriterijuma, 1–5 | isti POST-SCORING GATE kao članovi (KN-FR-035); uloga predsjednika na listi (zaključci) **nije** ekstra scoring-visibility privilegija tokom bodovanja |
 | Sekretarijat (poslovni/pravni akter) | predlog Odluke | pravna nadležnost objave Odluke ostaje Sekretarijatu; nije ukinuta FS PO DECISION 1 | ne | Objavljena Odluka |
 | Administrator konkursa (`konkurs_admin`) (aplikacioni akter) | administrativni uvid potreban za administratorske radnje V1 | unos i objava Javnog poziva; izvršenje administrativnih radnji koje ovaj FS dodjeljuje administratorskoj strani, uključujući digitalnu objavu Odluke kao izvršenje, ne kao zamjena Sekretarijata | **ne** — nije član Komisije; **nije** scoring actor; **ne** dobija pravo tuđih scoring podataka po osnovu admin uloge | Nije ocjenjivač |
 | Član Komisije kao podnosilac | učešće zabranjeno (lično ili društvo čiji je predstavnik) | ne smije konkurisati | — | KN-BR-014 |
@@ -513,9 +536,9 @@ BM §28, sa V1 oznakom; usvojene FS PO odluke navedene su gdje već postoje u ov
 | Nepotpuna prijava | Komisija utvrđuje nakon zaprimanja; ne razmatra se dalje; prigovor. Nije automatska zabrana zaprimanja | KN-BR-020, KN-BR-042; FS PO DECISION 2 |
 | Prigovor | Odluka u 7 dana; prihvaćen ili odbijen | KN-BR-043 |
 | Član Komisije / njegovo društvo | Nema pravo učešća | KN-BR-014 |
-| Plan ispod 30 | Ne podržava se; prag na stvarno izračunatoj konačnoj ocjeni | KN-BR-029; FS PO DECISION 3 |
-| Nedovoljna sredstva | Podrška do utroška po listi | KN-BR-028 |
-| Manje od traženog | Konačna lista: potrebna vs odobrena | KN-BR-040, KN-BR-025 … 027 |
+| Plan ispod 30 | Automatski se odbija pri formiranju preliminarne liste; prag na stvarno izračunatoj konačnoj ocjeni; tačno 30 ostaje podobno | KN-BR-029; FS PO DECISION 3; KN-PATCH-FS-027 |
+| Nedovoljna sredstva | Podrška do utroška. Bolji neriješeni rang štiti manji iznos od tražene subvencije i zakonskog maksimuma. Isti rang nema automatsku prednost i ne rezerviše sredstva | KN-BR-028; KN-PATCH-FS-027 |
+| Manje od traženog | Konačna lista: potrebna vs odobrena. Iznos manji od traženog traži obrazloženje | KN-BR-040, KN-BR-025 … 027; KN-PATCH-FS-027 |
 | Nema kvoruma | Sjednica se odlaže | KN-BR-045 |
 | Prestanak mandata člana Komisije | Novi član u roku 15 dana; mandat novog člana traje do isteka mandata Komisije; razriješeni se ne imenuje ponovo. Imenovanje/zamjena nije V1 digitalni kanal | KN-BR-068 |
 | Društvo registrovano tekuće godine | Izuzetak od kompleta godišnjih računa | KN-BM §13.5 |
@@ -534,9 +557,9 @@ KN-RG-001
         ↓
 KN-PRO-001
         ↓
-KN-BM-001 v0.2.8 USVOJENO
+KN-BM-001 v0.2.16 USVOJENO
         ↓
-KN-FS-001 v0.2.12 USVOJENO
+KN-FS-001 v0.2.18 USVOJENO
         ↓
 KN-TS-001 = PENDING
 ```
@@ -556,6 +579,7 @@ KN-TS-001 = PENDING
 | BM PO DECISION 5 | nije V1 funkcija; dokumentacioni RG | — |
 | BM PO DECISION 7 | §1, terminologija (kontekstualno: Javni poziv / Javni konkurs ostaje); status UI labeli = FS PO DECISION 6 | kontekstualni termini zadržani; status UI = USVOJENO u FS — OPTION A |
 | BM granica izvora (bivša BM stavka 6 — naknada/Poslovnik) | nema V1 funkcije naknade/Poslovnika | — |
+| KN-PATCH-BM-029 (MMSP sjednice, bodovanje, zaključak, raspodjela, datumi) | §6.4, §6.5, §6.7, §6.8, KN-FR-018, KN-FR-023, KN-FR-024, KN-FR-029 … KN-FR-032, KN-FR-042, §8, §10, §11, §13 | USVOJENO u FS — KN-PATCH-FS-027; TS nije mijenjan |
 
 ---
 
@@ -568,7 +592,7 @@ KN-TS-001 = PENDING
 3. Prigovor putem digitalnog servisa; obavještenje registrovanim mailom; rokovi 3 i 7 dana.
 4. Tačno 3 člana (Predsjednik, Član 1, Član 2) boduju svih 10 kriterijuma pojedinačnim ocjenama 1–5. **DURING SCORING:** Member A ne vidi individualne ocjene Member B/C; Predsjednik nema širi scoring visibility (FS PO DECISION 4 — OPTION D; KN-FR-027).
 5. Pojedinačne ocjene su cijeli brojevi 1–5; nema 0 / prazne / neocijenjenog / decimalne pojedinačne ocjene. Prosjek i konačna CALCULATION VALUE računaju se postojećom formulom. **Konačni/ukupni skor prikazuje se na dvije decimale.** Prag na stvarno izračunatoj konačnoj ocjeni.
-6. Prag ispod 30 na stvarno izračunatoj konačnoj ocjeni; preliminarna lista bez iznosa; konačna sa iznosima i potpisima.
+6. Prag ispod 30 na stvarno izračunatoj konačnoj ocjeni, uz automatsko odbijanje i bez izmjene bodova i ranga; tačno 30 ostaje podobno. Preliminarna lista je bez iznosa. Konačna nastaje automatski poslije posljednjeg potrebnog zaključka, sa iznosima i potpisima. Prvo uspješno čuvanje zaključka je trajno. Nema elektronskog glasanja.
 7. **SCORING VISIBILITY GATE (FS PO DECISION 4 — OPTION D):** Ako je Member A završio sopstvene ocjene, ali bodovanje konkursa još traje — Member A i dalje **ne** vidi individualne ocjene B/C. Tek nakon što je kompletno bodovanje završeno za cijeli konkurs **i** rang-lista formirana, članovima Komisije postaju dostupne tuđe individualne ocjene i agregati (KN-FR-035). `konkurs_admin` nije scoring actor.
 8. Predlog Odluke i arhiva; objava Odluke na digitalnom servisu.
 9. Kanonski statusi prijave V1 (**FS PO DECISION 5 — OPTION B, PO CORRECTION**): `draft`, `submitted`, `evaluated`, `approved`, `rejected` (svi **STORED**). Nema punog procesnog state machine-a za admin review / prigovor / intervju / bodovanje u toku / rangiranje kao statuse prijave. Kanonski UI labeli (**FS PO DECISION 6 — OPTION A**): `draft`→Nacrt; `submitted`→**Podnesena**; `evaluated`→Ocijenjena; `approved`→Odobrena; `rejected`→Odbijena. **„U obradi“ nije** label za `submitted`. Kontekstualni termini (Javni poziv / Javni konkurs) ostaju po BM PO DECISION 7.
@@ -586,7 +610,7 @@ Oznake stavki su redni brojevi ovog FS registra. **Nisu** Document ID. Preporuka
 
 **Zatvoreno:** stavka 1 — **FS PO DECISION 1**; stavka 2 — **FS PO DECISION 2**; stavka 3 — **FS PO DECISION 3**; stavka 4 — **FS PO DECISION 4**; stavka 5 — **FS PO DECISION 5** (sa **PO CORRECTION**); stavka 6 — **FS PO DECISION 6** (**OPTION A**); stavka 7 — **PO-HYBRID-1…5**. Nisu isto što i BM PO DECISION 1 / 2 / 3 / 4 / 5.
 
-KN-BM-001 v0.2.13 nema otvorenih BM stavki. Ove stavke su **funkcionalne** nejednoznačnosti pri derivaciji V1, plus hybrid reconciliation.
+KN-BM-001 v0.2.16 nema otvorenih BM stavki. Ove stavke su **funkcionalne** nejednoznačnosti pri derivaciji V1, plus hybrid reconciliation. MMSP tok iz `KN-PATCH-FS-027` nije nova otvorena stavka.
 
 ---
 
@@ -792,4 +816,4 @@ Kategorije: **A** = V1 FUNCTIONAL REQUIREMENT; **B** = BUSINESS RULE — NO DIRE
 
 ---
 
-**Kraj dokumenta KN-FS-001 v0.2.15**
+**Kraj dokumenta KN-FS-001 v0.2.18**

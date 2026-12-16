@@ -121,9 +121,9 @@ class CanonicalTestPreviewScoringTest extends TestCase
         $this->actingAs($chair)
             ->get(route('evaluation.create', $incomplete))
             ->assertOk()
-            ->assertSee(G::ADMINISTRATIVE_REVIEW_PENDING_MESSAGE);
+            ->assertSee(G::SCORING_STAGE_CLOSED_MESSAGE);
         $this->assertForbiddenSee(
-            G::ADMINISTRATIVE_REVIEW_PENDING_MESSAGE,
+            G::SCORING_STAGE_CLOSED_MESSAGE,
             fn () => $this->actingAs($chair)->post(route('evaluation.store', $incomplete), $this->scorePayload()),
         );
         $this->recordComplete($incomplete, $members);
@@ -148,7 +148,7 @@ class CanonicalTestPreviewScoringTest extends TestCase
         $noOrdinary = $this->previewCompetition($competition->commission);
         $early = $this->application($noOrdinary);
         $this->assertForbiddenSee(
-            G::ADMINISTRATIVE_REVIEW_PENDING_MESSAGE,
+            G::SCORING_STAGE_CLOSED_MESSAGE,
             fn () => $this->actingAs($chair)->post(route('evaluation.store', $early), $this->scorePayload()),
         );
 

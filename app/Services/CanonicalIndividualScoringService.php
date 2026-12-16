@@ -9,6 +9,7 @@ use App\Models\Competition;
 use App\Models\EvaluationScore;
 use App\Models\User;
 use App\Services\Competitions\CanonicalReviewState;
+use App\Services\Competitions\Outcome\CanonicalOutcomeService;
 use App\Services\Competitions\YouthAllocationListConfirmationService;
 use App\Services\Competitions\Commission\CanonicalCommissionGovernance;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
@@ -972,8 +973,8 @@ class CanonicalIndividualScoringService
     }
 
     /**
-     * Governance gate (active valid member, persisted seat, interview 3/3, FINAL + complete +
-     * complaint resolved, ranking not formed, seat not scored) plus fail-closed row integrity.
+     * Governance gate (active valid member, complete Commission, this application's review
+     * or accepted complaint, ranking not formed, seat not scored) plus fail-closed row integrity.
      */
     public function canonicalScoreWriteBlockReason(User $user, Application $application): ?string
     {
@@ -1288,8 +1289,8 @@ class CanonicalIndividualScoringService
     /**
      * Idempotent, frozen preliminary ranking (čl.21, KN-BR-038): all scored eligible plans,
      * including those below 30, ranked by full-precision CALCULATION VALUE with shared ranks.
-     * Writes only final_score (display), final_score_calc and ranking_position; never scores,
-     * statuses, outcomes or amounts. Once formed it is never rewritten here.
+     * Writes final_score (display), final_score_calc and ranking_position. Applications below 30
+     * are rejected in that same formation. An already formed ranking is never rewritten here.
      *
      * Lock order: competitions → applications (id ASC) → evaluation_scores.
      */
@@ -1306,6 +1307,8 @@ class CanonicalIndividualScoringService
             }
 
             if ($lockedCompetition->canonical_ranking_formed_at !== null) {
+                app(CanonicalOutcomeService::class)->recordAutomaticBelowThresholdRejections($lockedCompetition, false);
+
                 return true;
             }
 
@@ -1358,6 +1361,7 @@ class CanonicalIndividualScoringService
                 ->update(['ranking_position' => null]);
 
             $lockedCompetition->forceFill(['canonical_ranking_formed_at' => now()])->save();
+            app(CanonicalOutcomeService::class)->recordAutomaticBelowThresholdRejections($lockedCompetition);
 
             return true;
         });

@@ -25,7 +25,9 @@ use App\Models\YouthDecisionDocument;
 use App\Services\CanonicalIndividualScoringService;
 use App\Services\Competitions\Commission\CanonicalCommissionGovernance as G;
 use App\Services\Competitions\Commission\CanonicalCommissionSessionService;
+use App\Services\Competitions\ComplaintService;
 use App\Services\Competitions\CompletenessAssessmentService;
+use App\Services\Competitions\MmspDecisionSessionDates;
 use App\Services\Competitions\Decision\CanonicalCloseService;
 use App\Services\Competitions\MmspDecisionDocumentStore;
 use App\Services\Competitions\MmspDecisionDocxWriter;
@@ -40,6 +42,7 @@ use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Kn\Concerns\BuildsCanonicalCommission;
@@ -198,7 +201,7 @@ class MmspDecisionFinalPhaseTest extends TestCase
             ->from(route('evaluation.mmsp-decision', $competition))
             ->post(route('evaluation.mmsp-decision.generate', $competition), [])
             ->assertRedirect()
-            ->assertSessionHasErrors(['second_session_date', 'third_session_date']);
+            ->assertSessionHasErrors(['first_session_date', 'second_session_date', 'third_session_date']);
         $this->assertSame([], Storage::disk('local')->allFiles(MmspDecisionDocumentStore::DIRECTORY.'/'.$competition->id));
 
         $this->actingAs($chair)
@@ -224,6 +227,7 @@ class MmspDecisionFinalPhaseTest extends TestCase
         $this->assertStringContainsString('1.000,00', $text);
         $this->assertStringContainsString('5.000,00', $text);
         $this->assertStringContainsString('10.09.2026', $text);
+        $this->assertStringContainsString('25.08.2026', $text);
         $this->assertStringContainsString('01.09.2026', $text);
         $this->assertStringContainsString('05.09.2026', $text);
         $this->assertStringContainsString('01.08.2026.', $text);
@@ -260,6 +264,124 @@ class MmspDecisionFinalPhaseTest extends TestCase
         $page = $this->actingAs($chair)->get(route('evaluation.mmsp-decision', $competition))->assertOk();
         $page->assertSee('data-testid="mmsp-decision-download"', false);
         $page->assertSee('data-testid="mmsp-close-competition"', false);
+    }
+
+    public function test_proposed_session_dates_follow_review_score_and_conclusion_and_manual_dates_stay_in_the_document(): void
+    {
+        [$members, $competition, $application] = $this->supportedCompetition();
+        $chair = $members[G::ROLE_PREDSJEDNIK]->user;
+
+        DB::table('application_completeness_assessments')
+            ->where('application_id', $application->id)
+            ->update(['recorded_at' => '2026-08-20 09:00:00']);
+        DB::table('evaluation_scores')
+            ->where('application_id', $application->id)
+            ->update(['completed_at' => '2026-08-27 15:00:00']);
+        DB::table('canonical_outcomes')
+            ->where('application_id', $application->id)
+            ->update(['updated_at' => '2026-09-02 11:30:00']);
+        DB::table('commission_sessions')
+            ->where('competition_id', $competition->id)
+            ->update(['held_at' => '2026-07-01 08:00:00']);
+
+        $page = $this->actingAs($chair)
+            ->get(route('evaluation.mmsp-decision', $competition))
+            ->assertOk();
+        $html = $page->getContent();
+        $this->assertMatchesRegularExpression('/name="first_session_date"[^>]*value="2026-08-20"/', $html);
+        $this->assertMatchesRegularExpression('/name="second_session_date"[^>]*value="2026-08-27"/', $html);
+        $this->assertMatchesRegularExpression('/name="third_session_date"[^>]*value="2026-09-02"/', $html);
+        $this->assertDoesNotMatchRegularExpression('/name="(?:first|second|third)_session_date"[^>]*readonly/', $html);
+        $this->assertStringNotContainsString('value="2026-07-01"', $html);
+
+        $manual = [
+            'first_session_date' => '2026-08-11',
+            'second_session_date' => '2026-08-12',
+            'third_session_date' => '2026-08-13',
+        ];
+        foreach (array_keys($manual) as $missing) {
+            $payload = $manual;
+            unset($payload[$missing]);
+            $this->actingAs($chair)
+                ->from(route('evaluation.mmsp-decision', $competition))
+                ->post(route('evaluation.mmsp-decision.generate', $competition), $payload)
+                ->assertRedirect()
+                ->assertSessionHasErrors($missing);
+        }
+        $this->actingAs($chair)
+            ->from(route('evaluation.mmsp-decision', $competition))
+            ->post(route('evaluation.mmsp-decision.generate', $competition), [
+                'first_session_date' => '11.08.2026',
+                'second_session_date' => '2026-08-12',
+                'third_session_date' => '2026-08-13',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasErrors('first_session_date');
+        $this->assertSame([], Storage::disk('local')->allFiles(MmspDecisionDocumentStore::DIRECTORY.'/'.$competition->id));
+
+        $history = $this->sessionDateHistory($application->id, $competition->id);
+        $this->actingAs($chair)
+            ->post(route('evaluation.mmsp-decision.generate', $competition), $manual)
+            ->assertRedirect(route('evaluation.mmsp-decision', $competition))
+            ->assertSessionDoesntHaveErrors();
+
+        $download = $this->actingAs($chair)
+            ->get(route('evaluation.mmsp-decision.download', $competition))
+            ->assertOk();
+        $text = $this->docxText($download->baseResponse->getFile()->getPathname());
+        $this->assertStringContainsString('11.08.2026', $text);
+        $this->assertStringContainsString('12.08.2026', $text);
+        $this->assertStringContainsString('13.08.2026', $text);
+        $this->assertSame($history, $this->sessionDateHistory($application->id, $competition->id));
+    }
+
+    public function test_accepted_complaint_does_not_move_the_proposed_first_session_date(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-08-22 10:00:00', 'Europe/Belgrade'));
+        [$members, $competition, $application, $owner] = $this->openMmspApplication();
+        $this->confirmOrdinarySession($competition);
+
+        $recorded = app(CompletenessAssessmentService::class)->record(
+            $application,
+            $members[G::ROLE_PREDSJEDNIK]->user,
+            ApplicationCompletenessAssessment::INCOMPLETE,
+            'Nedostaje prilog u podnesenom dosijeu.',
+        );
+        $this->assertTrue($recorded->succeeded, (string) $recorded->error);
+
+        $original = ApplicationCompletenessAssessment::query()->where('application_id', $application->id)->firstOrFail();
+        $this->assertNotNull($original->notice_sent_at);
+        $this->assertSame('2026-08-22', $original->recorded_at->timezone('Europe/Belgrade')->toDateString());
+        $this->assertSame(
+            '2026-08-22',
+            app(MmspDecisionSessionDates::class)->forCompetition($competition->fresh())['first']
+        );
+
+        Carbon::setTestNow(Carbon::parse('2026-08-23 11:00:00', 'Europe/Belgrade'));
+        $submitted = app(ComplaintService::class)->submit($application->fresh(), $owner, 'Prigovor na nalaz o nepotpunosti.');
+        $this->assertTrue($submitted->succeeded, (string) $submitted->error);
+        $decided = app(ComplaintService::class)->decide(
+            ApplicationComplaint::query()->findOrFail($submitted->recordId),
+            $members[G::ROLE_PREDSJEDNIK]->user,
+            ApplicationComplaint::ACCEPTED,
+            'Prijava se smatra potpunom.',
+        );
+        $this->assertTrue($decided->succeeded, (string) $decided->error);
+
+        $latest = ApplicationCompletenessAssessment::query()
+            ->where('application_id', $application->id)
+            ->orderByDesc('id')
+            ->firstOrFail();
+        $this->assertSame(ApplicationCompletenessAssessment::COMPLETE, $latest->outcome);
+        $this->assertSame('2026-08-23', $latest->recorded_at->timezone('Europe/Belgrade')->toDateString());
+        $this->assertSame(
+            '2026-08-22',
+            app(MmspDecisionSessionDates::class)->forCompetition($competition->fresh())['first']
+        );
+        $this->assertSame(
+            '2026-08-22',
+            $original->fresh()->recorded_at->timezone('Europe/Belgrade')->toDateString()
+        );
     }
 
     public function test_missing_applicant_identity_blocks_generation_without_a_file(): void
@@ -714,6 +836,111 @@ class MmspDecisionFinalPhaseTest extends TestCase
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    private function sessionDateHistory(int $applicationId, int $competitionId): array
+    {
+        return [
+            'assessments' => DB::table('application_completeness_assessments')
+                ->where('application_id', $applicationId)
+                ->orderBy('id')
+                ->get(['id', 'outcome', 'recorded_at', 'notice_sent_at'])
+                ->map(fn ($row) => (array) $row)
+                ->all(),
+            'scores' => DB::table('evaluation_scores')
+                ->where('application_id', $applicationId)
+                ->orderBy('id')
+                ->pluck('completed_at')
+                ->all(),
+            'outcome' => (array) DB::table('canonical_outcomes')
+                ->where('application_id', $applicationId)
+                ->first(['decision', 'approved_amount', 'updated_at', 'confirmed_at']),
+            'sessions' => DB::table('commission_sessions')
+                ->where('competition_id', $competitionId)
+                ->orderBy('id')
+                ->get(['id', 'canonical_purpose', 'held_at', 'completed_at'])
+                ->map(fn ($row) => (array) $row)
+                ->all(),
+        ];
+    }
+
+    /**
+     * @return array{0: array<string, CommissionMember>, 1: Competition, 2: Application, 3: User}
+     */
+    private function openMmspApplication(): array
+    {
+        [$commission, $members] = $this->canonicalCommission();
+        $competition = Competition::create([
+            'title' => 'Poziv MMSP '.uniqid(),
+            'type' => CompetitionProfileResolver::TYPE_CANONICAL,
+            'status' => 'published',
+            'year' => 2026,
+            'budget' => 10000,
+            'deadline_days' => 20,
+            'commission_id' => $commission->id,
+            'start_date' => '2026-08-01',
+            'end_date' => '2026-08-21',
+            'published_at' => '2026-08-01 09:00:00',
+        ]);
+        $this->cleanupCompetitionIds[] = (int) $competition->id;
+
+        $owner = User::factory()->create([
+            'email' => 'podnosilac-'.uniqid().'@example.test',
+            'role_id' => Role::where('name', 'korisnik')->firstOrFail()->id,
+            'activation_status' => 'active',
+            'email_verified_at' => now(),
+        ]);
+        $application = Application::create([
+            'competition_id' => $competition->id,
+            'user_id' => $owner->id,
+            'applicant_type' => 'doo',
+            'business_stage' => 'razvoj',
+            'status' => 'submitted',
+            'business_plan_name' => 'Plan ulaganja',
+            'founder_name' => 'Ana Anić',
+            'doo_name' => 'Primjer DOO',
+            'pib' => '81234567',
+            'submitted_at' => now(),
+            'redni_broj' => 1,
+        ]);
+        CanonicalApplicantForm::query()->create([
+            'application_id' => $application->id,
+            'legal_form' => CanonicalLegalForm::DRUSTVO,
+            'subsidy_type' => T::AUTHENTIC_LOCAL,
+            'person_name' => 'Ana Anić',
+            'company_name' => 'Primjer DOO',
+            'address' => 'Njegoševa 1',
+            'activity_code' => '56.10',
+            'employee_count' => 2,
+            'bank_account' => '510-0000000000001-11',
+            'phone' => '067000000',
+            'email' => 'p1@example.test',
+            'registration_date' => '2020-03-15',
+            'accuracy_confirmed_at' => now(),
+        ]);
+        FinalApplicationClaim::query()->create([
+            'user_id' => $owner->id,
+            'competition_id' => $competition->id,
+            'application_id' => $application->id,
+            'claimed_at' => now(),
+            'subsidy_type' => T::AUTHENTIC_LOCAL,
+            'beneficiary_pib' => '81234567',
+            'beneficiary_slot' => 1,
+        ]);
+        (new CanonicalInvestmentPlan)->forceFill([
+            'application_id' => $application->id,
+            'subsidy_type' => T::AUTHENTIC_LOCAL,
+            'total_investment' => '5000.00',
+            'own_contribution' => '0.00',
+            'expected_subsidy' => '5000.00',
+            'expense_lines' => [['cost_type' => 'oprema', 'description' => 'Oprema', 'amount' => '5000.00']],
+            'frozen_at' => now(),
+        ])->save();
+
+        return [$members, $competition, $application, $owner];
+    }
+
+    /**
      * @return array{0: array<string, CommissionMember>, 1: Competition, 2: Application}
      */
     private function supportedCompetition(): array
@@ -804,6 +1031,7 @@ class MmspDecisionFinalPhaseTest extends TestCase
         $draft = app(CanonicalOutcomeService::class)->recordDraft($competition->fresh(), $members[G::ROLE_PREDSJEDNIK]->user, $application->id, [
             'decision' => 'support',
             'amount' => '1000',
+            'justification' => 'Komisija odobrava 1.000 eura umjesto traženih 5.000 eura.',
         ]);
         $this->assertTrue($draft->succeeded, (string) $draft->error);
         $confirm = app(CanonicalOutcomeService::class)->confirm($competition->fresh(), $members[G::ROLE_PREDSJEDNIK]->user);

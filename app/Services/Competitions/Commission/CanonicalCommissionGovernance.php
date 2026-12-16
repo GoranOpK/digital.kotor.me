@@ -394,8 +394,8 @@ class CanonicalCommissionGovernance
     }
 
     /**
-     * Scoring opens only after every finally submitted application has an assessment,
-     * every incomplete notice has been sent successfully, and the first-session date has been recorded once.
+     * Every finally submitted application has an assessment and every incomplete notice was sent.
+     * This does not open scoring and does not read or change session records.
      */
     public function administrativeReviewReleased(Competition $competition): bool
     {
@@ -421,19 +421,10 @@ class CanonicalCommissionGovernance
             return false;
         }
 
-        $noticeMissing = ApplicationCompletenessAssessment::query()
+        return ! ApplicationCompletenessAssessment::query()
             ->whereIn('id', $latestIds)
             ->where('outcome', ApplicationCompletenessAssessment::INCOMPLETE)
             ->whereNull('notice_sent_at')
-            ->exists();
-        if ($noticeMissing) {
-            return false;
-        }
-
-        return CommissionSession::query()
-            ->where('competition_id', $competition->id)
-            ->where('canonical_purpose', self::PURPOSE_ORDINARY)
-            ->whereNotNull('held_at')
             ->exists();
     }
 
@@ -491,7 +482,9 @@ class CanonicalCommissionGovernance
     }
 
     /**
-     * Governance authorization for a canonical score write.
+     * Individual scoring opens for this application once its own administrative review
+     * allows it. Another application's open review or complaint does not close it,
+     * and no session record is required. The preliminary ranking keeps its own gate.
      */
     public function scoreWriteBlockReason(User $user, Application $application, ?CarbonImmutable $at = null): ?string
     {
@@ -514,10 +507,6 @@ class CanonicalCommissionGovernance
         $phase = $this->administrativePhaseBlockReason($competition);
         if ($phase !== null) {
             return $phase;
-        }
-
-        if (! $this->administrativeReviewReleased($competition)) {
-            return self::ADMINISTRATIVE_REVIEW_PENDING_MESSAGE;
         }
 
         if (! $this->scoringStageOpen($application)) {

@@ -82,13 +82,7 @@
                                         <option value="reject" @selected($outcome?->decision === 'reject')>Odbija</option>
                                     </select>
                                     <input type="text" name="amount" inputmode="decimal" placeholder="Iznos €" value="{{ $outcome?->approved_amount }}" style="width: 110px;">
-                                    <select name="reason">
-                                        <option value="">— razlog odbijanja —</option>
-                                        @foreach($reasonLabels as $code => $label)
-                                            <option value="{{ $code }}" @selected($outcome?->rejection_reason === $code)>{{ $label }}</option>
-                                        @endforeach
-                                    </select>
-                                    <textarea name="justification" rows="2" placeholder="Obrazloženje" style="width: 100%;">{{ $outcome?->justification }}</textarea>
+                                    <textarea name="justification" rows="2" placeholder="Obrazloženje (obavezno za Odbija i za iznos manji od traženog)" style="width: 100%;">{{ $outcome?->justification }}</textarea>
                                     <textarea name="remarks" rows="1" placeholder="Interne napomene" style="width: 100%;">{{ $outcome?->remarks }}</textarea>
                                     <button type="submit" class="btn-secondary">Sačuvaj nacrt</button>
                                 </form>
