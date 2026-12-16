@@ -42,9 +42,14 @@ class ArchivedCompetitionRankingTest extends TestCase
                     $this->userWithRole($role),
                     function ($response) use ($ctx) {
                         $response->assertOk();
+                        $response->assertSee('RANG LISTA BIZNIS PLANOVA');
                         $response->assertSee('Konačna rang-lista');
                         $response->assertSee('42.00 / 56');
                         $response->assertSee('Plan arhive');
+                        $response->assertSee('Fizičko lice - Započinjanje');
+                        $response->assertSee('Dobitnik sredstava');
+                        $response->assertSee('Zaključak komisije i obrazloženje');
+                        $response->assertSee('Kotor, _______________ god.');
                         $response->assertSee('Podržava u potpunosti');
                         $response->assertSee('1.500,00 €');
                         $response->assertSee('Obrazloženje arhive.');
@@ -71,9 +76,13 @@ class ArchivedCompetitionRankingTest extends TestCase
                     $this->userWithRole($role),
                     function ($response) {
                         $response->assertOk();
+                        $response->assertSee('RANG LISTA PLANOVA ULAGANJA');
                         $response->assertSee('Konačna rang-lista');
                         $response->assertSee('36.50 / 50');
+                        $response->assertSee('Zaključak komisije i obrazloženje');
+                        $response->assertSee('Kotor, _______________ god.');
                         $response->assertSee('Podržava');
+                        $response->assertDontSee('Ne može se podržati');
                         $response->assertSee('2.000,00 €');
                         $response->assertSee('MMSP obrazloženje.');
                         $response->assertSee('02.06.2024');
