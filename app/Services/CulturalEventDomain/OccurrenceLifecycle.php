@@ -6,6 +6,7 @@ use App\Exceptions\CulturalEventDomainException;
 use App\Models\CulturalEventEntry;
 use App\Models\CulturalOccurrence;
 use App\Models\User;
+use App\Services\CulturalManifestationDomain\ManifestationPeriodConsistency;
 use App\Services\CulturalActivity\CulturalActivityCatalog;
 use App\Services\CulturalActivity\CulturalActivityEmitter;
 use App\Services\CulturalActivity\CulturalActivityEventId;
@@ -23,6 +24,7 @@ final class OccurrenceLifecycle
         private readonly OccurrenceWriter $writer,
         private readonly NewsletterPriorityChangeRecorder $priorityChangeRecorder,
         private readonly CulturalActivityEmitter $activityEmitter,
+        private readonly ManifestationPeriodConsistency $periodConsistency,
     ) {}
 
     public function postpone(CulturalOccurrence $occurrence, ?string $reason = null, ?User $actor = null): CulturalOccurrence
@@ -66,22 +68,33 @@ final class OccurrenceLifecycle
     public function resumeWithNewTermin(CulturalOccurrence $occurrence, array $newTermin, ?User $actor = null): CulturalOccurrence
     {
         $persistAt = now();
-        $updated = $this->withLockedOccurrence(
-            $occurrence,
-            CulturalOccurrence::STATUS_PLANNED,
-            function (CulturalOccurrence $locked) use ($newTermin, &$persistAt): CulturalOccurrence {
-                $this->writer->applyTerminFromLifecycle($locked, $newTermin);
-                $locked->refresh();
-                $locked->status = CulturalOccurrence::STATUS_PLANNED;
-                $locked->save();
-                $persistAt = $locked->updated_at?->copy() ?? now();
+        $occurrence->loadMissing('eventEntry');
+        $expectedManifestationId = $occurrence->eventEntry?->manifestation_id !== null
+            ? (int) $occurrence->eventEntry->manifestation_id
+            : null;
+        $updated = DB::transaction(function () use ($occurrence, $newTermin, &$persistAt, $expectedManifestationId) {
+            $this->periodConsistency->lockManifestationById($expectedManifestationId);
 
-                $fresh = $locked->fresh(['eventEntry', 'location']);
-                $this->priorityChangeRecorder->recordDatetimeChanged($fresh);
+            return $this->withLockedOccurrence(
+                $occurrence,
+                CulturalOccurrence::STATUS_PLANNED,
+                function (CulturalOccurrence $locked) use ($newTermin, &$persistAt, $expectedManifestationId): CulturalOccurrence {
+                    $entry = CulturalEventEntry::query()->whereKey($locked->event_entry_id)->firstOrFail();
+                    $locked->setRelation('eventEntry', $entry);
+                    $this->periodConsistency->assertSameManifestation($entry, $expectedManifestationId);
+                    $this->writer->applyTerminFromLifecycle($locked, $newTermin);
+                    $locked->refresh();
+                    $locked->status = CulturalOccurrence::STATUS_PLANNED;
+                    $locked->save();
+                    $persistAt = $locked->updated_at?->copy() ?? now();
 
-                return $fresh;
-            }
-        );
+                    $fresh = $locked->fresh(['eventEntry', 'location']);
+                    $this->priorityChangeRecorder->recordDatetimeChanged($fresh);
+
+                    return $fresh;
+                }
+            );
+        });
 
         if ($actor !== null) {
             $this->emitOccurrenceUser($updated, $actor, CulturalActivityCatalog::EV_13, $persistAt);

@@ -12,6 +12,7 @@ use App\Models\CulturalOrganizer;
 use App\Services\CulturalManifestationDomain\ManifestationCoverBinder;
 use App\Services\CulturalManifestationDomain\ManifestationLifecycle;
 use App\Services\CulturalManifestationDomain\ManifestationPeriodCalculator;
+use App\Services\CulturalManifestationDomain\ManifestationPeriodConsistency;
 use App\Services\CulturalManifestationDomain\ManifestationWriter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,7 @@ class CulturalManifestationController extends Controller
         private readonly ManifestationWriter $writer,
         private readonly ManifestationLifecycle $lifecycle,
         private readonly ManifestationPeriodCalculator $periodCalculator,
+        private readonly ManifestationPeriodConsistency $periodConsistency,
         private readonly ManifestationCoverBinder $coverBinder,
     ) {}
 
@@ -94,6 +96,7 @@ class CulturalManifestationController extends Controller
             return view('cultural-calendar.admin.manifestations.show-pending', [
                 'manifestation' => $kanonska_manifestacija,
                 'period' => $period,
+                'periodConflicts' => $this->periodConsistency->conflicts($kanonska_manifestacija),
                 'canReturn' => ! $editorCreated,
                 'canPublish' => true,
             ]);
@@ -121,6 +124,7 @@ class CulturalManifestationController extends Controller
         return view('cultural-calendar.admin.manifestations.edit', array_merge($catalogs, [
             'manifestation' => $kanonska_manifestacija,
             'period' => $period,
+            'periodConflicts' => $this->periodConsistency->conflicts($kanonska_manifestacija),
             'contentEditable' => true,
             'linksEditable' => true,
             'canCancel' => $kanonska_manifestacija->isPublished(),

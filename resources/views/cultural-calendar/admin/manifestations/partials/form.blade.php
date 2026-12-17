@@ -63,6 +63,26 @@
         </div>
     @endif
 
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+            <label for="period_start" class="block text-sm font-medium text-gray-700 mb-2">Početak perioda</label>
+            <input type="date" id="period_start" name="period_start"
+                   value="{{ old('period_start', isset($manifestation) && $manifestation->period_start ? $manifestation->period_start->toDateString() : '') }}"
+                   @disabled(! $contentEditable)
+                   class="w-full rounded-md border-gray-300 shadow-sm focus:border-red-700 focus:ring-red-700">
+            @error('period_start')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+        <div>
+            <label for="period_end" class="block text-sm font-medium text-gray-700 mb-2">Završetak perioda</label>
+            <input type="date" id="period_end" name="period_end"
+                   value="{{ old('period_end', isset($manifestation) && $manifestation->period_end ? $manifestation->period_end->toDateString() : '') }}"
+                   @disabled(! $contentEditable)
+                   class="w-full rounded-md border-gray-300 shadow-sm focus:border-red-700 focus:ring-red-700">
+            @error('period_end')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
+    </div>
+    <p class="text-sm text-gray-500">Oba polja prazna ostavljaju automatski period. Jedan popunjen datum nije dozvoljen.</p>
+
     <div>
         @include('cultural-calendar.partials.event-cover-field', [
             'coverMedia' => $manifestation->coverMedia ?? null,

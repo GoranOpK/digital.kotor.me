@@ -15,6 +15,8 @@ final class ManifestationLifecycle
 {
     public function __construct(
         private readonly CulturalActivityEmitter $activityEmitter,
+        private readonly ManifestationPeriodCalculator $periodCalculator,
+        private readonly ManifestationPeriodConsistency $periodConsistency,
     ) {}
 
     /**
@@ -26,6 +28,7 @@ final class ManifestationLifecycle
         $this->assertNotEditorCreatedForApprovalFlow($manifestation);
         $this->assertTransition($manifestation, CulturalManifestation::STATUS_PENDING_APPROVAL);
         $this->assertReadyForSubmit($manifestation);
+        $this->periodConsistency->assertPublishable($manifestation);
 
         $isResubmit = $manifestation->first_submitted_at !== null;
         $fromStatus = $manifestation->status;
@@ -40,6 +43,8 @@ final class ManifestationLifecycle
             $this->assertNotEditorCreatedForApprovalFlow($locked);
             $this->assertTransition($locked, CulturalManifestation::STATUS_PENDING_APPROVAL);
             $this->assertReadyForSubmit($locked);
+            $this->periodConsistency->lockLinkedGraph((int) $locked->id);
+            $this->periodConsistency->assertPublishable($locked);
 
             $locked->status = CulturalManifestation::STATUS_PENDING_APPROVAL;
             $locked->last_modified_by = $actor->id;
@@ -133,6 +138,7 @@ final class ManifestationLifecycle
         }
         $this->assertTransition($manifestation, CulturalManifestation::STATUS_PUBLISHED);
         $this->assertReadyForPublish($manifestation);
+        $this->periodConsistency->assertPublishable($manifestation);
 
         $updated = DB::transaction(function () use ($manifestation, $actor) {
             /** @var CulturalManifestation $locked */
@@ -153,6 +159,8 @@ final class ManifestationLifecycle
             }
             $this->assertTransition($locked, CulturalManifestation::STATUS_PUBLISHED);
             $this->assertReadyForPublish($locked);
+            $this->periodConsistency->lockLinkedGraph((int) $locked->id);
+            $this->periodConsistency->assertPublishable($locked);
 
             $locked->status = CulturalManifestation::STATUS_PUBLISHED;
             $locked->published_at = now();
@@ -183,6 +191,7 @@ final class ManifestationLifecycle
     {
         $this->assertTransition($manifestation, CulturalManifestation::STATUS_PUBLISHED);
         $this->assertReadyForPublish($manifestation);
+        $this->periodConsistency->assertPublishable($manifestation);
 
         $updated = DB::transaction(function () use ($manifestation, $actor) {
             /** @var CulturalManifestation $locked */
@@ -193,6 +202,8 @@ final class ManifestationLifecycle
 
             $this->assertTransition($locked, CulturalManifestation::STATUS_PUBLISHED);
             $this->assertReadyForPublish($locked);
+            $this->periodConsistency->lockLinkedGraph((int) $locked->id);
+            $this->periodConsistency->assertPublishable($locked);
 
             $locked->status = CulturalManifestation::STATUS_PUBLISHED;
             $locked->published_at = now();
@@ -262,6 +273,10 @@ final class ManifestationLifecycle
                 ->whereKey($manifestation->id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            if (! $this->periodCalculator->hasExpired($locked)) {
+                throw new CulturalEventDomainException('Manifestacija još nije istekla.');
+            }
 
             $this->assertTransition($locked, CulturalManifestation::STATUS_ARCHIVED);
 

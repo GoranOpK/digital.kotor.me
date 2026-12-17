@@ -11,6 +11,7 @@ use App\Models\CulturalManifestation;
 use App\Services\CulturalManifestationDomain\ManifestationCoverBinder;
 use App\Services\CulturalManifestationDomain\ManifestationLifecycle;
 use App\Services\CulturalManifestationDomain\ManifestationPeriodCalculator;
+use App\Services\CulturalManifestationDomain\ManifestationPeriodConsistency;
 use App\Services\CulturalManifestationDomain\ManifestationWriter;
 use App\Support\CulturalModeratorManifestationAccess;
 use App\Support\CulturalOrganizerContext;
@@ -23,6 +24,7 @@ class CulturalModeratorManifestationController extends Controller
         private readonly ManifestationWriter $writer,
         private readonly ManifestationLifecycle $lifecycle,
         private readonly ManifestationPeriodCalculator $periodCalculator,
+        private readonly ManifestationPeriodConsistency $periodConsistency,
         private readonly ManifestationCoverBinder $coverBinder,
     ) {}
 
@@ -136,6 +138,7 @@ class CulturalModeratorManifestationController extends Controller
             [
                 'manifestation' => $moderator_manifestacija,
                 'period' => $period,
+                'periodConflicts' => $this->periodConsistency->conflicts($moderator_manifestacija),
                 'activeOrganizer' => $active,
                 'contentEditable' => $contentEditable,
                 'linksEditable' => $linksEditable,

@@ -48,6 +48,8 @@ class CulturalManifestation extends Model
         'organizer_id',
         'cover_media_id',
         'web_stranica',
+        'period_start',
+        'period_end',
         'created_by',
         'last_modified_by',
         'first_submitted_at',
@@ -59,6 +61,8 @@ class CulturalManifestation extends Model
     protected $casts = [
         'organizer_id' => 'integer',
         'cover_media_id' => 'integer',
+        'period_start' => 'date',
+        'period_end' => 'date',
         'created_by' => 'integer',
         'last_modified_by' => 'integer',
         'first_submitted_at' => 'datetime',

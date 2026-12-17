@@ -5,6 +5,7 @@ namespace App\Services\CulturalEventDomain;
 use App\Exceptions\CulturalEventDomainException;
 use App\Models\CulturalEventEntry;
 use App\Models\CulturalOccurrence;
+use App\Services\CulturalManifestationDomain\ManifestationPeriodConsistency;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +32,7 @@ final class OccurrenceGenerator
 
     public function __construct(
         private readonly OccurrenceWriter $occurrenceWriter,
+        private readonly ManifestationPeriodConsistency $periodConsistency,
     ) {}
 
     /**
@@ -133,6 +135,14 @@ final class OccurrenceGenerator
         }
 
         return DB::transaction(function () use ($entry, $dates, $template, $batchFingerprints) {
+            $peek = CulturalEventEntry::query()->whereKey($entry->id)->first();
+            if ($peek === null) {
+                throw new CulturalEventDomainException('Događaj ne postoji.');
+            }
+
+            $expectedManifestationId = $peek->manifestation_id !== null ? (int) $peek->manifestation_id : null;
+            $this->periodConsistency->lockManifestationById($expectedManifestationId);
+
             /** @var CulturalEventEntry|null $locked */
             $locked = CulturalEventEntry::query()
                 ->whereKey($entry->id)
@@ -142,6 +152,8 @@ final class OccurrenceGenerator
             if ($locked === null) {
                 throw new CulturalEventDomainException('Događaj ne postoji.');
             }
+
+            $this->periodConsistency->assertSameManifestation($locked, $expectedManifestationId);
 
             if (! $locked->isDraft()) {
                 throw new CulturalEventDomainException(
