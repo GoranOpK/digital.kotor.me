@@ -20,12 +20,38 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .page-header > h1,
+    .page-header > .page-header-text {
+        flex: 1 1 16rem;
+        min-width: 0;
+    }
+    .page-header > div:not(.page-header-text) {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        flex: 0 0 auto;
+        gap: 12px;
+        margin-left: auto;
+        max-width: 100%;
     }
     .page-header h1 {
         color: #fff;
         font-size: 28px;
         font-weight: 700;
         margin: 0;
+    }
+    .page-header .btn {
+        display: inline-flex;
+        align-items: center;
+        box-sizing: border-box;
+        margin-left: 0;
+        border: 0;
+        line-height: 1.2;
+        white-space: nowrap;
     }
     .btn {
         padding: 10px 20px;
