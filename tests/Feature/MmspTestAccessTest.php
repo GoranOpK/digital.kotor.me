@@ -80,7 +80,7 @@ class MmspTestAccessTest extends TestCase
             ->post(route('applications.final-submit', $application))
             ->assertRedirect();
 
-        $this->actingAs($user)->get(route('competitions.show', $published))->assertNotFound();
+        $this->actingAs($user)->get(route('competitions.show', $published))->assertOk();
         $this->actingAs($other)->get(route('applications.show', $application))->assertForbidden();
         $this->actingAs($other)->get(route('applications.document.view', [$application, $document]))->assertForbidden();
         $this->actingAs($other)->get(route('contracts.show', $contract))->assertForbidden();

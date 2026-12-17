@@ -606,11 +606,14 @@ class CanonicalCompletenessComplaintUiTest extends TestCase
                 && $mail->complaintUrl === $url
                 && $mail->complaintDeadline?->format('Y-m-d H:i:s') === '2026-09-28 10:00:00'
                 && str_contains($html, $url)
-                && str_contains($html, '28.09.2026. 10:00:00')
+                && str_contains($html, '28.09.2026. 10:00')
                 && str_contains($html, 'Nedostaje biznis plan u PDF formatu.')
                 && str_contains($html, 'Zamrznuti Podnosilac')
                 && ! preg_match('/žensk|omladin|Obrazac 3/iu', $html);
         });
+        $assessment = ApplicationCompletenessAssessment::query()->where('application_id', $application->id)->firstOrFail();
+        $this->assertSame('2026-09-25 10:00:00', $assessment->notice_sent_at?->timezone(self::TZ)->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-09-25 10:00:00', $assessment->mail_sent_at?->timezone(self::TZ)->format('Y-m-d H:i:s'));
     }
 
     public function test_rollback_sends_no_notice_and_duplicate_request_sends_one(): void

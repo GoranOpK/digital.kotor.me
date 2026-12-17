@@ -11,6 +11,7 @@ use Database\Seeders\RoleSeeder;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class MmspAdminProgramCardsTest extends TestCase
@@ -22,6 +23,13 @@ class MmspAdminProgramCardsTest extends TestCase
         parent::setUp();
         $this->withoutVite();
         $this->seed(RoleSeeder::class);
+        Carbon::setTestNow(Carbon::parse('2026-11-10 12:00:00', 'Europe/Belgrade'));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_admin_mmsp_test_preview_shows_program_cards_and_the_real_deadline(): void

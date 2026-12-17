@@ -941,7 +941,11 @@ class MmspCommissionAdministrationTest extends TestCase
             }
             $this->confirmProcessSession($competition->fresh(), $members, CanonicalCommissionGovernance::PURPOSE_FINAL_DECISION);
             $chair = $members[CanonicalCommissionGovernance::ROLE_PREDSJEDNIK]->user;
-            $draft = app(CanonicalOutcomeService::class)->recordDraft($competition->fresh(), $chair, $application->id, ['decision' => 'support', 'amount' => '1000']);
+            $draft = app(CanonicalOutcomeService::class)->recordDraft($competition->fresh(), $chair, $application->id, [
+                'decision' => 'support',
+                'amount' => '1000',
+                'justification' => 'Djelimična podrška je obrazložena.',
+            ]);
             $this->assertTrue($draft->succeeded, (string) $draft->error);
             $confirm = app(CanonicalOutcomeService::class)->confirm($competition->fresh(), $chair);
             $this->assertTrue($confirm->succeeded, (string) $confirm->error);
@@ -953,6 +957,7 @@ class MmspCommissionAdministrationTest extends TestCase
             $this->assertTrue($finalized->succeeded, (string) $finalized->error);
             $this->actingAs($chair)
                 ->post(route('evaluation.mmsp-decision.generate', $competition), [
+                    'first_session_date' => '2026-09-10',
                     'second_session_date' => '2026-09-10',
                     'third_session_date' => '2026-09-10',
                 ])

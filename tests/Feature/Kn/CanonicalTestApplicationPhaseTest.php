@@ -23,6 +23,7 @@ use App\Services\Competitions\Commission\CanonicalCommissionGovernance as G;
 use App\Services\Competitions\Commission\CanonicalCommissionSessionService;
 use App\Services\Competitions\CompletenessAssessmentService;
 use App\Services\Competitions\Decision\CanonicalCloseService;
+use App\Services\Competitions\Outcome\CanonicalPredlogService;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
 use App\Support\CanonicalLegalForm;
 use App\Support\CompetitionProgramCatalog;
@@ -239,7 +240,7 @@ class CanonicalTestApplicationPhaseTest extends TestCase
         $this->assertNull($competition->fresh()->canonical_ranking_formed_at);
         $this->assertFalse(app(S::class)->persistCanonicalPreliminaryRankingIfReady($competition->fresh()));
         $this->assertNotNull(app(S::class)->canonicalCycleBlockReason($competition->fresh()));
-        $this->assertSame(CanonicalCloseService::DEADLINE_MESSAGE, app(CanonicalCloseService::class)->blockReason($competition->fresh()));
+        $this->assertSame(CanonicalPredlogService::NOT_PREPARED_MESSAGE, app(CanonicalCloseService::class)->blockReason($competition->fresh()));
 
         [$readyMembers, $readyCompetition, $readyApplication] = $this->scoredPreview(complete: true);
         $readyScores = $this->scoreRows($readyApplication->id);

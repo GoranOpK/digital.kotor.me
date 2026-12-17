@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class MmspListCountdownLanguageTest extends TestCase
@@ -19,6 +20,13 @@ class MmspListCountdownLanguageTest extends TestCase
         parent::setUp();
         $this->withoutVite();
         $this->seed(RoleSeeder::class);
+        Carbon::setTestNow(Carbon::parse('2026-11-10 12:00:00', 'Europe/Belgrade'));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_mmsp_list_uses_ijekavian_countdown_wording_without_changing_other_programs(): void

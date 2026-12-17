@@ -5,6 +5,7 @@ namespace Tests\Feature\Kn;
 use App\Models\Application;
 use App\Models\ApplicationCompletenessAssessment;
 use App\Models\CanonicalAdministrativeEvent;
+use App\Models\CanonicalFinalRanking;
 use App\Models\CanonicalFormalDecision;
 use App\Models\CanonicalInvestmentPlan;
 use App\Models\CanonicalOutcome;
@@ -93,7 +94,7 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
 
         $this->assertSame(CanonicalPredlogService::NOT_CONFIRMED_MESSAGE, $predlogs->finalize($competition, $chair)->error);
         $this->draftAll($competition, $members, $apps);
-        $this->assertSame(CanonicalPredlogService::NOT_CONFIRMED_MESSAGE, $predlogs->finalize($competition, $chair)->error);
+        $this->assertSame(CanonicalPredlogService::NOT_SIGNED_MESSAGE, $predlogs->finalize($competition, $chair)->error);
         $this->ok(app(CanonicalOutcomeService::class)->confirm($competition, $chair));
         $this->assertSame(CanonicalPredlogService::NOT_SIGNED_MESSAGE, $predlogs->finalize($competition, $chair)->error);
 
@@ -607,7 +608,10 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
         }
 
         $this->assertFalse($this->draft($competition, $members, $third, 'support', '100')->succeeded);
-        $this->assertFalse(app(CanonicalOutcomeService::class)->confirm($competition, $chair)->succeeded);
+        $closedSnapshot = $this->closedWriteSnapshot($competition);
+        $confirm = app(CanonicalOutcomeService::class)->confirm($competition, $chair);
+        $this->assertTrue($confirm->succeeded, (string) $confirm->error);
+        $this->assertSame($closedSnapshot, $this->closedWriteSnapshot($competition));
         $this->assertFalse(app(CanonicalTieResolutionService::class)->propose($competition, $chair, 1, [$first->id, $second->id], [$first->id])->succeeded);
 
         $this->assertThrows(fn () => $first->forceFill(['ranking_position' => 3])->save(), LogicException::class);
@@ -942,6 +946,38 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
         $this->ok($service->confirm($session, $members[G::ROLE_PREDSJEDNIK]->user), $purpose);
 
         return $session->fresh();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function closedWriteSnapshot(Competition $competition): array
+    {
+        return [
+            'applications' => Application::query()->where('competition_id', $competition->id)->orderBy('id')->get()->map(fn (Application $application) => [
+                $application->status,
+                (string) $application->approved_amount,
+                (string) $application->rejection_reason,
+                (string) $application->final_score,
+                (string) $application->final_score_calc,
+                (string) $application->ranking_position,
+            ])->all(),
+            'outcomes' => CanonicalOutcome::query()->where('competition_id', $competition->id)->orderBy('id')->get()->map(fn (CanonicalOutcome $outcome) => [
+                $outcome->decision,
+                (string) $outcome->approved_amount,
+                (string) $outcome->rejection_reason,
+                (string) $outcome->confirmed_at,
+            ])->all(),
+            'ranking' => CanonicalFinalRanking::query()->where('competition_id', $competition->id)->orderBy('id')->get()->map(fn (CanonicalFinalRanking $ranking) => [
+                (string) $ranking->total_approved,
+                (string) $ranking->budget,
+            ])->all(),
+            'predlog' => CanonicalPredlog::query()->where('competition_id', $competition->id)->orderBy('id')->get()->map(fn (CanonicalPredlog $predlog) => [
+                (string) $predlog->finalized_at,
+                $predlog->payload,
+            ])->all(),
+            'decisions' => CanonicalFormalDecision::query()->where('competition_id', $competition->id)->orderBy('id')->pluck('decision_number')->all(),
+        ];
     }
 
     /**

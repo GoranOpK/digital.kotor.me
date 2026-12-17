@@ -155,7 +155,20 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
         $this->assertSame(CanonicalOutcomeService::BELOW_THRESHOLD_AUTOMATIC_MESSAGE, $this->draft($competition, $members, $below, 'reject', null, CanonicalOutcome::REASON_COMMISSION_REJECTED, 'Obrazloženje')->error);
         $this->assertSame(CanonicalOutcomeService::BELOW_THRESHOLD_AUTOMATIC_MESSAGE, $this->draft($competition, $members, $below, 'reject', null, CanonicalOutcome::REASON_BELOW_30)->error);
         $this->assertNull($automatic->fresh()->justification);
-        $this->assertSame(A::BELOW_30_REASON_INVALID_MESSAGE, $this->draft($competition, $members, $exact, 'reject', null, CanonicalOutcome::REASON_BELOW_30)->error);
+        $this->assertSame(A::REJECT_JUSTIFICATION_REQUIRED_MESSAGE, $this->draft($competition, $members, $exact, 'reject', null, CanonicalOutcome::REASON_BELOW_30)->error);
+        $this->assertNull(CanonicalOutcome::query()->where('application_id', $exact->id)->first());
+        try {
+            DB::transaction(function () use ($competition, $members, $exact) {
+                $recorded = $this->draft($competition, $members, $exact, 'reject', null, CanonicalOutcome::REASON_BELOW_30, 'Obrazloženje');
+                $this->assertTrue($recorded->succeeded, (string) $recorded->error);
+                $this->assertSame(CanonicalOutcome::REASON_COMMISSION_REJECTED, CanonicalOutcome::query()->where('application_id', $exact->id)->value('rejection_reason'));
+                throw new \RuntimeException('rollback-exact-30-rejection-check');
+            });
+            $this->fail('Provjera odbijanja tačnih 30 bodova mora biti poništena.');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('rollback-exact-30-rejection-check', $exception->getMessage());
+        }
+        $this->assertNull(CanonicalOutcome::query()->where('application_id', $exact->id)->first());
 
         $this->assertTrue($this->draft($competition, $members, $exact, 'support', '2000')->succeeded);
         $this->assertNotNull(CanonicalFinalRanking::query()->where('competition_id', $competition->id)->first());
@@ -238,23 +251,31 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
             $this->assertTrue($this->draft($competition, $members, $byRank[$rank], 'support', '2000.00')->succeeded, "rank {$rank}");
         }
         $this->assertSame(A::BUDGET_EXCEEDED_MESSAGE, $this->draft($competition, $members, $byRank[6], 'support', '0.01')->error);
-        $this->assertSame(A::REJECT_JUSTIFICATION_REQUIRED_MESSAGE, $this->draft($competition, $members, $byRank[6], 'reject')->error);
-        $this->assertTrue($this->draft($competition, $members, $byRank[6], 'reject', null, null, 'Nema preostalih sredstava.')->succeeded);
+        $this->assertSame(A::REJECT_JUSTIFICATION_REQUIRED_MESSAGE, $this->draft($competition, $members, $byRank[6], 'reject', null)->error);
+        $rejected = $this->draft($competition, $members, $byRank[6], 'reject', null, null, 'Nema preostalih sredstava.');
+        $this->assertTrue($rejected->succeeded, (string) $rejected->error);
         $this->assertSame(CanonicalOutcome::REASON_INSUFFICIENT_FUNDS, CanonicalOutcome::query()->where('application_id', $byRank[6]->id)->value('rejection_reason'));
+        $ranking = CanonicalFinalRanking::query()->firstOrFail();
+        $this->assertSame('10000.00', (string) $ranking->total_approved);
+        $this->assertSame('10000.00', (string) $ranking->budget);
+        $this->assertSame(CanonicalOutcomeService::ALREADY_CONFIRMED_MESSAGE, $this->draft($competition, $members, $byRank[6], 'support', '100.00')->error);
 
+        $approvedBefore = Application::query()->where('competition_id', $competition->id)->orderBy('id')->pluck('approved_amount', 'id')->all();
         DB::table('canonical_outcomes')->where('application_id', $byRank[6]->id)->update([
             'decision' => CanonicalOutcome::SUPPORT, 'approved_amount' => '100.00', 'rejection_reason' => null,
         ]);
         $this->assertSame(A::BUDGET_EXCEEDED_MESSAGE, $this->confirm($competition, $members)->error);
+        $this->assertSame($approvedBefore, Application::query()->where('competition_id', $competition->id)->orderBy('id')->pluck('approved_amount', 'id')->all());
+        $this->assertSame('10000.00', (string) $ranking->fresh()->total_approved);
 
         DB::table('canonical_outcomes')->where('application_id', $byRank[6]->id)->update([
             'decision' => CanonicalOutcome::REJECT, 'approved_amount' => null, 'rejection_reason' => CanonicalOutcome::REASON_INSUFFICIENT_FUNDS,
         ]);
-        $confirm = $this->confirm($competition, $members);
-        $this->assertTrue($confirm->succeeded, (string) $confirm->error);
-        $ranking = CanonicalFinalRanking::query()->firstOrFail();
-        $this->assertSame('10000.00', (string) $ranking->total_approved);
-        $this->assertSame('10000.00', (string) $ranking->budget);
+        $again = $this->confirm($competition, $members);
+        $this->assertTrue($again->succeeded, (string) $again->error);
+        $this->assertSame($approvedBefore, Application::query()->where('competition_id', $competition->id)->orderBy('id')->pluck('approved_amount', 'id')->all());
+        $this->assertSame('10000.00', (string) $ranking->fresh()->total_approved);
+        $this->assertSame('10000.00', (string) $ranking->fresh()->budget);
     }
 
     public function test_d_residual_stays_unused_and_insufficient_funds_needs_real_scarcity(): void
@@ -268,15 +289,16 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
 
         $this->assertSame(A::REDUCED_AMOUNT_JUSTIFICATION_REQUIRED_MESSAGE, $this->draft($competition, $members, $byRank[1], 'support', '1500.00')->error);
         $this->assertTrue($this->draft($competition, $members, $byRank[1], 'support', '1500.00', null, 'Djelimična podrška.')->succeeded);
-        $this->assertSame(A::REJECT_JUSTIFICATION_REQUIRED_MESSAGE, $this->draft($competition, $members, $byRank[2], 'reject')->error);
+        $this->assertSame(A::REJECT_JUSTIFICATION_REQUIRED_MESSAGE, $this->draft($competition, $members, $byRank[2], 'reject', null)->error);
         $this->assertTrue($this->draft($competition, $members, $byRank[2], 'reject', null, CanonicalOutcome::REASON_INSUFFICIENT_FUNDS, 'Komisija odbija iako sredstva pokrivaju zakonski maksimum.')->succeeded);
         $this->assertSame(CanonicalOutcome::REASON_COMMISSION_REJECTED, CanonicalOutcome::query()->where('application_id', $byRank[2]->id)->value('rejection_reason'));
         $this->assertNull(CanonicalFinalRanking::query()->where('competition_id', $competition->id)->first());
 
-        $this->assertSame(A::REDUCED_AMOUNT_JUSTIFICATION_REQUIRED_MESSAGE, $this->draft($competition, $members, $byRank[2], 'support', '1999.99')->error);
-        $this->assertTrue($this->draft($competition, $members, $byRank[2], 'support', '1999.99', null, 'Podrška je gotovo jednaka traženoj subvenciji.')->succeeded);
+        $this->assertSame(CanonicalOutcomeService::DECISION_LOCKED_MESSAGE, $this->draft($competition, $members, $byRank[2], 'support', '1999.99', null, 'Podrška je gotovo jednaka traženoj subvenciji.')->error);
+        $this->assertNull(CanonicalOutcome::query()->where('application_id', $byRank[2]->id)->value('approved_amount'));
         $this->assertTrue($this->draft($competition, $members, $byRank[3], 'support', '2000')->succeeded);
-        $this->assertSame('5499.99', (string) CanonicalFinalRanking::query()->firstOrFail()->total_approved);
+        $this->assertSame('3500.00', (string) CanonicalFinalRanking::query()->firstOrFail()->total_approved);
+        $this->assertSame(CanonicalOutcome::REASON_COMMISSION_REJECTED, CanonicalOutcome::query()->where('application_id', $byRank[2]->id)->value('rejection_reason'));
     }
 
     // E — two applications, one beneficiary
@@ -331,12 +353,12 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
         ]);
 
         $this->assertSame(A::BETTER_SAME_PIB_UNRESOLVED_MESSAGE, $this->draft($competition, $members, $second, 'support', '2000')->error);
-        $this->assertSame(A::REJECT_JUSTIFICATION_REQUIRED_MESSAGE, $this->draft($competition, $members, $first, 'reject')->error);
+        $this->assertSame(A::REJECT_JUSTIFICATION_REQUIRED_MESSAGE, $this->draft($competition, $members, $first, 'reject', null)->error);
         $this->assertTrue($this->draft($competition, $members, $first, 'reject', null, CanonicalOutcome::REASON_DUPLICATE_BENEFICIARY_SUPPORT, 'Komisija bira lošije rangiranu prijavu.')->succeeded);
         $this->assertSame(CanonicalOutcome::REASON_COMMISSION_REJECTED, CanonicalOutcome::query()->where('application_id', $first->id)->value('rejection_reason'));
         $this->assertStringStartsWith(A::INCOMPLETE_MESSAGE, (string) $this->confirm($competition, $members)->error);
         $this->assertTrue($this->draft($competition, $members, $second, 'support', '2000')->succeeded);
-        $this->assertSame(CanonicalOutcome::REASON_DUPLICATE_BENEFICIARY_SUPPORT, CanonicalOutcome::query()->where('application_id', $first->id)->value('rejection_reason'));
+        $this->assertSame(CanonicalOutcome::REASON_COMMISSION_REJECTED, CanonicalOutcome::query()->where('application_id', $first->id)->value('rejection_reason'));
         $this->assertNotNull(CanonicalFinalRanking::query()->where('competition_id', $competition->id)->first());
         $this->assertSame(['rejected', 'approved'], [$first->fresh()->status, $second->fresh()->status]);
     }
@@ -421,7 +443,7 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
 
         $result = $this->draft($competition, $members, $razvoj, 'support', '2000', justification: 'Komisija je podržala razvoj na osnovu razmotrenih planova.');
         $this->assertTrue($result->succeeded, (string) $result->error);
-        $this->assertSame(CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED, CanonicalOutcome::query()->where('application_id', $starter->id)->value('rejection_reason'));
+        $this->assertSame(CanonicalOutcome::REASON_COMMISSION_REJECTED, CanonicalOutcome::query()->where('application_id', $starter->id)->value('rejection_reason'));
         $this->assertSame(['rejected', 'approved'], [$starter->fresh()->status, $razvoj->fresh()->status]);
         $this->assertSame([5, 5], [(int) $starter->fresh()->ranking_position, (int) $razvoj->fresh()->ranking_position]);
         $this->assertSame(0, CanonicalTieResolution::query()->where('competition_id', $competition->id)->count());
@@ -544,7 +566,8 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
         $this->assertStringStartsWith(A::INCOMPLETE_MESSAGE, (string) $this->confirm($competition, $members)->error);
         $this->assertSame(['submitted', 'submitted'], [$a->fresh()->status, $b->fresh()->status]);
         $this->assertSame(0, CanonicalFinalRanking::query()->count());
-        $this->assertNull(CanonicalOutcome::query()->firstOrFail()->confirmed_at);
+        $this->assertNotNull(CanonicalOutcome::query()->firstOrFail()->confirmed_at);
+        $this->assertSame('submitted', $a->fresh()->status);
 
         $foreign = $this->rankedCompetition([['scores' => [40, 40, 40]]])[3][0];
         $this->assertSame(CanonicalOutcomeService::NOT_RANKED_MESSAGE, $this->draft($competition, $members, $foreign, 'support', '100')->error);
@@ -793,8 +816,11 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
         $this->assertSame('2000.00', $position['available'][$byRank[5]->id]);
 
         $corrected = $this->draft($competition, $members, $byRank[1], 'support', '2000.00');
-        $this->assertTrue($corrected->succeeded, (string) $corrected->error);
+        $this->assertSame(CanonicalOutcomeService::DECISION_LOCKED_MESSAGE, $corrected->error);
         $this->assertSame('2000.00', (string) CanonicalOutcome::query()->where('application_id', $byRank[1]->id)->firstOrFail()->approved_amount);
+        $positionAfter = app(CanonicalOutcomeService::class)->fundingPosition($competition->fresh());
+        $this->assertSame('8000.00', $positionAfter['supported']);
+        $this->assertSame('2000.00', $positionAfter['remaining']);
         $this->assertSame(0, CanonicalFinalRanking::query()->count());
     }
 
