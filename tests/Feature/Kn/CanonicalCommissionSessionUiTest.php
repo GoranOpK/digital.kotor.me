@@ -433,7 +433,11 @@ class CanonicalCommissionSessionUiTest extends TestCase
             ->get(route('evaluation.canonical-outcome.show', $call))
             ->assertRedirect(route('evaluation.mmsp-ranking', $call));
         $this->actingAs($chair)
-            ->post(route('evaluation.canonical-outcome.draft', [$call, $application]), ['decision' => 'support', 'amount' => '1000'])
+            ->post(route('evaluation.canonical-outcome.draft', [$call, $application]), [
+                'decision' => 'support',
+                'amount' => '1000',
+                'justification' => 'Djelimična podrška je obrazložena.',
+            ])
             ->assertSessionHasNoErrors();
         $this->actingAs($members[G::ROLE_SEKRETAR]->user)
             ->post(route('evaluation.canonical-outcome.confirm', $call))

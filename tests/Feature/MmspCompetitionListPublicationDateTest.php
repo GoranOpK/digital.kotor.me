@@ -9,6 +9,7 @@ use App\Services\Competitions\Profile\CompetitionProfileResolver;
 use App\Support\CompetitionProgramCatalog;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class MmspCompetitionListPublicationDateTest extends TestCase
@@ -21,10 +22,12 @@ class MmspCompetitionListPublicationDateTest extends TestCase
         CompetitionProgramCatalog::clearTestOverrides();
         $this->withoutVite();
         $this->seed(RoleSeeder::class);
+        Carbon::setTestNow(Carbon::parse('2026-11-10 12:00:00', 'Europe/Belgrade'));
     }
 
     protected function tearDown(): void
     {
+        Carbon::setTestNow();
         CompetitionProgramCatalog::clearTestOverrides();
         parent::tearDown();
     }

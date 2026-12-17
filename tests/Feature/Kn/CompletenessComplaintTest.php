@@ -132,13 +132,22 @@ class CompletenessComplaintTest extends TestCase
             'catalog_key' => 'canonical_mmsp_document_catalog',
         ]);
 
-        Mail::assertSent(IncompleteDocumentationNoticeMail::class, function (IncompleteDocumentationNoticeMail $mail) use ($owner) {
+        $complaintUrl = route('applications.canonical-review.show', $application);
+        Mail::assertSent(IncompleteDocumentationNoticeMail::class, function (IncompleteDocumentationNoticeMail $mail) use ($owner, $complaintUrl) {
+            $html = $mail->render();
+
             return $mail->hasTo($owner->email)
                 && $mail->frozenApplicantName === 'Zamrznuto Ime'
                 && $mail->complaintWindowDays === 3
-                && $mail->catalogKey === 'canonical_mmsp_document_catalog'
-                && ! str_contains($mail->frozenApplicantName, 'Zivo Ime');
+                && $mail->complaintUrl === $complaintUrl
+                && $mail->complaintDeadline?->format('Y-m-d H:i:s') === '2026-09-13 10:00:00'
+                && str_contains($html, $complaintUrl)
+                && str_contains($html, 'Zamrznuto Ime')
+                && str_contains($html, '13.09.2026. 10:00');
         });
+        $assessment = ApplicationCompletenessAssessment::query()->where('application_id', $application->id)->firstOrFail();
+        $this->assertSame('2026-09-10 10:00:00', $assessment->notice_sent_at?->timezone('Europe/Belgrade')->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-09-10 10:00:00', $assessment->mail_sent_at?->timezone('Europe/Belgrade')->format('Y-m-d H:i:s'));
     }
 
     public function test_complaint_within_window_and_last_valid_day_accepted(): void

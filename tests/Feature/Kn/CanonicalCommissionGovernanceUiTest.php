@@ -60,7 +60,8 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
         $this->actingAs($this->userWithRole('konkurs_admin'))
             ->get(route('admin.competitions.show', $call))
             ->assertOk()
-            ->assertSee(route('admin.competitions.canonical-commission.show', $call), false);
+            ->assertSee('Nije dodijeljena', false)
+            ->assertDontSee('data-section="canonical-commission"', false);
     }
 
     public function test_wrong_profile_is_forbidden_and_writes_nothing(): void
@@ -715,8 +716,14 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.competitions.show', $call))
             ->assertOk()
-            ->assertSee('data-section="canonical-commission"', false)
-            ->assertSee('Komisija nije uspostavljena.', false);
+            ->assertSee('Nije dodijeljena', false)
+            ->assertDontSee('data-section="canonical-commission"', false);
+        $this->actingAs($admin)
+            ->get(route('admin.competitions.canonical-commission.show', $call))
+            ->assertOk()
+            ->assertSee('Uspostavljanje Komisije', false)
+            ->assertSee('Nova komisija', false)
+            ->assertSee('Imenovanje, razrješenje i zamjena članova vode se van aplikacije.', false);
 
         [$commission, $members] = $this->governedCall($call, signDeclarations: false);
         $this->actingAs($admin)
@@ -728,13 +735,18 @@ class CanonicalCommissionGovernanceUiTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.competitions.show', $call))
             ->assertOk()
-            ->assertSee($commission->name)
+            ->assertSee($commission->name, false)
+            ->assertSee(route('admin.commissions.show', $commission), false)
+            ->assertDontSee('data-section="canonical-commission"', false);
+        $this->actingAs($admin)
+            ->get(route('admin.competitions.canonical-commission.show', $call))
+            ->assertOk()
             ->assertSee('Mandat:', false)
-            ->assertSee($members[G::ROLE_PREDSJEDNIK]->name.' — Predsjednik Komisije (predstavnik Opštine)')
+            ->assertSee($members[G::ROLE_PREDSJEDNIK]->name, false)
             ->assertSee('Upražnjeno — čeka zamjenu', false)
-            ->assertSee('izjave: nijesu evidentirane', false)
-            ->assertSee('sukob interesa: ne', false)
-            ->assertSee('Zamjene: 1', false);
+            ->assertSee('Izjave: nijesu evidentirane', false)
+            ->assertSee('Nema evidentiranih sukoba.', false)
+            ->assertSee('čeka zamjenu', false);
 
         foreach (['zensko', 'omladinsko'] as $type) {
             $this->actingAs($admin)
