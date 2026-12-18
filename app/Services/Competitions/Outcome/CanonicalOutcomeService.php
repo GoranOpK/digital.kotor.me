@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  *
  * DRAFT: the chair records support or rejection, the approved amount, justification and remarks.
  * Rejection codes are derived from established facts. The first successful save locks that
- * conclusion. It does not by itself change the application status.
+ * conclusion and, in that same transaction, the applicant status and amount.
  * FINAL CONFIRMATION: one atomic transaction over the complete outcome set.
  *   Lock order: competition → applications (id) → P2 → outcomes → Commission members.
  *   Re-checks ranking, score/rank integrity, below-30, caps, budget, one-support, tie justification and Commission.
@@ -211,6 +211,7 @@ final class CanonicalOutcomeService
                 'recorded_by_member_id' => $chair->id,
                 'confirmed_at' => $record->confirmed_at ?? now(),
             ])->save();
+            $this->applyLockedOutcomeToApplication($application, $record);
             $drafts = CanonicalOutcome::query()->where('competition_id', $locked->id)->orderBy('id')->get();
             $this->alignAutomaticRejectionReasons($locked, $rows, $drafts);
 
@@ -630,6 +631,26 @@ final class CanonicalOutcomeService
             $current->forceFill(['rejection_reason' => $derived])->save();
             $inputs[$row->id()]['reason'] = $derived;
         }
+    }
+
+    /**
+     * Applicant-visible status is written in the same transaction as the locked conclusion.
+     * The amount lives on the application for display. Budget checks keep using the outcome row.
+     */
+    private function applyLockedOutcomeToApplication(Application $application, CanonicalOutcome $outcome): void
+    {
+        $application->forceFill($outcome->isSupport()
+            ? [
+                'status' => 'approved',
+                'approved_amount' => (string) $outcome->approved_amount,
+                'rejection_reason' => null,
+            ]
+            : [
+                'status' => 'rejected',
+                'approved_amount' => null,
+                'rejection_reason' => CanonicalOutcome::REASON_LABELS[$outcome->rejection_reason],
+            ]
+        )->save();
     }
 
     /**

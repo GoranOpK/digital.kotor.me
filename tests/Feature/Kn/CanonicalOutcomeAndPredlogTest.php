@@ -25,6 +25,8 @@ use App\Services\Competitions\CompletenessAssessmentService;
 use App\Services\Competitions\Outcome\CanonicalAllocationPolicy as A;
 use App\Services\Competitions\Outcome\CanonicalAmountCapPolicy;
 use App\Services\Competitions\Outcome\CanonicalOutcomeService;
+use App\Services\Competitions\Decision\MmspDecisionCloseService;
+use App\Services\Competitions\MmspDecisionProposalGate;
 use App\Services\Competitions\Outcome\CanonicalPredlogService;
 use App\Services\Competitions\Outcome\CanonicalTieResolutionService;
 use App\Services\Competitions\ProcessWriteResult;
@@ -37,6 +39,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use LogicException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Feature\Kn\Concerns\BuildsCanonicalCommission;
 use Tests\TestCase;
 
@@ -554,7 +557,7 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
 
     // I — outcome completeness / draft
 
-    public function test_i_draft_does_not_change_status_and_confirmation_requires_complete_outcome(): void
+    public function test_i_first_conclusion_sets_applicant_status_and_confirmation_requires_complete_outcome(): void
     {
         [, $members, $competition, [$a, $b]] = $this->rankedCompetition([
             ['scores' => [45, 45, 45]],
@@ -562,12 +565,12 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
         ]);
 
         $this->assertTrue($this->draft($competition, $members, $a, 'support', '2000', null, null, 'Interna napomena')->succeeded);
-        $this->assertSame(['submitted', null, null], [$a->fresh()->status, $a->fresh()->approved_amount, $a->fresh()->rejection_reason]);
+        $this->assertSame(['approved', '2000.00', null], [$a->fresh()->status, (string) $a->fresh()->approved_amount, $a->fresh()->rejection_reason]);
         $this->assertStringStartsWith(A::INCOMPLETE_MESSAGE, (string) $this->confirm($competition, $members)->error);
-        $this->assertSame(['submitted', 'submitted'], [$a->fresh()->status, $b->fresh()->status]);
+        $this->assertSame(['approved', 'submitted'], [$a->fresh()->status, $b->fresh()->status]);
         $this->assertSame(0, CanonicalFinalRanking::query()->count());
         $this->assertNotNull(CanonicalOutcome::query()->firstOrFail()->confirmed_at);
-        $this->assertSame('submitted', $a->fresh()->status);
+        $this->assertSame('approved', $a->fresh()->status);
 
         $foreign = $this->rankedCompetition([['scores' => [40, 40, 40]]])[3][0];
         $this->assertSame(CanonicalOutcomeService::NOT_RANKED_MESSAGE, $this->draft($competition, $members, $foreign, 'support', '100')->error);
@@ -576,6 +579,159 @@ class CanonicalOutcomeAndPredlogTest extends TestCase
         $ignored = $this->draft($competition, $members, $b, 'reject', null, 'nepoznat', 'Komisija odbija prijavu.');
         $this->assertTrue($ignored->succeeded, (string) $ignored->error);
         $this->assertSame(CanonicalOutcome::REASON_COMMISSION_REJECTED, CanonicalOutcome::query()->where('application_id', $b->id)->value('rejection_reason'));
+    }
+
+    public function test_chair_conclusion_publishes_applicant_status_without_opening_the_final_phase(): void
+    {
+        $owners = [$this->applicant(), $this->applicant(), $this->applicant(), $this->applicant()];
+        [, $members, $competition, $apps] = $this->rankedCompetition([
+            ['scores' => [50, 50, 50], 'owner' => $owners[0]],
+            ['scores' => [40, 40, 40], 'owner' => $owners[1]],
+            ['scores' => [35, 35, 35], 'owner' => $owners[2]],
+            ['scores' => [32, 32, 32], 'owner' => $owners[3]],
+        ]);
+        $chair = $members[G::ROLE_PREDSJEDNIK]->user;
+        $reason = CanonicalOutcome::REASON_LABELS[CanonicalOutcome::REASON_COMMISSION_REJECTED];
+        $frozen = Application::query()->whereIn('id', collect($apps)->pluck('id'))->orderBy('id')->get()
+            ->mapWithKeys(fn (Application $application) => [$application->id => [
+                (string) $application->final_score_calc,
+                (string) $application->final_score,
+                (int) $application->ranking_position,
+            ]])->all();
+
+        foreach ($apps as $index => $application) {
+            $this->actingAs($owners[$index])->get(route('applications.show', $application))
+                ->assertOk()
+                ->assertSee('U obradi')
+                ->assertDontSee('Odobreni iznos')
+                ->assertDontSee('Razlog odbijanja');
+        }
+        $this->actingAs($this->applicant())->get(route('applications.show', $apps[0]))->assertForbidden();
+
+        $this->assertTrue($this->draft($competition, $members, $apps[0], 'support', '1000', null, 'Iznos je manji od tražene subvencije.')->succeeded);
+        $this->assertSame(['approved', '1000.00', null], [$apps[0]->fresh()->status, (string) $apps[0]->fresh()->approved_amount, $apps[0]->fresh()->rejection_reason]);
+        $this->assertSame('1000.00', (string) CanonicalOutcome::query()->where('application_id', $apps[0]->id)->value('approved_amount'));
+        $this->assertSame('1000.00', app(CanonicalOutcomeService::class)->fundingPosition($competition->fresh())['supported']);
+        $this->assertSame(0, CanonicalFinalRanking::query()->count());
+        $this->actingAs($owners[0])->get(route('applications.show', $apps[0]))
+            ->assertOk()
+            ->assertSee('Odobrena')
+            ->assertSee('Odobreni iznos')
+            ->assertSee('1.000,00 €')
+            ->assertDontSee('Razlog odbijanja');
+        $this->assertPrematureFinalPhaseStaysClosed($competition, $members, $apps[0], $chair);
+
+        $this->assertTrue($this->draft($competition, $members, $apps[1], 'reject', null, null, 'Komisija odbija prijavu.')->succeeded);
+        $this->assertSame(['rejected', null, $reason], [$apps[1]->fresh()->status, $apps[1]->fresh()->approved_amount, $apps[1]->fresh()->rejection_reason]);
+        $this->assertSame('1000.00', app(CanonicalOutcomeService::class)->fundingPosition($competition->fresh())['supported']);
+        $this->actingAs($owners[1])->get(route('applications.show', $apps[1]))
+            ->assertOk()
+            ->assertSee('Odbijena')
+            ->assertSee('Razlog odbijanja')
+            ->assertSee($reason)
+            ->assertDontSee('Odobreni iznos');
+
+        $this->assertTrue($this->draft($competition, $members, $apps[2], 'support', '1500', null, 'Iznos je manji od tražene subvencije.')->succeeded);
+        $this->assertSame('approved', $apps[2]->fresh()->status);
+        $this->assertSame('1500.00', (string) $apps[2]->fresh()->approved_amount);
+        $this->assertSame('2500.00', app(CanonicalOutcomeService::class)->fundingPosition($competition->fresh())['supported']);
+        $this->assertSame(0, CanonicalFinalRanking::query()->count());
+        $this->assertScoresAndRanksUnchanged($frozen);
+        $this->actingAs($chair)->get(route('evaluation.create', $apps[0]))->assertOk()->assertSee('LISTA ZA OCJENJIVANJE PLANOVA ULAGANJA');
+        $this->actingAs($chair)->get(route('evaluation.index'))->assertOk()->assertSee(route('evaluation.create', $apps[0]), false);
+
+        $originalRank = (int) $apps[2]->fresh()->ranking_position;
+        DB::table('applications')->where('id', $apps[2]->id)->update(['ranking_position' => 1]);
+        $failed = $this->draft($competition, $members, $apps[3], 'support', '500', null, 'Iznos je manji od tražene subvencije.');
+        $this->assertSame(CanonicalOutcomeService::RANKING_CHANGED_MESSAGE, $failed->error);
+        $this->assertSame('submitted', $apps[3]->fresh()->status);
+        $this->assertNull($apps[3]->fresh()->approved_amount);
+        $this->assertNull(CanonicalOutcome::query()->where('application_id', $apps[3]->id)->first());
+        $this->assertSame(0, CanonicalFinalRanking::query()->count());
+        $this->assertSame('approved', $apps[0]->fresh()->status);
+        $this->assertSame('1000.00', (string) $apps[0]->fresh()->approved_amount);
+        $this->assertSame('rejected', $apps[1]->fresh()->status);
+        $this->assertSame('approved', $apps[2]->fresh()->status);
+        $this->assertSame('1500.00', (string) $apps[2]->fresh()->approved_amount);
+        $this->assertSame('2500.00', app(CanonicalOutcomeService::class)->fundingPosition($competition->fresh())['supported']);
+        $this->actingAs($owners[3])->get(route('applications.show', $apps[3]))->assertOk()->assertSee('U obradi')->assertDontSee('Odobreni iznos');
+
+        DB::table('applications')->where('id', $apps[2]->id)->update(['ranking_position' => $originalRank]);
+        $completed = $this->draft($competition, $members, $apps[3], 'support', '500', null, 'Iznos je manji od tražene subvencije.');
+        $this->assertTrue($completed->succeeded, (string) $completed->error);
+        $ranking = CanonicalFinalRanking::query()->where('competition_id', $competition->id)->firstOrFail();
+        $this->assertSame('3000.00', (string) $ranking->total_approved);
+        $this->assertSame('3000.00', app(CanonicalOutcomeService::class)->fundingPosition($competition->fresh())['supported']);
+        $this->assertSame('3000.00', number_format((float) Application::query()->where('competition_id', $competition->id)->where('status', 'approved')->sum('approved_amount'), 2, '.', ''));
+        $this->assertSame('approved', $apps[3]->fresh()->status);
+        $this->assertSame('500.00', (string) $apps[3]->fresh()->approved_amount);
+        $this->assertNull(app(MmspDecisionProposalGate::class)->denyReason($competition->fresh(), $chair));
+        $this->actingAs($owners[3])->get(route('applications.show', $apps[3]))
+            ->assertOk()
+            ->assertSee('Odobrena')
+            ->assertSee('500,00 €');
+        $this->assertScoresAndRanksUnchanged($frozen);
+    }
+
+    /**
+     * @param  array<string, CommissionMember>  $members
+     */
+    private function assertPrematureFinalPhaseStaysClosed(Competition $competition, array $members, Application $application, User $chair): void
+    {
+        $this->assertSame(
+            MmspDecisionProposalGate::RANKING_NOT_FINAL_MESSAGE,
+            app(MmspDecisionProposalGate::class)->denyReason($competition->fresh(), $chair)
+        );
+        $this->actingAs($chair)->post(route('evaluation.mmsp-decision.generate', $competition), [
+            'first_session_date' => '2026-09-01',
+            'second_session_date' => '2026-09-02',
+            'third_session_date' => '2026-09-03',
+        ])->assertForbidden();
+        $this->actingAs($chair)->from(route('evaluation.mmsp-ranking', $competition))
+            ->post(route('evaluation.mmsp-decision.close', $competition))
+            ->assertRedirect()
+            ->assertSessionHasErrors(['error' => MmspDecisionCloseService::OUTCOMES_MESSAGE]);
+        $this->assertSame('published', $competition->fresh()->status);
+        $this->actingAs($application->user)->get(route('contracts.generate', $application))->assertForbidden();
+        $this->actingAs($application->user)->post(route('contracts.store', $application))->assertForbidden();
+        $this->actingAs($application->user)->get(route('reports.create', $application))->assertForbidden();
+        $this->actingAs($application->user)->get(route('reports.create-financial', $application))->assertForbidden();
+        $this->assertSame(
+            CanonicalOutcomeService::DECISION_LOCKED_MESSAGE,
+            $this->draft($competition, $members, $application, 'support', '1000', null, 'Iznos je manji od tražene subvencije.')->error
+        );
+        $this->assertSame('1000.00', (string) $application->fresh()->approved_amount);
+        $this->assertTrue($application->fresh()->isApplicantContentWriteLocked());
+        $this->actingAs($application->user)->put(route('applications.canonical-p1.update', $application), [])->assertForbidden();
+
+        try {
+            app(CanonicalIndividualScoringService::class)->recordCanonicalFinalScore(
+                $application->fresh(),
+                $members[G::ROLE_PREDSJEDNIK]->user,
+                $this->criteriaSumming(50),
+                null,
+                true
+            );
+            $this->fail('Ponovno bodovanje mora ostati zabranjeno.');
+        } catch (HttpException $exception) {
+            $this->assertSame(403, $exception->getStatusCode());
+            $this->assertSame(CanonicalIndividualScoringService::CANONICAL_RANKING_FROZEN_MESSAGE, $exception->getMessage());
+        }
+    }
+
+    /**
+     * @param  array<int, array{0: string, 1: string, 2: int}>  $frozen
+     */
+    private function assertScoresAndRanksUnchanged(array $frozen): void
+    {
+        foreach ($frozen as $id => $expected) {
+            $fresh = Application::query()->findOrFail($id);
+            $this->assertSame($expected, [
+                (string) $fresh->final_score_calc,
+                (string) $fresh->final_score,
+                (int) $fresh->ranking_position,
+            ]);
+        }
     }
 
     // J — immutability

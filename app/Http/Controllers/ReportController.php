@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\CanonicalFinalRanking;
 use App\Models\Report;
+use App\Services\Competitions\Profile\CompetitionProfileResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +19,8 @@ class ReportController extends Controller
      */
     public function create(Application $application): View
     {
+        $this->abortUnlessCanonicalFinalRanking($application);
+
         // Proveri da li je prijava odobrena i ima potpisan ugovor
         if ($application->status !== 'approved') {
             abort(403, 'Izvještaj se može kreirati samo za odobrene prijave.');
@@ -54,6 +58,8 @@ class ReportController extends Controller
      */
     public function store(Request $request, Application $application): RedirectResponse
     {
+        $this->abortUnlessCanonicalFinalRanking($application);
+
         // Proveri pristup
         if ($application->user_id !== Auth::id()) {
             abort(403, 'Nemate pristup ovoj prijavi.');
@@ -161,6 +167,8 @@ class ReportController extends Controller
      */
     public function createFinancial(Application $application): View
     {
+        $this->abortUnlessCanonicalFinalRanking($application);
+
         // Proveri pristup
         if ($application->user_id !== Auth::id()) {
             abort(403, 'Nemate pristup ovoj prijavi.');
@@ -184,6 +192,8 @@ class ReportController extends Controller
      */
     public function storeFinancial(Request $request, Application $application): RedirectResponse
     {
+        $this->abortUnlessCanonicalFinalRanking($application);
+
         // Proveri pristup
         if ($application->user_id !== Auth::id()) {
             abort(403, 'Nemate pristup ovoj prijavi.');
@@ -316,5 +326,21 @@ class ReportController extends Controller
         }
 
         return Storage::disk('local')->download($report->document_file, 'izvjestaj_' . $report->id . '.pdf');
+    }
+
+    /**
+     * An earlier MMSP approved status is not the final ranking.
+     * Women and youth keep their existing report gates.
+     */
+    private function abortUnlessCanonicalFinalRanking(Application $application): void
+    {
+        $application->loadMissing('competition');
+        if ($application->competition?->type !== CompetitionProfileResolver::TYPE_CANONICAL) {
+            return;
+        }
+
+        if (! CanonicalFinalRanking::query()->where('competition_id', $application->competition_id)->exists()) {
+            abort(403, 'Izvještaj nije dostupan dok konačna rang-lista nije formirana.');
+        }
     }
 }
