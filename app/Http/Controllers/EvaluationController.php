@@ -22,6 +22,9 @@ use App\Services\Competitions\YouthDecisionDocumentStore;
 use App\Services\Competitions\YouthDecisionDocumentStoreException;
 use App\Services\Competitions\YouthDecisionProposalBuilder;
 use App\Services\Competitions\YouthDecisionProposalGate;
+use App\Services\Competitions\MmspDecisionDocumentStore;
+use App\Services\Competitions\MmspDecisionDocumentStoreException;
+use App\Services\Competitions\Outcome\CanonicalOutcomeService;
 use App\Services\Competitions\YouthDecisionDocxWriter;
 use App\Services\Competitions\YouthDecisionRankingIdentity;
 use App\Services\Competitions\YouthDecisionSessionDates;
@@ -862,8 +865,14 @@ class EvaluationController extends Controller
         $competition = $application->competition;
         $governance = app(\App\Services\Competitions\Commission\CanonicalCommissionGovernance::class);
 
-        $commissionMember = $governance->activeMemberFor($user, $competition);
-        if ($commissionMember === null) {
+        $commissionMember = $user instanceof User
+            ? $governance->activeMemberFor($user, $competition)
+            : null;
+        $mmspApplicantReadOnly = $commissionMember === null
+            && $user instanceof User
+            && (int) $application->user_id === (int) $user->id
+            && $application->status === 'rejected';
+        if ($commissionMember === null && ! $mmspApplicantReadOnly) {
             abort(403, 'Niste član komisije.');
         }
 
@@ -871,31 +880,58 @@ class EvaluationController extends Controller
             abort(403, 'Prijava još nije podnesena. Članovi komisije mogu vidjeti prijavu tek nakon što korisnik klikne na "Podnesi prijavu".');
         }
 
-        if (! $competition->isCanonicalTestPreview()
+        if (! $mmspApplicantReadOnly
+            && ! $competition->isCanonicalTestPreview()
             && ! $competition->isApplicationDeadlinePassed()
             && ! in_array($competition->status, ['closed', 'completed'], true)) {
             abort(403, ScoringProfileConfig::for($competition->type)->evaluationOpensAfterApplicationDeadlineMessage());
         }
 
-        $this->abortIfCommissionProcessingBlocked($competition);
+        if (! $mmspApplicantReadOnly) {
+            $this->abortIfCommissionProcessingBlocked($competition);
 
-        app(\App\Services\Competitions\CompletenessAssessmentService::class)
-            ->releaseAdministrativeReview($competition, $user);
-        $this->canonicalScoring->persistCanonicalPreliminaryRankingIfReady($competition);
+            app(\App\Services\Competitions\CompletenessAssessmentService::class)
+                ->releaseAdministrativeReview($competition, $user);
+            $this->canonicalScoring->persistCanonicalPreliminaryRankingIfReady($competition);
+        }
 
         $scoringProfile = ScoringProfileConfig::for($competition->type);
         $rankingFormed = $this->canonicalScoring->canonicalRankingIsFormed($competition);
-        $visibleScores = $governance->visibleScores($user, $application, $rankingFormed)->keyBy('commission_member_id');
-        $ownScore = $visibleScores->get($commissionMember->id);
-        $scoreBlockReason = $ownScore === null
-            ? $this->canonicalScoring->canonicalScoreWriteBlockReason($user, $application)
-            : null;
-        $aggregate = $rankingFormed ? $this->canonicalScoring->aggregateCanonicalApplication($application) : null;
-        $members = $rankingFormed
-            ? \App\Models\CommissionMember::query()->whereIn('id', $visibleScores->keys())->orderBy('canonical_seat_no')->get()
-            : collect([$commissionMember]);
-        $rankingView = $this->canonicalScoring->canonicalPreliminaryRankingView($competition, $user);
-        $commissionSeats = \App\Models\CommissionMember::query()
+        if ($mmspApplicantReadOnly) {
+            $visibleScores = $rankingFormed
+                ? EvaluationScore::query()
+                    ->where('application_id', $application->id)
+                    ->whereNotNull('completed_at')
+                    ->whereIn('canonical_seat_no', [1, 2, 3])
+                    ->orderBy('canonical_seat_no')
+                    ->get()
+                    ->keyBy('commission_member_id')
+                : collect();
+            $ownScore = null;
+            $scoreBlockReason = null;
+            $aggregate = $rankingFormed ? $this->canonicalScoring->aggregateCanonicalApplication($application) : null;
+            $members = $rankingFormed
+                ? CommissionMember::query()->whereIn('id', $visibleScores->keys())->orderBy('canonical_seat_no')->get()
+                : collect();
+            $rankingView = [
+                'formed' => $rankingFormed,
+                'visible' => false,
+                'block_reason' => null,
+                'rows' => collect(),
+            ];
+        } else {
+            $visibleScores = $governance->visibleScores($user, $application, $rankingFormed)->keyBy('commission_member_id');
+            $ownScore = $visibleScores->get($commissionMember->id);
+            $scoreBlockReason = $ownScore === null
+                ? $this->canonicalScoring->canonicalScoreWriteBlockReason($user, $application)
+                : null;
+            $aggregate = $rankingFormed ? $this->canonicalScoring->aggregateCanonicalApplication($application) : null;
+            $members = $rankingFormed
+                ? CommissionMember::query()->whereIn('id', $visibleScores->keys())->orderBy('canonical_seat_no')->get()
+                : collect([$commissionMember]);
+            $rankingView = $this->canonicalScoring->canonicalPreliminaryRankingView($competition, $user);
+        }
+        $commissionSeats = CommissionMember::query()
             ->where('commission_id', $competition->commission_id)
             ->where('status', 'active')
             ->orderByRaw("CASE WHEN position = 'predsjednik' THEN 0 ELSE 1 END")
@@ -918,6 +954,7 @@ class EvaluationController extends Controller
             'members',
             'commissionSeats',
             'rankingView',
+            'mmspApplicantReadOnly',
         ));
     }
 
@@ -1197,7 +1234,7 @@ class EvaluationController extends Controller
         $rankingView = $this->canonicalScoring->canonicalPreliminaryRankingView($competition, $user);
         $member = CommissionMember::activeForCompetition($user->id, $competition);
         $isFinal = \App\Models\CanonicalFinalRanking::query()->where('competition_id', $competition->id)->exists();
-        $outcomes = app(\App\Services\Competitions\Outcome\CanonicalOutcomeService::class);
+        $outcomes = app(CanonicalOutcomeService::class);
 
         return view('evaluation.mmsp-ranking', [
             'competition' => $competition,
@@ -1216,7 +1253,75 @@ class EvaluationController extends Controller
                     ->orderBy('canonical_seat_no')
                     ->get()
                 : collect(),
+            'mmspRankingApplicantReadOnly' => false,
+            'mmspRankingReturnApplication' => null,
         ]);
+    }
+
+    /**
+     * Čitanje konačne MMSP rang-liste za učesnika završenog konkursa.
+     * Ne upisuje rang, bodove ni zaključke i ne otvara komisijske radnje.
+     */
+    public function mmspFinalRankingForApplicant(Competition $competition): View
+    {
+        $user = Auth::user();
+        if (! $user instanceof User || ! $this->applicantMayReadMmspFinalRanking($competition, $user)) {
+            abort(403, 'Konačna rang-lista Komisije nije dostupna.');
+        }
+
+        $application = $competition->applications()
+            ->where('user_id', $user->id)
+            ->where('status', '!=', 'draft')
+            ->orderBy('id')
+            ->first();
+        $formed = $this->canonicalScoring->canonicalRankingIsFormed($competition);
+        $outcomes = app(CanonicalOutcomeService::class);
+        $isFinal = \App\Models\CanonicalFinalRanking::query()->where('competition_id', $competition->id)->exists();
+
+        return view('evaluation.mmsp-ranking', [
+            'competition' => $competition,
+            'rankingView' => [
+                'formed' => $formed,
+                'visible' => $formed,
+                'block_reason' => null,
+                'rows' => collect(),
+            ],
+            'canonicalRankingIsFinal' => $isFinal,
+            'canonicalChair' => false,
+            'outcomeRows' => $formed ? $outcomes->rankedRows($competition) : [],
+            'outcomeRecords' => $formed ? $outcomes->outcomesFor($competition) : collect(),
+            'fundingPosition' => null,
+            'signatories' => $isFinal
+                ? CommissionMember::query()
+                    ->where('commission_id', $competition->commission_id)
+                    ->where('status', 'active')
+                    ->orderBy('canonical_seat_no')
+                    ->get()
+                : collect(),
+            'mmspRankingApplicantReadOnly' => true,
+            'mmspRankingReturnApplication' => $application,
+        ]);
+    }
+
+    public function applicantMayReadMmspFinalRanking(Competition $competition, User $user): bool
+    {
+        if ($competition->type !== CompetitionProfileResolver::TYPE_CANONICAL || $competition->status !== 'completed') {
+            return false;
+        }
+
+        $participates = $competition->applications()
+            ->where('user_id', $user->id)
+            ->where('status', '!=', 'draft')
+            ->exists();
+        if (! $participates || ! \App\Models\CanonicalFinalRanking::query()->where('competition_id', $competition->id)->exists()) {
+            return false;
+        }
+
+        try {
+            return app(MmspDecisionDocumentStore::class)->latestValidDocument($competition) !== null;
+        } catch (MmspDecisionDocumentStoreException) {
+            return false;
+        }
     }
 
     /**

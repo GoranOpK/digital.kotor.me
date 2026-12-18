@@ -3,6 +3,7 @@
 @section('content')
 @php
     $competition->loadMissing('upNumber');
+    $mmspRankingApplicantReadOnly = (bool) ($mmspRankingApplicantReadOnly ?? false);
 @endphp
 <style>
     .mmsp-ranking-print-root {
@@ -628,7 +629,7 @@
             </div>
 
             <div class="mmsp-ranking-list-card">
-                <h2 data-testid="mmsp-ranking-title">{{ $canonicalRankingIsFinal ? 'Konačna rang-lista' : 'Preliminarna rang-lista' }}</h2>
+                <h2 data-testid="mmsp-ranking-title">{{ $mmspRankingApplicantReadOnly ? 'Konačna rang-lista Komisije' : ($canonicalRankingIsFinal ? 'Konačna rang-lista' : 'Preliminarna rang-lista') }}</h2>
                 <p class="mmsp-ranking-intro" style="color: #4b5563; margin-bottom: 16px;">
                     Planovi ispod 30 bodova ostaju na listi i ne mogu biti podržani.
                     Isti rang znači stvarno jednak konačni rezultat; redoslijed unutar istog ranga je tehnički i ne daje prednost.
@@ -660,7 +661,7 @@
                         <tbody>
                             @foreach($above as $row)
                                 @php $outcome = $outcomeRecords->get($row->id()); @endphp
-                                <tr data-testid="mmsp-ranking-row">
+                                <tr data-testid="mmsp-ranking-row" style="{{ $outcome?->isSupport() ? 'background: #d1fae5;' : '' }}">
                                     <td><span class="ranking-badge">{{ $row->rank }}</span></td>
                                     <td>{{ $row->subsidyType && \App\Support\CanonicalSubsidyType::isValid($row->subsidyType) ? \App\Support\CanonicalSubsidyType::label($row->subsidyType) : '—' }}</td>
                                     <td>{{ $mmspApplicantName($row) }}</td>
@@ -676,8 +677,10 @@
                                         @endif
                                     </td>
                                     <td style="text-align: center;">
-                                        @if($outcome)
-                                            <span class="score-badge {{ $outcome->isSupport() ? 'score-high' : 'score-low' }}">{{ $outcome->isSupport() ? 'Podržava' : 'Odbija' }}</span>
+                                        @if($outcome?->isSupport())
+                                            <span style="font-weight: 600;">✓ Dobitnik sredstava</span>
+                                        @elseif($outcome)
+                                            <span class="score-badge score-low">Odbijena prijava</span>
                                             @if($mmspReasonText($outcome))<span class="mmsp-ranking-reason">{{ $mmspReasonText($outcome) }}</span>@endif
                                         @else
                                             <span style="color: #6b7280;">—</span>
@@ -737,11 +740,7 @@
                                             @endif
                                         </td>
                                         <td style="text-align: center;">
-                                            @if($outcome)
-                                                <span class="score-badge score-low">{{ $outcome->isSupport() ? 'Podržava' : 'Odbija' }}</span>
-                                            @else
-                                                <span class="score-badge score-low">Ispod praga</span>
-                                            @endif
+                                            <span class="score-badge score-low">Ispod bodovnog praga</span>
                                             @if($mmspReasonText($outcome))
                                                 <span class="mmsp-ranking-reason">{{ $mmspReasonText($outcome) }}</span>
                                             @else
@@ -754,6 +753,60 @@
                         </table>
                     </div>
                 </div>
+                @endif
+
+                @if(! $mmspRankingApplicantReadOnly && ! $canonicalChair && ! $canonicalRankingIsFinal)
+                @php
+                    $mmspMemberLocked = [];
+                    foreach ($above as $memberRow) {
+                        $memberOutcome = $outcomeRecords->get($memberRow->id());
+                        if ($memberOutcome?->isIndividuallyLocked()) {
+                            $mmspMemberLocked[] = [$memberRow, $memberOutcome];
+                        }
+                    }
+                @endphp
+                @if(count($mmspMemberLocked) > 0)
+                <div class="mmsp-ranking-conclusions" data-testid="mmsp-member-readonly-conclusions">
+                    <h2>Zaključak komisije i obrazloženje</h2>
+                    @foreach($mmspMemberLocked as [$memberRow, $memberOutcome])
+                        <div class="mmsp-ranking-conclusion">
+                            <table class="mmsp-conclusion-table">
+                                <tbody>
+                                    <tr class="mmsp-conclusion-name">
+                                        <th colspan="2">{{ $mmspApplicantName($memberRow) }}</th>
+                                    </tr>
+                                    <tr>
+                                        <th>Zaključak</th>
+                                        <td>{{ $memberOutcome->isSupport() ? 'Podržava' : 'Odbija' }}</td>
+                                    </tr>
+                                    @if($mmspReasonText($memberOutcome))
+                                        <tr>
+                                            <th>Razlog odbijanja</th>
+                                            <td>{{ $mmspReasonText($memberOutcome) }}</td>
+                                        </tr>
+                                    @endif
+                                    <tr>
+                                        <th>Iznos odobrenih sredstava</th>
+                                        <td>{{ $memberOutcome->isSupport() ? $mmspMoneyPlain($memberOutcome->approved_amount) : '—' }}</td>
+                                    </tr>
+                                    @if(filled($memberOutcome->justification))
+                                        <tr>
+                                            <th>Obrazloženje</th>
+                                            <td style="white-space: pre-wrap;">{{ $memberOutcome->justification }}</td>
+                                        </tr>
+                                    @endif
+                                    @if($mmspDecisionAuthorLine($memberOutcome))
+                                        <tr>
+                                            <th>Unio / Datum</th>
+                                            <td>{{ $mmspDecisionAuthorLine($memberOutcome) }}</td>
+                                        </tr>
+                                    @endif
+                                </tbody>
+                            </table>
+                        </div>
+                    @endforeach
+                </div>
+                @endif
                 @endif
 
                 @if($canonicalChair && ! $canonicalRankingIsFinal && count($above) > 0)
@@ -1055,7 +1108,7 @@
                                             <td style="white-space: pre-wrap;">{{ $outcome->justification }}</td>
                                         </tr>
                                     @endif
-                                    @if(filled($outcome->remarks))
+                                    @if(! $mmspRankingApplicantReadOnly && filled($outcome->remarks))
                                         <tr>
                                             <th>Napomene i mišljenja</th>
                                             <td style="white-space: pre-wrap;">{{ $outcome->remarks }}</td>
@@ -1089,7 +1142,7 @@
                 </div>
                 @if($canonicalChair)
                     <div class="no-print" style="margin: 24px 0 8px 0; text-align: center;">
-                        <a href="{{ route('evaluation.mmsp-decision', $competition) }}" data-testid="mmsp-decision-open" class="btn btn-primary" style="display: inline-block; background: #0B3D91; color: #fff; border: 0; border-radius: 8px; padding: 10px 20px; font-weight: 600; text-decoration: none;">Generiši Word odluku</a>
+                        <a href="{{ route('evaluation.mmsp-decision', $competition) }}" data-testid="mmsp-decision-open" class="btn btn-primary" style="display: inline-block; background: #0B3D91; color: #fff; border: 0; border-radius: 8px; padding: 10px 20px; font-weight: 600; text-decoration: none;">Generiši odluku</a>
                     </div>
                 @endif
             @endif
@@ -1097,7 +1150,7 @@
     @endif
 
     <div class="no-print" style="margin: 24px 0 8px 0; text-align: center;">
-        <a href="{{ route('evaluation.index') }}" class="btn btn-primary" style="display: inline-block; margin: 0 8px; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; background: #0B3D91; color: #fff;">Nazad</a>
+        <a href="{{ $mmspRankingApplicantReadOnly && $mmspRankingReturnApplication ? route('applications.show', $mmspRankingReturnApplication) : route('evaluation.index') }}" class="btn btn-primary" style="display: inline-block; margin: 0 8px; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; background: #0B3D91; color: #fff;">Nazad</a>
     </div>
 </div>
 </div>
