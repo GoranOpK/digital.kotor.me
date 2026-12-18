@@ -1,7 +1,47 @@
-# Kalendar kulture — checklista za testiranje prije objave
+# Kalendar kulture — testna evidencija i checklista
 
-**Poslednje ažuriranje:** 2026-07-08 (kategorija + vrijeme od-do)  
-**Namjena:** ručno testiranje prije objave cjeline korisnicima. Za tehnički pregled modula v. [cultural-calendar.md](cultural-calendar.md).
+**Poslednje ažuriranje:** 2026-12-18
+
+## 0. Lokalno validiran skup (izvršeno)
+
+Obuhvat: CR-005, CR-006, KK-BUG-003, KK-BUG-005 i KK-UX-NAV. CR-007 nije testiran jer nije implementiran.
+
+Praktična poslovna validacija: **20/20 PASS** u provjerenom obuhvatu.
+
+1. Slobodan budući datum kod Moderatora — PASS.
+2. Datum sa događajem i manifestacijom — PASS.
+3. Manifestacija na dan bez održavanja — PASS.
+4. Prošli datum kod Moderatora — PASS.
+5. Prenos datuma u moderatorsku formu — PASS.
+6. Kreiranje dva održavanja i naknadna izmjena — PASS.
+7. Dodavanje održavanja kroz modal — PASS.
+8. Uklanjanje održavanja — PASS.
+9. Generisanje sedmičnih održavanja — PASS.
+10. Prenos datuma u moderatorsku manifestaciju — PASS.
+11. Čuvanje moderatorske manifestacije — PASS.
+12. Čuvanje nacrta bez održavanja — PASS nakon ponovljene provjere.
+13. Odustajanje od čuvanja bez održavanja — PASS.
+14. Zajednički kalendarski modal kod Urednika — PASS.
+15. Prenos datuma u prvo uredničko održavanje — PASS.
+16. Izmjena predloženog datuma kod Urednika — PASS.
+17. Prenos datuma u uredničku manifestaciju — PASS.
+18. Čuvanje manifestacije sa izmijenjenim periodom — PASS.
+19. Prošli datum kod Urednika — PASS.
+20. Završna regresiona provjera Moderatora — PASS.
+
+Završna tehnička validacija, izolovana baza `opstinakotor_digital_testing`: **4227** testova, **4150 PASS**, **54 BASELINE FAIL**, **23** preskočena, **48932** asercije. Identitet 54 neuspjela testa poklapa se sa skupom na commitu `3a9793e`. Nijedan nije test Kalendara kulture. Novih regresija nema. MySQL konkurentni testovi CR-005: **4/4 PASS**. Frontend build je prošao (`npm run build`, vite 7.1.6, `public/build/assets/app-Dc4-KvJO.css` i `app-BJN9wHLa.js`). `git diff --check` je u toj kontroli bio čist.
+
+KK-UX-NAV se u sljedivosti ne sabira u jedan PASS:
+
+- praktično validiran prikaz navigacije: Moderator i Urednik;
+- običan registrovani korisnik: automatizovani testovi u `CulturalCalendarNavigationButtonsTest` i `CulturalModeratorUxNavigationTest`; prikaz u pregledaču nije praktično provjeren i nije označen kao uspješan;
+- prikaz javnog kalendara za gosta: nije potvrđen.
+
+Upozorenje pri čuvanju nacrta bez održavanja zavisi od JavaScripta. Produkcija nije dirana.
+
+## 0.1 Istorijska checklista od 2026-07-08
+
+Tekst ispod je ručna checklista iz jula 2026, prije kanonskog modela i prije ovog skupa. Nije kriterijum prihvatanja CR-005, CR-006, KK-BUG-003, KK-BUG-005 ni KK-UX-NAV. Stavka koja je govorila da klik urednika vodi na staro kreiranje više nije važeće pravilo.
 
 **Okruženje:** `https://digital.kotor.me` (ili lokalno sa istim rutama).
 
@@ -38,7 +78,7 @@
 | Polje | Vrijednost |
 |-------|------------|
 | Email | `manifestacije@kotor.me` |
-| Lozinka | provjeriti na produkciji (seeder default: `Kotor123`) |
+| Lozinka | Istorijska naznaka je upućivala na podrazumijevanu lozinku iz `KkAdministratorSeeder` i na provjeru produkcije. Vrijednost je uklonjena iz ove checkliste. |
 
 **Dva profila za test:** običan korisnik (`korisnik`) + `kk_admin` ili `superadmin` (dva browsera / incognito).
 

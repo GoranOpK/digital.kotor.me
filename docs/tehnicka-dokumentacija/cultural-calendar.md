@@ -1,12 +1,24 @@
 # Kalendar kulturnih događaja
 
-**Poslednje ažuriranje:** 2026-08-15
+**Poslednje ažuriranje:** 2026-12-18
 **Izvor u kodu:** `CulturalCalendarController`, `CulturalPublicEventQuery`, `CulturalEventEntry` / `CulturalOccurrence`; editorial: `CulturalEventEntryController`; Newsletter: `SendCulturalCalendarNewsletter`, `SendCulturalCalendarPriorityNewsletter` (legacy weekly command ostaje na disku, runtime slanje isključeno)
 **Tip dokumenta:** Technical Overview trenutne implementacije
 
 **CR-005 lokalno validiran, nije produkciono implementiran:** manifestacija može imati ručni `period_start`/`period_end`. Oba null zadržavaju izvedeni period. Lokalna validacija: tehnički 77/77 PASS, konkurencija 4/4 PASS, poslovno 17/17 PASS. Detalj i rollback: `cr-005-manifestation-period.md`.
 
-**CURRENT STATE (V1 COMPLETE):** Javni i urednički runtime čitaju **kanonski** model (`CulturalEventEntry` + `CulturalOccurrence`). **V1 TECHNICAL VERIFICATION = PASS.** **FINAL FULL REGRESSION = GREEN** (1286/6224/0/0/12 skipped). **BLOCKS V1 CLOSEOUT = NO.** Javni / urednički / Administracija = **ACCEPTED FOR V1 CLOSEOUT**. MED = FORMALLY CLOSED. Legacy `CulturalEvent` / `cultural_events` = **fizički KEEP / runtime disabled / B3 DROP DEFERRED / POST-V1**. MED-I4B vizueli = DEFERRED / NON-BLOCKING. Organizator, Moderator, „Postani organizator“, Manifestacije, Newsletter (`/newsletter`) i Evidencija aktivnosti su **implementirani**. Stari odlomci ispod koji opisuju flat `CulturalEvent` kao current V1 **nisu** current runtime — zadržani su kao istorijski TO tekst dok se TO ne prepise zasebno.
+**KK-BUG-003 i CR-006 lokalno, nisu produkciono implementirani:** ovlašćeni moderator na naslovnom kalendaru otvara dijalog datuma. CR-006 stavlja održavanja na istu moderatorsku formu za kreiranje događaja. Detalj: `kk-bug-003-calendar-create.md`.
+
+**Istorijski V1 baseline:** V1 je COMPLETE i prihvaćen za closeout. Javni i urednički runtime čitaju kanonski model (`CulturalEventEntry` + `CulturalOccurrence`). V1 tehnička verifikacija je PASS. Završna V1 regresija je GREEN (1286 testova, 6224 asercije, 0 neuspjelih, 12 preskočenih). MED je zatvoren. Legacy `CulturalEvent` ostaje fizički, bez runtime upotrebe. HEAD `4595a14` je istorijska referenca tog closeout-a, ne trenutna grana.
+
+**Trenutno produkciono stanje:** V1 baseline. CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV i CR-007 nijesu produkciono implementirani.
+
+**Lokalno commitovano:** CR-005 na `658bfc5`, grana `feature/kk-bug-003-calendar-create`. `main` je i dalje `3a9793e`.
+
+**Lokalno implementirano i validirano, nije commitovano:** KK-BUG-003, KK-BUG-005, CR-006 i KK-UX-NAV. Praktično 20/20 PASS za provjereni poslovni obuhvat Moderatora i Urednika. Za KK-UX-NAV praktičan prikaz je Moderator i Urednik; običan korisnik ima automatizovane testove; prikaz javnog kalendara za gosta nije potvrđen. Puna kolekcija: 4227 testova, 4150 PASS, 54 BASELINE FAIL, 23 preskočena, 48932 asercije, 0 novih regresija. CR-005 konkurencija 4/4 PASS. `npm run build` je prošao (vite 7.1.6; `app-Dc4-KvJO.css`, `app-BJN9wHLa.js`).
+
+**Planirano:** CR-007. Nije implementiran.
+
+Odlomci ispod koji opisuju flat `CulturalEvent` kao trenutni runtime, i tabela odstupanja sa statusom „Planirano“, istorijski su. Ne opisuju važeći model ni lokalni kod. Važeća pravila su KK-BM-001 v1.1.0 i KK-FS-001 v1.1.0.
 
 ---
 
@@ -58,7 +70,7 @@ U produkcijskom kodu urednička administracija događaja vezana je za tehničku 
 | `/kalendar-kulture/pregled-dogadjaja` | `cultural-calendar.events` | Lista događaja |
 | `/kalendar-kulture/arhiva-dogadjaja` | `cultural-calendar.archive` | Arhiva |
 | `/kalendar-kulture/dogadjaj/{event}` | `cultural-calendar.show` | Detalj događaja |
-| `/kalendar-kulture/dan/{date}` | `cultural-calendar.day` | Događaji za datum (nije standardni korisnički tok; za `kk_admin` redirect na create) |
+| `/kalendar-kulture/dan/{date}` | `cultural-calendar.day` | Stranica dana za gosta i običnog korisnika. Klik Moderatora i Urednika na kalendaru otvara dijalog, ne ovu rutu. Direktan poziv za `kk_admin` vodi na kreiranje događaja uz `datum`. |
 
 **UI ponašanje (važeće):** u sekcijama **Pregled događaja**, **Arhiva događaja**, **Istaknuti događaji** i **Naredni događaji** kartice su klikabilne i otvaraju stranicu detalja događaja.
 
@@ -130,9 +142,9 @@ HTTP rute (`routes/web.php`):
 
 # Odstupanja trenutne implementacije od usvojenog funkcionalnog modela
 
-Ovo poglavlje predstavlja zvanični registar razlika između dokumentacije (Business Model / Functional Specification) i trenutne implementacije.
+Važeći poslovni i funkcionalni model za CR-005, CR-006, KK-BUG-003, KK-BUG-005 i KK-UX-NAV je u KK-BM-001 v1.1.0 i KK-FS-001 v1.1.0. Lokalni kod tog skupa prati ta pravila. Odstupanje od produkcije je statusno: skup nije produkciono implementiran. CR-007 je u istim dokumentima označen kao Planned i nije u kodu.
 
-U budućnosti sva nova odstupanja evidentirati isključivo u ovom poglavlju. Business Model i Functional Specification se zbog toga ne mijenjaju.
+Tabela ispod je **istorijski registar** iz perioda prije kanonskog modela. Redovi koji kažu da manifestacije, održavanja, organizator ili odobrenje nijesu implementirani više nijesu važeći. Zadržani su kao istorija i ne smiju se čitati kao trenutni registar.
 
 | Funkcionalnost | Business Model / Functional Specification | Trenutna implementacija | Status |
 | -------------- | ----------------------------------------- | ----------------------- | ------ |

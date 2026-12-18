@@ -17,7 +17,9 @@ use App\Models\CulturalTag;
 use App\Services\CulturalEventDomain\EventCoverBinder;
 use App\Services\CulturalEventDomain\EventLifecycle;
 use App\Services\CulturalEventDomain\EventWriter;
+use App\Support\CalendarCreateDatum;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -61,9 +63,12 @@ class CulturalEventEntryController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('cultural-calendar.admin.event-entries.create', $this->formCatalogs());
+        return view('cultural-calendar.admin.event-entries.create', array_merge(
+            $this->formCatalogs(),
+            ['prefillDatum' => CalendarCreateDatum::accepted($request->query('datum'))]
+        ));
     }
 
     public function store(CulturalEventEntryStoreRequest $request): RedirectResponse
@@ -84,12 +89,17 @@ class CulturalEventEntryController extends Controller
                 ->withErrors(['domain' => $e->getMessage()]);
         }
 
+        $datum = CalendarCreateDatum::accepted($request->input('prefill_datum'));
+
         return redirect()
-            ->route('cultural-event-entries.edit', $entry)
+            ->route('cultural-event-entries.edit', array_filter([
+                'kanonski_dogadjaj' => $entry,
+                'datum' => $datum,
+            ]))
             ->with('status', 'Događaj je sačuvan.');
     }
 
-    public function edit(CulturalEventEntry $kanonski_dogadjaj): View|RedirectResponse
+    public function edit(Request $request, CulturalEventEntry $kanonski_dogadjaj): View|RedirectResponse
     {
         $kanonski_dogadjaj->load(['organizer', 'category', 'coverMedia', 'tags', 'occurrences.location']);
 
@@ -113,6 +123,7 @@ class CulturalEventEntryController extends Controller
                             ->active()
                             ->orderedByName()
                             ->get(),
+                        'prefillDatum' => $this->firstOccurrencePrefill($request, $kanonski_dogadjaj),
                     ]
                 ));
             }
@@ -144,8 +155,18 @@ class CulturalEventEntryController extends Controller
                     ->active()
                     ->orderedByName()
                     ->get(),
+                'prefillDatum' => $this->firstOccurrencePrefill($request, $kanonski_dogadjaj),
             ]
         ));
+    }
+
+    private function firstOccurrencePrefill(Request $request, CulturalEventEntry $entry): ?string
+    {
+        if ($entry->occurrences->isNotEmpty()) {
+            return null;
+        }
+
+        return CalendarCreateDatum::accepted($request->query('datum'));
     }
 
     public function update(

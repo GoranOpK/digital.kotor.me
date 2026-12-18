@@ -9,13 +9,18 @@ use App\Http\Requests\CulturalModeratorEventEntryUpdateRequest;
 use App\Models\CulturalCategory;
 use App\Models\CulturalEventChangeProposal;
 use App\Models\CulturalEventEntry;
+use App\Models\CulturalLocation;
 use App\Models\CulturalTag;
 use App\Services\CulturalEventDomain\EventCoverBinder;
 use App\Services\CulturalEventDomain\EventLifecycle;
 use App\Services\CulturalEventDomain\EventWriter;
+use App\Services\CulturalEventDomain\OccurrenceWriter;
+use App\Support\CalendarCreateDatum;
 use App\Support\CulturalModeratorEventAccess;
 use App\Support\CulturalOrganizerContext;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -27,6 +32,7 @@ class CulturalModeratorEventEntryController extends Controller
         private readonly EventWriter $eventWriter,
         private readonly EventLifecycle $eventLifecycle,
         private readonly EventCoverBinder $coverBinder,
+        private readonly OccurrenceWriter $occurrenceWriter,
     ) {}
 
     public function index(): View|RedirectResponse
@@ -77,20 +83,35 @@ class CulturalModeratorEventEntryController extends Controller
         ]);
     }
 
-    public function create(): View|RedirectResponse
+    public function create(Request $request): View|RedirectResponse
     {
         $user = auth()->user();
         CulturalModeratorEventAccess::assertActiveModerator($user);
-        $active = CulturalOrganizerContext::require($user);
+        $datum = CalendarCreateDatum::accepted($request->query('datum'));
+        $active = CulturalOrganizerContext::get($user);
+
+        if ($active === null) {
+            return view('cultural-calendar.moderator-events.select-context', [
+                'organizers' => CulturalOrganizerContext::availableOrganizers($user),
+                'contextReturn' => 'event-create',
+                'contextDatum' => $datum,
+            ]);
+        }
 
         return view('cultural-calendar.moderator-events.create', array_merge(
             $this->formCatalogs(),
-            ['activeOrganizer' => $active]
+            [
+                'activeOrganizer' => $active,
+                'prefillDatum' => $datum,
+                'locations' => CulturalLocation::query()->active()->orderedByName()->get(),
+            ]
         ));
     }
 
     public function store(CulturalModeratorEventEntryStoreRequest $request): RedirectResponse
     {
+        $rows = $request->occurrencePayloads();
+
         try {
             $entry = $this->coverBinder->persistDirectEvent(
                 $request->domainPayload(),
@@ -98,7 +119,16 @@ class CulturalModeratorEventEntryController extends Controller
                 $request->file('cover_file'),
                 $request->wantsCoverRemoved(),
                 null,
-                fn (array $payload) => $this->eventWriter->createDraft($request->user(), $payload),
+                function (array $payload) use ($request, $rows) {
+                    return DB::transaction(function () use ($request, $payload, $rows) {
+                        $entry = $this->eventWriter->createDraft($request->user(), $payload);
+                        foreach ($rows as $row) {
+                            $this->occurrenceWriter->create($entry, $row);
+                        }
+
+                        return $entry->fresh();
+                    });
+                },
             );
         } catch (CulturalEventDomainException $e) {
             return redirect()

@@ -115,7 +115,7 @@
         display: flex;
         flex-direction: row;
         flex-wrap: nowrap;
-        align-items: stretch;
+        align-items: center;
         justify-content: flex-start;
         gap: 4px;
         width: auto;
@@ -127,12 +127,71 @@
     .kk-admin-nav-desktop a,
     .kk-section-links a {
         border-radius: 0 !important;
-        align-self: stretch;
+        align-self: center;
         text-align: left;
+        white-space: nowrap;
     }
     .kk-logout-link {
-        align-self: stretch;
+        align-self: center;
         text-align: left;
+    }
+    nav[data-kk-nav-context] .kk-nav-bar {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        min-width: 0;
+        overflow-x: hidden;
+    }
+    nav[data-kk-nav-context] .kk-nav-links,
+    nav[data-kk-nav-context] .kk-nav-actions,
+    nav[data-kk-nav-context] .kk-section-links,
+    nav[data-kk-nav-context] .kk-admin-nav-desktop,
+    nav[data-kk-nav-context] .kk-admin-nav-row,
+    nav[data-kk-nav-context] [data-kk-nav-moderator-block] {
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 4px !important;
+    }
+    nav[data-kk-nav-context] .kk-nav-links {
+        flex: 0 0 auto;
+        min-width: max-content;
+    }
+    nav[data-kk-nav-context] .kk-nav-actions {
+        flex: 1 1 auto;
+        min-width: 0;
+        justify-content: flex-end;
+    }
+    nav[data-kk-nav-context] [data-kk-nav-moderator-block] {
+        min-width: 0;
+        flex: 0 1 auto;
+    }
+    nav[data-kk-nav-context] .kk-nav-actions a,
+    nav[data-kk-nav-context] .kk-nav-actions button,
+    nav[data-kk-nav-context] [data-kk-nav-moderator-block] a {
+        flex: 0 0 auto;
+    }
+    nav[data-kk-nav-context] .kk-nav-organizer {
+        display: inline-block;
+        min-width: 0;
+        max-width: 11rem;
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+    nav.kk-nav-collapsed .kk-admin-nav-desktop,
+    nav.kk-nav-collapsed .kk-section-links,
+    nav.kk-nav-collapsed .kk-nav-actions {
+        display: none !important;
+    }
+    nav.kk-nav-collapsed [data-kk-nav-toggle-wrap] {
+        display: flex !important;
+    }
+    nav.kk-nav-collapsed #kk-mobile-nav-menu.is-open {
+        display: block !important;
     }
     .kk-admin-nav-row > a:first-child,
     .kk-section-links > a:first-child {
@@ -141,15 +200,6 @@
     .kk-section-links {
         justify-content: flex-start !important;
         margin-left: 0 !important;
-    }
-    .kk-admin-nav-desktop[data-kk-nav-context="editorial"] a,
-    nav[data-kk-nav-context="editorial"] .kk-logout-link,
-    nav[data-kk-nav-context="editorial"] .kk-moderator-guide-link {
-        font-size: 10px !important;
-        padding: 8px 8px !important;
-    }
-    .kk-admin-nav-desktop[data-kk-nav-context="editorial"] .kk-admin-nav-row > a:first-child {
-        padding-left: 0 !important;
     }
     .kk-admin-nav-desktop a:hover,
     .kk-admin-nav-desktop a:focus,
@@ -167,9 +217,9 @@
             justify-content: flex-start;
             gap: 4px;
             margin-left: 0;
-            flex: 0 1 auto;
-            min-width: 0;
-            max-width: 100%;
+            flex: 0 0 auto;
+            min-width: max-content;
+            max-width: none;
             box-sizing: border-box;
         }
     }
@@ -182,7 +232,7 @@
         'bg-white border-b border-gray-100 print:hidden',
         'dark:bg-gray-800 dark:border-gray-700' => ! $isKkSection,
     ])
-    @if($isKkAdmin) style="overflow-x: hidden;" @endif
+    @if($isKkAdmin || $isKkSection) style="overflow-x: hidden;" @endif
 >
     <!-- Primary Navigation Menu -->
     <div @class([
@@ -192,13 +242,16 @@
     ])>
         <div @class([
             'flex justify-between min-h-16',
-            'items-stretch' => $isKkAdmin,
-            'items-center flex-wrap gap-y-2 py-2' => ! $isKkAdmin,
-        ])>
+            'kk-nav-bar' => $isKkAdmin || $isKkSection,
+            'items-center' => $isKkAdmin || $isKkSection,
+            'items-center flex-wrap gap-y-2 py-2' => ! ($isKkAdmin || $isKkSection),
+        ]) @if($isKkAdmin || $isKkSection) data-kk-nav-bar @endif>
             <div @class([
-                'flex justify-start min-w-0 flex-1',
-                'items-stretch' => $isKkAdmin,
-                'items-center flex-wrap gap-y-2' => ! $isKkAdmin,
+                'flex justify-start',
+                'kk-nav-links' => $isKkAdmin || $isKkSection,
+                'min-w-0 flex-1' => ! ($isKkAdmin || $isKkSection),
+                'items-center' => $isKkAdmin || $isKkSection,
+                'items-center flex-wrap gap-y-2' => ! ($isKkAdmin || $isKkSection),
             ])>
                 @unless($isKkAdmin || $isKkSection)
                 <!-- Logo -->
@@ -289,7 +342,7 @@
                     </div>
                 @elseif($isKkSection)
                     <div
-                        class="hidden sm:flex sm:items-center sm:justify-start sm:flex-wrap kk-section-links"
+                        class="hidden sm:flex sm:items-center sm:justify-start kk-section-links"
                         style="margin-left: 0; gap: 8px; flex: 0 1 auto; min-width: 0;"
                     >
                         <a
@@ -369,7 +422,7 @@
             </div>
 
             <!-- Right cluster: moderator tools (compact) + guide + Odjava. No personal name for moderators/kk_admin. -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6 shrink-0" style="align-items:center; margin-left:auto; gap:8px;">
+            <div class="hidden sm:flex sm:items-center sm:ms-6 shrink-0 kk-nav-actions" style="align-items:center; margin-left:auto; gap:8px;">
                 @auth
                     @if($isActiveModeratorUser)
                         <span
@@ -389,7 +442,8 @@
                             @if($moderatorActiveOrganizer)
                                 <span
                                     data-kk-nav="active-organizer"
-                                    style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:0;background:#f3f4f6;color:#111827;font-size:10px;font-weight:600;white-space:nowrap;max-width:11rem;overflow:hidden;text-overflow:ellipsis;"
+                                    class="kk-nav-organizer"
+                                    style="display:inline-block;align-items:center;padding:4px 8px;border-radius:0;background:#f3f4f6;color:#111827;font-size:10px;font-weight:600;white-space:nowrap;max-width:11rem;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;"
                                     title="Organizator: {{ $moderatorActiveOrganizer->naziv }}"
                                 >{{ $moderatorActiveOrganizer->naziv }}</span>
                             @endif
@@ -432,7 +486,7 @@
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
+            <div class="-me-2 flex items-center sm:hidden" data-kk-nav-toggle-wrap>
                 <button
                     type="button"
                     data-kk-mobile-nav-toggle
@@ -679,6 +733,7 @@
     function setOpen(open) {
         menu.classList.toggle('hidden', !open);
         menu.classList.toggle('block', open);
+        menu.classList.toggle('is-open', open);
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 
         if (iconClosed) {
@@ -698,5 +753,30 @@
         event.preventDefault();
         setOpen(menu.classList.contains('hidden'));
     });
+
+    var kkContext = root.getAttribute('data-kk-nav-context');
+    var bar = root.querySelector('[data-kk-nav-bar]');
+    if (!kkContext || !bar) {
+        return;
+    }
+
+    function groupWidth(node) {
+        if (!node || getComputedStyle(node).display === 'none') {
+            return 0;
+        }
+        return node.scrollWidth;
+    }
+
+    function syncFit() {
+        root.classList.remove('kk-nav-collapsed');
+        var overflow = bar.scrollWidth > bar.clientWidth + 1;
+        root.classList.toggle('kk-nav-collapsed', overflow);
+        if (overflow) {
+            setOpen(false);
+        }
+    }
+
+    window.addEventListener('resize', syncFit);
+    syncFit();
 })();
 </script>

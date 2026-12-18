@@ -103,7 +103,9 @@ Planirano je **nekoliko vrsta konkursa** na istom modulu (`Competition.type`). R
 
 | Redoslijed | Cjelina | Status |
 |------------|---------|--------|
-| — | Kalendar kulture | **Završeno** (produkcija) |
+| — | Kalendar kulture V1 | **Završeno** (produkcija, istorijski V1 baseline) |
+| — | Kalendar kulture CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV | **Lokalno validirano; CR-005 commitovan; ostalo nije commitovano; nije produkcija** |
+| — | Kalendar kulture CR-007 | **Planned** |
 | — | Konkurs — žensko preduzetništvo (`zensko`) | **Završeno** (produkcija) |
 | 1 | e-Plaćanje | **Trenutni razvojni prioritet** |
 | — | Konkurs — mladi u preduzetništvu (`omladinsko`) | **Odložen za sada** — baza/UI pripremljeni djelimično; razvoj se ne pokreće |

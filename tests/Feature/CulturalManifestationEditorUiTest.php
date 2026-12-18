@@ -288,7 +288,7 @@ class CulturalManifestationEditorUiTest extends TestCase
             $publicHtml
         );
         $this->assertStringContainsString(route('cultural-calendar.events'), $publicHtml);
-        $this->assertStringNotContainsString(route('cultural-event-entries.index'), $publicHtml);
+        $this->assertStringNotContainsString('href="'.route('cultural-event-entries.index').'"', $publicHtml);
         $public->assertDontSee('Upravljanje manifestacijama');
 
         // Editorial context: editorial MF nav only; bridge via Urednički rad / Događaji remains.

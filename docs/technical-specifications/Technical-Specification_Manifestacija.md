@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Manifestacija  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.7
-**Datum:** 2026-08-16
+**Verzija:** 0.1.8
+**Datum:** 2026-12-18
 
 ---
 
@@ -25,6 +25,7 @@
 | 0.1.6 | 2026-08-15 | **MED-01–MED-28:** naslovna fotografija Manifestacije `0..1`; upload samo kroz Manifestaciju; bez reuse-a; opciona; zaseban statički MF placeholder; prava i lock prate Manifestaciju; arhiva/otkaz ne brišu cover. V1 **nema** trajno brisanje Manifestacije (MED-19 se ne uvodi kao nova delete operacija). TS-008 SUPERSEDED. **DOCS CANONICALIZED / IMPLEMENTATION PENDING.** Bez izmjene koda. |
 | 0.1.7 | 2026-08-16 | **MED documentation closeout:** MF cover upload/lifecycle/lock **IMPLEMENTATION COMPLETE / VERIFIED**. MED-19 i dalje **nije** MF destroy. Fallback resolver COMPLETE; **zaseban finalni MF placeholder fajl = MED-I4B DEFERRED** (privremeni compatibility path na globalni Event PNG; nije kanonizacija Event cover-a kao MF sadržaja). |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
+| 0.1.8 | 2026-12-18 | **CR-005.** §3.3 više ne tvrdi da ručni unos perioda nije zahtjev. Važeći model je kombinovani period: nullable `period_start` / `period_end`, konzistentnost, brave, javni period i arhiva. Istorijski V1 closeout ostaje. Lokalno je commitovano na `658bfc5`, nije produkciono implementirano. |
 
 Napomena:
 
@@ -264,9 +265,27 @@ flowchart TD
   OD -->|0..1| LOK
 ```
 
-## 3.3 Izvedeno trajanje
+## 3.3 Kombinovani period (CR-005)
 
-Početak / završetak Manifestacije sistem izvodi iz **važećih** održavanja Objavljenih Događaja (PO-MF-10, BM-MF-05, BR-096, BR-203). Ručni unos nije poslovni zahtjev.
+**PATCH 0.1.8 superseduje** rečenicu da ručni unos perioda nije poslovni zahtjev.
+
+Nullable kolone `cultural_manifestations.period_start` i `period_end`:
+
+* obje `null` — automatski period iz važećih održavanja Objavljenih Događaja (PO-MF-10, BM-MF-05, BR-096);
+* obje popunjene, uključujući jednake datume — ručni period;
+* tačno jedna popunjena ili završetak prije početka — čuvanje zabranjeno;
+* brisanje obje vraća automatski režim;
+* sistem ne mijenja ručne datume.
+
+Jedini izvor provjere je `ManifestationPeriodConsistency`. U skup konzistentnosti ulaze datumi održavanja povezanih događaja u nacrtu, na odobrenju i objavljenih. Otkazana i odgođena održavanja ne ulaze. Nacrt i vraćena manifestacija smiju ostati neusklađeni uz upozorenje. Slanje, odobrenje i objava ne prolaze dok neusklađenost postoji. Objavljena manifestacija ne prima izmjenu koja skup ostavlja van para.
+
+Redoslijed brava: manifestacije po rastućem `id`, zatim prijedlozi, zatim događaji po rastućem `id`, zatim održavanja po rastućem `id`.
+
+Ručni završetak važi do `endOfDay` tog datuma u `APP_TIMEZONE`. Isti predikat koriste PHP kalkulator, javni filter otkazanih i `archiveIfEligible` nakon `lockForUpdate`. Javni SQL za natpis i sort koristi kalendarski datum ručnog para kada su obje kolone popunjene, inače postojeći MIN/MAX.
+
+Migracija dodaje nullable kolone bez backfill-a. Postojeći redovi ostaju u automatskom režimu. Ovo je lokalno commitovano i nije produkciono implementirano.
+
+Automatski izračun, kada par nije ručni:
 
 U izračun ulaze održavanja koja:
 
@@ -283,7 +302,7 @@ Početak = najranije važeće. Završetak = najkasnije važeće. Nakon potvrde n
 |----------------------|-------------|
 | Entitet Manifestacija | Podaci, status, opcioni Org., veze na Događaje |
 | Usluga statusnih prelaza | Dozvoljene tranzicije |
-| Izračun trajanja | Min/max termina održavanja |
+| Izračun trajanja | Ručni par kada su obje kolone popunjene; inače min/max važećih termina |
 | Signal arhive | Automatski prelaz u Arhivirana |
 
 ---
@@ -459,7 +478,7 @@ erDiagram
 | Organizator (ref.) | 0..1 | BM-MF-12, BR-190 |
 | Naslovna fotografija | 0..1, opciono; upload u kontekstu MF; bez reuse-a; interni `cover_media_id` nije poslovni objekat | BM-MF-08, BR-197, MED-02–MED-04 |
 | Web stranica / Više informacije | Opcioni eksterni URL | BM-MF-18, BR-198 |
-| Početak / završetak | Izvedeno, ne ručni unos | BM-MF-05 |
+| Početak / završetak | Kombinovani period: ručni par ili automatski izračun (§3.3) | BM-MF-05, BM-MF-24 |
 | Audit / vremenske oznake | U skladu sa standardom KK-TS-003/004 | tehnička nužnost |
 
 **Nije atribut V1:** SEO slug; kategorija; lokacija; direktna veza na Održavanje.
@@ -636,7 +655,7 @@ Napomena (**N-MF-05**, nije Product Owner odluka): Manifestacija se vodi u centr
 1. Događaj: jedna opciona referenca na Manifestaciju (unique constraint po Događaju).
 2. Objava MF: provjera ≥1 Objavljen Događaj u trenutku odobrenja.
 3. Javni API/view programa: `status_dogadjaja IN (Objavljen, Otkazan)`; Otkazani sa oznakom „Otkazano“ (detalj UI: KK-TS-009).
-4. Trajanje: izračun u upitu/servisu, ne kao ručna polja za unos.
+4. Trajanje: ručni par `period_start`/`period_end` ili automatski izračun u servisu. Jedan datum nije dozvoljen. |
 5. Placeholder fotografije Manifestacije: zaseban statički Git-verzionisani resurs (MED-09 / MED-27); nije `CulturalMedia`. **MED-I4B:** finalni dedicated MF placeholder fajl = DEFERRED / NON-BLOCKING; resolver COMPLETE (privremeni compatibility path na globalni Event PNG dok I4B ne isporuči zaseban fajl).
 6. Ne uvoditi trajno brisanje Manifestacije u V1 zbog naslovne fotografije (MED-19 se ne primjenjuje dok delete MF ne postoji).
 7. Ne uvoditi slug polje u V1 šemu zbog poslovnog zahtjeva.

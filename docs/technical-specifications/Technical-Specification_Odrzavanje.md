@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Održavanje događaja  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.9
-**Datum:** 2026-08-10
+**Verzija:** 0.1.10
+**Datum:** 2026-12-18
 
 ---
 
@@ -27,6 +27,7 @@
 | 0.1.8 | 2026-08-08 | **PO-N-TR-02-04** (BM PATCH-058 / FS PATCH-FS-058): preciziran V1 generator — samo Nacrt; algoritmi dnevno/sedmično/mjesečno; XOR; max 100; šablon; duplikati; atomičnost; bez preview/Proposal. Usklađeni §3.5, §4.4, §5.1, §7. Bez izmjene implementacije. |
 | 0.1.9 | 2026-08-10 | **BM PATCH-063 / FS PATCH-FS-063 (PO-U):** odgađanje bez novog termina; opcion `postponement_reason`; opcion OCC `cancellation_reason` (različito od Entry); javni „Prvobitni termin“; §4.5 / §4.7 / §6. Bez izmjene implementacije. |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
+| 0.1.10 | 2026-12-18 | **CR-006 i CR-007.** §3.5 ostaje važeći opis trenutnog generatora, koji odmah upisuje redove i nema pregled. §15 opisuje moderatorsku formu, tabelu, modale i transakciju. §16 je predloženo rješenje CR-007, status Planned, nije implementirano. |
 
 Napomena:
 
@@ -384,7 +385,7 @@ Ne postoji:
 * Edit entire series;
 * Regenerate;
 * ponovno pokretanje generatora nad postojećim održavanjima;
-* preview / privremeni skup termina;
+* preview / privremeni skup termina u trenutnom generatoru (CR-007, §16, predviđa pregled, ali nije implementiran);
 * interval > 1, RRULE, beskonačno ponavljanje, multi-day-of-week.
 
 ### Ulaz (šablon)
@@ -1038,3 +1039,23 @@ Ovo poglavlje je strogo nenormativno.
 5. Trenutna implementacija koja drži termin/lokaciju na događaju je odstupanje — Technical Overview, ne KK-TS-004.
 6. GPS/mapu ne uvoditi kroz KK-TS-004.
 7. **PO-EV-01:** Postojeći flat termini/lokacije na `CulturalEvent` nisu predmet migracije ni backfill-a u Održavanja. Implementacija uspostavlja kanonski model 1 Događaj — N Održavanja direktno prema ovom TS-u (uz KK-TS-003), bez dual-write i bez adaptera radi očuvanja legacy zapisa. Privremeni flat model ostaje samo do cutover-a.
+
+# 15. Moderatorska forma i prikaz održavanja (CR-006)
+
+Sljedivost: BM-DG-14, BM-TR-06 → BR-374, BR-375, BR-376, BR-060.
+
+**Stanje:** lokalno implementirano i validirano. Nije produkciono implementirano. Trenutni generator ostaje §3.5.
+
+Forma kreiranja: `resources/views/cultural-calendar/moderator-events/create.blade.php` i `partials/occurrence-rows.blade.php`. Neprazan red prolazi `OccurrenceWriter::normalizeAndValidate`. Prazan red se ignoriše.
+
+Izmjena nacrta: kompaktna tabela, centrirani modal za dodavanje, izmjenu i postojeći generator. Uklanjanje traži potvrdu. Širina stranice je najviše 960 px. Interna oznaka N-TR-04 nije u moderatorskom prikazu. Urednička stranica ostaje inline.
+
+Generator i dalje piše odmah, dnevno/sedmično/mjesečno, najviše 100, identičan otisak odbija cijelu operaciju, isti datum sa različitim vremenom je dozvoljen, preklapanje se ne provjerava. `restoreGeneratorInput` sprečava da modal preuzme tuđi `old()` unos. Datumi van objavljenog ručnog perioda manifestacije odbijaju cijelu operaciju uz rollback, kroz postojeći `assertDatumAllowed`.
+
+# 16. Predlog unaprijeđenog generatora (CR-007, Planned)
+
+**Status: predloženo rješenje. Implementacija nije odobrena i nije započeta. Ovo poglavlje nije trenutno ponašanje.**
+
+Sljedivost: BM-TR-21 → BR-380. Trenutni ugovor ostaje §3.5 / BR-060.
+
+Predlog zadržava jedan događaj i više održavanja i jedan generator. Pored dnevnog, sedmičnog i mjesečnog ponavljanja, predviđa se dnevni raspored nad uključivim periodom, uključujući jedan dan, sa više vremenskih redova, lokacijom i cjelodnevnošću po postojećim pravilima `OccurrenceWriter`. Prije potvrde postoji pregled broja i tabele, pojedinačna izmjena, dodavanje i uklanjanje. Generisanje ne upisuje prije potvrde. Odustajanje briše samo pripremljeni raspored i dozvoljava novo pokretanje, bez posebnih akcija zamjene i dopune. Prethodno sačuvana održavanja ostaju. Potvrda na kreiranju, kada bude odobrena, vezuje potvrđene redove uz postojeće čuvanje događaja u jednoj transakciji. Ograničenje od 100 i zabrana identičnog otiska u generatoru ostaju. Nema nove migracije. Dostupnost je predviđena za Moderatora i Urednika na kreiranju i izmjeni, u postojećim ovlašćenjima. Urednička forma se ovim predlogom ne objedinjuje.

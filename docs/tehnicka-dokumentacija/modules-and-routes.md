@@ -124,8 +124,9 @@ Javne token rute: v. tabelu **Javne rute**.
 | `/kalendar-kulture/pregled-dogadjaja` | `cultural-calendar.events` | |
 | `/kalendar-kulture/arhiva-dogadjaja` | `cultural-calendar.archive` | |
 | `/kalendar-kulture/dogadjaj/{event}` | `cultural-calendar.show` | |
-| `/kalendar-kulture/dan/{date}` | `cultural-calendar.day` | |
+| `/kalendar-kulture/dan/{date}` | `cultural-calendar.day` | Stranica dana za gosta i običnog korisnika. `kk_admin` se preusmjerava na kreiranje uz `datum`. Klik na kalendaru za Moderatora i Urednika otvara dijalog na početnoj. |
 | `/kalendar-kulture/kanonski-dogadjaji` | `cultural-event-entries.*` | `CulturalEventEntryController`, `role:kk_admin` |
+| Moderatorski događaji i manifestacije | `cultural-moderator-events.*`, `cultural-moderator-manifestations.*` | Aktivno moderatorsko ovlašćenje i izabrani organizator. Kalendar urednika ne vodi ovdje. |
 
 Legacy `cultural-events.*` / `CulturalEventController` / `/kalendar-kulture/dogadjaji` **nijesu registrovani** (B2 removed; B3 table DROP deferred).
 

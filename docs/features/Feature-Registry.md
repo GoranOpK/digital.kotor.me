@@ -3,7 +3,8 @@
 
 **Oznaka dokumenta:** KK-FR-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.1
+**Verzija:** 0.2
+**Datum:** 2026-12-18
 **Scope:** modul Kalendar kulture (nije globalni Feature Registry platforme Digital Kotor)
 
 ---
@@ -575,3 +576,4 @@ Istorijski changelog zapisi FT-004 ostaju kao istorija.
 | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. FT-004 / Obavještenja uklonjeni iz aktivnog KK Feature Registry scope-a (platformska funkcionalnost; budući `DK-*` corrective). Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 2026-08-17 | FT-004 / Obavještenja: kanonski opis uklonjen iz ovog registra; pointer na `DK-FR-001`. Poslovni i tehnički sadržaj, FT-001 / FT-003 i istorijski changelog ostaju nepromijenjeni. |
 | 2026-08-17 | FT-001 — **CR-004B administrative closeout (status only):** CR-004B **Planned → Implemented** (`d0ccfe1`; kanonski runtime `ebf6903`). Faza 0 CLOSED KEEP. V1 COMPLETE / CLOSED KEEP. Poslovni zahtjev, FT-001/FT-003 i implementation scope nijesu mijenjani. Istorijski changelog 2026-08-06 (Planned) KEEP. |
+| 2026-12-18 | FT-001 — **poslije V1, lokalno:** CR-005 In Progress, lokalno commitovan `658bfc5`, nije produkcija. CR-006, KK-BUG-003, KK-BUG-005 i KK-UX-NAV lokalno implementirani i validirani, necommitovani, nisu produkcija. CR-007 Planned. BM 1.1.0, FS 1.1.0, TS-001 0.4.3, TS-003 0.1.14, TS-004 0.1.10, TS-005 0.1.8, TS-009 1.0.25, TS-010 1.0.16. Istorijski V1 COMPLETE ostaje. Klik urednika više nije „redirect KEEP“ kao važeći opis; taj red od 2026-08-12 ostaje istorija Package A. |

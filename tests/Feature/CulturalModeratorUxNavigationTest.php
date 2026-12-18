@@ -92,6 +92,10 @@ class CulturalModeratorUxNavigationTest extends TestCase
         // Visible label is name-only (desktop + mobile); "Organizator:" may remain only in title=.
         $this->assertDoesNotMatchRegularExpression('/>Organizator:\s*UX Org A</u', $html);
         $this->assertSame(2, preg_match_all('/data-kk-nav="active-organizer"[^>]*title="Organizator: UX Org A"/u', $html));
+        $this->assertStringContainsString('text-overflow:ellipsis', $html);
+        $this->assertStringContainsString('kk-nav-organizer', $html);
+        $this->assertStringContainsString('data-kk-nav-bar', $html);
+        $this->assertStringNotContainsString('sm:flex-wrap kk-section-links', $html);
         $this->assertStringNotContainsString('>'.$this->moderator->name.'<', $html);
         $this->assertStringContainsString(
             'href="'.e(route('cultural-moderator-dashboard.index')).'"',

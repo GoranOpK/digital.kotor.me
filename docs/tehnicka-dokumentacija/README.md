@@ -1,6 +1,6 @@
 # Tehnička dokumentacija — digital.kotor.me
 
-**Poslednje ažuriranje:** 2026-09-11
+**Poslednje ažuriranje:** 2026-12-18
 
 Centralni folder za svu tehničku dokumentaciju projekta: konvencije, indeks, arhitektura, moduli, deploy i operativni zapisi.
 
@@ -40,8 +40,12 @@ Centralni folder za svu tehničku dokumentaciju projekta: konvencije, indeks, ar
 | [application-lifecycle.md](application-lifecycle.md) | Tok prijave na konkurs |
 | [business-rules.md](business-rules.md) | Adresa, JMB/PIB, bodovi, dokumenti |
 | [document-library-and-mega.md](document-library-and-mega.md) | Biblioteka, MEGA / server-side arhiva, kvota, limiti, duplikati, fingerprint dijagnostika |
-| [cultural-calendar.md](cultural-calendar.md) | Kalendar kulture |
-| [cultural-calendar-test-checklist.md](cultural-calendar-test-checklist.md) | Testiranje kalendara prije objave |
+| [cultural-calendar.md](cultural-calendar.md) | Kalendar kulture — pregled stanja |
+| [cr-005-manifestation-period.md](cr-005-manifestation-period.md) | CR-005, lokalno commitovan |
+| [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) | KK-BUG-003, KK-BUG-005 i CR-006 |
+| [kk-ux-navigacija.md](kk-ux-navigacija.md) | KK-UX-NAV |
+| [cultural-calendar-test-checklist.md](cultural-calendar-test-checklist.md) | Testna evidencija i istorijska checklista |
+| [Moderator-uputstvo-izvor.md](Moderator-uputstvo-izvor.md) | Izvor nove verzije uputstva; javni PDF nije zamijenjen |
 | [database-entities.md](database-entities.md) | Modeli, relacije, statusi |
 | [environment-variables.md](environment-variables.md) | Env varijable |
 | [jmb-encryption.md](jmb-encryption.md) | JMB/JMBG enkripcija: A/B1/B2/C/D, lookup, plaintext retirement closeout (6/6 CLOSED) |

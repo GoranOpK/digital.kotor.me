@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.13
-**Datum:** 2026-08-16
+**Verzija:** 0.1.14
+**Datum:** 2026-12-18
 
 ---
 
@@ -31,6 +31,7 @@
 | 0.1.12 | 2026-08-15 | **MED-01–MED-28:** naslovna fotografija `0..1`; nema `0..N` povezanih medija; nema reuse-a; upload pripada Događaju; trajno brisanje never-published briše cover; arhiva/otkaz ne brišu cover; `cover_media_id` može ostati tehnička interna veza. TS-008 nije aktivni SSOT. **DOCS CANONICALIZED / IMPLEMENTATION PENDING.** Bez izmjene koda. |
 | 0.1.13 | 2026-08-16 | **MED documentation closeout:** cover model **IMPLEMENTATION COMPLETE / VERIFIED**. Pravila KEEP. Operativni cleanup: `cultural-media:cleanup` (dry-run default; `--delete` eksplicitno; ručno; bez schedulera). Obsolete `cultural_media` kolone = DEFERRED / NON-BLOCKING. MED-I4B vizueli = DEFERRED (nije TS-003 funkcionalni blocker). |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
+| 0.1.14 | 2026-12-18 | **CR-006 i KK-BUG-005.** §4.3 dopunjen važećim moderatorskim i uredničkim tokom kreiranja. §15 opisuje transakciju, fotografiju, prenos datuma i razliku formi. Nije produkciono implementirano. |
 
 Napomena:
 
@@ -425,9 +426,10 @@ Napomena: **„Nacrt prijedloga izmjene“** je faza toka (ne status BM-ST-02). 
 2. Sistem automatski bilježi vrijeme kreiranja i kreatora (BR-014). Registrovani Organizator se bilježi samo u Moderator toku.
 3. Draft se može čuvati nepotpun (BR-015); nije javan (BR-016).
 4. **Urednik create (PATCH-063 / BR-287–289):** ne bira registrovanog Organizatora; `organizer_id = null` (fail-closed — Request ne smije prihvatiti podmetnuti `organizer_id`); opcion `organizer_manual_name` (samo string; dužina ≤ kolona `string`; **ne** kreira `CulturalOrganizer`); UI **„Sačuvaj i nastavi“** → kreira Entry → redirect na edit → dodavanje Održavanja; **nije** auto-publish.
-5. **Moderator create:** aktivni kontekst Aktivnog Organizatora; `organizer_id` set; `organizer_manual_name` mora biti null; submit → approval; bez direct publish.
-6. Napuštanje obrasca bez čuvanja ne kreira zapis; nema automatske izrade nacrta (BR-019).
-7. XOR Organizatora — §6.2 / §6.5.
+5. **Moderator create (CR-006):** aktivni kontekst Aktivnog Organizatora; `organizer_id` set; `organizer_manual_name` mora biti null; forma sadrži događaj i redove održavanja; „Sačuvaj nacrt“ upisuje neprazne redove u istoj transakciji; „Sačuvaj nacrt bez održavanja“ šalje `skip_occurrences=1` i ne upisuje redove; submit i dalje traži najmanje jedno održavanje; bez direct publish. Detalj: §15.
+6. **Urednik i datum iz kalendara (KK-BUG-005):** skriveno `prefill_datum`; poslije čuvanja redirect na edit sa prihvaćenim `datum`; prvo polje održavanja se puni samo dok nema održavanja. Forma se ne objedinjuje.
+7. Napuštanje obrasca bez čuvanja ne kreira zapis; nema automatske izrade nacrta (BR-019).
+8. XOR Organizatora — §6.2 / §6.5.
 
 ## 4.4 Slanje na odobrenje
 
@@ -1168,3 +1170,19 @@ Ovo poglavlje je strogo nenormativno.
 7. Emisije ka KK-TS-012 držati usklađenim sa katalogom FS §5.16; ne proširivati katalog kroz TS; ne emitovati „Ponovna objava događaja“.
 8. **PO-EV-01:** Postojeći `CulturalEvent` / `cultural_events` podaci su isključivo testni/prototipski i nisu predmet migracije ni backfill-a u novi model. Implementacija uspostavlja kanonski model Događaj (+ Održavanja prema KK-TS-004) direktno prema ovom TS-u, bez dual-write i bez adaptera radi očuvanja legacy zapisa. Privremeni flat model ostaje samo do cutover-a na novi domen.
 9. **MED closeout (v0.1.13):** naslovna fotografija Događaja (`0..1`, upload u kontekstu, bez reuse/kataloga) = **IMPLEMENTED / VERIFIED**. Trajno brisanje never-published briše interni cover + fajl; cancel/archive zadržavaju cover. Cleanup komanda `cultural-media:cleanup` je ručna, default preview, destruktivno samo `--delete`, scope `public/cultural-media/`. Obsolete kolone `cultural_media` se ne čiste u ovom closeout-u.
+
+# 15. Moderatorsko kreiranje i prenos datuma (CR-006, KK-BUG-005)
+
+Sljedivost: BM-DG-14, BM-DG-15 → BR-373, BR-374, BR-375 → `CulturalModeratorEventEntryController`, `CulturalEventEntryController`, `CalendarCreateDatum`.
+
+**Stanje:** lokalno implementirano i validirano na grani `feature/kk-bug-003-calendar-create`. Nije na `main`. Nije produkciono implementirano.
+
+## 15.1 Transakcija i fotografija
+
+`CulturalModeratorEventEntryController@store` upisuje događaj i neprazne redove održavanja unutar `DB::transaction`, unutar `EventCoverBinder::persistDirectEvent`. Naslovna fotografija se skida prije transakcije. Ako upis održavanja baci `CulturalEventDomainException`, korisnik se vraća na formu sa unosom. Ako transakcija padne, `discardIngested` uklanja nerefencirani medijski red i fizički fajl.
+
+`skip_occurrences=1` ne upisuje održavanja. Potvrda u pregledaču, samo kada red ima podatke i kada je JavaScript uključen: „Uneseni podaci o održavanjima neće biti sačuvani. Da li želite da nastavite?“
+
+## 15.2 Urednički prenos
+
+Urednička forma ostaje odvojena. `prefill_datum` je skriveno polje. Poslije uspješnog čuvanja redirect ide na izmjenu sa filtriranim datumom. `firstOccurrencePrefill` vraća `null` kada održavanja već postoje. `old()` ima prednost poslije neuspješne validacije.

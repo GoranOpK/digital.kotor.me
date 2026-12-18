@@ -16,7 +16,10 @@ Pregled po **cjelinama** (v. [architecture-overview.md](architecture-overview.md
 | **Platforma** | Korisnički identitet (DK-TS-002 D15 Step 8) | **Produkcija — kanonski autoritet / R1 ACTIVE** (Step 8 CLOSED / PRODUCTION PASS; kasnije D15 faze OPEN) | [DK-TS-002 §14.1](../technical-specifications/Technical_Specification_Registracija_korisnickog_identiteta.md) |
 | **Platforma** | JMB/JMBG enkripcija | **6/6 CLOSED / PRODUCTION ACCEPTED.** Plaintext retired na NULL (72). Encrypted autoritativan. Lookup uniqueness. `JMB_PLAINTEXT_RETIREMENT_ENABLED=true` obavezan produkcijski runtime. Fizički DROP kolona izvan closeout-a. | [jmb-encryption.md](jmb-encryption.md) |
 | **Platforma** | Biblioteka dokumenata + MEGA | **Produkcija** | [document-library-and-mega.md](document-library-and-mega.md) |
-| **Kalendar kulture** | Pregled, admin, newsletter | **Produkcija** | [cultural-calendar.md](cultural-calendar.md) |
+| **Kalendar kulture** | V1 pregled, admin, newsletter | **Produkcija (V1 baseline)** | [cultural-calendar.md](cultural-calendar.md) |
+| **Kalendar kulture** | CR-005 | **Lokalno commitovano, nije produkcija** | [cr-005-manifestation-period.md](cr-005-manifestation-period.md) |
+| **Kalendar kulture** | CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV | **Lokalno validirano, nije commitovano, nije produkcija** | [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md), [kk-ux-navigacija.md](kk-ux-navigacija.md) |
+| **Kalendar kulture** | CR-007 | **Planned** | KK-TS-004 §16 |
 | **Podrška ženskom preduzetništvu** | Prijave (1a/1b, biznis plan) | **Produkcija** | [application-lifecycle.md](application-lifecycle.md) |
 | **Podrška ženskom preduzetništvu** | Evaluacija i komisija | **Produkcija** | [application-lifecycle.md](application-lifecycle.md) |
 | **Podrška ženskom preduzetništvu** | Ugovori i izvještaji | **Produkcija** (osnovni tok) | [application-lifecycle.md](application-lifecycle.md) |

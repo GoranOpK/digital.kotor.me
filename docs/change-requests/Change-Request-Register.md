@@ -4,7 +4,8 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.11
+**Verzija:** 0.15
+**Datum:** 2026-12-18
 
 ---
 
@@ -59,7 +60,9 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-003 | KK-IS-001 Faza 2 — Filteri Pretrage i pregleda (`q` / `category` / `location`) | KK-FS-001 → BR-257 / BR-107–108; KK-TS-009 §3.3 | Medium | UI, Backend | Implemented |
 | CR-004A | KK-IS-001 Faza 3 — Javni status badge (Predstoji / U toku / Završen / Otkazan) | KK-FS-001 → BR-114; KK-TS-009 §7.1; PO-CR4A-01…05 | Medium | UI, Backend | Implemented |
 | CR-004B | KK-IS-001 Faza 3 — Javni prikaz otkazanih događaja | KK-FS-001 → BR-270–BR-274; BR-001/114/116; KK-TS-009 §7.2; PO-CR4B-01…10 | Medium | UI, Backend | Implemented |
-| CR-005 | Kombinovani period manifestacije | Usvojena poslovna specifikacija CR-005; `docs/tehnicka-dokumentacija/cr-005-manifestation-period.md` | High | UI, Backend, Database | In Progress |
+| CR-005 | Kombinovani period manifestacije | KK-BM-001 v1.1.0 BM-MF-05, BM-MF-24–BM-MF-28; KK-FS-001 v1.1.0 BR-096, BR-378, BR-379; KK-TS-005 v0.1.8 | High | UI, Backend, Database | In Progress |
+| CR-006 | Objedinjena moderatorska forma događaja i održavanja | KK-BM-001 v1.1.0 BM-DG-14; KK-FS-001 v1.1.0 BR-374–BR-376; KK-TS-003 v0.1.14; KK-TS-004 v0.1.10 | High | UI, Backend | In Progress |
+| CR-007 | Unapređenje generatora održavanja | KK-BM-001 v1.1.0 BM-TR-21; KK-FS-001 v1.1.0 BR-380; KK-TS-004 v0.1.10 §16. Planned: poslovno usvojen, implementacija nije odobrena | High | UI, Backend | Planned |
 
 ---
 
@@ -374,3 +377,7 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-08-17 | Administrativni closeout CR-004B: status **Planned → Implemented**, usklađen sa postojećom implementacijom iz 2026-08-07 (`d0ccfe1`; kanonski runtime `ebf6903`). Poslovni zahtjev, implementation scope i V1 closeout nijesu mijenjani. ID `CR-004B` KEEP. Verzija registra 0.9. |
 | 2026-12-16 | Evidentiran CR-005 (In Progress): kombinovani ručni/automatski period manifestacije. Lokalna implementacija na grani `feature/kk-cr-005-manifestation-period`. Nije produkciono implementiran i nije zatvoren. Verzija registra 0.10. |
 | 2026-12-17 | CR-005 lokalna validacija završena. Tehnički testovi 77/77 PASS, 376 assertions. MySQL konkurentni testovi 4/4 PASS. Praktična poslovna validacija 17/17 PASS. 54 BASELINE FAIL testa postoje i na početnom commitu; nema utvrđenih novih regresija. Status ostaje In Progress. Nije produkciono implementiran i nije zatvoren. Verzija registra 0.11. |
+| 2026-12-17 | Evidentiran CR-006 (In Progress): objedinjena moderatorska forma događaja i održavanja. KK-BUG-003 ostaje odvojena oznaka kalendarskog dijaloga. Lokalna implementacija na grani `feature/kk-bug-003-calendar-create`, iznad lokalnog CR-005 commita. Nije produkciono implementiran i nije zatvoren. Verzija registra 0.12. |
+| 2026-12-18 | KK-BUG-003 lokalno proširen na Urednika: isti kalendarski dijalog, uredničke rute i prioritet uloge `kk_admin`. KK-BUG-005 prenosi datum kroz postojeće uredničke forme, bez automatskog održavanja i bez izmjene pravila CR-005. Gramatička korekcija CR-006 poruke: „da nastavite“. CR-005 i CR-006 ostaju In Progress. Nije produkciono implementirano i nije zatvoreno. Verzija registra 0.13. |
+| 2026-12-18 | Završna lokalna kontrola KK-BUG-003, KK-BUG-005, CR-006 i KK-UX-NAV. Praktična poslovna validacija 20/20 PASS. Puna kolekcija: 4150 PASS, 54 BASELINE FAIL, 23 skipped, 48932 assertions, 0 novih regresija. MySQL konkurentni testovi CR-005: 4/4 PASS. CR-005 i CR-006 ostaju In Progress. Evidentiran CR-007 (Planned): implementacija nije odobrena. Nije produkciono implementirano i nije zatvoreno. Verzija registra 0.14. |
+| 2026-12-18 | Dokumentaciono usklađivanje. KK-BM-001 1.0.0 → 1.1.0 (PATCH-078). KK-FS-001 1.0.0 → 1.1.0 (PATCH-FS-078). KK-TS-001 0.4.2 → 0.4.3; KK-TS-003 0.1.13 → 0.1.14; KK-TS-004 0.1.9 → 0.1.10; KK-TS-005 0.1.7 → 0.1.8; KK-TS-009 1.0.24 → 1.0.25; KK-TS-010 1.0.15 → 1.0.16. Registar 0.15. CR-005 i CR-006 ostaju In Progress. CR-007 ostaje Planned. Nije produkciono implementirano. |

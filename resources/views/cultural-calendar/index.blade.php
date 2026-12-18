@@ -242,6 +242,90 @@
         color: inherit;
         line-height: 1;
     }
+    button.kk-day-link {
+        width: 100%;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+    }
+    .kk-day-dialog {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        height: fit-content;
+        border: 0;
+        padding: 0;
+        width: min(36rem, calc(100vw - 1.5rem));
+        max-height: min(85vh, 40rem);
+        border-radius: 12px;
+        background: #fff;
+        color: #111827;
+        box-shadow: 0 16px 40px rgba(17, 24, 39, 0.28);
+    }
+    .kk-day-dialog::backdrop {
+        background: rgba(17, 24, 39, 0.55);
+    }
+    .kk-day-dialog-panel {
+        max-height: min(85vh, 40rem);
+        overflow: auto;
+        padding: 16px;
+    }
+    .kk-day-dialog-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+    .kk-day-dialog-head h2 {
+        margin: 0;
+        font-size: 1.15rem;
+        color: var(--kk-burgundy);
+    }
+    .kk-day-dialog-close,
+    .kk-day-action {
+        min-height: 44px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+    .kk-day-dialog-close {
+        border: 1px solid var(--kk-border);
+        background: #fff;
+        color: #111827;
+        padding: 8px 12px;
+    }
+    .kk-day-item {
+        border: 1px solid var(--kk-border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        background: #fff;
+    }
+    .kk-day-item a {
+        color: var(--kk-burgundy);
+        font-weight: 600;
+    }
+    .kk-day-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+    .kk-day-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        background: var(--kk-burgundy);
+        color: #fff;
+        padding: 10px 14px;
+    }
+    .kk-day-empty {
+        color: #6b7280;
+        margin: 8px 0 0;
+    }
     .kk-day-link-disabled {
         pointer-events: none;
         cursor: default;
@@ -414,8 +498,8 @@
                             {{ $day['event_count'] === 1 ? 'has-event-1' : '' }}
                             {{ $day['event_count'] >= 2 ? 'has-event-2plus' : '' }}
                             {{ $day['is_today'] ? 'is-today' : '' }}">
-                            @if(!empty($isKkAdmin))
-                                <a href="{{ route('cultural-calendar.day', $day['date']) }}" class="kk-day-link">{{ $day['day'] }}</a>
+                            @if(!empty($showCalendarDayDialog))
+                                <button type="button" class="kk-day-link" data-kk-day-open="{{ $day['date'] }}">{{ $day['day'] }}</button>
                             @else
                                 @if(!empty($day['has_event']))
                                     <a href="{{ route('cultural-calendar.index', ['month' => $selectedMonthValue, 'date' => $day['date']]) . '#kalendar-kulture' }}" class="kk-day-link">{{ $day['day'] }}</a>
@@ -430,6 +514,101 @@
                     @endif
                 @endforeach
             </div>
+
+            @if(!empty($showCalendarDayDialog))
+                @php
+                    $dayEventCreateRoute = ! empty($isKkAdmin)
+                        ? 'cultural-event-entries.create'
+                        : 'cultural-moderator-events.create';
+                    $dayManifestationCreateRoute = ! empty($isKkAdmin)
+                        ? 'cultural-manifestations.create'
+                        : 'cultural-moderator-manifestations.create';
+                @endphp
+                <dialog id="kk-mod-day-dialog" class="kk-day-dialog" aria-labelledby="kk-mod-day-title">
+                    <div class="kk-day-dialog-panel">
+                        <div class="kk-day-dialog-head">
+                            <h2 id="kk-mod-day-title">Datum</h2>
+                            <button type="button" class="kk-day-dialog-close" data-kk-day-close>Zatvori</button>
+                        </div>
+                        <div id="kk-mod-day-body"></div>
+                    </div>
+                </dialog>
+                @foreach($calendarDays as $day)
+                    @if(empty($day['is_placeholder']))
+                        @php
+                            $card = $moderatorDayCards[$day['date']] ?? ['events' => [], 'manifestations' => []];
+                            $canCreate = $day['date'] >= $today->toDateString();
+                        @endphp
+                        <template id="kk-day-tpl-{{ $day['date'] }}">
+                            <p class="kk-day-kicker">{{ \Carbon\Carbon::parse($day['date'])->format('d.m.Y') }}</p>
+                            <h3 class="text-sm font-semibold text-gray-900 mb-2">Događaji</h3>
+                            @forelse($card['events'] as $eventCard)
+                                <article class="kk-day-item">
+                                    <div class="font-semibold">{{ $eventCard['naslov'] }}</div>
+                                    <div class="text-sm text-gray-600">Vrijeme: {{ $eventCard['vrijeme'] }}</div>
+                                    <div class="text-sm text-gray-600">Lokacija: {{ $eventCard['lokacija'] }}</div>
+                                    <a href="{{ $eventCard['url'] }}">Detalji događaja</a>
+                                </article>
+                            @empty
+                                <p class="kk-day-empty">Nema događaja za ovaj datum.</p>
+                            @endforelse
+                            <h3 class="text-sm font-semibold text-gray-900 mt-3 mb-2">Manifestacije</h3>
+                            @forelse($card['manifestations'] as $manifestationCard)
+                                <article class="kk-day-item">
+                                    <div class="font-semibold">{{ $manifestationCard['naziv'] }}</div>
+                                    <div class="text-sm text-gray-600">Period: {{ $manifestationCard['period'] }}</div>
+                                    <a href="{{ $manifestationCard['url'] }}">Program manifestacije</a>
+                                </article>
+                            @empty
+                                <p class="kk-day-empty">Nema manifestacija za ovaj datum.</p>
+                            @endforelse
+                            @if($card['events'] === [] && $card['manifestations'] === [])
+                                <p class="kk-day-empty">Nema događaja ni manifestacija za ovaj datum.</p>
+                            @endif
+                            @if($canCreate)
+                                <div class="kk-day-actions">
+                                    <a class="kk-day-action" href="{{ route($dayEventCreateRoute, ['datum' => $day['date']]) }}">Kreiraj događaj</a>
+                                    <a class="kk-day-action" href="{{ route($dayManifestationCreateRoute, ['datum' => $day['date']]) }}">Kreiraj manifestaciju</a>
+                                </div>
+                            @endif
+                        </template>
+                    @endif
+                @endforeach
+                <script>
+                    (function () {
+                        var dialog = document.getElementById('kk-mod-day-dialog');
+                        var body = document.getElementById('kk-mod-day-body');
+                        var title = document.getElementById('kk-mod-day-title');
+                        if (!dialog || !body || !title) {
+                            return;
+                        }
+                        document.querySelectorAll('[data-kk-day-open]').forEach(function (button) {
+                            button.addEventListener('click', function () {
+                                var date = button.getAttribute('data-kk-day-open');
+                                var template = document.getElementById('kk-day-tpl-' + date);
+                                if (!template) {
+                                    return;
+                                }
+                                body.replaceChildren();
+                                body.appendChild(template.content.cloneNode(true));
+                                var kicker = body.querySelector('.kk-day-kicker');
+                                title.textContent = kicker ? kicker.textContent : date;
+                                if (typeof dialog.showModal === 'function') {
+                                    dialog.showModal();
+                                }
+                            });
+                        });
+                        dialog.querySelector('[data-kk-day-close]').addEventListener('click', function () {
+                            dialog.close();
+                        });
+                        dialog.addEventListener('click', function (event) {
+                            if (event.target === dialog) {
+                                dialog.close();
+                            }
+                        });
+                    })();
+                </script>
+            @endif
 
             <div class="kk-upcoming">
                 @if(!is_null($selectedDateEvents))

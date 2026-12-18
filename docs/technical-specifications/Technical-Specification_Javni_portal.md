@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.24
-**Datum:** 2026-08-17
+**Verzija:** 1.0.25
+**Datum:** 2026-12-18
 
 ---
 
@@ -46,6 +46,7 @@
 | 1.0.23 | 2026-08-16 | **FINAL V1 DOCUMENTATION CLOSEOUT (status only):** Javni portal final audit = **PASS / ACCEPTED FOR V1 CLOSEOUT**. Full-system cross-validation = **PASS**. Final full regression = **GREEN** (1286/6224/0/0/12 skipped). **BLOCKS V1 CLOSEOUT = NO**. B3 DROP = **DEFERRED / POST-V1 / NON-BLOCKING**. MED-I4B KEEP deferred. Business contract KEEP. Production deploy HEAD `4595a14` **NOT CONFIRMED**. |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 1.0.24 | 2026-08-17 | **CR-004B administrative closeout (status only):** §7.2 Status — razdvojeno **CR-004B = Implemented** od kasnije odluke PO-6A09 / BR-286 (Faza 6A CLOSED). Poslovna pravila, BR-270–274, BR-286 i PO-6A09 nijesu sadržajno mijenjani. |
+| 1.0.25 | 2026-12-18 | **KK-BUG-003 / KK-BUG-005 / CR-005 javni period / KK-UX-NAV.** Važeći §4 više ne opisuje klik Urednika kao prelaz na rutu dana. Zajednički dnevni dijalog, prenos datuma, prioritet `kk_admin`, gost i običan korisnik, te važeći period Manifestacije su u §4.3. Ćelija „Canonical read“ u §4.2 označena je kao istorijski read stranice dana, ne kao ugovor klika. Istorijski redovi 1.0.17 i 1.0.18 ostaju istorija Package A. V1 closeout se ne mijenja. Lokalno stanje nije produkciono. |
 
 ---
 
@@ -612,8 +613,10 @@ Filter matrica (§3.3.11 / PO-6B-04) i MF `q` polja (§3.3.12 / PO-6B-05) ostaju
 Ruta `cultural-calendar.day` (`GET /kalendar-kulture/dan/{date}`):
 
 * **nije** dio referentne informacione arhitekture javnog portala;
-* predstavlja **internu tehničku podršku** administratorskom toku (`kk_admin` / Urednik: klik na dan u kalendaru → redirect na kreiranje događaja);
-* **ne** tretira se kao poslovna funkcionalnost niti kao dio javnog korisničkog toka.
+* **nije** cilj klika Moderatora ni Urednika na dan u kalendaru (KK-BUG-003; §4.3);
+* za `kk_admin` direktan poziv i dalje preusmjerava na kreiranje događaja i u adresi zadržava datum;
+* gost i običan korisnik i dalje dobijaju stranicu dana;
+* **ne** tretira se kao poslovna funkcionalnost javnog korisničkog toka.
 
 ## 4.2 Činjenice iz postojeće implementacije (referenca)
 
@@ -622,15 +625,54 @@ Ruta `cultural-calendar.day` (`GET /kalendar-kulture/dan/{date}`):
 | Definicija | `routes/web.php` — `cultural-calendar.day` |
 | Handler | `CulturalCalendarController@day` |
 | View | `resources/views/cultural-calendar/day.blade.php` |
-| Javni tok | Građanin sa kalendara ide na `cultural-calendar.index?date=…`, ne na `.day` |
-| Admin tok | Link sa kalendara na `.day` → redirect `cultural-event-entries.create` (`kk_admin`) |
-| Canonical read | `CulturalPublicEventQuery::filterByDate` + `CulturalEventEntry::occurrenceOnDate`; jedan Entry po danu; bez badge / bez detail link; **jedini runtime path** |
+| Javni tok | Običan prijavljeni korisnik sa kalendara ide na `cultural-calendar.index?date=…`, ne na dijalog i ne na `.day` kao primarni klik. Gost se sa zaštićenog kalendara preusmjerava na prijavu. |
+| Admin i Moderator tok | Klik na dan otvara dijalog iz §4.3. Direktan poziv `.day` za `kk_admin` i dalje vodi na `cultural-event-entries.create` uz `datum`. |
+| Canonical read stranice dana | Istorijski Package A read rute `.day` za gosta i običnog korisnika: `CulturalPublicEventQuery::filterByDate` + `CulturalEventEntry::occurrenceOnDate`. Nije ugovor klika Moderatora i Urednika i nije jedini kalendarski prikaz. Taj ugovor je §4.3. |
 | Legacy read (rollback) | **REMOVED** (Phase B1+B2) |
 | Package A status | **CLOSED** — **PRODUCTION VERIFIED — EMPTY-DATE SCENARIO CONFIRMED** (`f35cb2e`) |
 | Phase B1+B2 | Flag + dual-read + legacy CRUD runtime — **PRODUCTION VERIFIED / CLOSED** |
 | Phase B3 | `cultural_events` DROP — **DEFERRED** (nije V1 blocker) |
 
 Ova napomena ne nalaže B3 table DROP niti redesign `day` UI-ja.
+
+## 4.3 Kalendarski dijalog i prenos datuma (KK-BUG-003, KK-BUG-005)
+
+Sljedivost: KK-BM-001 BM-PK-41, BM-DG-15, BM-UR-17, BM-MOD-28, BM-MF-27, BM-MF-28 → KK-FS-001 BR-371, BR-372, BR-373, BR-378 → ovaj paragraf.
+
+**Stanje:** lokalno implementirano i lokalno validirano. Nije commitovano na `main`. Nije produkciono implementirano. Istorijski V1 closeout ostaje.
+
+### Prikaz
+
+`CulturalCalendarController@index` postavlja dijalog kada je korisnik `kk_admin` ili moderator sa aktivnim ovlašćenjem. Ako je korisnik `kk_admin`, važi urednički dijalog i kada postoji i moderatorsko ovlašćenje.
+
+Sadržaj dana daje `App\Services\CulturalCalendar\ModeratorCalendarDayPreview`. U dijalog ulaze:
+
+* objavljeni događaji sa aktivnim održavanjem na taj datum, bez obzira na organizatora: naziv, vrijeme, lokacija i link ka javnom detalju;
+* objavljene manifestacije čiji efektivni javni period obuhvata datum, uključivo: naziv, period i link ka javnom programu.
+
+Otkazano i odgođeno održavanje, nacrt, sadržaj na odobrenju i nepotpun ručni par ne ulaze. Ručni par ima prednost kada su oba datuma upisana; inače se koristi izvedeni period.
+
+Prazan datum to saopštava. „Kreiraj događaj“ i „Kreiraj manifestaciju“ postoje samo kada je datum današnji ili budući u `APP_TIMEZONE`. Prošli datum je samo pregled.
+
+Moderatorske akcije vode na `cultural-moderator-events.create` i `cultural-moderator-manifestations.create`. Uredničke akcije vode na `cultural-event-entries.create` i `cultural-manifestations.create`.
+
+Gost se preusmjerava na prijavu. Običan korisnik zadržava `index?date=` i ne dobija dijalog.
+
+Dijalog je centriran (`position: fixed; inset: 0; margin: auto`) jer Tailwind preflight poništava podrazumijevano centriranje `<dialog>`.
+
+### Prenos datuma
+
+`App\Support\CalendarCreateDatum::accepted()` vraća `Y-m-d` samo za današnji ili budući kalendarski dan. Prošla ili neispravna vrijednost vraća `null` i ne puni polja.
+
+Moderator: datum puni prvi red održavanja i oba polja perioda. Povratak izbora konteksta prihvata samo `event-create` i `manifestation-create`, uz ponovnu provjeru datuma.
+
+Urednik, događaj: skriveno `prefill_datum` na formi kreiranja. Poslije „Sačuvaj i nastavi“ `store` preusmjerava na izmjenu sa `datum` samo ako je prihvaćen. Polje „Dodaj održavanje“ (`new_datum`) dobija taj datum samo dok nema održavanja. `old()` ima prednost poslije neuspješne validacije. Održavanje se ne kreira automatski.
+
+Urednik, manifestacija: isti datum puni `period_start` i `period_end`. Oba se mogu izmijeniti ili obrisati. Važe pravila CR-005.
+
+### Navigacija (KK-UX-NAV)
+
+Ispravka je samo u `resources/views/layouts/navigation.blade.php`, unutar `nav[data-kk-nav-context]`. Jedan red, razmak 4 px, bez smanjenja fonta. Naziv organizatora ima najveću širinu i trotačku; pun naziv je u `title` i u mobilnom meniju. Skripta poredi `scrollWidth` i `clientWidth` i uključuje postojeći mobilni meni. Navigacija drugih modula se ne dira.
 
 ---
 

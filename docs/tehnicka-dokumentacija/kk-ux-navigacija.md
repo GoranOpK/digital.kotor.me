@@ -1,0 +1,21 @@
+# KK-UX-NAV — Navigacija Kalendara kulture u jednom redu
+
+**Status:** nije commitovano i nije produkcioni deploy. Ovo je zaseban UX zadatak i nije dio CR-006. Praktično je validiran prikaz Moderatora i Urednika. Običan registrovani korisnik ima automatizovane testove. Prikaz javnog kalendara za gosta nije potvrđen.
+
+Normativni opis je KK-BM-001 v1.1.0 BM-PK-42 i KK-FS-001 v1.1.0 BR-377. Tehnička realizacija je KK-TS-009 v1.0.25 §4.3, odjeljak Navigacija.
+
+Desktop traka Kalendara kulture drži sve stavke u jednom redu, bez prelamanja pojedinačnih natpisa. Razmak između stavki je ujednačen, a stavke su vertikalno centrirane. Boje, veličina fonta i natpisi ostaju isti. Font se ne smanjuje da bi red stao.
+
+Dugačak naziv organizatora skraćuje se trotačkom. Pun naziv ostaje u atributu `title` i u mobilnom meniju.
+
+Kada raspoloživa širina nije dovoljna za desktop red, prikazuje se postojeći mobilni meni. Nijedna stavka se ne uklanja bez iste stavke u tom meniju. Navigacija drugih modula Digital Kotor platforme nije mijenjana.
+
+## Sljedivost validacije
+
+| Dokaz | Obuhvat | Rezultat |
+| --- | --- | --- |
+| Praktičan prikaz u pregledaču | Moderator i Urednik | Validiran |
+| Automatizovani testovi | Običan registrovani korisnik, u `CulturalCalendarNavigationButtonsTest` i `CulturalModeratorUxNavigationTest` | Postoje. Prikaz u pregledaču nije praktično provjeren |
+| Prikaz javnog kalendara | Gost, bez prijave | Nije potvrđen |
+
+Isti automatizovani testovi provjeravaju i HTML navigacije Moderatora i Urednika. Širine 1920, 1440, 1280, 1024, 768 i 390 px ostaju u obuhvatu korekcije.

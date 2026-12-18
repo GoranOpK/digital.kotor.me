@@ -20,6 +20,7 @@
     <div class="bg-white rounded-lg border border-gray-200 p-6 md:p-8 max-w-4xl">
         <form method="POST" action="{{ route('cultural-event-entries.store') }}" enctype="multipart/form-data">
             @csrf
+            <input type="hidden" name="prefill_datum" value="{{ old('prefill_datum', $prefillDatum ?? '') }}">
             @include('cultural-calendar.admin.event-entries.partials.form')
             <div class="mt-6 flex gap-3">
                 <button type="submit" style="background:#b91c1c; color:#fff; padding:10px 16px; border-radius:8px; font-weight:600; border:0;">

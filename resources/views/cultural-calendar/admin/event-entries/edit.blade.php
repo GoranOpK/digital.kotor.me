@@ -163,7 +163,7 @@
                 @csrf
                 <div>
                     <label for="new_datum" class="block text-sm font-medium text-gray-700 mb-1">Datum</label>
-                    <input type="date" id="new_datum" name="datum" value="{{ old('datum') }}" required class="w-full rounded-md border-gray-300 shadow-sm">
+                    <input type="date" id="new_datum" name="datum" value="{{ old('datum', $entry->occurrences->isEmpty() ? ($prefillDatum ?? '') : '') }}" required class="w-full rounded-md border-gray-300 shadow-sm">
                 </div>
                 <div>
                     <label for="new_vrijeme_od" class="block text-sm font-medium text-gray-700 mb-1">Vrijeme od</label>

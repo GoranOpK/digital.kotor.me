@@ -8,8 +8,8 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.15
-**Datum:** 2026-08-17
+**Verzija:** 1.0.16
+**Datum:** 2026-12-18
 
 ---
 
@@ -47,6 +47,10 @@
 | 1.0.13 | 2026-08-16 | **MED documentation closeout:** Media CRUD/nav/katalog **REMOVED**; cover UX na Event/MF formama **IMPLEMENTATION COMPLETE / VERIFIED**. Operativni cleanup: `cultural-media:cleanup` (dry-run default; `--delete`; ručno; bez schedulera). MED-I4B vizueli nisu KK-TS-010 blocker. |
 | 1.0.14 | 2026-08-16 | **FINAL V1 DOCUMENTATION CLOSEOUT (status only):** Urednički portal final audit = **PASS / ACCEPTED FOR V1 CLOSEOUT**. Full-system cross-validation = **PASS**. Final full regression = **GREEN** (1286/6224/0/0/12 skipped). **BLOCKS V1 CLOSEOUT = NO**. Administracija nije KK-TS-010 SSOT (ADM-C1 evidentiran u KK-IR-001). Business contract KEEP. |
 | 1.0.15 | 2026-08-17 | **CR-004B administrative closeout (status only):** §7.9 — uklonjena aktivna tvrdnja da CR-004B ostaje Planned; CR-004B = **Implemented** (`d0ccfe1`; kanonski runtime `ebf6903`). Workflow pravila, BR-063/BR-065 i V1 closeout nijesu mijenjani. |
+| 1.0.16 | 2026-12-18 | **KK-BUG-003, KK-BUG-005, CR-006, KK-UX-NAV.** V1 urednički closeout ostaje. §15 razdvaja lokalno validirani kalendarski tok od produkcionog V1 stanja i potvrđuje da se ovlašćenja i organizatorski kontekst ne proširuju. |
+
+---
+
 Napomena:
 
 Ovo poglavlje služi isključivo za evidenciju razvoja dokumenta.
@@ -2373,6 +2377,18 @@ Preostale zavisnosti **KK-TS-005**, **KK-TS-009** i **KK-TS-012** nijesu dio KK-
 # 14.3 Non-blocking tehnički dug (nije KK-TS-010 blocker)
 
 * L-05 / L-06 (npr. Event submit/approve putanje bez `lockForUpdate`) — težina MEDIUM; **KK-TS-010 blocker = NE**. Ne rješava se u ovom closeout-u.
+
+# 15. Lokalni kalendarski tok poslije V1 closeout-a
+
+Sljedivost: BM-EP-12, BM-UR-17, BM-MOD-28, BM-PK-41, BM-PK-42 → BR-371, BR-373, BR-377.
+
+V1 urednički closeout ostaje istorijski i produkcioni baseline. Ovo poglavlje opisuje lokalno validirano stanje koje nije produkciono implementirano.
+
+Autorizacija se ne mijenja. Uredničke rute ostaju `role:kk_admin`. Moderatorske rute ostaju `cultural.portal` i `cultural.moderator`. `kk_admin` i dalje može tehnički otvoriti moderatorsku rutu jer portal uključuje tu ulogu, ali kalendar ga tamo ne vodi. Ako korisnik ima oba svojstva, dijalog bira uredničke rute.
+
+Organizatorski kontekst moderatora ostaje aktivan grant. Izbor konteksta pri povratku sa kalendara prihvata samo kreiranje događaja ili manifestacije. Urednik na događaju i dalje unosi ručni naziv, a na manifestaciji koristi postojeći izbor organizatora.
+
+Zajednička navigacija Kalendara kulture je u jednom redu kada širina dozvoljava. Font se ne smanjuje. Mobilni meni ostaje postojeći. Navigacija drugih modula nije dio ovog poglavlja.
 
 ---
 

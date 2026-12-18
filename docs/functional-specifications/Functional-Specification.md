@@ -4,7 +4,8 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.0.0
+**Verzija:** 1.1.0
+**Datum:** 2026-12-18
 
 ---
 
@@ -99,6 +100,7 @@
 | PATCH-FS-076 | 2026-08-16 | **MED documentation closeout (status only):** MED-01–MED-28 = **PO ADOPTED / DOCS CANONICALIZED / IMPLEMENTATION COMPLETE / VERIFIED**. BR-351–BR-370 **KEEP**. BR-086–091 i BR-237–254 ostaju SUPERSEDED. **MED-I4B** = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**. Bez novih BR. Verzija ostaje 1.0.0. |
 | PATCH-FS-077 | 2026-08-16 | **FINAL V1 DOCUMENTATION CLOSEOUT (status only):** V1 FUNCTIONAL IMPLEMENTATION = COMPLETE; V1 TECHNICAL VERIFICATION = PASS; FINAL FULL REGRESSION = GREEN (1286/6224/0/0/12 skipped); BLOCKS V1 CLOSEOUT = NO. Javni / urednički / Administracija = ACCEPTED FOR V1 CLOSEOUT. MED KEEP CLOSED. B3 = DEFERRED / POST-V1 / NON-BLOCKING. MED-I4B KEEP deferred. Production deploy HEAD `4595a14` **NOT CONFIRMED**. Bez novih BR. Verzija ostaje 1.0.0. |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
+| PATCH-FS-078 | 2026-12-18 | **BM PATCH-078.** Usklađeni §5.3.2, §5.5.3, BR-015, BR-060 i BR-096. Dodati BR-371–BR-380 i §5.17: kalendarski pregled po ulozi, prenos datuma, objedinjena moderatorska forma, nacrt bez održavanja, tabela i modalne forme, navigacija, kombinovani period i planirani generator CR-007. CR-007 / BR-380 nije trenutno dostupna funkcionalnost. Verzija 1.1.0. |
 
 Napomena:
 
@@ -221,6 +223,7 @@ Ako postojeća implementacija ispunjava poslovnu svrhu i ne postoji nijedan od n
    - 5.14.3 Funkcionalni obuhvat Uredničkog portala (BR-126–BR-128)
    - 5.15 Newsletter (BR-138–BR-169, BR-328–BR-344)
    - 5.16 Evidencija aktivnosti (BR-170–BR-188, BR-349–BR-350, katalog Manifestacije; PATCH-FS-074 freeze)
+   - 5.17 Kalendar, kreiranje i period (BR-371–BR-380; PATCH-FS-078)
 2. Istorija verzija (zaglavlje dokumenta)
 3. Change Log
 
@@ -523,10 +526,16 @@ Za običnog korisnika:
 * nakon izbora dana, ispod kalendara prikazuje se lista „Događaji za izabrani datum“ (svi događaji za taj dan);
 * ako za izabrani dan nema događaja, prikazuje se postojeća poruka o praznom stanju.
 
-Za Urednika:
+Za Moderatora i Urednika (BR-371):
 
-* klik na dan ne otvara listu događaja na početnoj stranici;
-* klik na dan vodi u tok kreiranja događaja sa unaprijed popunjenim datumom početka.
+* klik na dan otvara zajednički pregled izabranog dana;
+* pregled prikazuje objavljene događaje sa aktivnim održavanjem i objavljene manifestacije čiji važeći period obuhvata datum;
+* kreiranje događaja i manifestacije postoji samo za današnji i budući datum;
+* prošli datum je samo pregled;
+* uredničke akcije vode na uredničke forme, moderatorske na moderatorske forme;
+* ako korisnik ima obje uloge, važi urednički tok.
+
+Ranije pravilo da klik Urednika odmah vodi u kreiranje događaja je supersedovano (PATCH-FS-078 / KK-BUG-003).
 
 Urednik Kalendara kulture **nije** Moderator; ove dvije uloge su poslovno razdvojene.
 
@@ -852,10 +861,10 @@ Postoje **dva** funkcionalna toka kreiranja Događaja. Oni se ne spajaju.
 **A) Moderator registrovanog Organizatora**
 
 1. Moderator pokreće kreiranje novog događaja u ime svog Organizatora.
-2. Sistem otvara obrazac za unos podataka.
-3. Moderator unosi podatke o događaju; za slanje na odobrenje mora postojati najmanje jedno održavanje sa terminom (Datum održavanja je obavezan, a vrijeme može biti definisano.).
+2. Sistem otvara jedan obrazac za podatke događaja i jedno ili više održavanja (BR-374).
+3. Moderator unosi podatke. Nacrt može biti sačuvan bez održavanja (BR-375). Za slanje na odobrenje mora postojati najmanje jedno održavanje sa terminom (Datum održavanja je obavezan, a vrijeme može biti definisano.).
 4. Moderator može:
-   * sačuvati događaj kao **Nacrt**;
+   * sačuvati događaj kao **Nacrt**, sa unesenim održavanjima ili bez njih;
    * poslati događaj na odobrenje (**Pošalji na odobrenje**).
 5. Ako je događaj sačuvan kao Nacrt: nije javno vidljiv; dostupan je Moderatorima Organizatora i Uredniku.
 6. Ako je događaj poslat na odobrenje: ulazi u urednički proces; čeka Odobri / Vrati na doradu.
@@ -899,7 +908,7 @@ Navedene sistemske vrijednosti korisnik ne može ručno mijenjati.
 
 ##### BR-015 – Čuvanje nacrta / Sačuvaj i nastavi
 
-**Moderator:** Sistem mora omogućiti čuvanje događaja kao **Nacrta** u bilo kojem trenutku, bez slanja na odobrenje. Događaj u statusu Nacrt može biti sačuvan bez svih podataka potrebnih za objavljivanje.
+**Moderator:** Sistem mora omogućiti čuvanje događaja kao **Nacrta** u bilo kojem trenutku, bez slanja na odobrenje. Događaj u statusu Nacrt može biti sačuvan bez svih podataka potrebnih za objavljivanje, uključujući bez održavanja (BR-375). Ako su podaci o održavanjima uneseni, a Moderator izabere čuvanje nacrta bez održavanja, sistem prije odbacivanja traži potvrdu.
 
 **Urednik:** Akcija **Sačuvaj i nastavi** (BR-289) čuva započeti Događaj bez objave i bez slanja na odobrenje. Događaj **U pripremi** može biti sačuvan bez svih podataka potrebnih za objavljivanje (uključujući bez Održavanja).
 
@@ -1848,7 +1857,9 @@ Serija / pravilo ponavljanja nije trajni poslovni objekat: generator završava r
 
 **Duplikati:** potpuno identičan skup (datum, vrijeme_od, vrijeme_do, cjelodnevno, Lokacija) već postojeći na Događaju ili unutar batch-a → **odbij cijelu operaciju** (nema skip / djelimičnog rezultata). Dva Održavanja istog datuma sa različitim vremenom nisu automatski duplikati.
 
-**Atomičnost:** sva N ili nijedno. Bez preview faze u V1. Serverski ponovo provjeriti da je Događaj i dalje Nacrt prije kreiranja (usklađeno sa PO-DG-10).
+**Atomičnost:** sva N ili nijedno. Trenutni generator nema fazu pregleda i odmah upisuje održavanja. Serverski ponovo provjeriti da je Događaj i dalje Nacrt prije kreiranja (usklađeno sa PO-DG-10).
+
+**CR-007 / BR-380 (Planned, nije trenutno dostupno):** usvojeni unaprijeđeni generator uvodi pregled prije čuvanja. Dok je CR-007 Planned, važi ovaj BR-060.
 
 Van V1: RRULE, beskonačne serije, intervali (npr. svake dvije sedmice), napredna kalendarska pravila, trajna pravila ponavljanja, Edit entire series, Regenerate, generator na Objavljenom / Proposal toku.
 
@@ -2940,13 +2951,13 @@ Održavanja pripadaju isključivo događajima koji čine manifestaciju.
 
 #### BR-096 – Trajanje manifestacije
 
-Početak, završetak i trajanje manifestacije određuju se automatski. Ručni unos nije dozvoljen.
+**PATCH-FS-078 / CR-005 / BM-MF-05.** Period je kombinovan.
 
-U izračun ulaze samo održavanja koja pripadaju Objavljenim događajima manifestacije, nijesu Otkazana, nijesu Odgođena bez potvrđenog novog termina i imaju definisan datum (vrijeme kada je uneseno; cjelodnevna po datumu).
+Oba datuma prazna: početak i završetak se određuju automatski. U izračun ulaze samo održavanja koja pripadaju Objavljenim događajima manifestacije, nijesu Otkazana, nijesu Odgođena bez potvrđenog novog termina i imaju definisan datum (vrijeme kada je uneseno; cjelodnevna po datumu). Početak određuje najranije važeće održavanje. Završetak određuje najkasnije važeće održavanje. Nakon potvrde novog termina odgođenog održavanja, to održavanje ponovo ulazi u izračun.
 
-Početak određuje najranije važeće održavanje. Završetak određuje najkasnije važeće održavanje.
+Oba datuma unesena: period je ručni, uključujući jednake datume. Jedan unesen datum i završetak prije početka nijesu dozvoljeni. Brisanje oba datuma vraća automatski period. Sistem ne pomjera ručne datume.
 
-Nakon potvrde novog termina odgođenog održavanja, to održavanje ponovo ulazi u izračun.
+Ranija zabrana ručnog unosa je supersedovana. Konzistentnost i uslovi čuvanja, slanja, odobravanja i objave uređuje BR-379.
 
 ---
 
@@ -5423,6 +5434,102 @@ Pored BR-176, BR-181, BR-183 i BR-186, u centralnu Evidenciju **ne ulaze**:
 
 ---
 
+### 5.17 Kalendar, kreiranje i period
+
+Poglavlje razrađuje BM PATCH-078. Status lokalne implementacije nije predmet ovog poglavlja. CR-007 ostaje Planned.
+
+#### BR-371 – Kalendarski pregled izabranog dana
+
+Moderator i Urednik na danu prikazanog mjeseca otvaraju isti pregled. Pregled sadrži objavljene događaje sa aktivnim održavanjem na taj datum i objavljene manifestacije čiji važeći period obuhvata datum, uključivo. Prikazuju se naziv i podaci potrebni za prepoznavanje, uz link ka javnom prikazu. Otkazano i odgođeno održavanje, nacrt i sadržaj na odobrenju ne ulaze. Prazan datum to saopštava.
+
+Kreiranje ne vodi na izmjenu postojećeg zapisa. Ako korisnik ima uredničku ulogu i moderatorsko ovlašćenje, važi urednički tok. Gost ide na prijavu. Običan registrovani korisnik zadržava pregled izabranog dana ispod kalendara.
+
+**Kriterijum prihvatanja:** Moderator i Urednik vide isti pregled, sa različitim ciljevima kreiranja; gost i običan korisnik ne dobijaju taj pregled.
+
+---
+
+#### BR-372 – Prošli, današnji i budući datum
+
+Za prošli datum pregled je samo informativan. Za današnji i budući datum pregled nudi kreiranje događaja i kreiranje manifestacije. Prošli ili neispravan datum ne ulazi u polja kreiranja.
+
+**Kriterijum prihvatanja:** na prošlom datumu nema akcija kreiranja; na današnjem i budućem datumu akcije postoje.
+
+---
+
+#### BR-373 – Prenos izabranog datuma
+
+Izabrani današnji ili budući datum ostaje izmjenjiv.
+
+Kod Moderatora datum puni prvo održavanje novog događaja i oba polja perioda nove manifestacije. Ako organizator nije izabran, povratak iz izbora konteksta vodi samo na kreiranje događaja ili manifestacije i ponovo provjerava datum.
+
+Kod Urednika datum događaja prolazi kroz postojeću formu novog događaja i, nakon čuvanja, predlaže se u prvom održavanju samo dok događaj nema održavanje. Neuspješna validacija čuva predloženi ili naknadno izmijenjeni datum. Održavanje se ne kreira automatski. Urednička forma se ne objedinjuje. Kod uredničke manifestacije isti datum puni oba polja perioda, a pravila BR-096 ostaju na snazi.
+
+**Kriterijum prihvatanja:** datum stigne u predviđeno polje, može se izmijeniti, a prošli datum ne bude upisan.
+
+---
+
+#### BR-374 – Objedinjena moderatorska forma
+
+Moderatorska forma novog događaja sadrži podatke događaja i jedan ili više redova održavanja. Redovi se dodaju i uklanjaju prije čuvanja. „Sačuvaj nacrt“ upisuje neprazne redove. Prazan red se ignoriše. Događaj i održavanja nastaju zajedno ili se ne sačuvaju. Naslovna fotografija se ne ostavlja bez događaja ako čuvanje održavanja ne uspije.
+
+**Kriterijum prihvatanja:** dva održavanja mogu da se sačuvaju sa novim nacrtom, a neuspjeh jednog reda ne ostavlja djelimičan događaj.
+
+---
+
+#### BR-375 – Nacrt bez održavanja
+
+„Sačuvaj nacrt bez održavanja“ ne upisuje održavanja čak i kada je datum popunjen. Ako red ima podatke, sistem prije tog čuvanja traži potvrdu: „Uneseni podaci o održavanjima neće biti sačuvani. Da li želite da nastavite?“ Odustajanje ostavlja uneseno. Slanje na odobrenje i dalje zahtijeva najmanje jedno održavanje (BR-017).
+
+Upozorenje zavisi od uključenog JavaScripta. To ograničenje se ne smije predstaviti kao da je upozorenje izvršeno kada JavaScript nije uključen.
+
+**Kriterijum prihvatanja:** potvrda odbacuje unesena održavanja; odustajanje ih zadržava na formi; slanje bez održavanja ostaje zabranjeno.
+
+---
+
+#### BR-376 – Tabela i modalne forme održavanja
+
+Na moderatorskoj izmjeni nacrta postojeća održavanja prikazuju se u kompaktnoj tabeli, sa brojem u naslovu. Dodavanje, izmjena i generisanje otvaraju modalne forme. Uklanjanje traži potvrdu. Postojeći dnevni, sedmični i mjesečni generator ostaje, sa ograničenjem od 100 i postojećim pravilom identičnih održavanja (BR-060). Urednička stranica održavanja zadržava dosadašnji raspored.
+
+**Kriterijum prihvatanja:** dodavanje, izmjena, uklanjanje i generisanje rade iz moderatorske izmjene, a urednička stranica nije pretvorena u istu formu.
+
+---
+
+#### BR-377 – Responzivna navigacija Kalendara kulture
+
+Na dovoljnoj širini sve stavke navigacije Kalendara kulture stoje u jednom redu, bez prelamanja natpisa i bez smanjenja fonta. Dugačak naziv organizatora se skraćuje, a pun naziv ostaje dostupan i u mobilnom meniju. Kada širina nije dovoljna, prikazuje se postojeći mobilni meni sa istim stavkama. Navigacija drugih modula se ne mijenja.
+
+**Kriterijum prihvatanja:** na desktop širinama red ostaje jedan; na uskoj širini mobilni meni sadrži iste stavke.
+
+---
+
+#### BR-378 – Ručni i automatski period
+
+Funkcionalno ponašanje perioda je BR-096. Iz kalendara se za novu manifestaciju oba polja pune istim prenesenim datumom. Korisnik može oba izmijeniti ili obrisati. Čuvanje sa oba jednaka datuma pravi jednodnevni ručni period. Čuvanje sa jednim datumom nije dozvoljeno. Brisanje oba vraća automatski period.
+
+**Kriterijum prihvatanja:** par, jedan datum, jednaki datumi i brisanje oba daju ishod iz BR-096.
+
+---
+
+#### BR-379 – Konzistentnost perioda
+
+Skup za usklađenost čine datumi održavanja povezanih događaja u nacrtu, na odobrenju i objavljenih. Otkazana i odgođena održavanja ne ulaze. Nacrt i vraćena manifestacija smiju ostati neusklađeni, uz upozorenje. Slanje, odobrenje i objava ne prolaze dok neusklađenost postoji. Izmjena objavljenog sadržaja ne smije ostaviti skup van ručnog para. Ručni završetak važi do kraja tog kalendarskog dana.
+
+**Kriterijum prihvatanja:** neusklađen nacrt može da se sačuva; objava i slanje ne mogu dok skup nije unutar para.
+
+---
+
+#### BR-380 – Unaprijeđeni generator (CR-007, Planned)
+
+**Status funkcionalnosti: Planned. Nije trenutno dostupna funkcionalnost.**
+
+Jedan budući generator zadržava dnevno, sedmično i mjesečno ponavljanje. Dozvoljava više termina po danu, proizvoljan period, uključujući jedan dan, pojedinačne lokacije i jednostavno kopiranje lokacije, cjelodnevna održavanja i datum bez vremena. Prije čuvanja postoji pregled, pojedinačna izmjena, dodavanje i uklanjanje. Jedna operacija ima najviše 100 održavanja. Zabrana identičnih održavanja u generatoru ostaje. Dostupan je pri kreiranju i izmjeni kod Moderatora i Urednika. Događaj i generisana održavanja čuvaju se transakcijski. Prethodno sačuvana održavanja ostaju. Korisnik može odustati od pripremljenog rasporeda i ponovo pokrenuti generator, bez dodatnih opcija zamjene i dopune.
+
+**Kriterijum prihvatanja:** ne primjenjuje se dok implementacija nije odobrena i izvršena. Trenutni kriterijum generatora ostaje BR-060.
+
+**Status:** Approved, osim BR-380 koji je Planned
+
+---
+
 ## Change Log
 
 | Datum | Izmjena |
@@ -5533,3 +5640,4 @@ Pored BR-176, BR-181, BR-183 i BR-186, u centralnu Evidenciju **ne ulaze**:
 | 2026-08-16 | FS-001 (PATCH-FS-076): MED documentation closeout — **IMPLEMENTATION COMPLETE / VERIFIED**; BR KEEP; MED-I4B deferred visual assets. Verzija ostaje 1.0.0. |
 | 2026-08-16 | FS-001 (PATCH-FS-077): FINAL V1 documentation closeout — verification PASS; regression GREEN 1286/6224; BLOCKS V1 = NO; B3/MED-I4B deferred. Verzija ostaje 1.0.0. |
 | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
+| 2026-12-18 | FS-001 v1.1.0 (PATCH-FS-078): §5.3.2, §5.5.3, BR-015, BR-060, BR-096 i novo §5.17 / BR-371–BR-380. CR-007 ostaje Planned. |

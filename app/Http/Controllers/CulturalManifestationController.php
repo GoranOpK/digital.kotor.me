@@ -14,6 +14,7 @@ use App\Services\CulturalManifestationDomain\ManifestationLifecycle;
 use App\Services\CulturalManifestationDomain\ManifestationPeriodCalculator;
 use App\Services\CulturalManifestationDomain\ManifestationPeriodConsistency;
 use App\Services\CulturalManifestationDomain\ManifestationWriter;
+use App\Support\CalendarCreateDatum;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -59,9 +60,12 @@ class CulturalManifestationController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('cultural-calendar.admin.manifestations.create', $this->formCatalogs());
+        return view('cultural-calendar.admin.manifestations.create', array_merge(
+            $this->formCatalogs(),
+            ['prefillPeriodDate' => CalendarCreateDatum::accepted($request->query('datum'))]
+        ));
     }
 
     public function store(CulturalManifestationStoreRequest $request): RedirectResponse

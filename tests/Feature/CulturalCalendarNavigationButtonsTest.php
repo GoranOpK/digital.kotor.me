@@ -151,8 +151,10 @@ class CulturalCalendarNavigationButtonsTest extends TestCase
 
         $this->assertStringContainsString('data-kk-nav-row="1"', $desktopNav);
         $this->assertStringNotContainsString('data-kk-nav-row="2"', $desktopNav);
-        // Editorial one-row contract: intentional 10px override so the strip fits; ignore CSS spacing variants.
-        $this->assertMatchesRegularExpression('/font-size:\s*10px/u', $html);
+        // Editorial one-row contract: keep the shared 12px link type; collapse to the mobile menu when the row does not fit.
+        $this->assertStringContainsString('font-size:12px', $desktopNav);
+        $this->assertStringNotContainsString('font-size: 10px !important', $html);
+        $this->assertStringContainsString('kk-nav-collapsed', $html);
         $this->assertStringContainsString('flex-wrap: nowrap', $html);
 
         $row1Labels = [

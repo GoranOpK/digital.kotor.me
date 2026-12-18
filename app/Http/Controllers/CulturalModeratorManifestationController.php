@@ -13,9 +13,11 @@ use App\Services\CulturalManifestationDomain\ManifestationLifecycle;
 use App\Services\CulturalManifestationDomain\ManifestationPeriodCalculator;
 use App\Services\CulturalManifestationDomain\ManifestationPeriodConsistency;
 use App\Services\CulturalManifestationDomain\ManifestationWriter;
+use App\Support\CalendarCreateDatum;
 use App\Support\CulturalModeratorManifestationAccess;
 use App\Support\CulturalOrganizerContext;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CulturalModeratorManifestationController extends Controller
@@ -71,15 +73,27 @@ class CulturalModeratorManifestationController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $user = auth()->user();
         CulturalModeratorManifestationAccess::assertActiveModerator($user);
-        $active = CulturalOrganizerContext::require($user);
+        $datum = CalendarCreateDatum::accepted($request->query('datum'));
+        $active = CulturalOrganizerContext::get($user);
+
+        if ($active === null) {
+            return view('cultural-calendar.moderator-manifestations.select-context', [
+                'organizers' => CulturalOrganizerContext::availableOrganizers($user),
+                'contextReturn' => 'manifestation-create',
+                'contextDatum' => $datum,
+            ]);
+        }
 
         return view('cultural-calendar.moderator-manifestations.create', array_merge(
             $this->formCatalogs(),
-            ['activeOrganizer' => $active]
+            [
+                'activeOrganizer' => $active,
+                'prefillPeriodDate' => $datum,
+            ]
         ));
     }
 

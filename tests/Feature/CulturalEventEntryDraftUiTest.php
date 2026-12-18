@@ -341,7 +341,7 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->get(route('cultural-calendar.day', ['date' => $date]))
-            ->assertRedirect(route('cultural-event-entries.create'));
+            ->assertRedirect(route('cultural-event-entries.create', ['datum' => $date]));
 
         $this->actingAs($this->regularUser)
             ->get(route('cultural-calendar.day', ['date' => $date]))
