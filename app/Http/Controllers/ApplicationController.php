@@ -23,6 +23,7 @@ use App\Support\Pib;
 use App\Support\SensitiveIdentifierLogSanitizer;
 use App\Support\UserType;
 use App\Models\CanonicalApplicantForm;
+use App\Models\CanonicalOutcome;
 use App\Services\Competitions\CanonicalApplicantFormService;
 use App\Services\Competitions\YouthDecisionApplicantIdentity;
 use App\Services\Competitions\CanonicalBeneficiaryApplications;
@@ -1682,6 +1683,20 @@ class ApplicationController extends Controller
             && $competition?->is_open
             && $forms->startBlockReason($competition, $user) === null;
 
+        $rejectionJustification = null;
+        if ($application->status === 'rejected') {
+            $savedJustification = CanonicalOutcome::query()
+                ->where('application_id', $application->id)
+                ->value('justification');
+            $rejectionJustification = is_string($savedJustification) && trim($savedJustification) !== ''
+                ? $savedJustification
+                : null;
+        }
+
+        $canReadMmspFinalRanking = ! $isDraft
+            && $competition !== null
+            && app(EvaluationController::class)->applicantMayReadMmspFinalRanking($competition, $user);
+
         return view('applications.canonical-show', [
             'application' => $application,
             'competition' => $competition,
@@ -1701,6 +1716,8 @@ class ApplicationController extends Controller
                     ->get(['id', 'name', 'file_path'])
                 : collect(),
             'canonicalReview' => app(ComplaintService::class)->applicantStatus($application),
+            'rejectionJustification' => $rejectionJustification,
+            'canReadMmspFinalRanking' => $canReadMmspFinalRanking,
         ]);
     }
 

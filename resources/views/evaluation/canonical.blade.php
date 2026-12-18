@@ -10,10 +10,12 @@
     $p3EliminatoryFail = $p3Administrative['recorded']
         && $p3Administrative['result'] === \App\Support\MmspP3Form::RESULT_FAIL
         && ! $p3Administrative['complaint_accepted'];
-    $canPrintP3 = $ownScore !== null
+    $mmspApplicantReadOnly = (bool) ($mmspApplicantReadOnly ?? false);
+    $canPrintP3 = $mmspApplicantReadOnly
+        || $ownScore !== null
         || $p3EliminatoryFail
         || $application->status !== 'rejected';
-    $canEnterScores = $ownScore === null && $scoreBlockReason === null;
+    $canEnterScores = ! $mmspApplicantReadOnly && $ownScore === null && $scoreBlockReason === null;
     $commissionSeats = $commissionSeats ?? collect([$commissionMember]);
 @endphp
 <div class="mmsp-p3">
@@ -62,7 +64,7 @@
                 </div>
             @endif
 
-            @if($ownScore === null)
+            @if($ownScore === null && ! $mmspApplicantReadOnly)
                 <form method="POST" action="{{ route('evaluation.store', $application) }}" id="evaluationForm" data-needs-final-confirm="{{ $canEnterScores ? '1' : '0' }}" data-scoring-allowed="{{ $canEnterScores ? '1' : '0' }}" @if(! $canEnterScores) onsubmit="event.preventDefault(); return false;" @endif>
                     @csrf
                     <input type="hidden" name="scoring_confirmed" value="0">
@@ -96,7 +98,7 @@
                                         @php
                                             $memberScore = $visibleScores->get($member->id);
                                             $currentValue = $memberScore ? $memberScore->{'criterion_'.$number} : null;
-                                            $isCurrentMember = (int) $member->id === (int) $commissionMember->id;
+                                            $isCurrentMember = $commissionMember !== null && (int) $member->id === (int) $commissionMember->id;
                                         @endphp
                                         <td>
                                             @if($isCurrentMember && $ownScore === null)
@@ -135,7 +137,7 @@
                                         $sumScore = $visibleScores->get($member->id);
                                         $sumIsFinal = $sumScore && $sumScore->completed_at !== null;
                                         $sumValue = $sumIsFinal ? $sumScore->calculateTotalScore() : 0;
-                                        $sumIsCurrent = (int) $member->id === (int) $commissionMember->id;
+                                        $sumIsCurrent = $commissionMember !== null && (int) $member->id === (int) $commissionMember->id;
                                         $showSum = $sumIsFinal && $sumValue > 0 && ($sumIsCurrent || $rankingFormed);
                                     @endphp
                                     <td style="font-weight: bold !important;">
@@ -163,7 +165,7 @@
                         @enderror
                     @endfor
 
-                    @if($ownScore !== null)
+                    @if($ownScore !== null && ! $mmspApplicantReadOnly)
                         @foreach($commissionSeats as $member)
                             @php
                                 $noteScore = $visibleScores->get($member->id);
@@ -181,7 +183,7 @@
                     @endif
                 </div>
 
-                @if($ownScore === null)
+                @if($ownScore === null && ! $mmspApplicantReadOnly)
                     <div class="form-section form-section-notes">
                         <label class="form-label form-label-large">5. Ostale napomene:</label>
                         <textarea
@@ -207,7 +209,9 @@
                     @if($canPrintP3)
                         <button type="button" id="mmsp-p3-print" onclick="printMmspSection('p3')" class="btn-primary" style="margin-right: 12px; background: #6b7280;">Štampaj</button>
                     @endif
-                    @if($ownScore === null)
+                    @if($mmspApplicantReadOnly)
+                        <a href="{{ route('applications.show', $application) }}" class="btn-primary" style="text-decoration: none; display: inline-block;">Nazad na prijavu</a>
+                    @elseif($ownScore === null)
                         <button type="submit" id="mmsp-save-scores" class="btn-primary" @if(! $canEnterScores) disabled @endif>Sačuvaj ocjene</button>
                         <a href="{{ route('evaluation.index') }}" style="margin-left: 12px; color: #6b7280; text-decoration: none;">Otkaži</a>
                         @if($canEnterScores)
@@ -218,12 +222,14 @@
                     @endif
                 </div>
 
-            @if($ownScore === null)
+            @if($ownScore === null && ! $mmspApplicantReadOnly)
                 </form>
             @endif
         </div>
 
-        @include('evaluation.partials.mmsp_p3_complaint')
+        @unless($mmspApplicantReadOnly)
+            @include('evaluation.partials.mmsp_p3_complaint')
+        @endunless
 
     </div>
 </div>

@@ -17,8 +17,6 @@ class MmspDecisionProposalGate
 
     public const RANKING_NOT_FINAL_MESSAGE = 'Odluka se može generisati tek kada je konačna rang-lista spremna.';
 
-    public const CLOSED_MESSAGE = 'Konkurs je zatvoren. Odluka se više ne može generisati.';
-
     public function denyReason(Competition $competition, ?User $user): ?string
     {
         if ($competition->type !== CompetitionProfileResolver::TYPE_CANONICAL) {
@@ -27,10 +25,6 @@ class MmspDecisionProposalGate
 
         if ($user === null || ! $this->isActiveChairman($competition, $user)) {
             return self::CHAIRMAN_ONLY_MESSAGE;
-        }
-
-        if (in_array($competition->status, ['closed', 'completed'], true)) {
-            return self::CLOSED_MESSAGE;
         }
 
         if (! $this->rankingIsFinal($competition)) {

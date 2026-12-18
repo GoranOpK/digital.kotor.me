@@ -54,7 +54,7 @@
         @if(!empty($canDownloadMmspDecision))
             <a href="{{ route('evaluation.mmsp-decision.download', $competition) }}?v={{ $mmspDecisionDownloadVersion }}" data-testid="mmsp-decision-download" class="btn" style="background: #0B3D91; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: 600; margin-right: 8px;">Preuzmi odluku</a>
         @endif
-        <a href="{{ route('evaluation.index') }}" class="btn" style="background: #6b7280; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block;">Nazad na rang listu</a>
+        <a href="{{ route('evaluation.mmsp-ranking', $competition) }}" class="btn" style="background: #6b7280; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block;">Nazad na rang listu</a>
         @if(!empty($canCloseMmspCompetition))
             <form method="POST" action="{{ route('evaluation.mmsp-decision.close', $competition) }}" style="display: inline; margin-left: 8px;">
                 @csrf

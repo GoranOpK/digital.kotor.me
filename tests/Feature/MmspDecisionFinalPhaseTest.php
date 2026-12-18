@@ -91,7 +91,14 @@ class MmspDecisionFinalPhaseTest extends TestCase
             ->assertOk()
             ->assertSee('Konačna rang-lista', false)
             ->assertSee('data-testid="mmsp-decision-open"', false)
+            ->assertSee('Generiši odluku', false)
+            ->assertDontSee('Generiši Word odluku', false)
             ->assertSee('data-testid="mmsp-ranking-print"', false);
+        $this->actingAs($members[G::ROLE_PREDSJEDNIK]->user)
+            ->get(route('evaluation.mmsp-decision', $competition))
+            ->assertOk()
+            ->assertSee('href="'.route('evaluation.mmsp-ranking', $competition).'"', false)
+            ->assertSee('Nazad na rang listu', false);
         $this->actingAs($members[G::ROLE_PREDSJEDNIK]->user)
             ->get(route('admin.competitions.show', $competition))
             ->assertOk()
@@ -473,13 +480,28 @@ class MmspDecisionFinalPhaseTest extends TestCase
         $this->actingAs($chair)
             ->get(route('evaluation.mmsp-decision', $competition))
             ->assertOk()
-            ->assertDontSee('data-testid="mmsp-decision-generate-form"', false)
+            ->assertSee('data-testid="mmsp-decision-generate-form"', false)
             ->assertDontSee('data-testid="mmsp-close-competition"', false)
             ->assertSee('data-testid="mmsp-decision-download"', false);
 
+        $firstDocument = MmspDecisionDocument::query()->where('competition_id', $competition->id)->firstOrFail();
+        $firstBytes = Storage::disk('local')->get($firstDocument->storage_path);
+        $this->assertIsString($firstBytes);
+
         $this->actingAs($chair)
             ->post(route('evaluation.mmsp-decision.generate', $competition), $this->dates())
-            ->assertForbidden();
+            ->assertRedirect(route('evaluation.mmsp-decision', $competition));
+
+        $this->assertSame(2, MmspDecisionDocument::query()->where('competition_id', $competition->id)->count());
+        $this->assertSame($firstBytes, Storage::disk('local')->get($firstDocument->storage_path));
+        $latestDocument = MmspDecisionDocument::query()->where('competition_id', $competition->id)->orderByDesc('id')->firstOrFail();
+        $this->assertNotSame($firstDocument->id, $latestDocument->id);
+        $download = $this->actingAs($chair)->get(route('evaluation.mmsp-decision.download', $competition))->assertOk();
+        $this->assertSame(
+            $latestDocument->content_sha256,
+            hash_file('sha256', $download->baseResponse->getFile()->getPathname())
+        );
+        $documentsAfterClose = MmspDecisionDocument::query()->where('competition_id', $competition->id)->count();
 
         $this->actingAs($chair)
             ->from(route('evaluation.mmsp-decision', $competition))
