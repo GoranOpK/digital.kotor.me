@@ -5,7 +5,7 @@
     $formCode = $form ? $form->formCode() : 'P1a/P1b';
     $statusLabels = [
         'draft' => 'Nacrt',
-        'submitted' => 'Podnesena',
+        'submitted' => 'U obradi',
         'evaluated' => 'Ocijenjena',
         'approved' => 'Odobrena',
         'rejected' => 'Odbijena',
@@ -490,6 +490,18 @@
                             <span class="status-badge {{ $statusClass }}" style="font-size: 12px; padding: 4px 12px;">{{ $statusLabels[$application->status] ?? $application->status }}</span>
                         </span>
                     </div>
+                    @if($application->status === 'approved' && $application->approved_amount !== null && (float) $application->approved_amount > 0)
+                        <div class="info-item" style="margin-bottom: 16px;">
+                            <span class="info-label">Odobreni iznos</span>
+                            <span class="info-value">{{ number_format((float) $application->approved_amount, 2, ',', '.') }} €</span>
+                        </div>
+                    @endif
+                    @if($application->status === 'rejected' && $application->rejection_reason)
+                        <div class="info-item" style="margin-bottom: 16px; padding: 12px; background: #fee2e2; border-radius: 8px; border-left: 4px solid #dc2626;">
+                            <span class="info-label" style="color: #991b1b; font-weight: 600; margin-bottom: 8px;">Razlog odbijanja</span>
+                            <span class="info-value" style="color: #7f1d1d; font-size: 13px;">{{ rtrim($application->rejection_reason, '.') }}</span>
+                        </div>
+                    @endif
                     <div class="info-item" style="margin-bottom: 16px;">
                         <span class="info-label">Očekivani iznos subvencije</span>
                         <span class="info-value">

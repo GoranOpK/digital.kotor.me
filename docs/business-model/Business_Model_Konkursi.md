@@ -7,8 +7,8 @@
 **Modul:** Konkursi
 **Namespace:** KN
 **Status dokumenta:** USVOJENO
-**Verzija:** 0.2.16
-**Datum:** 2026-12-16
+**Verzija:** 0.2.17
+**Datum:** 2026-12-18
 
 ---
 
@@ -35,6 +35,7 @@
 | 0.2.14 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1. Privatna ustanova može podnijeti Obrazac P1b. Pravo pristupa obrascu je odvojeno od klasifikacije subjekta kao privrednog društva. Kanonski pravni oblik ostaje PU. Uslovi konkursa, kriterijumi i odluke se ne mijenjaju. Dopuna §13.1. Status ostaje USVOJENO. |
 | 0.2.15 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R2, odluka 12. Za privatnu ustanovu zaglavlje je „Obrazac P1b (za oblik registracije PU)“, a pravni oblik u pregledu, na Komisiji, rang-listi i u generisanom dokumentu je „PU – Privatna ustanova“. Prikazi „Privredno društvo (DOO)“ i „Privredno društvo“ se za PU ne koriste. Dokumentacija, podobnost, bodovanje, rangiranje i odlučivanje se ne mijenjaju. Društvo zadržava postojeći prikaz. Dopuna §13.1. Status ostaje USVOJENO. |
 | 0.2.16 / KN-PATCH-BM-029 | 2026-12-16 | Usklađen MMSP tok sa usvojenim ponašanjem, bez izmjene Odluke, ženskog i omladinskog preduzetništva. Sjednice i intervju ostaju obaveze i rokovi Odluke; elektronska potvrda sjednice ili intervjua nije kapija. Bodovanje se otvara po pojedinačnoj potpunoj prijavi. Kriterijumi, formula i prag 30 ostaju; ispod 30 je automatsko odbijanje. Pojedinačni zaključak nema elektronsko glasanje i trajno se zaključava prvim uspješnim čuvanjem. Obrazloženje je obavezno za odbijanje i za iznos manji od traženog, ne i samo zbog jednakog ranga. Bolje rangirane prijave se štite; jednak rang nema automatsku prednost. Dvije prijave različitih vrsta prolaze cijeli postupak do dodjele, a podrška je samo jedna. Oba kalkulatora, 50% i 80%, i limit od 20% ostaju. Konačna rang-lista nastaje automatski. Datumi tri sjednice u Word odluci se predlažu i mogu se ručno ispraviti samo u tom dokumentu. Dopunjeni KN-BR-024, KN-BR-025 … KN-BR-029, KN-BR-034, KN-BR-038 … KN-BR-041, KN-BR-044, §8.6, §15, §17.4, §18.1, §19.1, §25, §26, §27 i §28. Status ostaje USVOJENO. |
+| 0.2.17 / KN-PATCH-BM-030 | 2026-12-18 | Za MMSP, status podnesene prijave na pregledu podnosioca ostaje „U obradi“ tokom administrativne provjere i individualnog ocjenjivanja. Prvo uspješno čuvanje zaključka predsjednika u istoj transakciji postavlja odobreno i odobreni iznos, odnosno odbijeno i razlog odbijanja. Konačna rang-lista i dalje nastaje tek poslije posljednjeg potrebnog zaključka. Ako ta završna provjera ne uspije, poništavaju se i status i iznos posljednjeg upisa. Žensko i omladinsko nepromijenjeni. Dopunjen §19.1. Status ostaje USVOJENO. |
 
 Napomena:
 
@@ -924,11 +925,11 @@ Za svaku prijavu sa najmanje 30 bodova predsjednik unosi zaključak: podrška il
 
 Obrazloženje je obavezno za svako odbijanje prijave sa najmanje 30 bodova i kada je odobreni iznos manji od tražene subvencije. Odobrenje cijelog traženog iznosa ne traži obrazloženje samo zbog jednakog ranga.
 
-Sve finansijske i ostale provjere izvršavaju se prije upisa. Neuspješan pokušaj ne zaključava zaključak. Prvo uspješno čuvanje trajno zaključava ishod, iznos, obrazloženje i napomenu. Vrijeme zaključavanja upisuje servis. Korisnik ga ne dostavlja i ne mijenja. Ponovni unos, uključujući direktan zahtjev, odbija se. Zaključak se potom prikazuje samo za čitanje, uz ime predsjednika i datum unosa. Pojedinačno zaključavanje ne mijenja status prijave. Status odobreno ili odbijeno za te prijave nastaje tek kada se formira konačna rang-lista.
+Sve finansijske i ostale provjere izvršavaju se prije upisa. Neuspješan pokušaj ne zaključava zaključak. Prvo uspješno čuvanje trajno zaključava ishod, iznos, obrazloženje i napomenu. Vrijeme zaključavanja upisuje servis. Korisnik ga ne dostavlja i ne mijenja. Ponovni unos, uključujući direktan zahtjev, odbija se. Zaključak se potom prikazuje samo za čitanje, uz ime predsjednika i datum unosa. Isti upis mijenja status te prijave: podrška postaje odobrena sa odobrenim iznosom, a odbijanje postaje odbijena sa razlogom odbijanja. Do tog zaključka podnesena prijava na pregledu podnosioca ostaje „U obradi“. Konačna rang-lista nastaje tek poslije posljednjeg potrebnog zaključka i ne zavisi samo od statusa pojedinačnih prijava.
 
 Zaključak sačuvan ranije, još bez vremena zaključavanja i bez konačne rang-liste, ostaje izmjiv. Naredno uspješno čuvanje ga zaključava. Već potvrđena konačna rang-lista i njeni zaključci se ne prepisuju. Automatsko odbijanje ispod 30 nije zaključak predsjednika; vrijeme zaključavanja dobija tek kada nastane konačna rang-lista.
 
-Poslije posljednjeg potrebnog zaključka konačna rang-lista nastaje automatski. Ako završna provjera ne uspije, posljednji upis se poništava, a ranije zaključani zaključci ostaju neizmijenjeni. Naknadno usklađivanje interne šifre odbijanja ne mijenja već trajno zaključanu odluku. Sačuvano odbijanje Komisije ne postaje naknadno nedovoljno sredstava ni neizbor na granici jednakog ranga zbog kasnije dodjele drugoj prijavi. Dozvoljeni pojedinačni zaključak ne smije spriječiti zakonit završetak raspodjele.
+Poslije posljednjeg potrebnog zaključka konačna rang-lista nastaje automatski. Ako završna provjera ne uspije, posljednji upis se poništava, uključujući status i iznos te prijave, a ranije zaključani zaključci ostaju neizmijenjeni. Naknadno usklađivanje interne šifre odbijanja ne mijenja već trajno zaključanu odluku. Sačuvano odbijanje Komisije ne postaje naknadno nedovoljno sredstava ni neizbor na granici jednakog ranga zbog kasnije dodjele drugoj prijavi. Dozvoljeni pojedinačni zaključak ne smije spriječiti zakonit završetak raspodjele.
 
 Za Word odluku servis predlaže datume sve tri sjednice. Prvi datum je najkasnije zatvaranje prvobitne administrativne provjere konačno podnesenih prijava: za potpunu prijavu vrijeme te provjere, a za nepotpunu vrijeme slanja obavještenja; kasnije prihvaćen prigovor taj datum ne pomjera. Drugi datum je najkasniji završetak individualne ocjene. Treći datum je najkasnija izmjena ishoda. Predsjednik može sva tri datuma ručno ispraviti pri generisanju. Ispravka ulazi samo u taj dokument i ne mijenja istorijske zapise sjednice, ocjena ni zaključaka.
 
