@@ -765,7 +765,7 @@
                                     @endif
                                     @if($competition->isApplicationDeadlinePassed() && $competition->getEvaluationDeadlineDate())
                                     <div class="info-item">
-                                        <span class="info-label">Rok za odluku (30 dana)</span>
+                                        <span class="info-label">Rok za odluku ({{ $competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL ? '45' : '30' }} dana)</span>
                                         <span class="info-value" style="color: {{ $competition->isEvaluationDeadlinePassed() ? '#991b1b' : '#065f46' }};">
                                             {{ $competition->getEvaluationDeadlineDate()->format('d.m.Y') }}
                                             @if(!$competition->isEvaluationDeadlinePassed())
@@ -870,6 +870,91 @@
                     <h2>Prijave za ocjenjivanje</h2>
                 </div>
                 <div style="padding: 20px; overflow-x: auto;">
+                    @php
+                        $mmspEvaluationApplications = $applications->filter(fn ($app) => $app->isCanonicalProfile())->values();
+                        $legacyEvaluationApplications = $applications->reject(fn ($app) => $app->isCanonicalProfile())->values();
+                    @endphp
+                    @if($mmspEvaluationApplications->isNotEmpty())
+                    <table style="width: 100%; border-collapse: collapse; min-width: 800px;{{ $legacyEvaluationApplications->isNotEmpty() ? ' margin-bottom: 24px;' : '' }}">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #e5e7eb;">
+                                <th style="padding: 12px; text-align: left;">Vrsta subvencije</th>
+                                <th style="padding: 12px; text-align: left;">Podnosilac</th>
+                                <th style="padding: 12px; text-align: left;">Status prijave</th>
+                                <th style="padding: 12px; text-align: left;">Obrazac</th>
+                                <th style="padding: 12px; text-align: left;">Plan ulaganja</th>
+                                <th style="padding: 12px; text-align: left;">Datum podnošenja</th>
+                                <th style="padding: 12px; text-align: left;">Akcije</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($mmspEvaluationApplications as $app)
+                                @php
+                                    $canonicalForm = $app->canonicalApplicantForm;
+                                    $canonicalPlan = $app->canonicalInvestmentPlan;
+                                    $formCode = $canonicalForm?->formCode() ?? 'P1';
+                                    $subsidyLabel = \App\Support\MmspP3Form::subsidyLabel($app);
+                                    $statusLabels = [
+                                        'draft' => 'Nacrt',
+                                        'submitted' => 'U obradi',
+                                        'evaluated' => 'Ocijenjena',
+                                        'approved' => 'Odobrena',
+                                        'rejected' => 'Odbijena',
+                                    ];
+                                    $statusClass = 'status-' . $app->status;
+                                    $isEvaluated = isset($app->is_evaluated_by_member) && $app->is_evaluated_by_member;
+                                @endphp
+                                <tr style="border-bottom: 1px solid #e5e7eb;">
+                                    <td style="padding: 12px; vertical-align: top;">{{ $subsidyLabel }}</td>
+                                    <td style="padding: 12px; vertical-align: top;">{{ $app->user->name ?? 'N/A' }}</td>
+                                    <td style="padding: 12px; vertical-align: top;">
+                                        @if($app->status === 'rejected')
+                                            <a href="{{ route('admin.applications.show', $app) }}" class="status-badge {{ $statusClass }}" style="font-size: 11px; padding: 3px 10px; text-decoration: none; cursor: pointer; display: inline-block;">
+                                                {{ $statusLabels[$app->status] ?? $app->status }}
+                                            </a>
+                                        @else
+                                            <span class="status-badge {{ $statusClass }}" style="font-size: 11px; padding: 3px 10px;">
+                                                {{ $statusLabels[$app->status] ?? $app->status }}
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td style="padding: 12px; vertical-align: top;">
+                                        @if($canonicalForm)
+                                            <a href="{{ route('applications.canonical-p1.edit', $app) }}" class="status-badge status-evaluated" style="font-size: 11px; padding: 3px 10px; text-decoration: none; cursor: pointer; display: inline-block;" target="_blank" rel="noopener noreferrer">
+                                                {{ $formCode }} popunjen
+                                            </a>
+                                        @else
+                                            <span class="status-badge status-draft" style="font-size: 11px; padding: 3px 10px;">Nije popunjen</span>
+                                        @endif
+                                    </td>
+                                    <td style="padding: 12px; vertical-align: top;">
+                                        @if($canonicalPlan)
+                                            <a href="{{ route('applications.canonical-p2.edit', $app) }}" class="status-badge status-evaluated" style="font-size: 11px; padding: 3px 10px; text-decoration: none; cursor: pointer; display: inline-block;" target="_blank" rel="noopener noreferrer">
+                                                P2 popunjen
+                                            </a>
+                                        @else
+                                            <span class="status-badge status-draft" style="font-size: 11px; padding: 3px 10px;">Nije dostupan</span>
+                                        @endif
+                                    </td>
+                                    <td style="padding: 12px; vertical-align: top; font-size: 12px;">
+                                        {{ $app->submitted_at ? $app->submitted_at->format('d.m.Y H:i') : '-' }}
+                                    </td>
+                                    <td style="padding: 12px; vertical-align: top;">
+                                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                            <a href="{{ route('admin.applications.show', $app) }}" class="btn-edit" style="font-size: 12px; padding: 6px 12px; text-decoration: none;">
+                                                Pregled prijave
+                                            </a>
+                                            <a href="{{ route('evaluation.create', $app) }}" class="btn-edit" style="font-size: 12px; padding: 6px 12px; text-decoration: none; background: var(--primary); color: #fff;">
+                                                {{ $isEvaluated ? 'Pregledaj ocjenu' : 'Ocjeni' }}
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                    @endif
+                    @if($legacyEvaluationApplications->isNotEmpty())
                     <table style="width: 100%; border-collapse: collapse; min-width: 800px;">
                         <thead>
                             <tr style="border-bottom: 2px solid #e5e7eb;">
@@ -883,7 +968,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($applications as $app)
+                            @foreach($legacyEvaluationApplications as $app)
                                 @php
                                     $isObrazacComplete = $app->isObrazacComplete();
                                     $statusLabels = [
@@ -976,6 +1061,7 @@
                             @endforeach
                         </tbody>
                     </table>
+                    @endif
                 </div>
             </div>
             @else
