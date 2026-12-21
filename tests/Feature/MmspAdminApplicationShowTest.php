@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
 use App\Models\CanonicalApplicantForm;
+use App\Models\CanonicalDocumentEvidence;
 use App\Models\CanonicalInvestmentPlan;
 use App\Models\Competition;
+use App\Support\CanonicalDocumentCatalog;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Competitions\Commission\CanonicalCommissionGovernance as G;
@@ -123,6 +125,67 @@ class MmspAdminApplicationShowTest extends TestCase
             ->assertDontSee('Popunite Obrazac 1a/1b prvo');
     }
 
+    public function test_commission_review_lists_the_full_mmsp_catalog_with_required_and_optional_statuses(): void
+    {
+        [, $members] = $this->canonicalCommission();
+        $chair = $members[G::ROLE_PREDSJEDNIK]->user;
+        $competition = $this->closedCompetition($members[G::ROLE_PREDSJEDNIK]->commission_id);
+
+        $withAnalytics = $this->submittedApplication($competition, 'MMSP Analitika', 'privredno_drustvo');
+        $this->fillCanonicalForms($withAnalytics, CanonicalLegalForm::DRUSTVO, 'Analitika DOO', '12500.00', '5000.00', '2020-03-15');
+        $idCard = $this->attachDocument($withAnalytics, 'licna_karta');
+        $accounts = $this->attachDocument($withAnalytics, CanonicalDocumentCatalog::TYPE_ANNUAL_ACCOUNTS);
+        CanonicalDocumentEvidence::query()->create([
+            'application_document_id' => $accounts->id,
+            'application_id' => $withAnalytics->id,
+            'document_type' => CanonicalDocumentCatalog::TYPE_ANNUAL_ACCOUNTS,
+            'variant' => CanonicalDocumentCatalog::VARIANT_WITH_CUSTOMER_ANALYTICS,
+        ]);
+
+        $withoutAnalytics = $this->submittedApplication($competition, 'MMSP Kasa', 'privredno_drustvo');
+        $this->fillCanonicalForms($withoutAnalytics, CanonicalLegalForm::DRUSTVO, 'Kasa DOO', '12500.00', '5000.00', '2020-03-15');
+        $cashAccounts = $this->attachDocument($withoutAnalytics, CanonicalDocumentCatalog::TYPE_ANNUAL_ACCOUNTS);
+        CanonicalDocumentEvidence::query()->create([
+            'application_document_id' => $cashAccounts->id,
+            'application_id' => $withoutAnalytics->id,
+            'document_type' => CanonicalDocumentCatalog::TYPE_ANNUAL_ACCOUNTS,
+            'variant' => CanonicalDocumentCatalog::VARIANT_WITHOUT_CUSTOMER_ANALYTICS,
+        ]);
+
+        $foundedThisYear = $this->submittedApplication($competition, 'MMSP Nova firma', 'privredno_drustvo');
+        $this->fillCanonicalForms($foundedThisYear, CanonicalLegalForm::DRUSTVO, 'Nova DOO', '12500.00', '5000.00', '2026-02-01');
+
+        $this->actingAs($chair)
+            ->get(route('admin.applications.show', $withAnalytics))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Ovjerena kopija lične karte ovlašćenog lica',
+                'Rješenje o upisu u Centralni registar privrednih subjekata (CRPS)',
+                'Važeći Statut društva',
+                'Komplet obrazaca za godišnje račune za prethodnu godinu (bilans stanja, bilans uspjeha, analitika kupaca i analitika dobavljača)',
+                'Periodični izvještaj sa registra kase',
+                'Predračuni za planiranu nabavku',
+            ])
+            ->assertSee('Priloženo')
+            ->assertSee('Nedostaje')
+            ->assertSee('Nije obavezno')
+            ->assertSee(route('applications.document.view', ['application' => $withAnalytics, 'document' => $idCard]), false)
+            ->assertSee('P1b popunjen')
+            ->assertSee('P2 popunjen');
+
+        $analyticsHtml = $this->actingAs($chair)->get(route('admin.applications.show', $withAnalytics))->getContent();
+        $this->assertSame('Nije obavezno', $this->statusAfter($analyticsHtml, 'Periodični izvještaj sa registra kase'));
+        $this->assertSame('Priloženo', $this->statusAfter($analyticsHtml, 'Ovjerena kopija lične karte ovlašćenog lica'));
+        $this->assertSame('Nedostaje', $this->statusAfter($analyticsHtml, 'Važeći Statut društva'));
+
+        $cashHtml = $this->actingAs($chair)->get(route('admin.applications.show', $withoutAnalytics))->assertOk()->getContent();
+        $this->assertSame('Nedostaje', $this->statusAfter($cashHtml, 'Periodični izvještaj sa registra kase'));
+
+        $newCompanyHtml = $this->actingAs($chair)->get(route('admin.applications.show', $foundedThisYear))->assertOk()->getContent();
+        $this->assertSame('Nije obavezno', $this->statusAfter($newCompanyHtml, 'Komplet obrazaca za godišnje račune za prethodnu godinu (bilans stanja, bilans uspjeha, analitika kupaca i analitika dobavljača)'));
+        $this->assertSame('Nije obavezno', $this->statusAfter($newCompanyHtml, 'Periodični izvještaj sa registra kase'));
+    }
+
     private function closedCompetition(int $commissionId): Competition
     {
         return Competition::create([
@@ -162,18 +225,44 @@ class MmspAdminApplicationShowTest extends TestCase
         ]);
     }
 
+    private function attachDocument(Application $application, string $documentType): ApplicationDocument
+    {
+        return ApplicationDocument::create([
+            'application_id' => $application->id,
+            'name' => $documentType,
+            'file_path' => 'mmsp/'.$application->id.'-'.$documentType.'.pdf',
+            'document_type' => $documentType,
+        ]);
+    }
+
+    private function statusAfter(string $html, string $label): string
+    {
+        $position = strpos($html, $label);
+        $this->assertNotFalse($position, 'Nedostaje stavka kataloga: '.$label);
+        $slice = substr($html, $position, 800);
+        foreach (['Priloženo', 'Nedostaje', 'Nije obavezno'] as $status) {
+            if (str_contains($slice, $status)) {
+                return $status;
+            }
+        }
+
+        $this->fail('Nema statusa uz stavku: '.$label);
+    }
+
     private function fillCanonicalForms(
         Application $application,
         string $legalForm,
         string $companyName,
         string $totalInvestment,
         string $expectedSubsidy,
+        ?string $registrationDate = null,
     ): void {
         $form = CanonicalApplicantForm::query()->create([
             'application_id' => $application->id,
             'legal_form' => $legalForm,
             'subsidy_type' => CanonicalSubsidyType::DIGITALIZATION,
             'company_name' => $companyName,
+            'registration_date' => $registrationDate,
         ]);
         $plan = CanonicalInvestmentPlan::query()->create([
             'application_id' => $application->id,

@@ -488,30 +488,44 @@
                         </thead>
                         <tbody>
                             @if($application->isCanonicalProfile())
-                                @php $mmspCatalog = $application->canonicalDocumentCatalog(); @endphp
-                                @forelse($application->documents as $document)
+                                @php
+                                    $mmspChecklist = app(\App\Services\Competitions\CanonicalDocumentService::class)->checklist($application, now());
+                                @endphp
+                                @foreach($mmspChecklist as $mmspRow)
+                                    @continue($mmspRow['source'] !== \App\Support\CanonicalDocumentCatalog::SOURCE_UPLOAD)
+                                    @php $document = $mmspRow['document']; @endphp
                                     <tr style="border-bottom: 1px solid #e5e7eb;">
                                         <td style="padding: 12px; color: #111827;">
-                                            {{ $mmspCatalog?->label($document->document_type) ?? $document->name }}
+                                            {{ $mmspRow['label'] }}
                                         </td>
                                         <td style="padding: 12px; text-align: center;">
-                                            <span style="display: inline-block; padding: 4px 12px; background: #d1fae5; color: #065f46; border-radius: 9999px; font-size: 12px; font-weight: 600;">
-                                                ✓ Priloženo
-                                            </span>
+                                            @if($document)
+                                                <span style="display: inline-block; padding: 4px 12px; background: #d1fae5; color: #065f46; border-radius: 9999px; font-size: 12px; font-weight: 600;">
+                                                    Priloženo
+                                                </span>
+                                            @elseif($mmspRow['required_now'])
+                                                <span style="display: inline-block; padding: 4px 12px; background: #fee2e2; color: #991b1b; border-radius: 9999px; font-size: 12px; font-weight: 600;">
+                                                    Nedostaje
+                                                </span>
+                                            @else
+                                                <span style="display: inline-block; padding: 4px 12px; background: #fef3c7; color: #92400e; border-radius: 9999px; font-size: 12px; font-weight: 600;">
+                                                    Nije obavezno
+                                                </span>
+                                            @endif
                                         </td>
                                         <td style="padding: 12px; text-align: center;">
-                                            <a href="{{ route('applications.document.view', ['application' => $application, 'document' => $document]) }}"
-                                               target="_blank"
-                                               style="color: var(--primary); text-decoration: none; font-size: 12px; font-weight: 600;">
-                                                Pogledaj
-                                            </a>
+                                            @if($document)
+                                                <a href="{{ route('applications.document.view', ['application' => $application, 'document' => $document]) }}"
+                                                   target="_blank"
+                                                   style="color: var(--primary); text-decoration: none; font-size: 12px; font-weight: 600;">
+                                                    Pogledaj
+                                                </a>
+                                            @else
+                                                <span style="color: #9ca3af; font-size: 12px;">—</span>
+                                            @endif
                                         </td>
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="3" style="padding: 12px; color: #6b7280;">Nema priloženih dokumenata.</td>
-                                    </tr>
-                                @endforelse
+                                @endforeach
                             @else
                             @foreach($requiredDocs as $docType)
                                 @php
