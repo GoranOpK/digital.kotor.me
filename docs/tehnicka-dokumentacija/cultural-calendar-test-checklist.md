@@ -33,12 +33,7 @@
 
 **Navigacija za `kk_admin`:** Kalendar kulture · Događaji.
 
-**Test nalog** (ako postoji na okruženju — `KkAdministratorSeeder`):
-
-| Polje | Vrijednost |
-|-------|------------|
-| Email | `manifestacije@kotor.me` |
-| Lozinka | provjeriti na produkciji (seeder default: `Kotor123`) |
+**Test nalog:** koristiti `kk_admin` nalog dodijeljen tom okruženju. Kredencijali nijesu u ovoj checklisti. Kalendarski administrator se ne kreira podrazumijevanom lozinkom iz seedera. Izričito pokretanje i konfiguracija opisani su u [kk-sec-001-admin-seeders.md](kk-sec-001-admin-seeders.md).
 
 **Dva profila za test:** običan korisnik (`korisnik`) + `kk_admin` ili `superadmin` (dva browsera / incognito).
 
@@ -134,7 +129,7 @@
 | O2 | Landing link **Kalendar kulture** radi | ☐ | |
 | O3 | Link/kartica na **dashboardu** — treba li dodati? | ☐ | Trenutno nema u kodu |
 | O4 | Tekstovi, kategorije i vizuelni identitet pregledani | ☐ | |
-| O5 | `kk_admin` nalog aktivan, lozinka promijenjena sa defaulta | ☐ | |
+| O5 | `kk_admin` nalog aktivan; lozinka nije zapisana u ovoj checklisti | ☐ | |
 | O6 | Tim zajednički odlučio: **cjelina spremna za korisnike** | ☐ | |
 
 ---
