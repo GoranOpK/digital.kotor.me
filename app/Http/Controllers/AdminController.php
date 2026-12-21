@@ -1879,6 +1879,10 @@ class AdminController extends Controller
 
         $application->load(['user', 'competition', 'businessPlan', 'documents', 'evaluationScores.commissionMember', 'contract', 'reports', 'eliminatoryCheck', 'eliminatoryNotice', 'prigovor']);
 
+        if ($application->isCanonicalProfile()) {
+            $application->load(['canonicalApplicantForm', 'canonicalInvestmentPlan', 'finalClaim']);
+        }
+
         return view('admin.applications.show', compact('application'));
     }
 
