@@ -792,8 +792,9 @@ class CompetitionOfficialDecisionController extends Controller
 
     private function assertCompetitionAllowsOfficialDecisionAction(Competition $competition): void
     {
-        // Canonical MMSP: one-time signed Odluka publication only through the canonical flow.
-        if ($competition->type === CompetitionProfileResolver::TYPE_CANONICAL) {
+        // MMSP TEST never publishes a public result. Real MMSP uses the existing
+        // signed-PDF lifecycle only after close, like the other profiles.
+        if ($competition->type === CompetitionProfileResolver::TYPE_CANONICAL && $competition->isCanonicalTestMode()) {
             abort(403);
         }
 
