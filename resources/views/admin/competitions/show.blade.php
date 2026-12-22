@@ -476,7 +476,9 @@
         @endif
 
         @if($competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL)
-            @if(auth()->user()?->role?->name === \App\Services\Competitions\Decision\CanonicalAdministrativeGate::SECRETARIAT_ROLE)
+            @if(in_array($competition->status, ['closed', 'completed'], true) && ! $competition->isCanonicalTestMode() && in_array(auth()->user()?->role?->name, ['admin', 'superadmin', 'konkurs_admin'], true))
+                @include('admin.competitions.partials.official-decision')
+            @elseif(auth()->user()?->role?->name === \App\Services\Competitions\Decision\CanonicalAdministrativeGate::SECRETARIAT_ROLE)
                 <div class="info-card">
                     <h2 style="font-size: 20px; margin-bottom: 16px;">Zvanična Odluka</h2>
                     <a href="{{ route('admin.competitions.canonical-decision.show', $competition) }}" style="color: var(--primary); text-decoration: underline;">Pregled odluke i objave</a>
