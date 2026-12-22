@@ -427,6 +427,19 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
         $this->assertSame('completed', $competition->fresh()->status);
         $this->assertSame(0, Notice::query()->count());
         $this->assertNull($publication->publicResult($competition->fresh()));
+
+        // The new post-close lifecycle is never enabled for any MMSP TEST.
+        $this->actingAs($admin)->post(route('admin.competitions.official-decision.store', $competition), [
+            'official_decision_copy' => $this->pdf(), 'business_title' => 'TEST PDF',
+        ])->assertForbidden();
+        foreach (['publish', 'correct', 'unpublish', 'republish', 'permanent-delete', 'update-metadata'] as $action) {
+            $this->post(route('admin.competitions.official-decision.'.$action, [$competition, $copy]), [
+                'business_title' => 'TEST', 'business_published_on' => '2026-09-10',
+            ])->assertForbidden();
+        }
+        $this->get(route('admin.competitions.show', $competition))
+            ->assertOk()->assertDontSee('Učitaj Odluku');
+        $this->assertSame(0, Notice::query()->count());
     }
 
     public function test_e_generic_official_decision_actions_are_closed_for_canonical(): void
