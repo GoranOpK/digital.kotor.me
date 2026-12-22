@@ -254,6 +254,10 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-moderator-events.create');
         Route::post('/kalendar-kulture/moderatorski-dogadjaji', [CulturalModeratorEventEntryController::class, 'store'])
             ->name('cultural-moderator-events.store');
+        Route::post('/kalendar-kulture/moderatorski-dogadjaji/raspored/pregled', [CulturalModeratorEventEntryController::class, 'previewSchedule'])
+            ->name('cultural-moderator-events.schedule.preview');
+        Route::post('/kalendar-kulture/moderatorski-dogadjaji/raspored/potvrdi', [CulturalModeratorEventEntryController::class, 'confirmSchedule'])
+            ->name('cultural-moderator-events.schedule.confirm');
         Route::get('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/edit', [CulturalModeratorEventEntryController::class, 'edit'])
             ->name('cultural-moderator-events.edit');
         Route::put('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}', [CulturalModeratorEventEntryController::class, 'update'])
@@ -289,6 +293,8 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-moderator-events.occurrences.store');
         Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/odrzavanja/generisi', [CulturalModeratorEventEntryOccurrenceController::class, 'generate'])
             ->name('cultural-moderator-events.occurrences.generate');
+        Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/odrzavanja/potvrdi', [CulturalModeratorEventEntryOccurrenceController::class, 'confirm'])
+            ->name('cultural-moderator-events.occurrences.confirm');
         Route::put('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/odrzavanja/{odrzavanje}', [CulturalModeratorEventEntryOccurrenceController::class, 'update'])
             ->name('cultural-moderator-events.occurrences.update');
         Route::delete('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/odrzavanja/{odrzavanje}', [CulturalModeratorEventEntryOccurrenceController::class, 'destroy'])
@@ -367,6 +373,10 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-event-entries.create');
         Route::post('/kalendar-kulture/kanonski-dogadjaji', [CulturalEventEntryController::class, 'store'])
             ->name('cultural-event-entries.store');
+        Route::post('/kalendar-kulture/kanonski-dogadjaji/raspored/pregled', [CulturalEventEntryController::class, 'previewSchedule'])
+            ->name('cultural-event-entries.schedule.preview');
+        Route::post('/kalendar-kulture/kanonski-dogadjaji/raspored/potvrdi', [CulturalEventEntryController::class, 'confirmSchedule'])
+            ->name('cultural-event-entries.schedule.confirm');
         Route::get('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/edit', [CulturalEventEntryController::class, 'edit'])
             ->name('cultural-event-entries.edit');
         Route::put('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}', [CulturalEventEntryController::class, 'update'])
@@ -393,6 +403,8 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-event-entries.occurrences.store');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/odrzavanja/generisi', [CulturalEventEntryOccurrenceController::class, 'generate'])
             ->name('cultural-event-entries.occurrences.generate');
+        Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/odrzavanja/potvrdi', [CulturalEventEntryOccurrenceController::class, 'confirm'])
+            ->name('cultural-event-entries.occurrences.confirm');
         Route::put('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/odrzavanja/{odrzavanje}', [CulturalEventEntryOccurrenceController::class, 'update'])
             ->name('cultural-event-entries.occurrences.update');
         Route::delete('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/odrzavanja/{odrzavanje}', [CulturalEventEntryOccurrenceController::class, 'destroy'])

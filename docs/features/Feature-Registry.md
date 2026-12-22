@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-FR-001
 **Status dokumenta:** AKTIVAN
 **Verzija:** 0.2
-**Datum:** 2026-12-18
+**Datum:** 2026-12-22
 **Scope:** modul Kalendar kulture (nije globalni Feature Registry platforme Digital Kotor)
 
 ---
@@ -577,3 +577,7 @@ Istorijski changelog zapisi FT-004 ostaju kao istorija.
 | 2026-08-17 | FT-004 / Obavještenja: kanonski opis uklonjen iz ovog registra; pointer na `DK-FR-001`. Poslovni i tehnički sadržaj, FT-001 / FT-003 i istorijski changelog ostaju nepromijenjeni. |
 | 2026-08-17 | FT-001 — **CR-004B administrative closeout (status only):** CR-004B **Planned → Implemented** (`d0ccfe1`; kanonski runtime `ebf6903`). Faza 0 CLOSED KEEP. V1 COMPLETE / CLOSED KEEP. Poslovni zahtjev, FT-001/FT-003 i implementation scope nijesu mijenjani. Istorijski changelog 2026-08-06 (Planned) KEEP. |
 | 2026-12-18 | FT-001 — **poslije V1, lokalno:** CR-005 In Progress, lokalno commitovan `658bfc5`, nije produkcija. CR-006, KK-BUG-003, KK-BUG-005 i KK-UX-NAV lokalno implementirani i validirani, necommitovani, nisu produkcija. CR-007 Planned. BM 1.1.0, FS 1.1.0, TS-001 0.4.3, TS-003 0.1.14, TS-004 0.1.10, TS-005 0.1.8, TS-009 1.0.25, TS-010 1.0.16. Istorijski V1 COMPLETE ostaje. Klik urednika više nije „redirect KEEP“ kao važeći opis; taj red od 2026-08-12 ostaje istorija Package A. |
+| 2026-12-21 | FT-001 — **CR-007 lokalno:** implementiran i tehnički validiran na `feature/kk-cr-007-occurrence-generator`. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. BM 1.1.1, FS 1.1.1, TS-003 0.1.15, TS-004 0.1.11, TS-010 1.0.17. |
+| 2026-12-21 | FT-001 — **moderatorsko kreiranje lokalno:** tabela održavanja, modal i jedno dugme „Sačuvaj nacrt“. Praktična provjera vlasnika nije izvršena. Nije commitovano i nije produkcija. BM 1.1.2, FS 1.1.2, TS-003 0.1.16, TS-004 0.1.12, TS-010 1.0.18. |
+| 2026-12-22 | FT-001 — **završna lokalna evidencija CR-007:** tehnička validacija. Praktična poslovna validacija nije izvršena. CR-008, CR-009 i CR-010 evidentirani kao usvojeni i neimplementirani. Nije commitovano i nije produkcija. BM 1.1.3, FS 1.1.3, TS-003 0.1.18, TS-004 0.1.13, TS-009 1.0.27, TS-010 1.0.20. |
+| 2026-12-22 | FT-001 — **CR-009 usvojena pravila i djelimična praktična evidencija CR-007:** CR-009 ostaje Planned. Trenutno uredničko kreiranje ostaje „Sačuvaj i nastavi“. Potvrđeni praktični koraci CR-007 evidentirani u stvarnom obuhvatu. Kompletna praktična validacija nije završena. Nije commitovano i nije produkcija. BM 1.1.4, FS 1.1.4, TS-003 0.1.19, TS-004 0.1.14, TS-010 1.0.21. |

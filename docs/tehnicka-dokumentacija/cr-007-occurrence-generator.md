@@ -1,0 +1,33 @@
+# CR-007 — Unaprijeđeni generator održavanja
+
+**Datum:** 2026-12-22
+**Grana:** `feature/kk-cr-007-occurrence-generator`
+**Osnova:** `37968373a75d3f117d55ab97a70892a3e6cb6491`
+**Normativno:** KK-BM-001 v1.1.4 BM-TR-21; KK-FS-001 v1.1.4 BR-380; KK-TS-004 v0.1.14 §16; KK-CR-REG-001 v0.19
+
+## Stanje
+
+| Sloj | Stanje |
+| --- | --- |
+| Lokalna implementacija | Izvršena, nije commitovana |
+| Tehnička validacija | Izvršena 2026-12-22 |
+| Praktična poslovna validacija | Djelimično izvršena u evidentiranom obuhvatu; kompletna validacija nije završena |
+| Produkcija | Nije implementirano |
+
+## Ponašanje
+
+Jedan `OccurrenceGenerator` služi Moderatoru i Uredniku na kreiranju i izmjeni. Pregled ne upisuje. Potvrda na izmjeni upisuje cijeli skup u jednoj transakciji i čuva ranija održavanja. Na kreiranju i izmjeni „Dodaj više termina“ otvara generator „Raspored održavanja“. Potvrđeni raspored se dodaje u privremenu tabelu i ne briše ranije dodata održavanja. Uredničko kreiranje koristi istu tabelu i dozvoljava pojedinačno dodavanje, izmjenu i uklanjanje pripremljenih termina. Konačno čuvanje događaja i održavanja ostaje jedna transakcija. Moderatorska forma ima jedno dugme „Sačuvaj nacrt“. Urednička forma zadržava „Sačuvaj i nastavi“ i „Otkaži“.
+
+Broj održavanja je broj pojedinačnih termina. Ako broj nije djeljiv brojem dnevnih termina, posljednji datum ima samo potreban broj termina, redom definisanih termina. Krajnji datum pravi sva odgovarajuća održavanja u periodu. Više od 100 odbija cijelu operaciju.
+
+Nema migracije. Javni PDF nije zamijenjen.
+
+## Testovi
+
+- `tests/Feature/Cr007OccurrenceGeneratorTest.php`
+- `tests/Feature/Cr007OccurrenceGeneratorHttpTest.php`
+- `tests/Feature/Cr007OccurrenceGeneratorConcurrencyTest.php`
+- `tests/Feature/Cr007CalendarGeneratorStartDateTest.php`
+- `tests/Support/cr007_occurrence_concurrency.php`
+
+Praktični scenariji su u `cultural-calendar-test-checklist.md`. Potvrđeni koraci su evidentirani u stvarnom obuhvatu. Kompletna praktična validacija nije završena. CR-008, CR-009 i CR-010 nijesu implementirani.

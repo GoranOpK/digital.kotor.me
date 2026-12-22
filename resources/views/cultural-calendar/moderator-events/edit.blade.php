@@ -57,8 +57,9 @@
     @endphp
 
     <div class="kk-edit-card bg-white rounded-lg border border-gray-200 p-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-2">Održavanja ({{ $occurrenceCount }})</h2>
+        <h2 class="text-lg font-semibold text-gray-900 mb-2">Vrijeme održavanja</h2>
         <p class="text-sm text-gray-600 mb-4">Nacrt može imati 0 ili više održavanja. Održavanje se može ukloniti dok je događaj nacrt.</p>
+        <h3 class="text-base font-semibold text-gray-900 mb-2">Termini održavanja ({{ $occurrenceCount }})</h3>
 
         <div class="kk-occ-table-wrap">
             <table class="kk-occ-table">
@@ -109,7 +110,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="kk-occ-empty">Nema održavanja (dozvoljeno u nacrtu).</td>
+                            <td colspan="4" class="kk-occ-empty">Nijesu uneseni termini održavanja</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -117,16 +118,16 @@
         </div>
 
         <div class="kk-occ-toolbar">
-            <button type="button" class="kk-occ-btn kk-occ-btn-primary" data-kk-occ-open="kk-occ-add">+ Dodaj održavanje</button>
+            <button type="button" class="kk-occ-btn kk-occ-btn-primary" data-kk-occ-open="kk-occ-add">Dodaj termin</button>
             @if($entry->isDraft())
-                <button type="button" class="kk-occ-btn kk-occ-btn-secondary" data-kk-occ-open="kk-occ-generate">Generiši održavanja</button>
+                <button type="button" class="kk-occ-btn kk-occ-btn-secondary" data-kk-gen-open="kk-occ-generate">Dodaj više termina</button>
             @endif
         </div>
 
         <dialog id="kk-occ-add" class="kk-occ-dialog" aria-labelledby="kk-occ-add-title" @if($addingOccurrence && $errors->any()) data-kk-open @endif>
             <div class="kk-occ-dialog-panel">
                 <div class="kk-occ-dialog-head">
-                    <h3 id="kk-occ-add-title">Dodaj održavanje</h3>
+                    <h3 id="kk-occ-add-title">Dodaj termin</h3>
                     <button type="button" class="kk-occ-btn kk-occ-btn-secondary" data-kk-dialog-close>Zatvori</button>
                 </div>
                 @if($addingOccurrence && $errors->any())
@@ -167,7 +168,7 @@
                         <input type="text" name="location_manual_name" value="{{ $addingOccurrence ? old('location_manual_name') : '' }}" class="w-full rounded-md border-gray-300 shadow-sm">
                     </div>
                     <div class="md:col-span-2">
-                        <button type="submit" class="kk-occ-btn kk-occ-btn-primary">Dodaj održavanje</button>
+                        <button type="submit" class="kk-occ-btn kk-occ-btn-primary">Dodaj termin</button>
                     </div>
                 </form>
             </div>
@@ -190,7 +191,7 @@
             <dialog id="kk-occ-edit-{{ $occurrence->id }}" class="kk-occ-dialog" aria-labelledby="kk-occ-edit-title-{{ $occurrence->id }}" @if($isSubmittedEdit && $errors->any()) data-kk-open @endif>
                 <div class="kk-occ-dialog-panel">
                     <div class="kk-occ-dialog-head">
-                        <h3 id="kk-occ-edit-title-{{ $occurrence->id }}">Izmjena održavanja</h3>
+                        <h3 id="kk-occ-edit-title-{{ $occurrence->id }}">Izmjena termina</h3>
                         <button type="button" class="kk-occ-btn kk-occ-btn-secondary" data-kk-dialog-close>Zatvori</button>
                     </div>
                     @if($isSubmittedEdit && $errors->any())
@@ -241,30 +242,16 @@
             </dialog>
         @endforeach
 
-        @if($entry->isDraft())
-            <dialog id="kk-occ-generate" class="kk-occ-dialog" aria-labelledby="kk-occ-generate-title" @if($generatingOccurrences && $errors->any()) data-kk-open @endif>
-                <div class="kk-occ-dialog-panel">
-                    <div class="kk-occ-dialog-head">
-                        <h3 id="kk-occ-generate-title">Generiši održavanja</h3>
-                        <button type="button" class="kk-occ-btn kk-occ-btn-secondary" data-kk-dialog-close>Zatvori</button>
-                    </div>
-                    @if($generatingOccurrences && $errors->any())
-                        <ul class="kk-occ-error">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-                    @endif
-                    <div class="kk-gen-host">
-                        @include('cultural-calendar.partials.occurrence-generator-form', [
-                            'entry' => $entry,
-                            'locations' => $locations,
-                            'generateRoute' => route('cultural-moderator-events.occurrences.generate', $entry),
-                            'restoreGeneratorInput' => $generatingOccurrences,
-                            'generatorFormTarget' => 'generate',
-                        ])
-                    </div>
-                </div>
-            </dialog>
-        @endif
     </div>
 </div>
+@if($entry->isDraft())
+    @include('cultural-calendar.partials.occurrence-generator-modal', [
+        'locations' => $locations,
+        'previewUrl' => route('cultural-moderator-events.occurrences.generate', $entry),
+        'confirmUrl' => route('cultural-moderator-events.occurrences.confirm', $entry),
+        'generatorMode' => 'edit',
+    ])
+@endif
 <style>
     .kk-edit-page.kk-shell { max-width: 960px; margin-left: auto; margin-right: auto; width: 100%; box-sizing: border-box; }
     .kk-edit-card { width: 100%; max-width: none; box-sizing: border-box; }

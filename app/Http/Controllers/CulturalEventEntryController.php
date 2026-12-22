@@ -9,6 +9,7 @@ use App\Http\Requests\CulturalEventEntryFeaturedRequest;
 use App\Http\Requests\CulturalEventEntryLinkOrganizerRequest;
 use App\Http\Requests\CulturalEventEntryReturnRequest;
 use App\Http\Requests\CulturalEventEntryStoreRequest;
+use App\Http\Requests\CulturalOccurrenceGenerateRequest;
 use App\Http\Requests\CulturalEventEntryUpdateRequest;
 use App\Models\CulturalCategory;
 use App\Models\CulturalEventEntry;
@@ -17,9 +18,13 @@ use App\Models\CulturalTag;
 use App\Services\CulturalEventDomain\EventCoverBinder;
 use App\Services\CulturalEventDomain\EventLifecycle;
 use App\Services\CulturalEventDomain\EventWriter;
+use App\Services\CulturalEventDomain\OccurrenceGenerator;
+use App\Services\CulturalEventDomain\OccurrenceWriter;
 use App\Support\CalendarCreateDatum;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -31,6 +36,8 @@ class CulturalEventEntryController extends Controller
         private readonly EventWriter $eventWriter,
         private readonly EventLifecycle $eventLifecycle,
         private readonly EventCoverBinder $coverBinder,
+        private readonly OccurrenceGenerator $occurrenceGenerator,
+        private readonly OccurrenceWriter $occurrenceWriter,
     ) {}
 
     public function index(\Illuminate\Http\Request $request): View
@@ -67,12 +74,50 @@ class CulturalEventEntryController extends Controller
     {
         return view('cultural-calendar.admin.event-entries.create', array_merge(
             $this->formCatalogs(),
-            ['prefillDatum' => CalendarCreateDatum::accepted($request->query('datum'))]
+            [
+                'prefillDatum' => CalendarCreateDatum::accepted($request->query('datum')),
+                'locations' => \App\Models\CulturalLocation::query()->active()->orderedByName()->get(),
+            ]
         ));
+    }
+
+    public function previewSchedule(CulturalOccurrenceGenerateRequest $request): JsonResponse
+    {
+        try {
+            $payload = $request->domainPayload();
+            $rows = $this->occurrenceGenerator->preview(
+                $payload,
+                null,
+                isset($payload['manifestation_id']) ? (int) $payload['manifestation_id'] : null,
+            );
+        } catch (CulturalEventDomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'count' => count($rows),
+            'rows' => $rows,
+        ]);
+    }
+
+    public function confirmSchedule(\App\Http\Requests\CulturalOccurrenceConfirmRequest $request): JsonResponse
+    {
+        try {
+            $rows = $this->occurrenceGenerator->normalizePreparedRows($request->occurrenceRows());
+        } catch (CulturalEventDomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'count' => count($rows),
+            'rows' => $rows,
+        ]);
     }
 
     public function store(CulturalEventEntryStoreRequest $request): RedirectResponse
     {
+        $rows = $request->occurrencePayloads();
+
         try {
             $entry = $this->coverBinder->persistDirectEvent(
                 $request->domainPayload(),
@@ -80,7 +125,16 @@ class CulturalEventEntryController extends Controller
                 $request->file('cover_file'),
                 $request->wantsCoverRemoved(),
                 null,
-                fn (array $payload) => $this->eventWriter->createDraft($request->user(), $payload),
+                function (array $payload) use ($request, $rows) {
+                    return DB::transaction(function () use ($request, $payload, $rows) {
+                        $entry = $this->eventWriter->createDraft($request->user(), $payload);
+                        foreach ($rows as $row) {
+                            $this->occurrenceWriter->create($entry, $row);
+                        }
+
+                        return $entry->fresh();
+                    });
+                },
             );
         } catch (CulturalEventDomainException $e) {
             return redirect()

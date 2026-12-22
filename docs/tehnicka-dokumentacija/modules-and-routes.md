@@ -1,6 +1,6 @@
 # Moduli i rute
 
-**Poslednje ažuriranje:** 2026-08-17
+**Poslednje ažuriranje:** 2026-12-22
 **Izvor u kodu:** `routes/web.php`, `routes/auth.php`
 
 Sve rute u nastavku (osim `/`, login, register i javne Newsletter odjave) zahtijevaju middleware: `auth`, `verified`, `module_access_restrict`, osim ako nije drugačije navedeno.
@@ -126,6 +126,14 @@ Javne token rute: v. tabelu **Javne rute**.
 | `/kalendar-kulture/dogadjaj/{event}` | `cultural-calendar.show` | |
 | `/kalendar-kulture/dan/{date}` | `cultural-calendar.day` | Stranica dana za gosta i običnog korisnika. `kk_admin` se preusmjerava na kreiranje uz `datum`. Klik na kalendaru za Moderatora i Urednika otvara dijalog na početnoj. |
 | `/kalendar-kulture/kanonski-dogadjaji` | `cultural-event-entries.*` | `CulturalEventEntryController`, `role:kk_admin` |
+| POST `/kalendar-kulture/kanonski-dogadjaji/raspored/pregled` | `cultural-event-entries.schedule.preview` | CR-007 pregled, bez upisa |
+| POST `/kalendar-kulture/kanonski-dogadjaji/raspored/potvrdi` | `cultural-event-entries.schedule.confirm` | CR-007 ponovna validacija, bez upisa |
+| POST `/kalendar-kulture/kanonski-dogadjaji/{id}/odrzavanja/generisi` | `cultural-event-entries.occurrences.generate` | CR-007 pregled na izmjeni, bez upisa |
+| POST `/kalendar-kulture/kanonski-dogadjaji/{id}/odrzavanja/potvrdi` | `cultural-event-entries.occurrences.confirm` | CR-007 upis potvrđenog skupa |
+| POST `/kalendar-kulture/moderatorski-dogadjaji/raspored/pregled` | `cultural-moderator-events.schedule.preview` | CR-007 pregled, bez upisa |
+| POST `/kalendar-kulture/moderatorski-dogadjaji/raspored/potvrdi` | `cultural-moderator-events.schedule.confirm` | CR-007 ponovna validacija, bez upisa |
+| POST `/kalendar-kulture/moderatorski-dogadjaji/{id}/odrzavanja/generisi` | `cultural-moderator-events.occurrences.generate` | CR-007 pregled na izmjeni, bez upisa |
+| POST `/kalendar-kulture/moderatorski-dogadjaji/{id}/odrzavanja/potvrdi` | `cultural-moderator-events.occurrences.confirm` | CR-007 upis potvrđenog skupa |
 | Moderatorski događaji i manifestacije | `cultural-moderator-events.*`, `cultural-moderator-manifestations.*` | Aktivno moderatorsko ovlašćenje i izabrani organizator. Kalendar urednika ne vodi ovdje. |
 
 Legacy `cultural-events.*` / `CulturalEventController` / `/kalendar-kulture/dogadjaji` **nijesu registrovani** (B2 removed; B3 table DROP deferred).

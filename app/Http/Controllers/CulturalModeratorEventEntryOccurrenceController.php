@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\CulturalEventDomainException;
 use App\Http\Requests\CulturalModeratorOccurrenceCancelRequest;
+use App\Http\Requests\CulturalModeratorOccurrenceConfirmRequest;
 use App\Http\Requests\CulturalModeratorOccurrenceGenerateRequest;
 use App\Http\Requests\CulturalModeratorOccurrencePostponeRequest;
 use App\Http\Requests\CulturalModeratorOccurrenceResumeRequest;
@@ -15,6 +16,7 @@ use App\Services\CulturalEventDomain\OccurrenceGenerator;
 use App\Services\CulturalEventDomain\OccurrenceLifecycle;
 use App\Services\CulturalEventDomain\OccurrenceWriter;
 use App\Support\CulturalModeratorEventAccess;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -53,21 +55,37 @@ class CulturalModeratorEventEntryOccurrenceController extends Controller
     public function generate(
         CulturalModeratorOccurrenceGenerateRequest $request,
         CulturalEventEntry $moderator_dogadjaj,
-    ): RedirectResponse {
+    ): JsonResponse {
         CulturalModeratorEventAccess::assertCanEditDraft($request->user(), $moderator_dogadjaj);
 
         try {
-            $created = $this->occurrenceGenerator->generate($moderator_dogadjaj, $request->domainPayload());
+            $rows = $this->occurrenceGenerator->preview($request->domainPayload(), $moderator_dogadjaj);
         } catch (CulturalEventDomainException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->withErrors(['generator' => $e->getMessage()]);
+            return response()->json(['message' => $e->getMessage()], 422);
         }
 
-        return redirect()
-            ->route('cultural-moderator-events.edit', $moderator_dogadjaj)
-            ->with('status', 'Generisano Održavanja: '.$created->count().'.');
+        return response()->json([
+            'count' => count($rows),
+            'rows' => $rows,
+        ]);
+    }
+
+    public function confirm(
+        CulturalModeratorOccurrenceConfirmRequest $request,
+        CulturalEventEntry $moderator_dogadjaj,
+    ): JsonResponse {
+        CulturalModeratorEventAccess::assertCanEditDraft($request->user(), $moderator_dogadjaj);
+
+        try {
+            $created = $this->occurrenceGenerator->confirm($moderator_dogadjaj, $request->occurrenceRows());
+        } catch (CulturalEventDomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'count' => $created->count(),
+            'redirect' => route('cultural-moderator-events.edit', $moderator_dogadjaj),
+        ]);
     }
 
     public function update(

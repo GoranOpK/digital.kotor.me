@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\CulturalEventDomainException;
 use App\Http\Requests\CulturalOccurrenceCancelRequest;
+use App\Http\Requests\CulturalOccurrenceConfirmRequest;
 use App\Http\Requests\CulturalOccurrenceGenerateRequest;
 use App\Http\Requests\CulturalOccurrencePostponeRequest;
 use App\Http\Requests\CulturalOccurrenceResumeRequest;
@@ -14,6 +15,7 @@ use App\Models\CulturalOccurrence;
 use App\Services\CulturalEventDomain\OccurrenceGenerator;
 use App\Services\CulturalEventDomain\OccurrenceLifecycle;
 use App\Services\CulturalEventDomain\OccurrenceWriter;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -55,25 +57,41 @@ class CulturalEventEntryOccurrenceController extends Controller
     public function generate(
         CulturalOccurrenceGenerateRequest $request,
         CulturalEventEntry $kanonski_dogadjaj,
-    ): RedirectResponse {
+    ): JsonResponse {
         if (! $kanonski_dogadjaj->isDraft()) {
-            return redirect()
-                ->route('cultural-event-entries.index')
-                ->withErrors(['domain' => 'Generator je dostupan samo dok je Događaj Nacrt.']);
+            return response()->json(['message' => 'Generator je dostupan samo dok je Događaj Nacrt.'], 422);
         }
 
         try {
-            $created = $this->occurrenceGenerator->generate($kanonski_dogadjaj, $request->domainPayload());
+            $rows = $this->occurrenceGenerator->preview($request->domainPayload(), $kanonski_dogadjaj);
         } catch (CulturalEventDomainException $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->withErrors(['generator' => $e->getMessage()]);
+            return response()->json(['message' => $e->getMessage()], 422);
         }
 
-        return redirect()
-            ->route('cultural-event-entries.edit', $kanonski_dogadjaj)
-            ->with('status', 'Generisano Održavanja: '.$created->count().'.');
+        return response()->json([
+            'count' => count($rows),
+            'rows' => $rows,
+        ]);
+    }
+
+    public function confirm(
+        CulturalOccurrenceConfirmRequest $request,
+        CulturalEventEntry $kanonski_dogadjaj,
+    ): JsonResponse {
+        if (! $kanonski_dogadjaj->isDraft()) {
+            return response()->json(['message' => 'Generator je dostupan samo dok je Događaj Nacrt.'], 422);
+        }
+
+        try {
+            $created = $this->occurrenceGenerator->confirm($kanonski_dogadjaj, $request->occurrenceRows());
+        } catch (CulturalEventDomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'count' => $created->count(),
+            'redirect' => route('cultural-event-entries.edit', $kanonski_dogadjaj),
+        ]);
     }
 
     public function update(

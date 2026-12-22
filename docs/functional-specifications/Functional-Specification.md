@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.0
-**Datum:** 2026-12-18
+**Verzija:** 1.1.4
+**Datum:** 2026-12-22
 
 ---
 
@@ -101,6 +101,10 @@
 | PATCH-FS-077 | 2026-08-16 | **FINAL V1 DOCUMENTATION CLOSEOUT (status only):** V1 FUNCTIONAL IMPLEMENTATION = COMPLETE; V1 TECHNICAL VERIFICATION = PASS; FINAL FULL REGRESSION = GREEN (1286/6224/0/0/12 skipped); BLOCKS V1 CLOSEOUT = NO. Javni / urednički / Administracija = ACCEPTED FOR V1 CLOSEOUT. MED KEEP CLOSED. B3 = DEFERRED / POST-V1 / NON-BLOCKING. MED-I4B KEEP deferred. Production deploy HEAD `4595a14` **NOT CONFIRMED**. Bez novih BR. Verzija ostaje 1.0.0. |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | PATCH-FS-078 | 2026-12-18 | **BM PATCH-078.** Usklađeni §5.3.2, §5.5.3, BR-015, BR-060 i BR-096. Dodati BR-371–BR-380 i §5.17: kalendarski pregled po ulozi, prenos datuma, objedinjena moderatorska forma, nacrt bez održavanja, tabela i modalne forme, navigacija, kombinovani period i planirani generator CR-007. CR-007 / BR-380 nije trenutno dostupna funkcionalnost. Verzija 1.1.0. |
+| PATCH-FS-079 | 2026-12-21 | **BM PATCH-079 / CR-007.** BR-380 dopunjen pravilom tačnog broja održavanja i lokalnim stanjem. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. Nije produkcija. Verzija 1.1.1. |
+| PATCH-FS-080 | 2026-12-21 | **BM PATCH-080.** Moderatorska forma novog događaja: tabela održavanja, modal za pojedinačno dodavanje i izmjenu, generator za više održavanja, jedno dugme „Sačuvaj nacrt“. Usklađeni §5.5.3, BR-015, BR-373, BR-374 i BR-375. Nije produkcija. Verzija 1.1.2. |
+| PATCH-FS-081 | 2026-12-22 | **BM PATCH-081.** Završna lokalna evidencija CR-007. Usklađeni BR-373 i BR-376 sa uredničkim kreiranjem i izmjenom nacrta. Evidentirani CR-008, CR-009 i CR-010 kao poslovno usvojeni i neimplementirani. Dodati BR-381, BR-382 i BR-383. BR-117 i BR-131 ostaju važeći opis trenutnog ponašanja. Praktična poslovna validacija CR-007 nije izvršena. Nije produkcija. Verzija 1.1.3. |
+| PATCH-FS-082 | 2026-12-22 | **BM PATCH-082.** Upisana usvojena poslovna pravila CR-009 u BR-382. Trenutno ponašanje ostaje BR-289 i BR-015. Ovlašćenja Moderatora se ne mijenjaju. CR-009 nije implementiran. Djelimično evidentirana praktična provjera CR-007 u stvarnom obuhvatu. Kompletna praktična validacija CR-007 nije završena. Nije produkcija. Verzija 1.1.4. |
 
 Napomena:
 
@@ -223,7 +227,7 @@ Ako postojeća implementacija ispunjava poslovnu svrhu i ne postoji nijedan od n
    - 5.14.3 Funkcionalni obuhvat Uredničkog portala (BR-126–BR-128)
    - 5.15 Newsletter (BR-138–BR-169, BR-328–BR-344)
    - 5.16 Evidencija aktivnosti (BR-170–BR-188, BR-349–BR-350, katalog Manifestacije; PATCH-FS-074 freeze)
-   - 5.17 Kalendar, kreiranje i period (BR-371–BR-380; PATCH-FS-078)
+   - 5.17 Kalendar, kreiranje i period (BR-371–BR-383; PATCH-FS-078, PATCH-FS-081, PATCH-FS-082)
 2. Istorija verzija (zaglavlje dokumenta)
 3. Change Log
 
@@ -861,7 +865,7 @@ Postoje **dva** funkcionalna toka kreiranja Događaja. Oni se ne spajaju.
 **A) Moderator registrovanog Organizatora**
 
 1. Moderator pokreće kreiranje novog događaja u ime svog Organizatora.
-2. Sistem otvara jedan obrazac za podatke događaja i jedno ili više održavanja (BR-374).
+2. Sistem otvara jedan obrazac za podatke događaja i sekciju održavanja (BR-374).
 3. Moderator unosi podatke. Nacrt može biti sačuvan bez održavanja (BR-375). Za slanje na odobrenje mora postojati najmanje jedno održavanje sa terminom (Datum održavanja je obavezan, a vrijeme može biti definisano.).
 4. Moderator može:
    * sačuvati događaj kao **Nacrt**, sa unesenim održavanjima ili bez njih;
@@ -908,7 +912,7 @@ Navedene sistemske vrijednosti korisnik ne može ručno mijenjati.
 
 ##### BR-015 – Čuvanje nacrta / Sačuvaj i nastavi
 
-**Moderator:** Sistem mora omogućiti čuvanje događaja kao **Nacrta** u bilo kojem trenutku, bez slanja na odobrenje. Događaj u statusu Nacrt može biti sačuvan bez svih podataka potrebnih za objavljivanje, uključujući bez održavanja (BR-375). Ako su podaci o održavanjima uneseni, a Moderator izabere čuvanje nacrta bez održavanja, sistem prije odbacivanja traži potvrdu.
+**Moderator:** Sistem mora omogućiti čuvanje događaja kao **Nacrta** u bilo kojem trenutku, bez slanja na odobrenje. Događaj u statusu Nacrt može biti sačuvan bez svih podataka potrebnih za objavljivanje, uključujući bez održavanja (BR-375). Ako su održavanja dodata na formu, „Sačuvaj nacrt“ čuva događaj i sva dodata održavanja.
 
 **Urednik:** Akcija **Sačuvaj i nastavi** (BR-289) čuva započeti Događaj bez objave i bez slanja na odobrenje. Događaj **U pripremi** može biti sačuvan bez svih podataka potrebnih za objavljivanje (uključujući bez Održavanja).
 
@@ -1859,7 +1863,7 @@ Serija / pravilo ponavljanja nije trajni poslovni objekat: generator završava r
 
 **Atomičnost:** sva N ili nijedno. Trenutni generator nema fazu pregleda i odmah upisuje održavanja. Serverski ponovo provjeriti da je Događaj i dalje Nacrt prije kreiranja (usklađeno sa PO-DG-10).
 
-**CR-007 / BR-380 (Planned, nije trenutno dostupno):** usvojeni unaprijeđeni generator uvodi pregled prije čuvanja. Dok je CR-007 Planned, važi ovaj BR-060.
+**CR-007 / BR-380:** lokalni unaprijeđeni generator uvodi pregled prije čuvanja i pravilo tačnog broja održavanja. BR-060 ostaje opis ranijeg generatora bez pregleda i produkcionog stanja.
 
 Van V1: RRULE, beskonačne serije, intervali (npr. svake dvije sedmice), napredna kalendarska pravila, trajna pravila ponavljanja, Edit entire series, Regenerate, generator na Objavljenom / Proposal toku.
 
@@ -5436,7 +5440,7 @@ Pored BR-176, BR-181, BR-183 i BR-186, u centralnu Evidenciju **ne ulaze**:
 
 ### 5.17 Kalendar, kreiranje i period
 
-Poglavlje razrađuje BM PATCH-078. Status lokalne implementacije nije predmet ovog poglavlja. CR-007 ostaje Planned.
+Poglavlje razrađuje BM PATCH-078 i PATCH-079. CR-007 je lokalno implementiran i tehnički validiran. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkcija. CR-009 je usvojen i nije implementiran; trenutno uredničko kreiranje ostaje BR-289.
 
 #### BR-371 – Kalendarski pregled izabranog dana
 
@@ -5460,9 +5464,9 @@ Za prošli datum pregled je samo informativan. Za današnji i budući datum preg
 
 Izabrani današnji ili budući datum ostaje izmjenjiv.
 
-Kod Moderatora datum puni prvo održavanje novog događaja i oba polja perioda nove manifestacije. Ako organizator nije izabran, povratak iz izbora konteksta vodi samo na kreiranje događaja ili manifestacije i ponovo provjerava datum.
+Kod Moderatora izabrani datum se nudi pri dodavanju održavanja novog događaja i kao početni datum generatora, i ostaje izmjenjiv. Isti datum puni oba polja perioda nove manifestacije. Održavanje se ne kreira automatski. Ako organizator nije izabran, povratak iz izbora konteksta vodi samo na kreiranje događaja ili manifestacije i ponovo provjerava datum.
 
-Kod Urednika datum događaja prolazi kroz postojeću formu novog događaja i, nakon čuvanja, predlaže se u prvom održavanju samo dok događaj nema održavanje. Neuspješna validacija čuva predloženi ili naknadno izmijenjeni datum. Održavanje se ne kreira automatski. Urednička forma se ne objedinjuje. Kod uredničke manifestacije isti datum puni oba polja perioda, a pravila BR-096 ostaju na snazi.
+Kod Urednika izabrani datum se nudi pri dodavanju termina novog događaja i kao početni datum generatora, i ostaje izmjenjiv. Neuspješna validacija čuva predloženi ili naknadno izmijenjeni datum. Održavanje se ne kreira automatski. Uredničko kreiranje koristi isti raspored pripremljenih termina kao Moderator, uz „Sačuvaj i nastavi“ i postojeća urednička ovlašćenja. Kod uredničke manifestacije isti datum puni oba polja perioda, a pravila BR-096 ostaju na snazi.
 
 **Kriterijum prihvatanja:** datum stigne u predviđeno polje, može se izmijeniti, a prošli datum ne bude upisan.
 
@@ -5470,7 +5474,7 @@ Kod Urednika datum događaja prolazi kroz postojeću formu novog događaja i, na
 
 #### BR-374 – Objedinjena moderatorska forma
 
-Moderatorska forma novog događaja sadrži podatke događaja i jedan ili više redova održavanja. Redovi se dodaju i uklanjaju prije čuvanja. „Sačuvaj nacrt“ upisuje neprazne redove. Prazan red se ignoriše. Događaj i održavanja nastaju zajedno ili se ne sačuvaju. Naslovna fotografija se ne ostavlja bez događaja ako čuvanje održavanja ne uspije.
+Moderatorska forma novog događaja sadrži podatke događaja i sekciju „Vrijeme održavanja (N)“. Dok nema termina, tabela se ne prikazuje, a centrirana poruka glasi „Nijesu uneseni termini održavanja“. Pojedinačni termin se dodaje i mijenja u modalu. „Dodaj više termina“ otvara generator. Dodata održavanja stoje u privremenoj tabeli i mogu se izmijeniti ili ukloniti prije čuvanja. „Sačuvaj nacrt“ upisuje sva dodata održavanja. Događaj i održavanja nastaju zajedno ili se ne sačuvaju. Naslovna fotografija se ne ostavlja bez događaja ako čuvanje održavanja ne uspije. Neuspješna validacija zadržava unesene podatke i dodata održavanja.
 
 **Kriterijum prihvatanja:** dva održavanja mogu da se sačuvaju sa novim nacrtom, a neuspjeh jednog reda ne ostavlja djelimičan događaj.
 
@@ -5478,19 +5482,17 @@ Moderatorska forma novog događaja sadrži podatke događaja i jedan ili više r
 
 #### BR-375 – Nacrt bez održavanja
 
-„Sačuvaj nacrt bez održavanja“ ne upisuje održavanja čak i kada je datum popunjen. Ako red ima podatke, sistem prije tog čuvanja traži potvrdu: „Uneseni podaci o održavanjima neće biti sačuvani. Da li želite da nastavite?“ Odustajanje ostavlja uneseno. Slanje na odobrenje i dalje zahtijeva najmanje jedno održavanje (BR-017).
+Forma novog događaja ima jedno dugme „Sačuvaj nacrt“. Ako nema dodatih održavanja, čuva se nacrt bez održavanja. Ako postoje dodata održavanja, čuvaju se događaj i sva dodata održavanja u jednoj transakciji. Dodato održavanje se ne odbacuje bez uklanjanja iz tabele. Slanje na odobrenje i dalje zahtijeva najmanje jedno održavanje (BR-017).
 
-Upozorenje zavisi od uključenog JavaScripta. To ograničenje se ne smije predstaviti kao da je upozorenje izvršeno kada JavaScript nije uključen.
-
-**Kriterijum prihvatanja:** potvrda odbacuje unesena održavanja; odustajanje ih zadržava na formi; slanje bez održavanja ostaje zabranjeno.
+**Kriterijum prihvatanja:** prazna lista čuva nacrt bez održavanja; dodata održavanja ostaju uz nacrt; slanje bez održavanja ostaje zabranjeno.
 
 ---
 
 #### BR-376 – Tabela i modalne forme održavanja
 
-Na moderatorskoj izmjeni nacrta postojeća održavanja prikazuju se u kompaktnoj tabeli, sa brojem u naslovu. Dodavanje, izmjena i generisanje otvaraju modalne forme. Uklanjanje traži potvrdu. Postojeći dnevni, sedmični i mjesečni generator ostaje, sa ograničenjem od 100 i postojećim pravilom identičnih održavanja (BR-060). Urednička stranica održavanja zadržava dosadašnji raspored.
+Na izmjeni nacrta postojeća održavanja prikazuju se u kompaktnoj tabeli, sa brojem u naslovu. Dodavanje, izmjena i generisanje otvaraju modalne forme. Uklanjanje traži potvrdu. Postojeći dnevni, sedmični i mjesečni generator ostaje, sa ograničenjem od 100 i postojećim pravilom identičnih održavanja (BR-060). Urednička izmjena nacrta koristi isti raspored tabele i modalnih formi. Urednička lokacija objedinjuje katalog i „Druga lokacija“. Urednička ovlašćenja, statusi i posebne akcije ostaju.
 
-**Kriterijum prihvatanja:** dodavanje, izmjena, uklanjanje i generisanje rade iz moderatorske izmjene, a urednička stranica nije pretvorena u istu formu.
+**Kriterijum prihvatanja:** dodavanje, izmjena, uklanjanje i generisanje rade iz moderatorske i uredničke izmjene nacrta, uz postojeća ovlašćenja i validacije.
 
 ---
 
@@ -5518,15 +5520,59 @@ Skup za usklađenost čine datumi održavanja povezanih događaja u nacrtu, na o
 
 ---
 
-#### BR-380 – Unaprijeđeni generator (CR-007, Planned)
+#### BR-380 – Unaprijeđeni generator (CR-007)
 
-**Status funkcionalnosti: Planned. Nije trenutno dostupna funkcionalnost.**
+**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije commitovano i nije produkcija.
 
-Jedan budući generator zadržava dnevno, sedmično i mjesečno ponavljanje. Dozvoljava više termina po danu, proizvoljan period, uključujući jedan dan, pojedinačne lokacije i jednostavno kopiranje lokacije, cjelodnevna održavanja i datum bez vremena. Prije čuvanja postoji pregled, pojedinačna izmjena, dodavanje i uklanjanje. Jedna operacija ima najviše 100 održavanja. Zabrana identičnih održavanja u generatoru ostaje. Dostupan je pri kreiranju i izmjeni kod Moderatora i Urednika. Događaj i generisana održavanja čuvaju se transakcijski. Prethodno sačuvana održavanja ostaju. Korisnik može odustati od pripremljenog rasporeda i ponovo pokrenuti generator, bez dodatnih opcija zamjene i dopune.
+Jedan generator zadržava dnevno, sedmično i mjesečno ponavljanje. Dozvoljava više termina po danu, proizvoljan period, uključujući jedan dan, pojedinačne lokacije i jednostavno kopiranje lokacije, cjelodnevna održavanja i datum bez vremena. Prije čuvanja postoji pregled, pojedinačna izmjena, dodavanje i uklanjanje. Jedna operacija ima najviše 100 održavanja. Zabrana identičnih održavanja u generatoru ostaje. Dostupan je pri kreiranju i izmjeni kod Moderatora i Urednika. Događaj i generisana održavanja čuvaju se transakcijski. Prethodno sačuvana održavanja ostaju. Korisnik može odustati od pripremljenog rasporeda i ponovo pokrenuti generator, bez dodatnih opcija zamjene i dopune.
 
-**Kriterijum prihvatanja:** ne primjenjuje se dok implementacija nije odobrena i izvršena. Trenutni kriterijum generatora ostaje BR-060.
+Kada je završetak broj održavanja, generator proizvodi tačno taj broj pojedinačnih održavanja. Ako broj nije djeljiv brojem dnevnih termina, posljednji datum sadrži samo potreban broj termina, redom definisanih termina. Djeljivost se ne zahtijeva. Pravilo važi za dnevno, sedmično i mjesečno ponavljanje. Kada je završetak krajnji datum, prave se sva odgovarajuća održavanja u periodu, najviše 100. Prelazak preko 100 odbija cijelu operaciju.
 
-**Status:** Approved, osim BR-380 koji je Planned
+**Kriterijum prihvatanja:** tehnički kriterijum je lokalno provjeren. Praktični kriterijum je djelimično potvrđen u evidentiranom obuhvatu. Kompletna praktična validacija nije završena.
+
+**Status:** Approved
+
+---
+
+#### BR-381 – Predlaganje i određivanje isticanja (CR-008)
+
+**Usvojeno, nije implementirano.** Trenutno ponašanje ostaje BR-117.
+
+Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta može predložiti isticanje ili uklanjanje isticanja i ne može samostalno odrediti isticanje. Urednik vidi predlog, može ga prihvatiti ili odbiti. Odbijanje isticanja nije odbijanje događaja. Događaj može biti odobren i objavljen bez isticanja. Najviše tri istaknuta događaja ostaje.
+
+**Kriterijum prihvatanja:** pravilo važi tek nakon odobrene implementacije. Do tada važi BR-117.
+
+**Status:** Approved / Planned
+
+---
+
+#### BR-382 – Direktno objavljivanje događaja kod Urednika (CR-009)
+
+**Usvojeno, nije implementirano.** Trenutno ponašanje ostaje BR-289 i BR-015: urednička forma kreiranja koristi „Sačuvaj i nastavi“ i „Otkaži“; objava se vrši iz sačuvanog Događaja.
+
+Na uredničkoj formi kreiranja Događaja postoje tri akcije:
+
+- „Sačuvaj nacrt“ čuva Događaj u statusu „U pripremi“, bez javnog prikaza.
+- „Objavi događaj“ direktno objavljuje sa forme kreiranja, uz ispunjavanje svih postojećih uslova i validacija za objavljivanje.
+- „Otkaži“ napušta formu.
+
+Prethodno čuvanje nacrta i prelazak na stranicu izmjene nijesu obavezni za objavljivanje. Kod Moderatora nema promjene ovlašćenja.
+
+**Kriterijum prihvatanja:** pravilo važi tek nakon odobrene implementacije. Do tada važe BR-289 i BR-015.
+
+**Status:** Approved / Planned
+
+---
+
+#### BR-383 – Odgađanje sa određivanjem novog termina (CR-010)
+
+**Usvojeno, nije implementirano.** Trenutno ponašanje ostaje BR-131 i postojeće odvojene akcije odgađanja i povratka u Planiran.
+
+Odgađanje bez novog termina prevodi isto održavanje u Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju na isto održavanje i završava u Planiran. Naknadno „Odredi novi termin“ ažurira isto odgođeno održavanje. Izmjena lokacije je dozvoljena. Radnja je jedna transakcija. Novo održavanje se ne kreira. Nema migracije. Ovlašćenja, istorija, newsletter i CR-005 ostaju. Otkazivanje se ne mijenja. EV-14 se evidentira kada se lokacija stvarno promijeni. Naknadna akcija koristi isti modal bez razloga odgađanja.
+
+**Kriterijum prihvatanja:** pravilo važi tek nakon odobrene implementacije. Do tada važi BR-131.
+
+**Status:** Approved / Planned
 
 ---
 
@@ -5641,3 +5687,7 @@ Jedan budući generator zadržava dnevno, sedmično i mjesečno ponavljanje. Doz
 | 2026-08-16 | FS-001 (PATCH-FS-077): FINAL V1 documentation closeout — verification PASS; regression GREEN 1286/6224; BLOCKS V1 = NO; B3/MED-I4B deferred. Verzija ostaje 1.0.0. |
 | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 2026-12-18 | FS-001 v1.1.0 (PATCH-FS-078): §5.3.2, §5.5.3, BR-015, BR-060, BR-096 i novo §5.17 / BR-371–BR-380. CR-007 ostaje Planned. |
+| 2026-12-21 | FS-001 v1.1.1 (PATCH-FS-079): BR-380 i pravilo tačnog broja održavanja. Lokalna implementacija i tehnička validacija. Praktična validacija nije izvršena. Nije produkcija. |
+| 2026-12-21 | FS-001 v1.1.2 (PATCH-FS-080): moderatorska forma novog događaja, tabela i jedno dugme čuvanja nacrta. Nije produkcija. |
+| 2026-12-22 | FS-001 v1.1.3 (PATCH-FS-081): završna lokalna evidencija CR-007; uredničko kreiranje i izmjena nacrta; CR-008, CR-009 i CR-010 usvojeni i neimplementirani. Praktična validacija CR-007 nije izvršena. Nije produkcija. |
+| 2026-12-22 | FS-001 v1.1.4 (PATCH-FS-082): upisana usvojena pravila CR-009. Trenutno uredničko kreiranje ostaje BR-289. CR-009 nije implementiran. Djelimična praktična provjera CR-007 evidentirana u stvarnom obuhvatu. Kompletna praktična validacija nije završena. Nije produkcija. |

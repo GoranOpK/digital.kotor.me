@@ -261,21 +261,43 @@ class CulturalPatch063Phase4PublishedDirectEditTest extends TestCase
             $index
         );
 
-        $this->actingAs($this->editor)
+        $directHtml = $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $direct))
             ->assertOk()
             ->assertSee('Uredi događaj', false)
             ->assertSee('Status: Objavljen', false)
             ->assertSee('Sačuvaj izmjene', false)
+            ->assertSee('max-width: 960px', false)
+            ->assertSee('kk-published-actions', false)
+            ->assertSee('kk-published-save', false)
             ->assertDontSee('Sačuvaj i nastavi', false)
             ->assertDontSee('Brisanje događaja', false)
-            ->assertDontSee(route('cultural-event-entries.publish', $direct), false);
+            ->assertDontSee(route('cultural-event-entries.publish', $direct), false)
+            ->getContent();
 
-        $this->actingAs($this->editor)
+        $this->assertStringContainsString('kk-published-page', $directHtml);
+        $this->assertStringContainsString('kk-published-occ-meta', $directHtml);
+        $this->assertStringNotContainsString('max-w-4xl', $directHtml);
+        $this->assertStringNotContainsString('max-w-3xl', $directHtml);
+
+        $publishedHtml = $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $withOrg))
             ->assertOk()
             ->assertSee('Objavljen događaj', false)
-            ->assertDontSee('Sačuvaj izmjene', false);
+            ->assertSee('Pregled', false)
+            ->assertSee('Akcije događaja', false)
+            ->assertSee('Održavanja', false)
+            ->assertSee('Razlog odgađanja (opciono)', false)
+            ->assertSee('Razlog otkazivanja (opciono)', false)
+            ->assertSee('max-width: 960px', false)
+            ->assertSee('kk-published-actions', false)
+            ->assertDontSee('Sačuvaj izmjene', false)
+            ->getContent();
+
+        $this->assertStringContainsString('kk-published-page', $publishedHtml);
+        $this->assertStringContainsString('kk-published-occ-meta', $publishedHtml);
+        $this->assertStringNotContainsString('max-w-4xl', $publishedHtml);
+        $this->assertStringNotContainsString('max-w-3xl', $publishedHtml);
 
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $cancelled))

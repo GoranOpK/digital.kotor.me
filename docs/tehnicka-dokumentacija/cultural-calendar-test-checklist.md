@@ -1,10 +1,59 @@
 # Kalendar kulture — testna evidencija i checklista
 
-**Poslednje ažuriranje:** 2026-12-18
+**Poslednje ažuriranje:** 2026-12-22
 
 ## 0. Lokalno validiran skup (izvršeno)
 
-Obuhvat: CR-005, CR-006, KK-BUG-003, KK-BUG-005 i KK-UX-NAV. CR-007 nije testiran jer nije implementiran.
+Obuhvat prethodnog skupa: CR-005, CR-006, KK-BUG-003, KK-BUG-005 i KK-UX-NAV.
+
+## 0c. Naslovni kalendar Moderatora i Urednika (lokalno, praktična provjera nije izvršena)
+
+Dijalog prikazuje izabrani datum samo u naslovu. Kalendar zadržava originalni izgled. Broj na datumu je broj javno vidljivih događaja sa održavanjem tog dana. Događaj povezan sa manifestacijom računa se jednom, ravnopravno sa samostalnim događajem. Manifestacija se ne uračunava u taj broj i ostaje u dijalogu datuma. Namjenski testovi: `CalendarHomepageDayMarksTest`, `KkBug003ModeratorCalendarDialogTest`. Praktična vizuelna provjera vlasnika **nije izvršena** i nije PASS.
+
+## 0b. Moderatorska forma novog događaja (lokalno)
+
+Forma kreiranja prikazuje „Vrijeme održavanja (N)“, „Nijesu uneseni termini održavanja“, „Dodaj termin“ i „Dodaj više termina“. Prazna lista ne prikazuje tabelu. Generator ima naslov „Raspored održavanja“. Pojedinačno dodavanje i izmjena idu kroz modal. Generator dodaje raspored u tabelu bez brisanja ranijih redova. Jedino dugme čuvanja je „Sačuvaj nacrt“. Namjenski testovi: `Cr006ModeratorEventOccurrenceFormTest`, `Cr007OccurrenceGeneratorHttpTest`, `Cr007CalendarGeneratorStartDateTest`. Vlasnik je 2026-12-22 praktično potvrdio vizuelno uređenje moderatorske forme i poslovni tok kreiranja događaja sa slanjem na odobrenje. To nije kompletna praktična validacija CR-007.
+
+## 0a. CR-007 tehnička validacija (izvršeno) i praktična validacija (djelimično izvršeno)
+
+Lokalna grana `feature/kk-cr-007-occurrence-generator`, osnova `37968373`. Izolovana baza `opstinakotor_digital_testing`. Završna kontrola 2026-12-22.
+
+Namjenski i povezani testovi 2026-12-22: 99/99 PASS, 826 asercija. Obuhvat: `Cr007OccurrenceGeneratorTest`, `Cr007OccurrenceGeneratorHttpTest`, `Cr007OccurrenceGeneratorConcurrencyTest`, `Cr007CalendarGeneratorStartDateTest`, `CalendarHomepageDayMarksTest`, `CulturalOccurrenceGeneratorTest`, `CulturalManifestationPeriodConcurrencyTest`, `Cr006ModeratorEventOccurrenceFormTest`, `Cr006ModeratorOccurrenceEditUiTest`, `CulturalEventEntryDraftUiTest`, `CulturalModeratorEventDraftTest`, `CulturalPatch063Phase4PublishedDirectEditTest`. CR-007 konkurencija 3/3 PASS. CR-005 konkurencija 4/4 PASS. `npm run build` PASS (vite 7.1.6; `app-vnnOog8V.css`, `app-BJN9wHLa.js`). `git diff --check` čist.
+
+Puna kolekcija 2026-12-22: 4257 testova, 4180 PASS, 54 BASELINE FAIL (12 errors i 42 failures), 23 preskočena, 49340 asercija. Nijedan neuspjeli test nije iz Kalendara kulture. U odnosu na prethodnu evidenciju od 4248 testova dodato je 9 testova i nema novih regresija Kalendara kulture.
+
+Praktična poslovna validacija CR-007 je **djelimično izvršena**. Kompletna praktična validacija **nije završena** i nije PASS.
+
+Vlasnik je 2026-12-22 praktično potvrdio, u stvarnom obuhvatu:
+
+1. Moderatorsko kreiranje događaja i slanje na odobrenje — PASS u tom obuhvatu.
+2. Moderatorska izmjena događaja: dodavanje tri nova termina na postojeća tri — PASS u tom obuhvatu.
+3. Očuvanje prethodnih održavanja — PASS.
+4. Odustajanje od generisanja bez izmjene postojećih održavanja — PASS u tom obuhvatu.
+5. Uredničko kreiranje događaja i uspješno čuvanje tri generisana termina — PASS u tom obuhvatu.
+6. Vizuelno uređenje uredničkih i moderatorskih formi — PASS u tom obuhvatu.
+
+## 0d. Naknadno usvojene vizuelne korekcije (praktično izvršeno)
+
+Ove provjere nijesu kompletna praktična poslovna validacija CR-007.
+
+1. Uredničko kreiranje: prikaz „Vrijeme održavanja“ usklađen sa Moderatorom.
+2. Urednička izmjena nacrta: kompaktna tabela, modal izmjene i dodavanja, potvrda uklanjanja, generator, „Druga lokacija“, desktop i mobilni prikaz.
+3. Objavljena urednička stranica sa organizatorom i bez organizatora: kontejner 960 px, desktop i mobilni prikaz.
+4. Vizuelno uređenje uredničkih i moderatorskih formi, potvrđeno od vlasnika 2026-12-22.
+
+## 0e. Preostale praktične provjere
+
+Ne ponavljaju se potvrđeni scenariji iz §0a, §0b, §0d i raniji 20/20 skup CR-005/CR-006.
+
+1. Urednik — izmjena događaja sa generatorom.
+2. Bioskopski raspored: 9, 10 i 21 održavanje.
+3. Pregled i korekcija rasporeda.
+4. Ponovno generisanje.
+5. Desktop i mobilni prikaz generatora u poslovnom toku Moderatora i Urednika.
+6. Vlasnička vizuelna provjera naslovnog kalendara iz §0c.
+7. Prikaz javnog kalendara za gosta.
+8. Pregledački prikaz navigacije za običnog registrovanog korisnika.
 
 Praktična poslovna validacija: **20/20 PASS** u provjerenom obuhvatu.
 

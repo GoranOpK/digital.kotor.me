@@ -56,6 +56,11 @@ class CulturalEventEntryDraftUiTest extends TestCase
             ->assertOk()
             ->assertSee('Novi događaj', false)
             ->assertSee('Sačuvaj i nastavi', false)
+            ->assertSee('Vrijeme održavanja (0)', false)
+            ->assertSee('Nijesu uneseni termini održavanja', false)
+            ->assertSee('Dodaj termin', false)
+            ->assertSee('Dodaj više termina', false)
+            ->assertSee('Otkaži', false)
             ->assertSee('data-kk-event-form-row="category-organizer"', false)
             ->assertSee('data-kk-padded-fields', false)
             ->assertSee('padding: 10px 14px', false)
@@ -118,7 +123,7 @@ class CulturalEventEntryDraftUiTest extends TestCase
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $entry))
             ->assertOk()
-            ->assertSee('Nema održavanja', false);
+            ->assertSee('Nijesu uneseni termini održavanja', false);
     }
 
     public function test_add_occurrence(): void
@@ -219,6 +224,21 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)->post(route('cultural-event-entries.occurrences.store', $entry), [
             'datum' => '2026-10-01',
+            'location_manual_name' => 'Dvorište škole',
+        ])->assertRedirect(route('cultural-event-entries.edit', $entry));
+
+        $occurrence = CulturalOccurrence::query()->first();
+        $this->assertNull($occurrence->location_id);
+        $this->assertSame('Dvorište škole', $occurrence->location_manual_name);
+    }
+
+    public function test_other_location_choice_saves_manual_name(): void
+    {
+        $entry = $this->makeDraftEntry();
+
+        $this->actingAs($this->editor)->post(route('cultural-event-entries.occurrences.store', $entry), [
+            'datum' => '2026-10-01',
+            'location_id' => 'manual',
             'location_manual_name' => 'Dvorište škole',
         ])->assertRedirect(route('cultural-event-entries.edit', $entry));
 

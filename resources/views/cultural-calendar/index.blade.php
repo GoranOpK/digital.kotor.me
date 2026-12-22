@@ -540,7 +540,6 @@
                             $canCreate = $day['date'] >= $today->toDateString();
                         @endphp
                         <template id="kk-day-tpl-{{ $day['date'] }}">
-                            <p class="kk-day-kicker">{{ \Carbon\Carbon::parse($day['date'])->format('d.m.Y') }}</p>
                             <h3 class="text-sm font-semibold text-gray-900 mb-2">Događaji</h3>
                             @forelse($card['events'] as $eventCard)
                                 <article class="kk-day-item">
@@ -591,8 +590,8 @@
                                 }
                                 body.replaceChildren();
                                 body.appendChild(template.content.cloneNode(true));
-                                var kicker = body.querySelector('.kk-day-kicker');
-                                title.textContent = kicker ? kicker.textContent : date;
+                                var parts = String(date || '').split('-');
+                                title.textContent = parts.length === 3 ? parts[2] + '.' + parts[1] + '.' + parts[0] : date;
                                 if (typeof dialog.showModal === 'function') {
                                     dialog.showModal();
                                 }

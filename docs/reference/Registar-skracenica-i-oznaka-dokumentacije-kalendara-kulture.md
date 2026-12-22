@@ -4,8 +4,8 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.16
-**Datum:** 2026-12-18
+**Verzija:** 1.1.20
+**Datum:** 2026-12-22
 
 ---
 
@@ -84,7 +84,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-IR** | Implementacioni roadmap Kalendara kulture | Dokumentacioni prefiks IR. Kanonski dokument: **KK-IR-001**. |
 | **KK-RG** | Registar skraćenica i oznaka dokumentacije Kalendara kulture | Ovaj dokument. Kanonski dokument: **KK-RG-001**. |
 | **KK-FR** | Feature Registry dokument Kalendara kulture | Dokumentacioni ID registra funkcionalnosti. Kanonski dokument: **KK-FR-001**. **Nije** Feature ID (`FT-*`) i **nije** Functional Requirement (`FR-*`). |
-| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-007`, uključujući `CR-004A` i `CR-004B`. |
+| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-010`, uključujući `CR-004A` i `CR-004B`. |
 | **BM** | Poslovni model (Business Model) | Tip dokumenta: poslovni model (pravila i koncepti), bez implementacije. Poslovne oznake ostaju `BM-01`…`BM-17`, `BM-ORG-*` itd. (bez KK prefiksa). |
 | **FS** | Funkcionalna specifikacija (Functional Specification) | Tip dokumenta: šta sistem radi za korisnika. |
 | **TS** | Tehnička specifikacija (Technical Specification) | Tip dokumenta: tehnička razrada usvojenog BM/FS. Dokumentacioni ID koristi `KK-TS-*`. |
@@ -109,9 +109,9 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **CRUD** | Create, Read, Update, Delete | Osnovne operacije nad zapisima (u TS / CRUD poglavljima). |
 | **OFD** | Otvoreni nalaz (Open Finding) | Neriješena dokumentaciona stavka. |
 | **M-TS** | Metodologija — Technical Specification | Pravilo metodologije za TS dokumente (npr. M-TS-001). |
-| **PATCH** | Dokumentaciona zakrpa (Patch) | Identifikator usklađivanja dokumentacije (npr. PATCH-053 u BM). Postojeći `PATCH-001` … `PATCH-078` ostaju legacy/stabilni identifikatori Kalendara kulture; **nema** retroaktivnog `KK-PATCH-*`. |
+| **PATCH** | Dokumentaciona zakrpa (Patch) | Identifikator usklađivanja dokumentacije (npr. PATCH-053 u BM). Postojeći `PATCH-001` … `PATCH-082` ostaju legacy/stabilni identifikatori Kalendara kulture; **nema** retroaktivnog `KK-PATCH-*`. |
 | **HF** | Hotfix / hitna korektivna ispravka | Generička oznaka hitnog produkcionog korektiva u paketnim oznakama (npr. **MOD-UX-01-HF1**, **MOD-UX-01-HF2**). Ordinal (`HF1`, `HF2`…) nije zasebna skraćenica. |
-| **PATCH-FS** | Zakrpa FS (Patch — Functional Specification) | Identifikator zakrpe FS dokumenta (npr. PATCH-FS-053, PATCH-FS-001 … PATCH-FS-078). PATCH-FS namespace ostaje nepromijenjen. |
+| **PATCH-FS** | Zakrpa FS (Patch — Functional Specification) | Identifikator zakrpe FS dokumenta (npr. PATCH-FS-053, PATCH-FS-001 … PATCH-FS-082). PATCH-FS namespace ostaje nepromijenjen. |
 | **KK-BUG** | Evidencija greške Kalendara kulture | Identifikator nalaza, nije Change Request. Aktivni primjeri: KK-BUG-003, KK-BUG-005. KK-BUG-001 i KK-BUG-004 ostaju van zatvorenog obuhvata. |
 | **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. |
 | **QA** | Osiguranje kvaliteta (Quality Assurance) | Oznaka QA odluke ili korektivnog prolaza (npr. QA-TS0108-01). |
@@ -388,7 +388,11 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.14 | 2026-08-17 | FT-004 / Obavještenja: finalna granica prema platformskom namespace-u (`DK-RG-001` / `DK-FR-001`). `TS-013` evidentiran kao istorijski document ID zamijenjen sa `DK-TS-001`. BM-OB nije KK prefiks. Istorijski changelog KEEP. Bez izmjene implementacije. |
 | 1.1.15 | 2026-08-17 | Granica namespace-a: pointer na `DK-DS-001`; `KN-*` rezervisan za Konkurse (dokumenti nijesu kreirani). Tenderi bez namespace-a. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 1.1.16 | 2026-12-18 | Dodati CR-005, CR-006, CR-007, KK-BUG i KK-UX-NAV. PATCH do PATCH-078 i PATCH-FS do PATCH-FS-078. Bez novih document ID-eva. |
+| 1.1.17 | 2026-12-21 | Status CR-007: lokalna implementacija. PATCH-079 i PATCH-FS-079. Bez novih document ID-eva. |
+| 1.1.18 | 2026-12-21 | Moderatorska forma novog događaja. PATCH-080 i PATCH-FS-080. Bez novih document ID-eva. |
+| 1.1.19 | 2026-12-22 | Dodati CR-008, CR-009 i CR-010. PATCH-081 i PATCH-FS-081. Bez novih document ID-eva. |
+| 1.1.20 | 2026-12-22 | CR-009: upisana usvojena poslovna pravila. PATCH-082 i PATCH-FS-082. Bez novih document ID-eva. |
 
 ---
 
-**Kraj dokumenta KK-RG-001 v1.1.16 (Stable)**
+**Kraj dokumenta KK-RG-001 v1.1.20 (Stable)**

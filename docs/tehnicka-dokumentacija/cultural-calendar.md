@@ -1,12 +1,12 @@
 # Kalendar kulturnih događaja
 
-**Poslednje ažuriranje:** 2026-12-18
+**Poslednje ažuriranje:** 2026-12-22
 **Izvor u kodu:** `CulturalCalendarController`, `CulturalPublicEventQuery`, `CulturalEventEntry` / `CulturalOccurrence`; editorial: `CulturalEventEntryController`; Newsletter: `SendCulturalCalendarNewsletter`, `SendCulturalCalendarPriorityNewsletter` (legacy weekly command ostaje na disku, runtime slanje isključeno)
 **Tip dokumenta:** Technical Overview trenutne implementacije
 
 **CR-005 lokalno validiran, nije produkciono implementiran:** manifestacija može imati ručni `period_start`/`period_end`. Oba null zadržavaju izvedeni period. Lokalna validacija: tehnički 77/77 PASS, konkurencija 4/4 PASS, poslovno 17/17 PASS. Detalj i rollback: `cr-005-manifestation-period.md`.
 
-**KK-BUG-003 i CR-006 lokalno, nisu produkciono implementirani:** ovlašćeni moderator na naslovnom kalendaru otvara dijalog datuma. CR-006 stavlja održavanja na istu moderatorsku formu za kreiranje događaja. Detalj: `kk-bug-003-calendar-create.md`.
+**KK-BUG-003 i CR-006 lokalno, nisu produkciono implementirani:** ovlašćeni moderator na naslovnom kalendaru otvara dijalog datuma. Datum stoji samo u naslovu dijaloga. Broj na datumu ostaje broj javno vidljivih događaja sa održavanjem tog dana, uključujući događaje koji pripadaju manifestaciji. CR-006 stavlja održavanja na istu moderatorsku formu za kreiranje događaja. Forma novog događaja prikazuje tabelu, modal i jedno dugme „Sačuvaj nacrt“. Detalj: `kk-bug-003-calendar-create.md`.
 
 **Istorijski V1 baseline:** V1 je COMPLETE i prihvaćen za closeout. Javni i urednički runtime čitaju kanonski model (`CulturalEventEntry` + `CulturalOccurrence`). V1 tehnička verifikacija je PASS. Završna V1 regresija je GREEN (1286 testova, 6224 asercije, 0 neuspjelih, 12 preskočenih). MED je zatvoren. Legacy `CulturalEvent` ostaje fizički, bez runtime upotrebe. HEAD `4595a14` je istorijska referenca tog closeout-a, ne trenutna grana.
 
@@ -16,7 +16,9 @@
 
 **Lokalno implementirano i validirano, nije commitovano:** KK-BUG-003, KK-BUG-005, CR-006 i KK-UX-NAV. Praktično 20/20 PASS za provjereni poslovni obuhvat Moderatora i Urednika. Za KK-UX-NAV praktičan prikaz je Moderator i Urednik; običan korisnik ima automatizovane testove; prikaz javnog kalendara za gosta nije potvrđen. Puna kolekcija: 4227 testova, 4150 PASS, 54 BASELINE FAIL, 23 preskočena, 48932 asercije, 0 novih regresija. CR-005 konkurencija 4/4 PASS. `npm run build` je prošao (vite 7.1.6; `app-Dc4-KvJO.css`, `app-BJN9wHLa.js`).
 
-**Planirano:** CR-007. Nije implementiran.
+**CR-007 lokalno implementiran i tehnički validiran 2026-12-22, nije commitovan, nije produkcija:** zajednički generator sa pregledom prije upisa, tačan broj održavanja, kreiranje i izmjena kod Moderatora i Urednika. Puna kolekcija: 4257 testova, 4180 PASS, 54 BASELINE FAIL, 23 preskočena, 49340 asercija. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Detalj: `cr-007-occurrence-generator.md`.
+
+**CR-008, CR-009 i CR-010:** poslovno usvojeni, nijesu implementirani, nijesu produkcija. CR-009: urednička forma kreiranja ima „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“; trenutno uredničko kreiranje ostaje „Sačuvaj i nastavi“.
 
 Odlomci ispod koji opisuju flat `CulturalEvent` kao trenutni runtime, i tabela odstupanja sa statusom „Planirano“, istorijski su. Ne opisuju važeći model ni lokalni kod. Važeća pravila su KK-BM-001 v1.1.0 i KK-FS-001 v1.1.0.
 
@@ -142,7 +144,7 @@ HTTP rute (`routes/web.php`):
 
 # Odstupanja trenutne implementacije od usvojenog funkcionalnog modela
 
-Važeći poslovni i funkcionalni model za CR-005, CR-006, KK-BUG-003, KK-BUG-005 i KK-UX-NAV je u KK-BM-001 v1.1.0 i KK-FS-001 v1.1.0. Lokalni kod tog skupa prati ta pravila. Odstupanje od produkcije je statusno: skup nije produkciono implementiran. CR-007 je u istim dokumentima označen kao Planned i nije u kodu.
+Važeći poslovni i funkcionalni model za CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV i CR-007 je u KK-BM-001 v1.1.4 i KK-FS-001 v1.1.4. Lokalni kod tog skupa prati ta pravila. Odstupanje od produkcije je statusno: skup nije produkciono implementiran. CR-007 je lokalno u kodu, tehnički validiran, praktično djelimično potvrđen. CR-009 nije implementiran.
 
 Tabela ispod je **istorijski registar** iz perioda prije kanonskog modela. Redovi koji kažu da manifestacije, održavanja, organizator ili odobrenje nijesu implementirani više nijesu važeći. Zadržani su kao istorija i ne smiju se čitati kao trenutni registar.
 

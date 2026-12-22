@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\CulturalEventDomainException;
 use App\Http\Requests\CulturalModeratorEventEntryCancelRequest;
 use App\Http\Requests\CulturalModeratorEventEntryStoreRequest;
+use App\Http\Requests\CulturalModeratorOccurrenceGenerateRequest;
 use App\Http\Requests\CulturalModeratorEventEntryUpdateRequest;
 use App\Models\CulturalCategory;
 use App\Models\CulturalEventChangeProposal;
@@ -14,10 +15,12 @@ use App\Models\CulturalTag;
 use App\Services\CulturalEventDomain\EventCoverBinder;
 use App\Services\CulturalEventDomain\EventLifecycle;
 use App\Services\CulturalEventDomain\EventWriter;
+use App\Services\CulturalEventDomain\OccurrenceGenerator;
 use App\Services\CulturalEventDomain\OccurrenceWriter;
 use App\Support\CalendarCreateDatum;
 use App\Support\CulturalModeratorEventAccess;
 use App\Support\CulturalOrganizerContext;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +36,7 @@ class CulturalModeratorEventEntryController extends Controller
         private readonly EventLifecycle $eventLifecycle,
         private readonly EventCoverBinder $coverBinder,
         private readonly OccurrenceWriter $occurrenceWriter,
+        private readonly OccurrenceGenerator $occurrenceGenerator,
     ) {}
 
     public function index(): View|RedirectResponse
@@ -106,6 +110,43 @@ class CulturalModeratorEventEntryController extends Controller
                 'locations' => CulturalLocation::query()->active()->orderedByName()->get(),
             ]
         ));
+    }
+
+    public function previewSchedule(CulturalModeratorOccurrenceGenerateRequest $request): JsonResponse
+    {
+        CulturalModeratorEventAccess::assertActiveModerator($request->user());
+
+        try {
+            $payload = $request->domainPayload();
+            $rows = $this->occurrenceGenerator->preview(
+                $payload,
+                null,
+                isset($payload['manifestation_id']) ? (int) $payload['manifestation_id'] : null,
+            );
+        } catch (CulturalEventDomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'count' => count($rows),
+            'rows' => $rows,
+        ]);
+    }
+
+    public function confirmSchedule(\App\Http\Requests\CulturalModeratorOccurrenceConfirmRequest $request): JsonResponse
+    {
+        CulturalModeratorEventAccess::assertActiveModerator($request->user());
+
+        try {
+            $rows = $this->occurrenceGenerator->normalizePreparedRows($request->occurrenceRows());
+        } catch (CulturalEventDomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'count' => count($rows),
+            'rows' => $rows,
+        ]);
     }
 
     public function store(CulturalModeratorEventEntryStoreRequest $request): RedirectResponse

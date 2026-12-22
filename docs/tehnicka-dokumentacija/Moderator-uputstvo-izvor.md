@@ -1,11 +1,11 @@
 # Izvor uputstva za Moderatora
 
-**Datum:** 2026-12-18
+**Datum:** 2026-12-22
 
-**Stanje koje opisuje:** lokalno validirani skup CR-005, CR-006, KK-BUG-003, KK-BUG-005 i KK-UX-NAV.
+**Stanje koje opisuje:** lokalni skup CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV i CR-007.
 
 **Javni PDF:** `public/pdf/Moderator uputstvo.pdf` nije zamijenjen. Ovaj fajl je izvor za kasniju verziju, ako je vlasnik projekta posebno odobri.
-**CR-007:** nije opisan kao dostupna funkcija. Postojeći generator i dalje odmah upisuje seriju.
+**CR-007:** lokalno implementiran. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Javni PDF i dalje opisuje raniji generator. CR-009 ne mijenja ovlašćenja Moderatora.
 
 Pregledan je cijeli javni PDF, šest stranica. Odstupanja su u prvom poglavlju. Tekst od poglavlja 1 nadalje je predloženo uputstvo za lokalno validirano stanje. Zadržava pravila iz PDF-a koja i dalje važe.
 
@@ -16,7 +16,7 @@ Pregledan je cijeli javni PDF, šest stranica. Odstupanja su u prvom poglavlju. 
 1. Uvod kaže da je uputstvo zasnovano na finalnom V1 interfejsu. Ne opisuje kalendarski dijalog, prenos datuma, objedinjenu formu, kombinovani period ni navigaciju u jednom redu.
 2. Tabela u §2 ne pominje „Kalendar kulture“ kao mjesto pregleda dana i kreiranja, niti skraćivanje dugog naziva organizatora i prelazak u mobilni meni.
 3. §4 vodi kreiranje samo preko huba: Događaji organizatora → „+ Novi događaj“. Ne opisuje „Kreiraj događaj“ iz dijaloga današnjeg ili budućeg datuma.
-4. Koraci 5 i 6 u §4 razdvajaju čuvanje nacrta i naknadno dodavanje održavanja. Forma za novi događaj već sadrži redove održavanja. Dugme „Sačuvaj nacrt bez održavanja“ i potvrda nijesu u PDF-u.
+4. Koraci 5 i 6 u §4 razdvajaju čuvanje nacrta i naknadno dodavanje održavanja. Forma za novi događaj prikazuje sekciju „Održavanja“ sa tabelom, modalom i generatorom. PDF to ne opisuje.
 5. §5 opisuje polja održavanja kao kasniji korak. Ne opisuje tabelu na izmjeni nacrta ni modalne forme za dodavanje, izmjenu i generisanje.
 6. §5.1 ne razdvaja „Dodaj održavanje“ na formi za kreiranje od istog natpisa u modalu na izmjeni. Ne navodi širinu stranice izmjene od 960 px ni to da interna oznaka N-TR-04 nije prikazana moderatoru.
 7. §10 kaže: „Period Manifestacije se izračunava iz povezanih Događaja i ne unosi se ručno.“ To više nije važeće pravilo. Forma ima „Početak perioda“ i „Završetak perioda“.
@@ -97,13 +97,12 @@ Gost sa zaštićenog kalendara ide na prijavu. Običan prijavljeni korisnik ne d
 
 Dva ulaza vode na istu formu:
 
-1. Kalendar → današnji ili budući dan → „Kreiraj događaj“. Izabrani datum puni prvi red održavanja i ostaje izmjenjiv.
+1. Kalendar → današnji ili budući dan → „Kreiraj događaj“. Izabrani datum se nudi pri dodavanju održavanja i ostaje izmjenjiv.
 2. Moderiranje → Događaji organizatora → „+ Novi događaj“.
 
-Forma sadrži podatke događaja i jedan ili više redova održavanja. Red se dodaje dugmetom „Dodaj održavanje“ i može se ukloniti prije čuvanja.
+Forma sadrži podatke događaja i sekciju „Vrijeme održavanja (N)“. Dok nema unesenih termina, tabela se ne prikazuje, a centrirana poruka glasi „Nijesu uneseni termini održavanja“. „Dodaj termin“ otvara modal sa datumom, vremenom, cjelodnevnošću i lokacijom. „Dodaj više termina“ otvara generator. Dodati termini stoje u tabeli i mogu se izmijeniti ili ukloniti prije čuvanja.
 
-- „Sačuvaj nacrt“ upisuje događaj i neprazne redove. Prazan red se ignoriše.
-- „Sačuvaj nacrt bez održavanja“ ne upisuje održavanja, čak i kada je datum popunjen. Ako red ima podatke, pregledač prije čuvanja pita: „Uneseni podaci o održavanjima neće biti sačuvani. Da li želite da nastavite?“ Odustajanje ostavlja uneseno. Ova potvrda radi kada je JavaScript uključen.
+- „Sačuvaj nacrt“ čuva događaj. Ako nema dodatih održavanja, nacrt ostaje bez održavanja. Ako postoje dodata održavanja, čuvaju se zajedno sa događajem.
 - Kada je događaj spreman, izaberite „Pošalji na odobrenje“. Slanje i dalje traži najmanje jedno održavanje.
 
 ### 5.1. Polja Događaja
@@ -130,9 +129,13 @@ Moderator ne objavljuje Događaj. Objavi ga Urednik nakon odobrenja.
 | Kataloška lokacija | Opciono. |
 | Ručni naziv lokacije | Opciono; koristi se umjesto kataloške lokacije. |
 
-Na izmjeni nacrta postojeća održavanja stoje u tabeli, sa brojem u naslovu. „+ Dodaj održavanje“, izmjena i „Generiši održavanja“ otvaraju modal. Uklanjanje traži potvrdu. Kartice na toj stranici imaju istu širinu, do 960 px.
+Na kreiranju i izmjeni dugme „Dodaj više termina“ otvara generator „Raspored održavanja“. Prvo se podešava početni datum, ponavljanje, „Generiši prema“ broju održavanja ili krajnjem datumu, termini, vrijeme, cjelodnevnost i lokacija. „Kopiraj lokaciju na ostale termine“ prenosi lokaciju prvog termina. „Generiši raspored“ priprema pregled i ne upisuje održavanja.
 
-„Generiši održavanja“ i dalje odmah pravi dnevnu, sedmičnu ili mjesečnu seriju, najviše 100 održavanja, i ne nudi pregled prije upisa. Unaprijeđeni generator sa pregledom prije čuvanja nije dostupan.
+Pregled prikazuje ukupan broj i tabelu. Datum, vrijeme i lokacija mogu se izmijeniti. Red se može dodati ili ukloniti. „Potvrdi raspored“ na kreiranju prenosi redove u formu. Konačno čuvanje ostaje „Sačuvaj nacrt“. „Odustani“ odbacuje samo pripremljeni raspored. Na izmjeni potvrda upisuje novi skup i ostavlja ranije sačuvana održavanja.
+
+Broj održavanja je broj pojedinačnih termina, ne broj dana. Ako broj nije djeljiv brojem dnevnih termina, posljednji dan ima samo potreban broj termina. Najviše 100 održavanja u jednoj operaciji. 101 se odbija.
+
+Na izmjeni nacrta postojeći termini stoje u tabeli „Termini održavanja (N)“. „Dodaj termin“ i izmjena ostaju dostupni. Uklanjanje traži potvrdu. Kartice na toj stranici imaju istu širinu, do 960 px.
 
 Održavanje se fizički briše samo prije prvog slanja Događaja na odobrenje.
 
@@ -267,7 +270,7 @@ Za Događaj vraćen na doradu status je ponovo „Nacrt“, uz prikazan razlog.
 
 - Prije rada provjerite koji je Organizator aktivan.
 - Ako imate samo jednog Organizatora, sistem ga bira automatski.
-- Događaj se može sačuvati kao nacrt bez održavanja. Ako red već ima podatke, „Sačuvaj nacrt bez održavanja“ prvo traži potvrdu, kada je JavaScript uključen.
+- Događaj se može sačuvati kao nacrt bez održavanja. Ako su održavanja dodata u tabelu, „Sačuvaj nacrt“ ih čuva zajedno sa događajem.
 - Za slanje su obavezni Naslov, aktivna Kategorija i najmanje jedno Održavanje.
 - Na odobrenju sadržaj je zaključan.
 - Naslovna fotografija može imati najviše 2 MB i mora biti JPEG/JPG, PNG ili WebP.
@@ -281,9 +284,9 @@ Za Događaj vraćen na doradu status je ponovo „Nacrt“, uz prikazan razlog.
 
 | Cilj | Najkraći put |
 | --- | --- |
-| Novi Događaj iz kalendara | Kalendar kulture → današnji ili budući dan → Kreiraj događaj → popuniti podatke i red održavanja → Sačuvaj nacrt |
+| Novi Događaj iz kalendara | Kalendar kulture → današnji ili budući dan → Kreiraj događaj → Dodaj termin → Sačuvaj nacrt |
 | Novi Događaj iz huba | Moderiranje → Događaji organizatora → + Novi događaj → Sačuvaj nacrt |
-| Nacrt bez održavanja | Forma novog događaja → Sačuvaj nacrt bez održavanja → potvrditi upozorenje ako red ima podatke |
+| Nacrt bez održavanja | Forma novog događaja → Sačuvaj nacrt, bez dodatih održavanja |
 | Dorada vraćenog Događaja | Kontrolna tabla/Nacrti → otvoriti Nacrt → pročitati razlog → Sačuvaj izmjene → Pošalji na odobrenje |
 | Prijedlog izmjene | Objavljen Događaj → Pokreni prijedlog izmjene → Sačuvaj izmjene → Pošalji na pregled |
 | Povuci prijedlog | Otvori prijedlog → Povuci prijedlog, samo prije nego što Urednik pokrene pregled |

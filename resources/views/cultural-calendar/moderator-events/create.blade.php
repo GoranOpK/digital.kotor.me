@@ -1,22 +1,22 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="kk-shell mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
-        <div>
-            <h1 style="font-size:28px; font-weight:700; margin:0; color:#111827;">Novi nacrt</h1>
+<div class="kk-shell kk-create-page mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="kk-create-head">
+        <div class="kk-create-head-title">
+            <h1>Novi nacrt</h1>
             <p class="text-sm text-gray-600 mt-1 mb-0">Organizator: {{ $activeOrganizer->naziv }}</p>
         </div>
-        <a href="{{ route('cultural-moderator-events.index') }}" class="px-3 py-1.5 border border-gray-300 rounded-md">Nazad</a>
+        <a href="{{ route('cultural-moderator-events.index') }}" class="kk-create-back px-3 py-1.5 border border-gray-300 rounded-md">Nazad</a>
     </div>
 
     @if($errors->any())
-        <div class="mb-4 rounded-md bg-red-50 border border-red-200 text-red-800 px-4 py-3">
+        <div class="kk-create-card mb-4 rounded-md bg-red-50 border border-red-200 text-red-800 px-4 py-3">
             <ul class="list-disc list-inside">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
         </div>
     @endif
 
-    <div class="bg-white rounded-lg border border-gray-200 p-6 max-w-3xl">
+    <div class="kk-create-card bg-white rounded-lg border border-gray-200 p-6">
         <form id="moderator-event-create-form" method="POST" action="{{ route('cultural-moderator-events.store') }}" enctype="multipart/form-data">
             @csrf
             @include('cultural-calendar.moderator-events.partials.form')
@@ -24,97 +24,391 @@
                 'prefillDatum' => $prefillDatum ?? null,
                 'locations' => $locations ?? collect(),
             ])
-            <div class="mt-6 flex flex-wrap gap-2">
-                <button type="submit" style="background:#b91c1c; color:#fff; padding:10px 16px; border-radius:8px; font-weight:600; border:0;">
+            <div class="kk-create-save">
+                <button type="submit" class="kk-occ-btn kk-occ-btn-primary">
                     Sačuvaj nacrt
-                </button>
-                <button type="submit" name="skip_occurrences" value="1" id="save-without-occurrences" data-kk-skip-warning="Uneseni podaci o održavanjima neće biti sačuvani. Da li želite da nastavite?" style="background:#fff; color:#111827; padding:10px 16px; border-radius:8px; font-weight:600; border:1px solid #d1d5db;">
-                    Sačuvaj nacrt bez održavanja
                 </button>
             </div>
         </form>
     </div>
 </div>
+<dialog id="kk-occ-create-dialog" class="kk-occ-dialog" aria-labelledby="kk-occ-create-title">
+    <div class="kk-occ-dialog-panel">
+        <div class="kk-occ-dialog-head">
+            <h3 id="kk-occ-create-title">Dodaj termin</h3>
+            <button type="button" class="kk-occ-btn kk-occ-btn-secondary" data-kk-occ-dialog-close>Zatvori</button>
+        </div>
+        <p class="kk-occ-error" data-kk-occ-dialog-error hidden></p>
+        <div class="kk-occ-dialog-grid">
+            <label class="kk-occ-field">
+                <span>Datum</span>
+                <input type="date" data-kk-occ-field-datum required>
+            </label>
+            <label class="kk-occ-field">
+                <span>Vrijeme od</span>
+                <input type="time" data-kk-occ-field-from>
+            </label>
+            <label class="kk-occ-field">
+                <span>Vrijeme do</span>
+                <input type="time" data-kk-occ-field-to>
+            </label>
+            <label class="kk-occ-check"><input type="checkbox" data-kk-occ-field-allday> Cjelodnevno</label>
+            <label class="kk-occ-field kk-occ-field-location">
+                <span>Lokacija</span>
+                <select data-kk-occ-field-location>
+                    <option value="">—</option>
+                    @foreach(($locations ?? collect()) as $location)
+                        <option value="{{ $location->id }}">{{ $location->naziv }}</option>
+                    @endforeach
+                    <option value="manual">Druga lokacija</option>
+                </select>
+            </label>
+            <label class="kk-occ-field" data-kk-occ-manual-wrap hidden>
+                <span>Ručni naziv lokacije</span>
+                <input type="text" data-kk-occ-field-manual>
+            </label>
+        </div>
+        <div class="kk-occ-dialog-actions">
+            <button type="button" class="kk-occ-btn kk-occ-btn-primary" data-kk-occ-dialog-save>Dodaj termin</button>
+        </div>
+    </div>
+</dialog>
+@include('cultural-calendar.partials.occurrence-generator-modal', [
+    'locations' => $locations ?? collect(),
+    'previewUrl' => route('cultural-moderator-events.schedule.preview'),
+    'confirmUrl' => route('cultural-moderator-events.schedule.confirm'),
+    'generatorMode' => 'create',
+    'prefillStartDate' => old('occurrences.0.datum', $prefillDatum ?? ''),
+])
 <script>
 (function () {
-    var form = document.getElementById('moderator-event-create-form');
     var list = document.getElementById('occurrence-rows');
-    var addButton = document.getElementById('add-occurrence-row');
-    var skipButton = document.getElementById('save-without-occurrences');
-    if (!form || !list || !addButton || !skipButton) {
+    var body = list ? list.querySelector('[data-kk-occ-body]') : null;
+    var dialog = document.getElementById('kk-occ-create-dialog');
+    var locationNames = @json(($locations ?? collect())->mapWithKeys(fn ($location) => [(string) $location->id => $location->naziv]));
+    var editingRow = null;
+    if (!list || !body || !dialog) {
         return;
     }
 
-    function nextIndex() {
-        var max = -1;
-        list.querySelectorAll('[data-occurrence-row]').forEach(function (row) {
-            var index = parseInt(row.getAttribute('data-occurrence-index'), 10);
-            if (!isNaN(index) && index > max) {
-                max = index;
-            }
-        });
-        return max + 1;
+    function rows() {
+        return Array.prototype.slice.call(body.querySelectorAll('[data-occurrence-row]'));
     }
 
-    function reindexRow(row, index) {
-        row.setAttribute('data-occurrence-index', String(index));
-        row.querySelectorAll('[name]').forEach(function (field) {
-            field.name = field.name.replace(/occurrences\[\d+]/, 'occurrences[' + index + ']');
-        });
+    function field(row, name) {
+        return row.querySelector('[data-occ-' + name + ']');
     }
 
-    addButton.addEventListener('click', function () {
-        var template = document.getElementById('occurrence-row-template');
-        if (!template) {
-            return;
+    function formatDate(value) {
+        var parts = String(value || '').split('-');
+        return parts.length === 3 ? parts[2] + '.' + parts[1] + '.' + parts[0] : '—';
+    }
+
+    function timeLabel(item) {
+        if (item.cjelodnevno) return 'Cjelodnevno';
+        var from = String(item.vrijeme_od || '').slice(0, 5);
+        var to = String(item.vrijeme_do || '').slice(0, 5);
+        if (from && to) return from + ' – ' + to;
+        if (from) return from;
+        if (to) return to;
+        return '—';
+    }
+
+    function locationLabel(item) {
+        if (item.location_manual_name) return item.location_manual_name;
+        if (item.location_id && locationNames[String(item.location_id)]) return locationNames[String(item.location_id)];
+        return '—';
+    }
+
+    function readRow(row) {
+        return {
+            datum: field(row, 'datum').value,
+            vrijeme_od: field(row, 'from').value,
+            vrijeme_do: field(row, 'to').value,
+            cjelodnevno: field(row, 'allday').value === '1',
+            location_id: field(row, 'location').value,
+            location_manual_name: field(row, 'manual').value
+        };
+    }
+
+    function syncConfirmedFlag() {
+        var host = document.querySelector('[data-kk-confirmed-schedule]');
+        if (!host) return;
+        if (!rows().length) {
+            host.innerHTML = '';
         }
-        var index = nextIndex();
-        var row = template.content.firstElementChild.cloneNode(true);
-        reindexRow(row, index);
-        list.appendChild(row);
+    }
+
+    function refresh() {
+        var items = rows();
+        items.forEach(function (row, index) {
+            row.setAttribute('data-occurrence-index', String(index));
+            row.querySelectorAll('[name]').forEach(function (input) {
+                input.name = input.name.replace(/occurrences\[\d+]/, 'occurrences[' + index + ']');
+            });
+        });
+        var empty = list.querySelector('[data-kk-occ-empty]');
+        var table = list.querySelector('[data-kk-occ-table]');
+        if (empty) empty.hidden = items.length > 0;
+        if (table) table.hidden = items.length === 0;
+        var count = list.querySelector('[data-kk-occ-count]');
+        if (count) count.textContent = 'Vrijeme održavanja (' + items.length + ')';
+        syncConfirmedFlag();
+    }
+
+    function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, function (char) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
+        });
+    }
+
+    function rowHtml(item, index) {
+        return '<tr data-occurrence-row data-occurrence-index="' + index + '">' +
+            '<td><span data-occ-date-label>' + escapeHtml(formatDate(item.datum)) + '</span>' +
+            '<input type="hidden" name="occurrences[' + index + '][datum]" value="' + escapeHtml(item.datum) + '" data-occ-datum>' +
+            '<input type="hidden" name="occurrences[' + index + '][vrijeme_od]" value="' + escapeHtml(String(item.vrijeme_od || '').slice(0, 5)) + '" data-occ-from>' +
+            '<input type="hidden" name="occurrences[' + index + '][vrijeme_do]" value="' + escapeHtml(String(item.vrijeme_do || '').slice(0, 5)) + '" data-occ-to>' +
+            '<input type="hidden" name="occurrences[' + index + '][cjelodnevno]" value="' + (item.cjelodnevno ? '1' : '0') + '" data-occ-allday>' +
+            '<input type="hidden" name="occurrences[' + index + '][location_id]" value="' + escapeHtml(item.location_id || '') + '" data-occ-location>' +
+            '<input type="hidden" name="occurrences[' + index + '][location_manual_name]" value="' + escapeHtml(item.location_manual_name || '') + '" data-occ-manual>' +
+            '</td>' +
+            '<td>' + escapeHtml(timeLabel(item)) + '</td>' +
+            '<td>' + escapeHtml(locationLabel(item)) + '</td>' +
+            '<td><div class="kk-occ-actions">' +
+            '<button type="button" class="kk-occ-icon" data-kk-occ-edit aria-label="Izmijeni održavanje"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>' +
+            '<button type="button" class="kk-occ-icon kk-occ-icon-danger" data-kk-occ-remove aria-label="Ukloni održavanje"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>' +
+            '</div></td></tr>';
+    }
+
+    function writeRow(row, item) {
+        field(row, 'datum').value = item.datum || '';
+        field(row, 'from').value = String(item.vrijeme_od || '').slice(0, 5);
+        field(row, 'to').value = String(item.vrijeme_do || '').slice(0, 5);
+        field(row, 'allday').value = item.cjelodnevno ? '1' : '0';
+        field(row, 'location').value = item.location_id || '';
+        field(row, 'manual').value = item.location_manual_name || '';
+        row.querySelector('[data-occ-date-label]').textContent = formatDate(item.datum);
+        row.children[1].textContent = timeLabel(item);
+        row.children[2].textContent = locationLabel(item);
+    }
+
+    function appendItem(item) {
+        body.insertAdjacentHTML('beforeend', rowHtml(item, rows().length));
+        refresh();
+    }
+
+    function dialogError(message) {
+        var box = dialog.querySelector('[data-kk-occ-dialog-error]');
+        box.hidden = !message;
+        box.textContent = message || '';
+    }
+
+    function syncManual() {
+        var select = dialog.querySelector('[data-kk-occ-field-location]');
+        var wrap = dialog.querySelector('[data-kk-occ-manual-wrap]');
+        var input = dialog.querySelector('[data-kk-occ-field-manual]');
+        var manual = select.value === 'manual';
+        wrap.hidden = !manual;
+        if (!manual) input.value = '';
+    }
+
+    function fillDialog(item) {
+        dialog.querySelector('[data-kk-occ-field-datum]').value = item.datum || '';
+        dialog.querySelector('[data-kk-occ-field-from]').value = String(item.vrijeme_od || '').slice(0, 5);
+        dialog.querySelector('[data-kk-occ-field-to]').value = String(item.vrijeme_do || '').slice(0, 5);
+        dialog.querySelector('[data-kk-occ-field-allday]').checked = !!item.cjelodnevno;
+        var select = dialog.querySelector('[data-kk-occ-field-location]');
+        var manual = !item.location_id && !!item.location_manual_name;
+        select.value = manual ? 'manual' : (item.location_id || '');
+        dialog.querySelector('[data-kk-occ-field-manual]').value = item.location_manual_name || '';
+        syncManual();
+        syncAllDay();
+        dialogError('');
+    }
+
+    function syncAllDay() {
+        var allDay = dialog.querySelector('[data-kk-occ-field-allday]').checked;
+        var from = dialog.querySelector('[data-kk-occ-field-from]');
+        var to = dialog.querySelector('[data-kk-occ-field-to]');
+        from.disabled = allDay;
+        to.disabled = allDay;
+        if (allDay) {
+            from.value = '';
+            to.value = '';
+        }
+    }
+
+    function readDialog() {
+        var select = dialog.querySelector('[data-kk-occ-field-location]');
+        var manual = select.value === 'manual';
+        return {
+            datum: dialog.querySelector('[data-kk-occ-field-datum]').value,
+            vrijeme_od: dialog.querySelector('[data-kk-occ-field-from]').value,
+            vrijeme_do: dialog.querySelector('[data-kk-occ-field-to]').value,
+            cjelodnevno: dialog.querySelector('[data-kk-occ-field-allday]').checked,
+            location_id: manual ? '' : select.value,
+            location_manual_name: manual ? dialog.querySelector('[data-kk-occ-field-manual]').value : ''
+        };
+    }
+
+    function validateItem(item) {
+        if (!item.datum) return 'Datum Održavanja je obavezan.';
+        if (item.cjelodnevno && (item.vrijeme_od || item.vrijeme_do)) return 'Cjelodnevno Održavanje ne smije imati vrijeme od/do.';
+        if (!item.cjelodnevno && item.vrijeme_do && !item.vrijeme_od) return 'Vrijeme završetka ne može postojati bez vremena početka.';
+        if (!item.cjelodnevno && item.vrijeme_od && item.vrijeme_do && item.vrijeme_do <= item.vrijeme_od) return 'Vrijeme završetka mora biti nakon vremena početka.';
+        if (dialog.querySelector('[data-kk-occ-field-location]').value === 'manual' && !String(item.location_manual_name || '').trim()) {
+            return 'Unesite ručni naziv lokacije.';
+        }
+        return '';
+    }
+
+    function openDialog(item, row) {
+        editingRow = row || null;
+        dialog.querySelector('#kk-occ-create-title').textContent = row ? 'Izmjena termina' : 'Dodaj termin';
+        dialog.querySelector('[data-kk-occ-dialog-save]').textContent = row ? 'Sačuvaj' : 'Dodaj termin';
+        fillDialog(item);
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+    }
+
+    list.querySelector('[data-kk-occ-add]').addEventListener('click', function () {
+        openDialog({
+            datum: list.getAttribute('data-kk-prefill-datum') || '',
+            vrijeme_od: '',
+            vrijeme_do: '',
+            cjelodnevno: false,
+            location_id: '',
+            location_manual_name: ''
+        }, null);
     });
 
-    list.addEventListener('click', function (event) {
-        var button = event.target.closest('[data-remove-occurrence]');
-        if (!button) {
+    body.addEventListener('click', function (event) {
+        var edit = event.target.closest('[data-kk-occ-edit]');
+        var remove = event.target.closest('[data-kk-occ-remove]');
+        if (edit) {
+            var editRow = edit.closest('[data-occurrence-row]');
+            openDialog(readRow(editRow), editRow);
             return;
         }
-        var row = button.closest('[data-occurrence-row]');
-        if (row) {
-            row.remove();
-        }
+        if (!remove) return;
+        if (!window.confirm('Ukloniti ovo održavanje?')) return;
+        var errorRow = remove.closest('[data-occurrence-row]').nextElementSibling;
+        remove.closest('[data-occurrence-row]').remove();
+        if (errorRow && errorRow.hasAttribute('data-occurrence-error')) errorRow.remove();
+        refresh();
     });
 
-    function rowHasData(row) {
-        var filled = false;
-        row.querySelectorAll('input, select, textarea').forEach(function (field) {
-            if (field.type === 'checkbox') {
-                if (field.checked) {
-                    filled = true;
-                }
-                return;
-            }
-            if (String(field.value || '').trim() !== '') {
-                filled = true;
-            }
-        });
-        return filled;
-    }
-
-    skipButton.addEventListener('click', function (event) {
-        var hasData = false;
-        list.querySelectorAll('[data-occurrence-row]').forEach(function (row) {
-            if (rowHasData(row)) {
-                hasData = true;
-            }
-        });
-        if (!hasData) {
-            return;
-        }
-        if (!window.confirm(skipButton.getAttribute('data-kk-skip-warning') || 'Uneseni podaci o održavanjima neće biti sačuvani. Da li želite da nastavite?')) {
+    dialog.querySelector('[data-kk-occ-dialog-close]').addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) dialog.close();
+    });
+    dialog.querySelector('[data-kk-occ-field-location]').addEventListener('change', syncManual);
+    dialog.querySelector('[data-kk-occ-field-allday]').addEventListener('change', syncAllDay);
+    dialog.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' && event.target && event.target.tagName !== 'BUTTON') {
             event.preventDefault();
         }
     });
+    dialog.querySelector('[data-kk-occ-dialog-save]').addEventListener('click', function () {
+        var item = readDialog();
+        var message = validateItem(item);
+        if (message) {
+            dialogError(message);
+            return;
+        }
+        if (!editingRow && rows().length >= 100) {
+            dialogError('Jedna operacija može imati najviše 100 Održavanja.');
+            return;
+        }
+        if (editingRow) writeRow(editingRow, item);
+        else appendItem(item);
+        dialog.close();
+    });
+
+    window.kkApplyConfirmedSchedule = function (incoming) {
+        var current = rows().length;
+        if (current + incoming.length > 100) {
+            window.alert('Jedna operacija može imati najviše 100 Održavanja.');
+            return false;
+        }
+        incoming.forEach(function (item) {
+            appendItem({
+                datum: item.datum || '',
+                vrijeme_od: String(item.vrijeme_od || '').slice(0, 5),
+                vrijeme_do: String(item.vrijeme_do || '').slice(0, 5),
+                cjelodnevno: !!item.cjelodnevno,
+                location_id: item.location_id || '',
+                location_manual_name: item.location_manual_name || ''
+            });
+        });
+        return true;
+    };
+
+    refresh();
 })();
 </script>
+<style>
+    .kk-create-page.kk-shell { max-width: 960px; margin-left: auto; margin-right: auto; width: 100%; box-sizing: border-box; }
+    .kk-create-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .kk-create-head-title { text-align: left; padding-left: 1.5rem; }
+    .kk-create-head-title h1 { font-size: 28px; font-weight: 700; margin: 0; color: #111827; }
+    .kk-create-back { flex: 0 0 auto; }
+    .kk-create-card { width: 100%; max-width: 960px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+    .kk-occ-table-wrap { overflow-x: auto; }
+    .kk-occ-table { width: 100%; min-width: 36rem; border-collapse: collapse; }
+    .kk-occ-table th, .kk-occ-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+    .kk-occ-table th { font-size: .8rem; font-weight: 600; color: #6b7280; }
+    .kk-occ-table td { font-size: .95rem; color: #111827; }
+    .kk-occ-table th:last-child, .kk-occ-table td:last-child { text-align: right; }
+    .kk-occ-empty { text-align: center; color: #6b7280; padding: 20px 12px; margin: 0; }
+    [data-kk-occ-empty][hidden], [data-kk-occ-table][hidden] { display: none !important; }
+    .kk-occ-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    .kk-occ-icon {
+        min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #7a0f17; padding: 0; cursor: pointer;
+    }
+    .kk-occ-icon-danger { color: #991b1b; }
+    .kk-occ-toolbar { display: flex; flex-wrap: nowrap; gap: 10px; margin-top: 16px; }
+    .kk-occ-toolbar .kk-occ-btn { flex: 1 1 0; min-width: 0; }
+    .kk-occ-btn { min-height: 44px; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .kk-occ-btn-primary { background: #b91c1c; color: #fff; border: 0; }
+    .kk-occ-btn-secondary { background: #fff; color: #111827; border: 1px solid #d1d5db; }
+    .kk-create-save { margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; }
+    .kk-occ-dialog {
+        position: fixed; inset: 0; margin: auto; height: fit-content;
+        border: 0; padding: 0; width: min(42rem, calc(100vw - 1.5rem));
+        max-height: min(85vh, 40rem); border-radius: 12px; background: #fff; color: #111827;
+        box-shadow: 0 16px 40px rgba(17, 24, 39, 0.28);
+    }
+    .kk-occ-dialog::backdrop { background: rgba(17, 24, 39, 0.55); }
+    .kk-occ-dialog-panel { max-height: min(85vh, 40rem); overflow: auto; padding: 16px; }
+    .kk-occ-dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .kk-occ-dialog-head h3 { margin: 0; font-size: 1.15rem; color: #7a0f17; }
+    .kk-occ-error { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #991b1b; }
+    .kk-occ-dialog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .kk-occ-field { display: flex; flex-direction: column; gap: 4px; }
+    .kk-occ-field span { font-size: .85rem; font-weight: 600; color: #374151; }
+    .kk-occ-field-location, .kk-occ-dialog-grid .kk-occ-field[data-kk-occ-manual-wrap] { grid-column: 1 / -1; }
+    .kk-occ-dialog input[type="date"],
+    .kk-occ-dialog input[type="time"],
+    .kk-occ-dialog input[type="text"],
+    .kk-occ-dialog select {
+        width: 100%; height: 40px; min-height: 40px; border: 1px solid #d1d5db; border-radius: 8px;
+        background: #fff; color: #111827; padding: 0 10px; box-sizing: border-box;
+    }
+    .kk-occ-dialog input[type="checkbox"] { width: 16px; height: 16px; min-width: 16px; min-height: 16px; margin: 0; accent-color: #7a0f17; }
+    .kk-occ-check { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; }
+    .kk-occ-dialog-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+    @media (max-width: 640px) {
+        .kk-create-head { flex-wrap: wrap; }
+        .kk-create-head-title { flex: 1 1 auto; }
+        .kk-occ-table { min-width: 0; }
+        .kk-occ-table th, .kk-occ-table td { padding: 8px 6px; }
+        .kk-occ-table td { word-break: break-word; }
+        .kk-occ-dialog-grid { grid-template-columns: 1fr; }
+        .kk-occ-check { margin-top: 0; }
+        .kk-occ-dialog-head { align-items: flex-start; }
+        .kk-occ-dialog-head .kk-occ-btn { width: auto; }
+        .kk-occ-toolbar .kk-occ-btn { width: auto; flex: 1 1 0; }
+    }
+</style>
 @endsection

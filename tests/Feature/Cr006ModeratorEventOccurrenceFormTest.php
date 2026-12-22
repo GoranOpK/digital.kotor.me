@@ -73,14 +73,33 @@ class Cr006ModeratorEventOccurrenceFormTest extends TestCase
             ->get(route('cultural-moderator-events.create', ['datum' => '2026-12-20']))
             ->assertOk()
             ->assertSee('name="naslov"', false)
-            ->assertSee('name="occurrences[0][datum]"', false)
-            ->assertSee('value="2026-12-20"', false)
+            ->assertSee('Vrijeme održavanja (0)', false)
+            ->assertDontSee('Termini održavanja (0)', false)
+            ->assertSee('Nijesu uneseni termini održavanja', false)
+            ->assertSee('data-kk-occ-table hidden', false)
+            ->assertSee('data-kk-prefill-datum="2026-12-20"', false)
+            ->assertSee('data-kk-gen-start value="2026-12-20"', false)
             ->assertSee('Sačuvaj nacrt', false)
-            ->assertSee('Sačuvaj nacrt bez održavanja', false)
-            ->assertSee('Dodaj održavanje', false)
-            ->assertSee('Ukloni', false)
-            ->assertSee('data-kk-skip-warning="Uneseni podaci o održavanjima neće biti sačuvani. Da li želite da nastavite?"', false)
-            ->assertDontSee('Da li želite da nastaviti?', false);
+            ->assertDontSee('Sačuvaj nacrt bez održavanja', false)
+            ->assertSee('Dodaj termin', false)
+            ->assertSee('Dodaj više termina', false)
+            ->assertSee('Raspored održavanja', false)
+            ->assertDontSee('name="occurrences[0][datum]"', false);
+
+        $createHtml = $this->actingAs($this->moderator)
+            ->get(route('cultural-moderator-events.create'))
+            ->assertOk()
+            ->getContent();
+        $formStart = strpos($createHtml, 'id="moderator-event-create-form"');
+        $formEnd = strpos($createHtml, '</form>', $formStart);
+        $dialogPos = strpos($createHtml, 'id="kk-occ-create-dialog"');
+        $this->assertNotFalse($formStart);
+        $this->assertNotFalse($formEnd);
+        $this->assertNotFalse($dialogPos);
+        $this->assertGreaterThan($formEnd, $dialogPos);
+        $submitPos = strpos($createHtml, 'Sačuvaj nacrt');
+        $this->assertNotFalse($submitPos);
+        $this->assertLessThan($formEnd, $submitPos);
 
         $this->actingAs($this->moderator)
             ->get(route('cultural-moderator-events.create', ['datum' => '2020-01-01']))
@@ -138,16 +157,12 @@ class Cr006ModeratorEventOccurrenceFormTest extends TestCase
         $this->assertTrue($entry->occurrences()->whereDate('datum', '2026-12-23')->where('cjelodnevno', true)->exists());
     }
 
-    public function test_skip_occurrences_keeps_draft_and_cover_without_occurrences(): void
+    public function test_save_without_added_occurrences_keeps_draft_and_cover(): void
     {
         $this->actingAs($this->moderator)
             ->post(route('cultural-moderator-events.store'), [
                 'naslov' => 'Samo nacrt',
-                'skip_occurrences' => '1',
                 'cover_file' => $this->uploadJpeg('naslovna.jpg'),
-                'occurrences' => [
-                    ['datum' => '2026-12-20', 'vrijeme_od' => '18:00', 'location_manual_name' => 'Trg'],
-                ],
             ])
             ->assertRedirect();
 
@@ -178,6 +193,14 @@ class Cr006ModeratorEventOccurrenceFormTest extends TestCase
 
         $this->assertSame(0, CulturalEventEntry::query()->count());
         $this->assertSame(0, CulturalMedia::query()->count());
+
+        $this->actingAs($this->moderator)
+            ->get(route('cultural-moderator-events.create'))
+            ->assertOk()
+            ->assertSee('Vrijeme održavanja (1)', false)
+            ->assertSee('name="occurrences[0][vrijeme_od]" value="18:00"', false)
+            ->assertDontSee('data-kk-occ-table hidden', false)
+            ->assertSee('data-kk-occ-empty hidden', false);
     }
 
     public function test_failed_occurrence_after_cover_ingest_removes_event_media_and_file(): void
@@ -215,7 +238,6 @@ class Cr006ModeratorEventOccurrenceFormTest extends TestCase
             ->post(route('cultural-moderator-events.store'), [
                 'naslov' => 'Prazan nacrt',
                 'category_id' => $category->id,
-                'skip_occurrences' => '1',
             ])
             ->assertRedirect();
 

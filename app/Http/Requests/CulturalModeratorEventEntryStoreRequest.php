@@ -63,7 +63,8 @@ class CulturalModeratorEventEntryStoreRequest extends FormRequest
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['integer'],
             'skip_occurrences' => ['sometimes', 'boolean'],
-            'occurrences' => ['nullable', 'array'],
+            'schedule_confirmed' => ['sometimes', 'boolean'],
+            'occurrences' => ['nullable', 'array', 'max:100'],
             'occurrences.*' => ['array'],
             'occurrences.*.datum' => ['nullable', 'date'],
             'occurrences.*.vrijeme_od' => ['nullable', 'string', 'max:16'],
@@ -112,6 +113,15 @@ class CulturalModeratorEventEntryStoreRequest extends FormRequest
                     ]);
                 } catch (CulturalEventDomainException $e) {
                     $validator->errors()->add('occurrences.'.$index.'.datum', $e->getMessage());
+                }
+            }
+
+            if ($this->boolean('schedule_confirmed') && $this->occurrencePayloads !== [] && $validator->errors()->isEmpty()) {
+                try {
+                    $this->occurrencePayloads = app(\App\Services\CulturalEventDomain\OccurrenceGenerator::class)
+                        ->normalizePreparedRows($this->occurrencePayloads);
+                } catch (CulturalEventDomainException $e) {
+                    $validator->errors()->add('domain', $e->getMessage());
                 }
             }
         });

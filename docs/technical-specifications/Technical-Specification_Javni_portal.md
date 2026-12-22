@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.25
-**Datum:** 2026-12-18
+**Verzija:** 1.0.27
+**Datum:** 2026-12-22
 
 ---
 
@@ -47,6 +47,8 @@
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 1.0.24 | 2026-08-17 | **CR-004B administrative closeout (status only):** §7.2 Status — razdvojeno **CR-004B = Implemented** od kasnije odluke PO-6A09 / BR-286 (Faza 6A CLOSED). Poslovna pravila, BR-270–274, BR-286 i PO-6A09 nijesu sadržajno mijenjani. |
 | 1.0.25 | 2026-12-18 | **KK-BUG-003 / KK-BUG-005 / CR-005 javni period / KK-UX-NAV.** Važeći §4 više ne opisuje klik Urednika kao prelaz na rutu dana. Zajednički dnevni dijalog, prenos datuma, prioritet `kk_admin`, gost i običan korisnik, te važeći period Manifestacije su u §4.3. Ćelija „Canonical read“ u §4.2 označena je kao istorijski read stranice dana, ne kao ugovor klika. Istorijski redovi 1.0.17 i 1.0.18 ostaju istorija Package A. V1 closeout se ne mijenja. Lokalno stanje nije produkciono. |
+| 1.0.26 | 2026-12-21 | **KK-BUG-005.** Moderatorski prenos datuma nudi izabrani datum pri dodavanju održavanja. Održavanje se ne kreira automatski. Nije produkcija. |
+| 1.0.27 | 2026-12-22 | **Status only.** Naslovni kalendar ostaje originalni izgled; datum dijaloga stoji samo u naslovu. CR-008 nije implementiran; javni istaknuti prikaz i dalje čeka objavu. Nije produkcija. |
 
 ---
 
@@ -652,7 +654,9 @@ Sadržaj dana daje `App\Services\CulturalCalendar\ModeratorCalendarDayPreview`. 
 
 Otkazano i odgođeno održavanje, nacrt, sadržaj na odobrenju i nepotpun ručni par ne ulaze. Ručni par ima prednost kada su oba datuma upisana; inače se koristi izvedeni period.
 
-Prazan datum to saopštava. „Kreiraj događaj“ i „Kreiraj manifestaciju“ postoje samo kada je datum današnji ili budući u `APP_TIMEZONE`. Prošli datum je samo pregled.
+Prazan datum to saopštava. Izabrani datum prikazuje se samo u naslovu dijaloga. „Kreiraj događaj“ i „Kreiraj manifestaciju“ postoje samo kada je datum današnji ili budući u `APP_TIMEZONE`. Prošli datum je samo pregled.
+
+Broj na datumu naslovnog kalendara predstavlja isključivo broj javno vidljivih događaja sa aktivnim održavanjem tog dana. Događaj koji pripada manifestaciji ulazi u taj broj ravnopravno sa samostalnim događajem i ne uračunava se dvaput. Manifestacija se ne uračunava u broj događaja. Izgled kalendara ostaje originalni prikaz. Kod Moderatora i Urednika klik otvara postojeći dijalog sa odvojenim pregledom događaja i manifestacija. Izabrani datum prikazuje se samo u naslovu dijaloga.
 
 Moderatorske akcije vode na `cultural-moderator-events.create` i `cultural-moderator-manifestations.create`. Uredničke akcije vode na `cultural-event-entries.create` i `cultural-manifestations.create`.
 
@@ -664,9 +668,9 @@ Dijalog je centriran (`position: fixed; inset: 0; margin: auto`) jer Tailwind pr
 
 `App\Support\CalendarCreateDatum::accepted()` vraća `Y-m-d` samo za današnji ili budući kalendarski dan. Prošla ili neispravna vrijednost vraća `null` i ne puni polja.
 
-Moderator: datum puni prvi red održavanja i oba polja perioda. Povratak izbora konteksta prihvata samo `event-create` i `manifestation-create`, uz ponovnu provjeru datuma.
+Moderator: datum se nudi pri dodavanju održavanja novog događaja i puni oba polja perioda manifestacije. Povratak izbora konteksta prihvata samo `event-create` i `manifestation-create`, uz ponovnu provjeru datuma.
 
-Urednik, događaj: skriveno `prefill_datum` na formi kreiranja. Poslije „Sačuvaj i nastavi“ `store` preusmjerava na izmjenu sa `datum` samo ako je prihvaćen. Polje „Dodaj održavanje“ (`new_datum`) dobija taj datum samo dok nema održavanja. `old()` ima prednost poslije neuspješne validacije. Održavanje se ne kreira automatski.
+Urednik, događaj: skriveno `prefill_datum` na formi kreiranja. Poslije „Sačuvaj i nastavi“ `store` preusmjerava na izmjenu sa `datum` samo ako je prihvaćen. Polje „Dodaj termin“ (`new_datum`) dobija taj datum samo dok nema održavanja. `old()` ima prednost poslije neuspješne validacije. Održavanje se ne kreira automatski.
 
 Urednik, manifestacija: isti datum puni `period_start` i `period_end`. Oba se mogu izmijeniti ili obrisati. Važe pravila CR-005.
 

@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.15
-**Datum:** 2026-12-18
+**Verzija:** 0.19
+**Datum:** 2026-12-22
 
 ---
 
@@ -61,8 +61,11 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-004A | KK-IS-001 Faza 3 — Javni status badge (Predstoji / U toku / Završen / Otkazan) | KK-FS-001 → BR-114; KK-TS-009 §7.1; PO-CR4A-01…05 | Medium | UI, Backend | Implemented |
 | CR-004B | KK-IS-001 Faza 3 — Javni prikaz otkazanih događaja | KK-FS-001 → BR-270–BR-274; BR-001/114/116; KK-TS-009 §7.2; PO-CR4B-01…10 | Medium | UI, Backend | Implemented |
 | CR-005 | Kombinovani period manifestacije | KK-BM-001 v1.1.0 BM-MF-05, BM-MF-24–BM-MF-28; KK-FS-001 v1.1.0 BR-096, BR-378, BR-379; KK-TS-005 v0.1.8 | High | UI, Backend, Database | In Progress |
-| CR-006 | Objedinjena moderatorska forma događaja i održavanja | KK-BM-001 v1.1.0 BM-DG-14; KK-FS-001 v1.1.0 BR-374–BR-376; KK-TS-003 v0.1.14; KK-TS-004 v0.1.10 | High | UI, Backend | In Progress |
-| CR-007 | Unapređenje generatora održavanja | KK-BM-001 v1.1.0 BM-TR-21; KK-FS-001 v1.1.0 BR-380; KK-TS-004 v0.1.10 §16. Planned: poslovno usvojen, implementacija nije odobrena | High | UI, Backend | Planned |
+| CR-006 | Objedinjena moderatorska forma događaja i održavanja | KK-BM-001 v1.1.3 BM-DG-14; KK-FS-001 v1.1.3 BR-374–BR-376; KK-TS-003 v0.1.18; KK-TS-004 v0.1.13. Kreiranje koristi tabelu, modal i jedno dugme „Sačuvaj nacrt“. Nije produkcija | High | UI, Backend | In Progress |
+| CR-007 | Unapređenje generatora održavanja | KK-BM-001 v1.1.4 BM-TR-21; KK-FS-001 v1.1.4 BR-380; KK-TS-004 v0.1.14 §16. Lokalno implementiran i tehnički validiran. Praktična validacija djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkcija | High | UI, Backend | In Progress |
+| CR-008 | Predlaganje i određivanje isticanja događaja | KK-BM-001 v1.1.4 BM-PK-43; KK-FS-001 v1.1.4 BR-381. Poslovno usvojen. Nije implementiran | High | UI, Backend, Permissions | Planned |
+| CR-009 | Direktno objavljivanje događaja kod Urednika | KK-BM-001 v1.1.4 BM-UR-18; KK-FS-001 v1.1.4 BR-382. Poslovno usvojen. Nije implementiran. Trenutno ponašanje ostaje BM-UR-14 / BR-289 | High | UI, Backend | Planned |
+| CR-010 | Odgađanje održavanja sa određivanjem novog termina | KK-BM-001 v1.1.4 BM-TR-22; KK-FS-001 v1.1.4 BR-383. Poslovno usvojen. Nije implementiran | High | UI, Backend | Planned |
 
 ---
 
@@ -327,6 +330,86 @@ Medium
 
 ---
 
+# CR-007
+
+### Naziv
+
+Unapređenje generatora održavanja.
+
+### Referenca
+
+KK-BM-001 BM-TR-21; KK-FS-001 BR-380; KK-TS-004 §16.
+
+### Opis
+
+Jedan generator za Moderatora i Urednika, na kreiranju i izmjeni nacrta. Pregled ne upisuje. Potvrda na izmjeni upisuje cijeli skup u jednoj transakciji i čuva ranija održavanja. Broj održavanja je tačan broj pojedinačnih termina. Najviše 100. Nema migracije.
+
+### Status
+
+**In Progress.** Lokalno implementiran i tehnički validiran. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije commitovano. Nije produkcija.
+
+---
+
+# CR-008
+
+### Naziv
+
+Predlaganje i određivanje isticanja događaja.
+
+### Referenca
+
+KK-BM-001 BM-PK-43; KK-FS-001 BR-381. Trenutno ponašanje ostaje BM-PK-15 / BR-117.
+
+### Opis
+
+Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti. Javni prikaz čeka objavu. Moderator može predložiti isticanje ili uklanjanje isticanja. O predlogu odlučuje Urednik. Odbijanje isticanja nije odbijanje događaja.
+
+### Status
+
+**Planned.** Poslovno usvojen. Nije implementiran.
+
+---
+
+# CR-009
+
+### Naziv
+
+Direktno objavljivanje događaja kod Urednika.
+
+### Referenca
+
+KK-BM-001 BM-UR-18; KK-FS-001 BR-382. Trenutno ponašanje ostaje BM-UR-14 / BR-289.
+
+### Opis
+
+Na uredničkoj formi kreiranja Događaja postoje tri akcije: „Sačuvaj nacrt“ čuva Događaj u statusu „U pripremi“, bez javnog prikaza; „Objavi događaj“ direktno objavljuje sa forme kreiranja, uz ispunjavanje svih postojećih uslova i validacija za objavljivanje; „Otkaži“ napušta formu. Prethodno čuvanje nacrta i prelazak na stranicu izmjene nijesu obavezni za objavljivanje. Kod Moderatora nema promjene ovlašćenja.
+
+### Status
+
+**Planned.** Poslovno usvojen. Nije implementiran.
+
+---
+
+# CR-010
+
+### Naziv
+
+Odgađanje održavanja sa određivanjem novog termina.
+
+### Referenca
+
+KK-BM-001 BM-TR-22; KK-FS-001 BR-383. Trenutno ponašanje ostaje BM-TR-15 / BR-131.
+
+### Opis
+
+Isto održavanje ostaje zapis. Odgađanje bez novog termina vodi u Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju i završava u Planiran. Naknadno određivanje novog termina ažurira isto odgođeno održavanje. Izmjena lokacije je dozvoljena. Jedna transakcija. Nema migracije i nema novog zapisa održavanja.
+
+### Status
+
+**Planned.** Poslovno usvojen. Nije implementiran.
+
+---
+
 # Sljedivost (Traceability)
 
 Za svaki Change Request treba biti moguće pratiti njegov životni ciklus kroz projektnu dokumentaciju.
@@ -381,3 +464,12 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-18 | KK-BUG-003 lokalno proširen na Urednika: isti kalendarski dijalog, uredničke rute i prioritet uloge `kk_admin`. KK-BUG-005 prenosi datum kroz postojeće uredničke forme, bez automatskog održavanja i bez izmjene pravila CR-005. Gramatička korekcija CR-006 poruke: „da nastavite“. CR-005 i CR-006 ostaju In Progress. Nije produkciono implementirano i nije zatvoreno. Verzija registra 0.13. |
 | 2026-12-18 | Završna lokalna kontrola KK-BUG-003, KK-BUG-005, CR-006 i KK-UX-NAV. Praktična poslovna validacija 20/20 PASS. Puna kolekcija: 4150 PASS, 54 BASELINE FAIL, 23 skipped, 48932 assertions, 0 novih regresija. MySQL konkurentni testovi CR-005: 4/4 PASS. CR-005 i CR-006 ostaju In Progress. Evidentiran CR-007 (Planned): implementacija nije odobrena. Nije produkciono implementirano i nije zatvoreno. Verzija registra 0.14. |
 | 2026-12-18 | Dokumentaciono usklađivanje. KK-BM-001 1.0.0 → 1.1.0 (PATCH-078). KK-FS-001 1.0.0 → 1.1.0 (PATCH-FS-078). KK-TS-001 0.4.2 → 0.4.3; KK-TS-003 0.1.13 → 0.1.14; KK-TS-004 0.1.9 → 0.1.10; KK-TS-005 0.1.7 → 0.1.8; KK-TS-009 1.0.24 → 1.0.25; KK-TS-010 1.0.15 → 1.0.16. Registar 0.15. CR-005 i CR-006 ostaju In Progress. CR-007 ostaje Planned. Nije produkciono implementirano. |
+| 2026-12-21 | CR-007 lokalno implementiran na grani `feature/kk-cr-007-occurrence-generator` od `37968373`. Usvojeno pravilo tačnog broja održavanja. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. Status In Progress. Nije commitovano i nije produkcija. KK-BM-001 1.1.1, KK-FS-001 1.1.1, KK-TS-003 0.1.15, KK-TS-004 0.1.11, KK-TS-010 1.0.17. Registar 0.16. |
+| 2026-12-21 | Moderatorska forma novog događaja pojednostavljena: tabela održavanja, modal za pojedinačno dodavanje i izmjenu, generator na „Dodaj više održavanja“, jedno dugme „Sačuvaj nacrt“. CR-006 i CR-007 ostaju In Progress. Nije commitovano i nije produkcija. KK-BM-001 1.1.2, KK-FS-001 1.1.2, KK-TS-003 0.1.16, KK-TS-004 0.1.12, KK-TS-010 1.0.18. Registar 0.17. |
+| 2026-12-21 | Terminološka korekcija interfejsa: „Vrijeme održavanja“, „Termini održavanja (N)“, „Nijesu uneseni termini održavanja“, „Dodaj termin“, „Dodaj više termina“, „Raspored održavanja“. Primijenjeno kod Moderatora i Urednika na kreiranju i izmjeni. Tehnički nazivi, modeli, poslovna pravila i autorizacije nijesu mijenjani. Nije commitovano i nije produkcija. |
+| 2026-12-21 | Moderatorska forma novog događaja: broj termina uz naslov „Vrijeme održavanja (N)“, prazna lista bez tabele, jednaka dugmad za dodavanje, „Sačuvaj nacrt“ odvojen linijom i poravnat desno. Generator, poslovna logika, baza i ostale stranice nijesu mijenjani. Nije commitovano i nije produkcija. |
+| 2026-12-21 | Naslovni kalendar Moderatora i Urednika: datum samo u naslovu dijaloga; plava tačka za dane objavljene manifestacije; legenda „Događaj“ i „Manifestacija“. Javni kalendar nije mijenjan. Nema migracije. Nije commitovano i nije produkcija. |
+| 2026-12-21 | Usvojeno konačno označavanje naslovnog kalendara Moderatora i Urednika: originalni bordo izgled, jedan zbirni broj događaja i objavljenih manifestacija, bez plavih tačaka i legende. Na uskom prikazu nazivi dana u sedmici koriste skraćenice. Javni kalendar nije mijenjan. Nema migracije. Nije commitovano i nije produkcija. |
+| 2026-12-21 | Naslovni kalendar vraćen na originalni izgled osnove `37968373`. Broj na datumu ostaje broj javno vidljivih događaja sa održavanjem tog dana. Događaj povezan sa manifestacijom računa se jednom. Manifestacija ostaje u dijalogu datuma. Datum u dijalogu stoji samo u naslovu. Nije commitovano i nije produkcija. |
+| 2026-12-22 | Završna lokalna validacija CR-007 i naknadno usvojenih vizuelnih korekcija. Evidentirani CR-008, CR-009 i CR-010 kao poslovno usvojeni i neimplementirani. CR-007 ostaje In Progress. Praktična poslovna validacija CR-007 nije izvršena. Nije commitovano i nije produkcija. KK-BM-001 1.1.3, KK-FS-001 1.1.3. Registar 0.18. |
+| 2026-12-22 | Upisana usvojena poslovna pravila CR-009. Trenutno uredničko kreiranje ostaje BM-UR-14 / BR-289. CR-009 ostaje Planned. Djelimično evidentirana praktična provjera CR-007 u stvarnom obuhvatu. Kompletna praktična validacija CR-007 nije završena. Nije commitovano i nije produkcija. KK-BM-001 1.1.4, KK-FS-001 1.1.4. Registar 0.19. |

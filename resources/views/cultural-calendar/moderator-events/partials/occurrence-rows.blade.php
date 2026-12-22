@@ -2,106 +2,109 @@
     $locations = $locations ?? collect();
     $submittedRows = old('occurrences');
     if (! is_array($submittedRows)) {
-        $submittedRows = [[
-            'datum' => $prefillDatum ?? '',
-            'vrijeme_od' => '',
-            'vrijeme_do' => '',
-            'cjelodnevno' => false,
-            'location_id' => '',
-            'location_manual_name' => '',
-        ]];
+        $submittedRows = [];
     }
+    $locationNames = $locations->mapWithKeys(fn ($location) => [(string) $location->id => $location->naziv])->all();
+    $normalizedRows = [];
+    foreach ($submittedRows as $row) {
+        if (! is_array($row)) {
+            continue;
+        }
+        $normalizedRows[] = [
+            'datum' => (string) ($row['datum'] ?? ''),
+            'vrijeme_od' => (string) ($row['vrijeme_od'] ?? ''),
+            'vrijeme_do' => (string) ($row['vrijeme_do'] ?? ''),
+            'cjelodnevno' => ! empty($row['cjelodnevno']),
+            'location_id' => (string) ($row['location_id'] ?? ''),
+            'location_manual_name' => (string) ($row['location_manual_name'] ?? ''),
+        ];
+    }
+    $occurrenceCount = count($normalizedRows);
 @endphp
 
-<div class="mt-8 border-t border-gray-200 pt-6">
-    <h2 class="text-lg font-semibold text-gray-900 mb-1">Održavanja</h2>
-    <p class="text-sm text-gray-600 mb-4">Nacrt može da se sačuva bez održavanja. Datum iz kalendara popunjava prvi red i može da se izmijeni.</p>
+<div class="mt-8 border-t border-gray-200 pt-6" id="occurrence-rows" data-kk-prefill-datum="{{ $prefillDatum ?? '' }}">
+    <h2 class="text-lg font-semibold text-gray-900 mb-2" data-kk-occ-count>Vrijeme održavanja ({{ $occurrenceCount }})</h2>
 
-    <div id="occurrence-rows" class="space-y-4">
-        @foreach($submittedRows as $index => $row)
-            @php
-                $row = is_array($row) ? $row : [];
-            @endphp
-            <div class="border border-gray-200 rounded-md p-3 grid grid-cols-1 md:grid-cols-2 gap-3" data-occurrence-row data-occurrence-index="{{ $index }}">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Datum</label>
-                    <input type="date" name="occurrences[{{ $index }}][datum]" value="{{ $row['datum'] ?? '' }}" class="w-full rounded-md border-gray-300 shadow-sm">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Vrijeme od</label>
-                    <input type="time" name="occurrences[{{ $index }}][vrijeme_od]" value="{{ $row['vrijeme_od'] ?? '' }}" class="w-full rounded-md border-gray-300 shadow-sm">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Vrijeme do</label>
-                    <input type="time" name="occurrences[{{ $index }}][vrijeme_do]" value="{{ $row['vrijeme_do'] ?? '' }}" class="w-full rounded-md border-gray-300 shadow-sm">
-                </div>
-                <div>
-                    <label class="inline-flex items-center gap-2 text-sm text-gray-700 mt-7">
-                        <input type="checkbox" name="occurrences[{{ $index }}][cjelodnevno]" value="1" @checked(!empty($row['cjelodnevno'])) class="rounded border-gray-300">
-                        Cjelodnevno
-                    </label>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Kataloška lokacija</label>
-                    <select name="occurrences[{{ $index }}][location_id]" class="w-full rounded-md border-gray-300 shadow-sm">
-                        <option value="">—</option>
-                        @foreach($locations as $location)
-                            <option value="{{ $location->id }}" @selected((string) ($row['location_id'] ?? '') === (string) $location->id)>{{ $location->naziv }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Ručni naziv lokacije</label>
-                    <input type="text" name="occurrences[{{ $index }}][location_manual_name]" value="{{ $row['location_manual_name'] ?? '' }}" class="w-full rounded-md border-gray-300 shadow-sm">
-                </div>
-                <div class="md:col-span-2 flex justify-end">
-                    <button type="button" data-remove-occurrence class="px-3 py-1.5 border border-red-300 rounded-md text-red-700">Ukloni</button>
-                </div>
-                @error('occurrences.'.$index.'.datum')
-                    <p data-occurrence-error class="md:col-span-2 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-        @endforeach
+    <p class="kk-occ-empty" data-kk-occ-empty{{ $occurrenceCount > 0 ? ' hidden' : '' }}>Nijesu uneseni termini održavanja</p>
+
+    <div class="kk-occ-table-wrap" data-kk-occ-table{{ $occurrenceCount === 0 ? ' hidden' : '' }}>
+        <table class="kk-occ-table">
+            <thead>
+                <tr>
+                    <th scope="col">Datum</th>
+                    <th scope="col">Vrijeme</th>
+                    <th scope="col">Lokacija</th>
+                    <th scope="col">Akcije</th>
+                </tr>
+            </thead>
+            <tbody data-kk-occ-body>
+                @foreach($normalizedRows as $index => $row)
+                    @php
+                        $timeFrom = \Illuminate\Support\Str::substr($row['vrijeme_od'], 0, 5);
+                        $timeTo = \Illuminate\Support\Str::substr($row['vrijeme_do'], 0, 5);
+                        if ($row['cjelodnevno']) {
+                            $timeLabel = 'Cjelodnevno';
+                        } elseif ($timeFrom !== '' && $timeTo !== '') {
+                            $timeLabel = $timeFrom.' – '.$timeTo;
+                        } elseif ($timeFrom !== '') {
+                            $timeLabel = $timeFrom;
+                        } elseif ($timeTo !== '') {
+                            $timeLabel = $timeTo;
+                        } else {
+                            $timeLabel = '—';
+                        }
+                        $locationLabel = $row['location_manual_name'] !== ''
+                            ? $row['location_manual_name']
+                            : ($locationNames[$row['location_id']] ?? '—');
+                        $dateLabel = '—';
+                        if ($row['datum'] !== '') {
+                            try {
+                                $dateLabel = \Illuminate\Support\Carbon::parse($row['datum'])->format('d.m.Y');
+                            } catch (\Throwable) {
+                                $dateLabel = $row['datum'];
+                            }
+                        }
+                    @endphp
+                    <tr data-occurrence-row data-occurrence-index="{{ $index }}">
+                        <td>
+                            <span data-occ-date-label>{{ $dateLabel }}</span>
+                            <input type="hidden" name="occurrences[{{ $index }}][datum]" value="{{ $row['datum'] }}" data-occ-datum>
+                            <input type="hidden" name="occurrences[{{ $index }}][vrijeme_od]" value="{{ $timeFrom }}" data-occ-from>
+                            <input type="hidden" name="occurrences[{{ $index }}][vrijeme_do]" value="{{ $timeTo }}" data-occ-to>
+                            <input type="hidden" name="occurrences[{{ $index }}][cjelodnevno]" value="{{ $row['cjelodnevno'] ? '1' : '0' }}" data-occ-allday>
+                            <input type="hidden" name="occurrences[{{ $index }}][location_id]" value="{{ $row['location_id'] }}" data-occ-location>
+                            <input type="hidden" name="occurrences[{{ $index }}][location_manual_name]" value="{{ $row['location_manual_name'] }}" data-occ-manual>
+                        </td>
+                        <td>{{ $timeLabel }}</td>
+                        <td>{{ $locationLabel }}</td>
+                        <td>
+                            <div class="kk-occ-actions">
+                                <button type="button" class="kk-occ-icon" data-kk-occ-edit aria-label="Izmijeni održavanje">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                </button>
+                                <button type="button" class="kk-occ-icon kk-occ-icon-danger" data-kk-occ-remove aria-label="Ukloni održavanje">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    @error('occurrences.'.$index.'.datum')
+                        <tr data-occurrence-error>
+                            <td colspan="4" class="text-sm text-red-600">{{ $message }}</td>
+                        </tr>
+                    @enderror
+                @endforeach
+            </tbody>
+        </table>
     </div>
 
-    <template id="occurrence-row-template">
-        <div class="border border-gray-200 rounded-md p-3 grid grid-cols-1 md:grid-cols-2 gap-3" data-occurrence-row data-occurrence-index="0">
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Datum</label>
-                <input type="date" name="occurrences[0][datum]" value="" class="w-full rounded-md border-gray-300 shadow-sm">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Vrijeme od</label>
-                <input type="time" name="occurrences[0][vrijeme_od]" value="" class="w-full rounded-md border-gray-300 shadow-sm">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Vrijeme do</label>
-                <input type="time" name="occurrences[0][vrijeme_do]" value="" class="w-full rounded-md border-gray-300 shadow-sm">
-            </div>
-            <div>
-                <label class="inline-flex items-center gap-2 text-sm text-gray-700 mt-7">
-                    <input type="checkbox" name="occurrences[0][cjelodnevno]" value="1" class="rounded border-gray-300">
-                    Cjelodnevno
-                </label>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Kataloška lokacija</label>
-                <select name="occurrences[0][location_id]" class="w-full rounded-md border-gray-300 shadow-sm">
-                    <option value="">—</option>
-                    @foreach($locations as $location)
-                        <option value="{{ $location->id }}">{{ $location->naziv }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Ručni naziv lokacije</label>
-                <input type="text" name="occurrences[0][location_manual_name]" value="" class="w-full rounded-md border-gray-300 shadow-sm">
-            </div>
-            <div class="md:col-span-2 flex justify-end">
-                <button type="button" data-remove-occurrence class="px-3 py-1.5 border border-red-300 rounded-md text-red-700">Ukloni</button>
-            </div>
-        </div>
-    </template>
-
-    <button type="button" id="add-occurrence-row" class="mt-4 px-3 py-1.5 border border-gray-300 rounded-md">Dodaj održavanje</button>
+    <div class="kk-occ-toolbar">
+        <button type="button" class="kk-occ-btn kk-occ-btn-primary" data-kk-occ-add>Dodaj termin</button>
+        <button type="button" class="kk-occ-btn kk-occ-btn-primary" data-kk-gen-open="kk-occ-generate">Dodaj više termina</button>
+    </div>
+    <div data-kk-confirmed-schedule>
+        @if(old('schedule_confirmed'))
+            <input type="hidden" name="schedule_confirmed" value="1">
+        @endif
+    </div>
 </div>

@@ -7,8 +7,8 @@
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED**.
-**Verzija:** 1.0.27
-**Datum:** 2026-12-18
+**Verzija:** 1.0.31
+**Datum:** 2026-12-22
 
 ---
 
@@ -45,6 +45,10 @@
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 1.0.26 | 2026-08-17 | **CR-004B administrative closeout (status only):** CR tabela **Planned → Implemented** (`d0ccfe1`; kanonski runtime `ebf6903`). Faza 0 ostaje **CLOSED**. V1 ostaje **COMPLETE / CLOSED**. Nijedna faza nije otvorena. Poslovni zahtjev i implementation scope nijesu mijenjani. |
 | 1.0.27 | 2026-12-18 | **Poslije V1, status only.** V1 ostaje COMPLETE / CLOSED. Ne otvara se Faza 9. Lokalni skup CR-005 (commit `658bfc5`), CR-006, KK-BUG-003, KK-BUG-005 i KK-UX-NAV je validiran i nije produkciono implementiran. CR-007 je Planned. Istorijski HEAD `4595a14` ostaje referenca V1 closeout-a, ne opis trenutne grane. |
+| 1.0.28 | 2026-12-21 | **CR-007 status only.** Lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.29 | 2026-12-21 | **Status only.** Moderatorska forma novog događaja lokalno pojednostavljena. Praktična provjera vlasnika nije izvršena. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.30 | 2026-12-22 | **Status only.** CR-007 lokalno tehnički validiran. Praktična validacija nije izvršena. CR-008, CR-009 i CR-010 evidentirani kao usvojeni i neimplementirani. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.31 | 2026-12-22 | **Status only.** Upisana usvojena pravila CR-009. CR-009 ostaje Planned. Djelimična praktična evidencija CR-007. Kompletna praktična validacija nije završena. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 
@@ -73,7 +77,7 @@ Ovaj dokument:
 | Functional Specification — Kalendar kulture (Stable) | Funkcionalni zahtjevi |
 | Feature Registry | FT-001 / FT-003; plan TS |
 | KK-IS-001 | Implementaciona strategija javnog portala (KK-TS-009) |
-| Change Request Register | CR-001…CR-004B |
+| Change Request Register | CR-001…CR-010 |
 | KK-TS-001, KK-TS-003–KK-TS-012 | Usvojene tehničke specifikacije |
 
 ---

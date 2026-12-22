@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="kk-shell mx-auto px-4 sm:px-6 lg:px-8 py-6">
+<div class="kk-shell kk-published-page mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
         <div>
             <h1 style="font-size:28px; font-weight:700; margin:0; color:#111827;">Objavljen događaj</h1>
@@ -26,7 +26,7 @@
         </div>
     @endif
 
-    <div class="bg-white rounded-lg border border-gray-200 p-6 max-w-3xl mb-6">
+    <div class="kk-published-card bg-white rounded-lg border border-gray-200 p-6 mb-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Pregled</h2>
         <dl class="grid grid-cols-1 gap-3 text-sm">
             <div>
@@ -65,6 +65,8 @@
     @include('cultural-calendar.admin.event-entries.partials.published-lifecycle', [
         'entry' => $entry,
         'activeOrganizers' => $activeOrganizers ?? collect(),
+        'publishedVisualLayout' => true,
     ])
 </div>
+@include('cultural-calendar.admin.event-entries.partials.published-page-styles')
 @endsection

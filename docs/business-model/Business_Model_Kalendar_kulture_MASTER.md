@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.0
-**Datum:** 2026-12-18
+**Verzija:** 1.1.4
+**Datum:** 2026-12-22
 
 ---
 
@@ -95,6 +95,10 @@
 | PATCH-077 | 2026-08-16 | **FINAL V1 DOCUMENTATION CLOSEOUT (status only):** V1 FUNCTIONAL IMPLEMENTATION = COMPLETE; V1 TECHNICAL VERIFICATION = PASS; FINAL FULL REGRESSION = GREEN (1286/6224/0/0/12 skipped); BLOCKS V1 CLOSEOUT = NO. Javni / urednički / Administracija = ACCEPTED FOR V1 CLOSEOUT. MED KEEP CLOSED. B3 = DEFERRED / POST-V1 / NON-BLOCKING. MED-I4B KEEP deferred. Production deploy HEAD `4595a14` **NOT CONFIRMED**. Bez novih BM oznaka. Bez izmjene poslovnih pravila. |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | PATCH-078 | 2026-12-18 | **CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV i CR-007 (poslovna pravila):** kombinovani ručni i automatski period Manifestacije; konzistentnost perioda i Održavanja; moderatorsko kreiranje Događaja sa više Održavanja i čuvanje Nacrta bez Održavanja; kalendarski pristup prema ulozi; prenos izabranog datuma; očuvanje organizatorskog konteksta i postojećih ovlašćenja; responzivna navigacija Kalendara kulture. CR-007 usvojena poslovna pravila unaprijeđenog generatora evidentirana kao **Planned** — nijesu trenutno dostupna funkcionalnost i ne zamjenjuju BM-TR-06 dok implementacija nije odobrena i izvršena. Dodati BM-MF-24–BM-MF-28, BM-DG-14–BM-DG-15, BM-TR-21, BM-PK-41–BM-PK-42, BM-EP-12, BM-UR-17, BM-MOD-28. Usklađeni BM-MF-05, BM-MF-06 i §3.4–§3.5. Istorijski V1 closeout KEEP. Lokalna implementacija nije produkciono stanje. |
+| PATCH-079 | 2026-12-21 | **CR-007 lokalna implementacija.** BM-TR-21 dopunjen usvojenim pravilom tačnog broja održavanja. Lokalni kod na grani `feature/kk-cr-007-occurrence-generator` prati to pravilo. Tehnička validacija je izvršena. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkciono stanje. BM-TR-06 ostaje istorijski opis generatora bez pregleda. |
+| PATCH-080 | 2026-12-21 | **Pojednostavljenje moderatorske forme novog događaja.** BM-DG-14 i BM-DG-15: održavanja se dodaju prije čuvanja, nacrt se može sačuvati bez održavanja, a izabrani kalendarski datum se nudi pri dodavanju i ostaje izmjenjiv. Održavanje se ne kreira automatski. Nije produkciono stanje. |
+| PATCH-081 | 2026-12-22 | **Završna lokalna evidencija CR-007 i naknadno usvojenih vizuelnih korekcija.** BM-TR-21 ostaje lokalno implementiran; praktična poslovna validacija nije izvršena. Usklađeni BM-DG-14, BM-DG-15 i BM-UR-17: uredničko kreiranje i izmjena nacrta koriste isti raspored termina kao Moderator, uz postojeća urednička ovlašćenja. Evidentirani CR-008, CR-009 i CR-010 kao poslovno usvojeni i neimplementirani. Dodati BM-PK-43 i BM-TR-22. BM-PK-15 i BM-TR-15 ostaju važeći opis trenutnog i produkcionog ponašanja. Nije commitovano i nije produkcija. |
+| PATCH-082 | 2026-12-22 | **CR-009 usvojena poslovna pravila.** Dodato BM-UR-18: urednička forma kreiranja ima „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“; prethodno čuvanje nacrta i prelazak na izmjenu nijesu obavezni za objavu. BM-UR-14 ostaje važeći opis trenutnog i produkcionog ponašanja. Ovlašćenja Moderatora se ne mijenjaju. CR-009 nije implementiran. Djelimično evidentirana praktična provjera CR-007 u stvarnom obuhvatu. Kompletna praktična validacija CR-007 nije završena. Nije commitovano i nije produkcija. |
 
 Napomena:
 
@@ -482,7 +486,8 @@ Urednikov poslovni tok za takav Događaj je: Novi događaj → Sačuvaj i nastav
 | BM-UR-14 | Urednikov poslovni tok za Događaj bez registrovanog Organizatora je: Novi događaj → **Sačuvaj i nastavi** → **U pripremi** → dopuna → **Objavi**. Akcija „Sačuvaj i nastavi“ čuva započeti Događaj, ne objavljuje ga i ne šalje ga na odobrenje. „U pripremi“ označava Događaj koji je Urednik sačuvao, a koji još nikada nije bio objavljen; **nije** novi status životnog ciklusa i **nije** isto što i Moderatorski poslovni **Nacrt**. Takvi Događaji prikazuju se na zajedničkoj listi „Događaji“ (bez posebnog ekrana ili navigacije). Osnovne akcije za „U pripremi“ su Uredi i Obriši; Objavi se vrši iz samog Događaja. |
 | BM-UR-15 | Urednik može trajno obrisati Događaj **samo** ako taj Događaj nikada nije bio objavljen (stanje „U pripremi“). Nakon prve objave trajno brisanje nije dozvoljeno, bez obzira na kasnije stanje (Objavljen, Otkazan, Arhiviran). Otkazan Događaj se ne briše. |
 | BM-UR-16 | Urednik može **direktno** uređivati sadržajne podatke već Objavljenog Događaja koji pripada uredničkom toku (bez registrovanog Organizatora), radi ispravke ili dopune, bez Prijedloga izmjene i bez postupka odobravanja. Obuhvat, u granicama postojećeg modela, uključuje: naslov, opis, ručno uneseni naziv Organizatora, kategoriju, naslovnu fotografiju, oznake i druge obične sadržajne podatke za koje ne postoji posebno pravilo životnog ciklusa. Odgađanje Održavanja, otkazivanje Održavanja, otkazivanje Događaja i druge poslovno značajne radnje životnog ciklusa **ne** rade se kroz običan „Uredi“; koriste posebne akcije. Ovo pravilo **ne** ukida tok Prijedloga izmjene za Objavljeni Događaj Moderatorskog / registrovanog Organizatora. |
-| BM-UR-17 | **KK-BUG-003 / KK-BUG-005.** Urednik na kalendaru koristi isti pregled izabranog dana kao Moderator, ali kreiranje vodi na uredničke forme. Ako korisnik ima i uredničku ulogu i moderatorsko ovlašćenje, važi urednički tok. Urednička forma Događaja se ne objedinjuje sa Održavanjima. Postojeća ovlašćenja Urednika se ne proširuju. |
+| BM-UR-17 | **KK-BUG-003 / KK-BUG-005.** Urednik na kalendaru koristi isti pregled izabranog dana kao Moderator, ali kreiranje vodi na uredničke forme. Ako korisnik ima i uredničku ulogu i moderatorsko ovlašćenje, važi urednički tok. Uredničko kreiranje i izmjena nacrta koriste isti raspored termina kao Moderator. Postojeća ovlašćenja Urednika se ne proširuju. |
+| BM-UR-18 | **CR-009. Usvojeno, nije implementirano.** Trenutno i produkciono ponašanje ostaje BM-UR-14: urednička forma kreiranja koristi „Sačuvaj i nastavi“ i „Otkaži“; objava se vrši iz sačuvanog Događaja. Na uredničkoj formi kreiranja Događaja postoje tri akcije: „Sačuvaj nacrt“ čuva Događaj u statusu „U pripremi“, bez javnog prikaza; „Objavi događaj“ direktno objavljuje sa forme kreiranja, uz ispunjavanje svih postojećih uslova i validacija za objavljivanje; „Otkaži“ napušta formu. Prethodno čuvanje nacrta i prelazak na stranicu izmjene nijesu obavezni za objavljivanje. Kod Moderatora nema promjene ovlašćenja. |
 
 ## 5. Odnosi sa drugim poslovnim cjelinama
 
@@ -564,8 +569,8 @@ Pojedinačno održavanje događaja može biti otkazano bez uticaja na ostala odr
 | BM-DG-11 | Pri prelazu Događaja Objavljen → Otkazan, u okviru iste atomske poslovne operacije otkazivanja, sva Održavanja koja su u tom trenutku u statusu Planiran ili Odgođen automatski prelaze u status Otkazan. Održavanja u statusu Završen ili Otkazan ostaju nepromijenjena. Nakon operacije na Otkazanom Događaju ne smije ostati Planirano niti Odgođeno Održavanje. Ovo nije prelaz Planiran → Završen; to je posljedica otkazivanja roditeljskog Događaja (PO-AUTO-01). |
 | BM-DG-12 | Ručno uneseni naziv neregistrovanog Organizatora je opcion tekstualni podatak Događaja u uredničkom toku. Nije registrovani Organizator, ne kreira zapis Organizatora, ne pokreće odobravanje i ne zamjenjuje vezu sa registrovanim Organizatorom. Kada postoji veza sa registrovanim Organizatorom, važi ta veza; ručni naziv nije alternativni način dodjele registrovanog Organizatora. |
 | BM-DG-13 | Trajno brisanje Događaja dozvoljeno je isključivo ako Događaj nikada nije bio objavljen. Nakon prve objave brisanje nije dozvoljeno (uključujući Objavljen, Otkazan i Arhiviran). |
-| BM-DG-14 | **CR-006.** Moderator pri kreiranju Događaja može unijeti jedno ili više Održavanja zajedno sa podacima Događaja. Nacrt se može sačuvati i bez Održavanja. Slanje na odobrenje i dalje zahtijeva najmanje jedno Održavanje. Urednički tok kreiranja ostaje odvojen: Urednik prvo čuva Događaj, a Održavanja dodaje naknadno. |
-| BM-DG-15 | **KK-BUG-005.** Izabrani današnji ili budući kalendarski datum prenosi se u kreiranje Događaja i ostaje izmjenjiv. Kod Moderatora datum puni prvo Održavanje. Kod Urednika datum se predlaže za prvo Održavanje tek nakon čuvanja Događaja, i samo dok Događaj nema Održavanje. Održavanje se ne kreira automatski. Prošli ili neispravan datum se ne prenosi. |
+| BM-DG-14 | **CR-006.** Moderator pri kreiranju Događaja može unijeti jedno ili više Održavanja zajedno sa podacima Događaja. Nacrt se može sačuvati i bez Održavanja. Slanje na odobrenje i dalje zahtijeva najmanje jedno Održavanje. Uredničko kreiranje koristi isti raspored pripremljenih termina. Urednik zadržava „Sačuvaj i nastavi“, postojeća ovlašćenja i tok bez registrovanog Organizatora. Ako Urednik ne pripremi termin, Događaj se može sačuvati bez Održavanja. |
+| BM-DG-15 | **KK-BUG-005.** Izabrani današnji ili budući kalendarski datum prenosi se u kreiranje Događaja i ostaje izmjenjiv. Kod Moderatora i Urednika datum se nudi pri dodavanju Održavanja novog Događaja i kao početni datum generatora. Održavanje se ne kreira automatski. Prošli ili neispravan datum se ne prenosi. |
 
 ## 5. Otvorena pitanja
 
@@ -856,6 +861,12 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 
 > Prilikom prelaska iz statusa **Odgođen** u status **Planiran** radi se o istom održavanju događaja. Novo održavanje se ne kreira. Unosi se novi datum/vrijeme; ne kreira se novi Događaj samo zato što je termin pomjeren. Istorija održavanja ostaje sačuvana (uključujući evidenciju aktivnosti gdje je primjenjivo).
 
+### BM-TR-22 — Odgađanje sa određivanjem novog termina (CR-010)
+
+> **Usvojeno, nije implementirano.** Trenutno i produkciono ponašanje ostaje BM-TR-15 i postojeće odvojene akcije odgađanja i povratka u Planiran.
+>
+> Odgađanje bez novog termina ostavlja isto Održavanje u statusu Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju na isto Održavanje i završava u statusu Planiran. Naknadno određivanje novog termina ažurira isto Odgođeno Održavanje. Izmjena lokacije je dozvoljena. Cijela radnja je jedna transakcija. Novo Održavanje se ne kreira. Nema migracije. Ovlašćenja, istorija akcija, newsletter i CR-005 validacije ostaju. Pravila otkazivanja se ne mijenjaju.
+
 ### BM-TR-16 — Ovlašćenja za status održavanja sa registrovanim Organizatorom
 
 > Kada održavanje pripada događaju sa registrovanim Organizatorom:
@@ -889,14 +900,14 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 >
 > Ovo ne isključuje BM-DG-11 pri otkazivanju cijelog Događaja.
 
-### BM-TR-21 — Unaprijeđeni generator (CR-007, Planned)
+### BM-TR-21 — Unaprijeđeni generator (CR-007)
 
-> **Status: Planned.** Poslovna pravila su usvojena. Implementacija nije odobrena. Ovo pravilo **nije** trenutno dostupna funkcionalnost i **ne** zamjenjuje BM-TR-06 dok CR-007 ne bude implementiran.
+> **Lokalno stanje:** implementirano i tehnički validirano 2026-12-22. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije commitovano i nije produkciono stanje.
 >
-> Usvojena pravila za budući jedan unaprijeđeni generator:
+> Jedan unaprijeđeni generator:
 >
-> * zadržava se dnevno, sedmično i mjesečno ponavljanje;
-> * dozvoljeno je više termina po danu;
+> * zadržava dnevno, sedmično i mjesečno ponavljanje;
+> * dozvoljava više termina po danu;
 > * period generisanja je proizvoljan, uključujući jednodnevni događaj;
 > * lokacija može biti pojedinačna, uz jednostavno kopiranje lokacije;
 > * cjelodnevna održavanja su dozvoljena;
@@ -910,11 +921,15 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 > * prethodno sačuvana održavanja ostaju;
 > * korisnik može odustati od pripremljenog rasporeda i ponovo pokrenuti generator, bez dodatnih opcija zamjene i dopune.
 >
-> Dok je CR-007 Planned, važi BM-TR-06: postojeći generator nema fazu pregleda i upisuje održavanja odmah.
+> **Tačan broj održavanja.** Kada je završetak zadat brojem, generator proizvodi tačno traženi broj pojedinačnih održavanja, ne broj dana. Ako broj nije djeljiv brojem dnevnih termina, posljednji datum sadrži samo potreban broj termina, redom kako su termini definisani. Djeljivost se ne zahtijeva. Pravilo važi za dnevno, sedmično i mjesečno ponavljanje. Primjer sa tri termina dnevno: 3 održavanja = jedan dan; 9 = tri dana; 10 = tri puna dana i prvi termin četvrtog dana; 21 = sedam dana; 100 = 33 puna dana i prvi termin 34. dana; 101 = odbijanje cijele operacije.
+>
+> Kada je završetak krajnji datum, generator pravi sva odgovarajuća održavanja unutar perioda, najviše 100. Ako bi skup prešao 100, cijela operacija se odbija. Raspored se ne skraćuje neprimjetno.
+>
+> BM-TR-06 ostaje opis ranijeg generatora bez pregleda. Lokalni CR-007 ga zamjenjuje tek u lokalnom kodu. Produkcija i dalje nije ovo stanje.
 
 ## 5. Otvorena pitanja
 
-Za poglavlje BM-06 trenutno nema otvorenih poslovnih pitanja. Pravila BM-TR-21 su usvojena kao Planned i nijesu otvoreno pitanje.
+Za poglavlje BM-06 trenutno nema otvorenih poslovnih pitanja. Pravila BM-TR-21 su usvojena i lokalno implementirana. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkciono stanje. BM-TR-22 je usvojen i nije implementiran.
 
 Teme koje nijesu obuhvaćene ovim poglavljem ne treba dodavati bez nove, izričito usvojene poslovne odluke i narednog numerisanog PATCH-a.
 
@@ -1595,6 +1610,12 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 > Otkazani događaji se ne prikazuju među Istaknutim. Flag isticanja se ne mijenja otkazivanjem — portal samo isključuje otkazane iz javnog prikaza Istaknutih (BM-PK-13 / CR-004B).
 >
 > Istaknute događaje određuje Urednik. Sistem ih ne bira automatski.
+
+### BM-PK-43 — Predlaganje i određivanje isticanja (CR-008)
+
+> **Usvojeno, nije implementirano.** Trenutno i produkciono ponašanje ostaje BM-PK-15: Urednik ističe samo već objavljen i aktuelan Događaj; Moderator ne predlaže isticanje.
+>
+> Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim Događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta može predložiti isticanje ili uklanjanje isticanja, bez samostalnog određivanja. O predlogu odlučuje Urednik. Odbijanje isticanja nije odbijanje Događaja. Događaj može biti odobren i objavljen bez isticanja. Najviše tri istaknuta Događaja ostaje.
 >
 > Isticanje događaja ne mijenja njegov osnovni status.
 >

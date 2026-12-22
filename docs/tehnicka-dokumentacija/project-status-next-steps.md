@@ -18,8 +18,9 @@ Pregled po **cjelinama** (v. [architecture-overview.md](architecture-overview.md
 | **Platforma** | Biblioteka dokumenata + MEGA | **Produkcija** | [document-library-and-mega.md](document-library-and-mega.md) |
 | **Kalendar kulture** | V1 pregled, admin, newsletter | **Produkcija (V1 baseline)** | [cultural-calendar.md](cultural-calendar.md) |
 | **Kalendar kulture** | CR-005 | **Lokalno commitovano, nije produkcija** | [cr-005-manifestation-period.md](cr-005-manifestation-period.md) |
-| **Kalendar kulture** | CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV | **Lokalno validirano, nije commitovano, nije produkcija** | [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md), [kk-ux-navigacija.md](kk-ux-navigacija.md) |
-| **Kalendar kulture** | CR-007 | **Planned** | KK-TS-004 §16 |
+| **Kalendar kulture** | CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV | **Lokalno; kreiranje događaja sada koristi tabelu održavanja; vlasnik je potvrdio vizuelno uređenje moderatorske forme i kreiranje sa slanjem na odobrenje; nije commitovano; nije produkcija** | [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md), [kk-ux-navigacija.md](kk-ux-navigacija.md) |
+| **Kalendar kulture** | CR-007 | **Lokalno implementiran i tehnički validiran; praktična validacija djelimično izvršena; kompletna praktična validacija nije završena; nije commitovano; nije produkcija** | [cr-007-occurrence-generator.md](cr-007-occurrence-generator.md) |
+| **Kalendar kulture** | CR-008, CR-009, CR-010 | **Poslovno usvojeni; nijesu implementirani; nije produkcija** | [Change-Request-Register.md](../change-requests/Change-Request-Register.md) |
 | **Podrška ženskom preduzetništvu** | Prijave (1a/1b, biznis plan) | **Produkcija** | [application-lifecycle.md](application-lifecycle.md) |
 | **Podrška ženskom preduzetništvu** | Evaluacija i komisija | **Produkcija** | [application-lifecycle.md](application-lifecycle.md) |
 | **Podrška ženskom preduzetništvu** | Ugovori i izvještaji | **Produkcija** (osnovni tok) | [application-lifecycle.md](application-lifecycle.md) |

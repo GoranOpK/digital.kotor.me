@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Održavanje događaja  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.10
-**Datum:** 2026-12-18
+**Verzija:** 0.1.14
+**Datum:** 2026-12-22
 
 ---
 
@@ -28,6 +28,10 @@
 | 0.1.9 | 2026-08-10 | **BM PATCH-063 / FS PATCH-FS-063 (PO-U):** odgađanje bez novog termina; opcion `postponement_reason`; opcion OCC `cancellation_reason` (različito od Entry); javni „Prvobitni termin“; §4.5 / §4.7 / §6. Bez izmjene implementacije. |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 0.1.10 | 2026-12-18 | **CR-006 i CR-007.** §3.5 ostaje važeći opis trenutnog generatora, koji odmah upisuje redove i nema pregled. §15 opisuje moderatorsku formu, tabelu, modale i transakciju. §16 je predloženo rješenje CR-007, status Planned, nije implementirano. |
+| 0.1.11 | 2026-12-21 | **CR-007 lokalno.** §16 opisuje lokalno implementirani generator sa pregledom, potvrdom i tačnim brojem održavanja. §3.5 ostaje opis ranijeg i produkcionog generatora. Tehnička validacija izvršena. Praktična validacija nije izvršena. Nije produkcija. |
+| 0.1.12 | 2026-12-21 | **Moderatorsko kreiranje.** §15 i §16: tabela, modal za pojedinačno održavanje i generator „Dodaj više održavanja“. Izmjena nacrta ostaje ista. Nije produkcija. |
+| 0.1.13 | 2026-12-22 | **Završna lokalna evidencija CR-007.** §16 ostaje lokalni generator. CR-010 nije implementiran. Odgađanje i povratak u Planiran ostaju postojeći mehanizam. Nije produkcija. |
+| 0.1.14 | 2026-12-22 | **Status only.** Djelimična praktična evidencija CR-007. Kompletna praktična validacija nije završena. CR-009 nije implementiran i ne mijenja generator. Nije produkcija. |
 
 Napomena:
 
@@ -385,7 +389,7 @@ Ne postoji:
 * Edit entire series;
 * Regenerate;
 * ponovno pokretanje generatora nad postojećim održavanjima;
-* preview / privremeni skup termina u trenutnom generatoru (CR-007, §16, predviđa pregled, ali nije implementiran);
+* preview / privremeni skup termina u ranijem generatoru iz §3.5; lokalni CR-007 pregled je u §16;
 * interval > 1, RRULE, beskonačno ponavljanje, multi-day-of-week.
 
 ### Ulaz (šablon)
@@ -1011,7 +1015,7 @@ Za KK-TS-004 trenutno **nema** otvorenih pitanja.
 | §4.1–4.2 Lifecycle | BM-TR-10, BM-TR-13–15 | BR-067–BR-069, BR-129–131 | FT-001 | — |
 | §4.3 Kreiranje | BM-TR-02–05 | BR-056–BR-059 | FT-001 | KK-TS-003 |
 | §4.3a Uklanjanje iz nacrta | BM-DG-01 | BR-056; §5.16 (istorija/audit); N-TR-04 ZATVORENO | FT-001 | KK-TS-003 |
-| §4.4 Generisanje | BM-TR-06 | BR-060; N-TR-02 ZATVORENO | FT-001 | — |
+| §4.4 Generisanje | BM-TR-06, BM-TR-21 | BR-060, BR-380; N-TR-02 ZATVORENO | FT-001 | KK-TS-003, KK-TS-010 |
 | §4.5 Izuzeci | BM-TR-07 | BR-061, BR-069 | FT-001 | — |
 | §4.6 Izmjene objavljenog | BM-TR-08 | BR-061 | FT-001 | KK-TS-003 |
 | §4.7 Odgađanje | BM-TR-14/15 | BR-130/131 | FT-001 | — |
@@ -1044,18 +1048,22 @@ Ovo poglavlje je strogo nenormativno.
 
 Sljedivost: BM-DG-14, BM-TR-06 → BR-374, BR-375, BR-376, BR-060.
 
-**Stanje:** lokalno implementirano i validirano. Nije produkciono implementirano. Trenutni generator ostaje §3.5.
+**Stanje:** lokalno implementirano i validirano. Nije produkciono implementirano. Lokalni generator je §16. §3.5 ostaje opis ranijeg i produkcionog generatora.
 
-Forma kreiranja: `resources/views/cultural-calendar/moderator-events/create.blade.php` i `partials/occurrence-rows.blade.php`. Neprazan red prolazi `OccurrenceWriter::normalizeAndValidate`. Prazan red se ignoriše.
+Forma kreiranja: `resources/views/cultural-calendar/moderator-events/create.blade.php` i `partials/occurrence-rows.blade.php`. Sekcija je „Vrijeme održavanja (N)“. Dok nema termina, tabela se ne prikazuje, a centrirana poruka glasi „Nijesu uneseni termini održavanja“. „Dodaj termin“ i „Dodaj više termina“ stoje jedno pored drugog. „Dodaj termin“ otvara centrirani modal. Potvrda dodaje red u privremenu tabelu, bez upisa. Izmjena otvara isti modal sa postojećim vrijednostima. Uklanjanje traži potvrdu. Lokacija objedinjuje katalog i „Druga lokacija“. Dodati red prolazi `OccurrenceWriter::normalizeAndValidate` pri čuvanju.
 
-Izmjena nacrta: kompaktna tabela, centrirani modal za dodavanje, izmjenu i postojeći generator. Uklanjanje traži potvrdu. Širina stranice je najviše 960 px. Interna oznaka N-TR-04 nije u moderatorskom prikazu. Urednička stranica ostaje inline.
+Izmjena nacrta: kompaktna tabela, centrirani modal za dodavanje i izmjenu, i zajednički modal generatora iz §16. Uklanjanje traži potvrdu. Širina stranice je najviše 960 px. Interna oznaka N-TR-04 nije u prikazu. Ista tabela i modalni raspored važe i za uredničku izmjenu nacrta. Urednička lokacija objedinjuje katalog i „Druga lokacija“. Urednička ovlašćenja, statusi, posebne akcije i poslovne validacije ostaju.
 
-Generator i dalje piše odmah, dnevno/sedmično/mjesečno, najviše 100, identičan otisak odbija cijelu operaciju, isti datum sa različitim vremenom je dozvoljen, preklapanje se ne provjerava. `restoreGeneratorInput` sprečava da modal preuzme tuđi `old()` unos. Datumi van objavljenog ručnog perioda manifestacije odbijaju cijelu operaciju uz rollback, kroz postojeći `assertDatumAllowed`.
+# 16. Unaprijeđeni generator (CR-007)
 
-# 16. Predlog unaprijeđenog generatora (CR-007, Planned)
+**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22 na grani `feature/kk-cr-007-occurrence-generator`, od commita `37968373`. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije commitovano. Nije produkcija. CR-010 nije implementiran.
 
-**Status: predloženo rješenje. Implementacija nije odobrena i nije započeta. Ovo poglavlje nije trenutno ponašanje.**
+Sljedivost: BM-TR-21 → BR-380. §3.5 ostaje opis ranijeg generatora bez pregleda.
 
-Sljedivost: BM-TR-21 → BR-380. Trenutni ugovor ostaje §3.5 / BR-060.
+Jedan `OccurrenceGenerator` služi Moderatoru i Uredniku, na kreiranju i izmjeni. `preview()` priprema redove bez upisa. `confirm()` zaključava manifestaciju i događaj, ponovo provjerava Nacrt, period i duplikate, zatim upisuje cijeli skup ili ništa. HTTP `generate` vraća JSON pregled i ne upisuje. HTTP `confirm` upisuje na izmjeni. Na kreiranju potvrda samo ponovo validira redove; konačni upis događaja i održavanja radi postojeća transakcija čuvanja.
 
-Predlog zadržava jedan događaj i više održavanja i jedan generator. Pored dnevnog, sedmičnog i mjesečnog ponavljanja, predviđa se dnevni raspored nad uključivim periodom, uključujući jedan dan, sa više vremenskih redova, lokacijom i cjelodnevnošću po postojećim pravilima `OccurrenceWriter`. Prije potvrde postoji pregled broja i tabele, pojedinačna izmjena, dodavanje i uklanjanje. Generisanje ne upisuje prije potvrde. Odustajanje briše samo pripremljeni raspored i dozvoljava novo pokretanje, bez posebnih akcija zamjene i dopune. Prethodno sačuvana održavanja ostaju. Potvrda na kreiranju, kada bude odobrena, vezuje potvrđene redove uz postojeće čuvanje događaja u jednoj transakciji. Ograničenje od 100 i zabrana identičnog otiska u generatoru ostaju. Nema nove migracije. Dostupnost je predviđena za Moderatora i Urednika na kreiranju i izmjeni, u postojećim ovlašćenjima. Urednička forma se ovim predlogom ne objedinjuje.
+Broj održavanja znači pojedinačna održavanja. Za N termina i S dnevnih termina, i-to održavanje ide na datum `intdiv(i, S)` i termin `i % S`. Posljednji datum može biti nepotpun. Djeljivost se ne zahtijeva. Krajnji datum pravi sve odgovarajuće termine u uključivom periodu. Ako bi skup prešao 100, operacija se odbija bez skraćivanja.
+
+Zajednički modal ima podešavanje i pregled. Pregled dozvoljava izmjenu, dodavanje i uklanjanje redova. Odustajanje odbacuje samo pripremljeni raspored. Nema zamjene ni dopune postojećeg skupa. Najviše 100 redova važi i poslije uređivanja pregleda. Identičan otisak unutar skupa ili prema sačuvanim održavanjima odbija cijelu operaciju. Isti datum sa različitim vremenom ostaje dozvoljen. Preklapanje se ne zabranjuje.
+
+Moderator zadržava aktivni organizatorski kontekst. Na kreiranju i izmjeni „Dodaj više termina“ otvara generator „Raspored održavanja“. Potvrđeni raspored se dodaje u privremenu tabelu i ne briše ranije dodata održavanja. Uredničko kreiranje koristi istu tabelu, prazan prikaz, dugmad „Dodaj termin“ i „Dodaj više termina“, te pojedinačno dodavanje, izmjenu i uklanjanje pripremljenih termina. „Sačuvaj i nastavi“ i „Otkaži“ stoje desno, odvojeni horizontalnom linijom. Ako urednik ne pripremi termin, postojeći tok kreiranja ostaje i događaj se čuva bez održavanja. Pripremljeni termini ulaze u istu transakciju čuvanja. Neispravan red ne ostavlja događaj, održavanje ni nerefenciranu fotografiju. Ovlašćenja Urednika se ne sužavaju na vlasništvo nacrta. Generator ostaje dostupan samo na Nacrtu. Nema migracije.

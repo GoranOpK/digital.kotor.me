@@ -66,14 +66,15 @@ class Cr006ModeratorOccurrenceEditUiTest extends TestCase
         $html = $this->actingAs($this->moderator)
             ->get(route('cultural-moderator-events.edit', $entry))
             ->assertOk()
-            ->assertSee('Održavanja (1)', false)
+            ->assertSee('Vrijeme održavanja', false)
+            ->assertSee('Termini održavanja (1)', false)
             ->assertSee('Nacrt može imati 0 ili više održavanja. Održavanje se može ukloniti dok je događaj nacrt.', false)
             ->assertSee('22.12.2026', false)
             ->assertSee('18:00 – 19:30', false)
             ->assertSee('Kotor', false)
-            ->assertSee('+ Dodaj održavanje', false)
-            ->assertSee('Generiši održavanja', false)
-            ->assertSee('Generiši Održavanja', false)
+            ->assertSee('Dodaj termin', false)
+            ->assertSee('Dodaj više termina', false)
+            ->assertSee('Raspored održavanja', false)
             ->assertSee('Dnevno', false)
             ->assertSee('Sedmično', false)
             ->assertSee('Mjesečno', false)
@@ -88,7 +89,7 @@ class Cr006ModeratorOccurrenceEditUiTest extends TestCase
         $this->assertStringContainsString('id="kk-occ-add"', $html);
         $this->assertStringContainsString('id="kk-occ-generate"', $html);
         $this->assertSame(1, preg_match('/<dialog id="kk-occ-add"[^>]*>.*?<form method="POST"/s', $html));
-        $this->assertDoesNotMatchRegularExpression('/<h3[^>]*>\s*Dodaj održavanje\s*<\/h3>\s*<form/s', $html);
+        $this->assertDoesNotMatchRegularExpression('/<h3[^>]*>\s*Dodaj termin\s*<\/h3>\s*<form/s', $html);
     }
 
     public function test_failed_add_reopens_only_the_add_dialog_with_entered_date(): void
@@ -122,22 +123,81 @@ class Cr006ModeratorOccurrenceEditUiTest extends TestCase
         $this->assertStringContainsString('value="2026-12-22"', $html);
     }
 
-    public function test_editor_occurrence_section_stays_inline(): void
+    public function test_editor_edit_page_uses_compact_table_and_centered_dialogs(): void
     {
         $entry = app(EventWriter::class)->createDraft($this->editor, [
             'naslov' => 'Urednički nacrt',
             'organizer_id' => $this->organizer->id,
             'category_id' => $this->category->id,
         ]);
+        app(OccurrenceWriter::class)->create($entry, [
+            'datum' => '2026-12-22',
+            'vrijeme_od' => '18:00',
+            'vrijeme_do' => '19:30',
+            'cjelodnevno' => false,
+            'location_manual_name' => 'Kotor',
+        ]);
 
-        $this->actingAs($this->editor)
+        $html = $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $entry))
             ->assertOk()
-            ->assertSee('N-TR-04', false)
-            ->assertSee('Dodaj održavanje', false)
-            ->assertSee('Generiši Održavanja', false)
-            ->assertDontSee('kk-occ-dialog', false)
-            ->assertDontSee('+ Dodaj održavanje', false);
+            ->assertSee('Vrijeme održavanja', false)
+            ->assertSee('Termini održavanja (1)', false)
+            ->assertSee('22.12.2026', false)
+            ->assertSee('18:00 – 19:30', false)
+            ->assertSee('Kotor', false)
+            ->assertSee('Dodaj termin', false)
+            ->assertSee('Dodaj više termina', false)
+            ->assertSee('Druga lokacija', false)
+            ->assertSee('Ukloniti ovo održavanje?', false)
+            ->assertSee('kk-occ-dialog', false)
+            ->assertSee('position: fixed', false)
+            ->assertSee('max-width: 960px', false)
+            ->assertSee('Pošalji na odobrenje', false)
+            ->assertDontSee('N-TR-04', false)
+            ->assertDontSee('Kataloška lokacija', false)
+            ->assertDontSee('+ Dodaj održavanje', false)
+            ->getContent();
+
+        $this->assertStringContainsString('<table class="kk-occ-table">', $html);
+        $this->assertStringContainsString('id="kk-occ-add"', $html);
+        $this->assertStringContainsString('id="kk-occ-generate"', $html);
+        $this->assertSame(1, preg_match('/<dialog id="kk-occ-add"[^>]*>.*?<form method="POST"/s', $html));
+        $this->assertDoesNotMatchRegularExpression('/<h3[^>]*>\s*Dodaj termin\s*<\/h3>\s*<form/s', $html);
+    }
+
+    public function test_editor_failed_add_reopens_only_the_add_dialog_with_entered_date(): void
+    {
+        $entry = app(EventWriter::class)->createDraft($this->editor, [
+            'naslov' => 'Urednička validacija',
+            'organizer_id' => $this->organizer->id,
+            'category_id' => $this->category->id,
+        ]);
+        app(OccurrenceWriter::class)->create($entry, [
+            'datum' => '2026-12-22',
+            'cjelodnevno' => true,
+        ]);
+        $existing = $entry->occurrences()->firstOrFail();
+
+        $this->actingAs($this->editor)
+            ->from(route('cultural-event-entries.edit', $entry))
+            ->post(route('cultural-event-entries.occurrences.store', $entry), [
+                'form_target' => 'add',
+                'vrijeme_od' => '18:00',
+            ])
+            ->assertRedirect(route('cultural-event-entries.edit', $entry))
+            ->assertSessionHasErrors('datum');
+
+        $html = $this->actingAs($this->editor)
+            ->get(route('cultural-event-entries.edit', $entry))
+            ->assertOk()
+            ->assertSee('value="18:00"', false)
+            ->getContent();
+
+        $this->assertMatchesRegularExpression('/<dialog id="kk-occ-add"[^>]*data-kk-open/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<dialog id="kk-occ-edit-'.$existing->id.'"[^>]*data-kk-open/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<dialog id="kk-occ-generate"[^>]*data-kk-open/', $html);
+        $this->assertStringContainsString('value="2026-12-22"', $html);
     }
 
     private function makeOrganizer(string $naziv): CulturalOrganizer

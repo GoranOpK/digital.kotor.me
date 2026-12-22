@@ -8,8 +8,8 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.16
-**Datum:** 2026-12-18
+**Verzija:** 1.0.21
+**Datum:** 2026-12-22
 
 ---
 
@@ -48,6 +48,11 @@
 | 1.0.14 | 2026-08-16 | **FINAL V1 DOCUMENTATION CLOSEOUT (status only):** Urednički portal final audit = **PASS / ACCEPTED FOR V1 CLOSEOUT**. Full-system cross-validation = **PASS**. Final full regression = **GREEN** (1286/6224/0/0/12 skipped). **BLOCKS V1 CLOSEOUT = NO**. Administracija nije KK-TS-010 SSOT (ADM-C1 evidentiran u KK-IR-001). Business contract KEEP. |
 | 1.0.15 | 2026-08-17 | **CR-004B administrative closeout (status only):** §7.9 — uklonjena aktivna tvrdnja da CR-004B ostaje Planned; CR-004B = **Implemented** (`d0ccfe1`; kanonski runtime `ebf6903`). Workflow pravila, BR-063/BR-065 i V1 closeout nijesu mijenjani. |
 | 1.0.16 | 2026-12-18 | **KK-BUG-003, KK-BUG-005, CR-006, KK-UX-NAV.** V1 urednički closeout ostaje. §15 razdvaja lokalno validirani kalendarski tok od produkcionog V1 stanja i potvrđuje da se ovlašćenja i organizatorski kontekst ne proširuju. |
+| 1.0.17 | 2026-12-21 | **CR-007.** Lokalni generator na uredničkom i moderatorskom kreiranju i izmjeni. Postojeća ovlašćenja ostaju. Tehnička validacija izvršena. Praktična validacija nije izvršena. Nije produkcija. |
+| 1.0.18 | 2026-12-21 | **Moderatorsko kreiranje.** Tabela održavanja i jedno dugme „Sačuvaj nacrt“. Urednički tok ostaje odvojen. Ovlašćenja se ne mijenjaju. Nije produkcija. |
+| 1.0.19 | 2026-12-21 | **Uredničko kreiranje.** Ista tabela pripremljenih termina kao kod Moderatora. „Sačuvaj i nastavi“ ostaje. Ovlašćenja se ne mijenjaju. Nije produkcija. |
+| 1.0.20 | 2026-12-22 | **Završna lokalna evidencija.** Urednička izmjena nacrta i objavljene stranice širine 960 px. CR-008 i CR-010 nijesu implementirani. Ovlašćenja se ne mijenjaju. Nije produkcija. |
+| 1.0.21 | 2026-12-22 | **CR-009 status only.** Usvojena pravila direktnog objavljivanja sa uredničke forme kreiranja. Trenutni tok ostaje „Sačuvaj i nastavi“. Ovlašćenja Moderatora se ne mijenjaju. CR-009 nije implementiran. Nije produkcija. |
 
 ---
 
@@ -2390,6 +2395,8 @@ Organizatorski kontekst moderatora ostaje aktivan grant. Izbor konteksta pri pov
 
 Zajednička navigacija Kalendara kulture je u jednom redu kada širina dozvoljava. Font se ne smanjuje. Mobilni meni ostaje postojeći. Navigacija drugih modula nije dio ovog poglavlja.
 
+CR-007 lokalno dodaje isti generator na uredničko i moderatorsko kreiranje i izmjenu. Uredničke rute ostaju `role:kk_admin`. Moderatorske rute ostaju u postojećem kontekstu organizatora. Moderatorsko kreiranje prikazuje tabelu održavanja i jedno dugme „Sačuvaj nacrt“. Uredničko kreiranje i izmjena nacrta prikazuju istu tabelu termina, sa „Sačuvaj i nastavi“ i „Otkaži“ na kreiranju. Poslije čuvanja urednik i dalje ide na izmjenu. Objavljene uredničke stranice, sa organizatorom i bez organizatora, koriste kontejner od 960 px. Formulacija vlasništva nacrta ne uvodi novo uredničko ograničenje. Tehnička validacija je izvršena. Praktična validacija CR-007 je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. CR-008, CR-009 i CR-010 nijesu implementirani. Nije produkcija. Detalj: KK-TS-004 §16.
+
 ---
 
-**Kraj dokumenta KK-TS-010 v1.0.11 (USVOJEN; V1 implementaciono završen; KK-TS-010.1–KK-TS-010.8)**
+**Kraj dokumenta KK-TS-010 v1.0.20 (USVOJEN; V1 implementaciono završen; KK-TS-010.1–KK-TS-010.8)**

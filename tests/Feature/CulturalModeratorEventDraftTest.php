@@ -266,7 +266,7 @@ class CulturalModeratorEventDraftTest extends TestCase
         $this->actingAs($this->modA)
             ->get(route('cultural-moderator-events.edit', $entry))
             ->assertOk()
-            ->assertSee('Nema održavanja', false);
+            ->assertSee('Nijesu uneseni termini održavanja', false);
 
         $this->actingAs($this->modA)->put(route('cultural-moderator-events.update', $entry), [
             'naslov' => 'Flow uredjen',

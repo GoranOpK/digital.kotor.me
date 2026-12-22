@@ -14,7 +14,9 @@ Dijalog prikazuje objavljene događaje sa aktivnim održavanjem na taj datum, be
 
 Objavljene manifestacije ulaze kada efektivni javni period iz CR-005 obuhvata datum, uključivo. Ručni par ima prednost kada su oba datuma upisana. Inače se koristi izvedeni period. Nepotpun par ne pravi ručni period. Prikazuju se naziv, period i link ka javnom programu.
 
-Prazan datum to saopštava. „Kreiraj događaj“ i „Kreiraj manifestaciju“ postoje samo za današnji i budući datum. Prošli datum je samo pregled. Linkovi ne vode na izmjenu.
+Prazan datum to saopštava. Izabrani datum stoji samo u naslovu dijaloga. „Kreiraj događaj“ i „Kreiraj manifestaciju“ postoje samo za današnji i budući datum. Prošli datum je samo pregled. Linkovi ne vode na izmjenu.
+
+Na naslovnom kalendaru broj na datumu predstavlja isključivo broj javno vidljivih događaja koji imaju aktivno održavanje tog dana. Događaj koji pripada manifestaciji računa se ravnopravno sa samostalnim događajem i ne uračunava se dvaput. Manifestacija se ne uračunava u taj broj. Izgled kalendara ostaje originalni prikaz iz osnove `37968373`. Klik Moderatora i Urednika i dalje otvara postojeći dijalog sa odvojenim pregledom događaja i manifestacija. Izabrani datum stoji samo u naslovu dijaloga.
 
 Moderatorske akcije vode na moderatorske forme. Uredničke akcije vode na postojeće uredničke forme. Ovlašćenja se ne proširuju. Izbor organizatora ostaje kakav jeste: moderator bira aktivni kontekst, urednik na događaju unosi ručni naziv, a na manifestaciji koristi postojeći izbor organizatora.
 
@@ -24,9 +26,9 @@ Gost se i dalje preusmjerava na prijavu. Običan korisnik zadržava dosadašnji 
 
 Izabrani datum prolazi kroz `CalendarCreateDatum`. Prošli ili neispravan parametar se ne prenosi u polja. Datum ostaje izmjenjiv.
 
-Kod moderatora datum i dalje puni prvi red održavanja i oba polja perioda manifestacije. Ako organizator nije izabran, postojeći izbor konteksta vraća samo na `event-create` ili `manifestation-create`, uz ponovo provjeren datum. Proizvoljna adresa nije povratna ruta.
+Kod moderatora izabrani datum se nudi pri dodavanju održavanja novog događaja i kao početni datum generatora. Isti datum puni oba polja perioda manifestacije. Održavanje se ne kreira automatski. Ako organizator nije izabran, postojeći izbor konteksta vraća samo na `event-create` ili `manifestation-create`, uz ponovo provjeren datum. Proizvoljna adresa nije povratna ruta.
 
-Kod urednika datum događaja ide kao skriveno polje kroz postojeću formu „Novi događaj“, pa poslije čuvanja u postojeće polje „Dodaj održavanje“, dok događaj nema održavanje. Neuspješna validacija događaja čuva predloženi datum. Neuspješna validacija održavanja čuva datum koji je urednik unio. Održavanje se ne kreira automatski i urednička forma se ne objedinjuje.
+Kod urednika datum događaja ide kao skriveno polje kroz postojeću formu „Novi događaj“, pa poslije čuvanja u postojeće polje „Dodaj termin“, dok događaj nema održavanje. Neuspješna validacija događaja čuva predloženi datum. Neuspješna validacija održavanja čuva datum koji je urednik unio. Održavanje se ne kreira automatski i urednička forma se ne objedinjuje.
 
 Kod uredničke manifestacije isti datum puni oba polja perioda. Oba se mogu izmijeniti ili obrisati. Važe pravila CR-005: oba prazna ostaju automatski period, oba popunjena čine ručni period, a jedan popunjen datum nije dozvoljen.
 
@@ -34,13 +36,13 @@ Direktan poziv `/kalendar-kulture/dan/{date}` za urednika i dalje vodi na formu 
 
 ## CR-006
 
-Moderatorska forma za novi događaj sadrži osnovne podatke i jedan ili više redova održavanja. Redovi se dodaju i uklanjaju prije čuvanja.
+Moderatorska forma za novi događaj sadrži osnovne podatke i sekciju „Vrijeme održavanja (N)“. Dok nema termina, tabela se ne prikazuje, a centrirana poruka glasi „Nijesu uneseni termini održavanja“. „Dodaj termin“ i „Dodaj više termina“ stoje jedno pored drugog, jednakih dimenzija. Pojedinačno dodavanje i izmjena otvaraju modal. „Dodaj više termina“ otvara generator. Dodati termini stoje u privremenoj tabeli.
 
-„Sačuvaj nacrt“ upisuje neprazne redove. Prazan red se ignoriše. Neprazan red prolazi kroz postojeći `OccurrenceWriter::normalizeAndValidate`. „Sačuvaj nacrt bez održavanja“ ne upisuje održavanja čak i kada je datum popunjen. Ako red ima podatke, pregledač prije tog čuvanja traži potvrdu: „Uneseni podaci o održavanjima neće biti sačuvani. Da li želite da nastavite?“ Odustajanje ne briše uneseno.
+„Sačuvaj nacrt“ je jedino dugme čuvanja, odvojeno horizontalnom linijom i poravnato desno. Prazna lista čuva nacrt bez održavanja. Dodata održavanja prolaze kroz postojeći `OccurrenceWriter::normalizeAndValidate` i čuvaju se zajedno sa događajem. Neuspješna validacija vraća unesene podatke i dodata održavanja.
 
 Događaj i održavanja nastaju u jednoj transakciji. Fotografija se i dalje skida prije transakcije. Ako upis održavanja padne, transakcija se poništava, a postojeći `discardIngested` uklanja nerefencirani red i fizički fajl. Autorizacija, status nacrta i kapija slanja ostaju isti. Urednička forma nije objedinjena. Nema nove migracije i nema izmjene pravila CR-005.
 
-Moderatorska stranica za izmjenu nacrta prikazuje postojeća održavanja u kompaktnoj tabeli, sa brojem u naslovu. Izmjena i dodavanje otvaraju centrirani modal sa postojećim poljima. Uklanjanje i dalje traži potvrdu. Generator dnevnog, sedmičnog i mjesečnog ponavljanja ostaje u zasebnom modalu, sa istim validacijama i ograničenjem od 100. Kartice podataka i održavanja imaju istu širinu. Interna oznaka N-TR-04 nije u moderatorskom prikazu. Urednička stranica zadržava dosadašnji raspored.
+Moderatorska stranica za izmjenu nacrta prikazuje postojeća održavanja u kompaktnoj tabeli, sa brojem u naslovu. Izmjena i dodavanje otvaraju centrirani modal sa postojećim poljima. Uklanjanje i dalje traži potvrdu. Generator dnevnog, sedmičnog i mjesečnog ponavljanja ostaje u zasebnom modalu, sa istim validacijama i ograničenjem od 100. Kartice podataka i održavanja imaju istu širinu. Interna oznaka N-TR-04 nije u moderatorskom prikazu. Urednička izmjena nacrta koristi isti kompaktni raspored, modalno dodavanje i izmjenu, i objedinjenu lokaciju sa opcijom „Druga lokacija“. Urednička ovlašćenja, statusi i posebne akcije ostaju.
 
 ## Praktična poslovna validacija
 
@@ -81,4 +83,4 @@ CR-005 ostaje kompatibilan: ručni i automatski period, zabrana jednog datuma i 
 
 Nijesu zatvoreni niti implementirani: KK-BUG-001, pristup javnom kalendaru bez prijavljivanja, KK-BUG-004, indikator zahtjeva za odobravanje, prikaz aktuelnih i najavljenih manifestacija na naslovnoj strani.
 
-CR-007 je poslovno usvojen i tehnički analiziran. Implementacija nije odobrena. Predviđen je za zasebnu granu nakon lokalnog commit-a ovog validiranog skupa. Status u registru je Planned.
+CR-007 je lokalno implementiran na zasebnoj grani `feature/kk-cr-007-occurrence-generator`. Ovaj dokument ostaje opis CR-005/CR-006 skupa. Detalj generatora: `cr-007-occurrence-generator.md`. CR-008, CR-009 i CR-010 nijesu implementirani. CR-009 ne mijenja ovlašćenja Moderatora.
