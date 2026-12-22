@@ -450,6 +450,52 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
         Storage::disk('local')->assertExists($copy->fresh()->storage_path);
     }
 
+    public function test_closed_canonical_formal_pdf_lifecycle_follows_current_notice_without_rewriting_formal_record(): void
+    {
+        $ctx = $this->flow('closed');
+        $competition = $ctx['competition']->fresh();
+        $admin = $this->secretariat();
+        $formal = CanonicalFormalDecision::query()->firstOrFail();
+        $formalBefore = $formal->getAttributes();
+        $oldCopy = CompetitionOfficialDecisionCopy::query()->firstOrFail();
+        $oldNotice = Notice::query()->firstOrFail();
+
+        $this->actingAs($admin)->get(route('admin.competitions.show', $competition))
+            ->assertOk()->assertSee('Upravljaj objavom')->assertSee('Trajno obriši');
+        $this->get(route('competitions.canonical-result', $competition))
+            ->assertOk()->assertSee('01-123/26');
+
+        $this->post(route('admin.competitions.official-decision.unpublish', [$competition, $oldCopy]))
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->get(route('notices.public-content', $oldNotice))->assertNotFound();
+        $this->get(route('competitions.canonical-result', $competition))->assertNotFound();
+
+        $this->post(route('admin.competitions.official-decision.republish', [$competition, $oldCopy]), [
+            'business_title' => 'Ponovna objava', 'business_published_on' => '2026-09-10',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $republished = Notice::query()->where('publicly_available', true)->sole();
+        $this->assertNotSame($republished->id, $oldNotice->id);
+        $this->get(route('competitions.canonical-result', $competition))
+            ->assertOk()->assertSee(route('notices.public-content', $republished))->assertSee('01-123/26');
+
+        $this->post(route('admin.competitions.official-decision.store', $competition), [
+            'official_decision_copy' => $this->pdf(), 'business_title' => 'Zamjenska odluka',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $replacement = CompetitionOfficialDecisionCopy::query()->where('competition_id', $competition->id)->orderByDesc('id')->firstOrFail();
+        $this->post(route('admin.competitions.official-decision.correct', [$competition, $replacement]), [
+            'business_published_on' => '2026-09-10',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $current = Notice::query()->where('publicly_available', true)->sole();
+        $this->get(route('notices.public-content', $republished))->assertNotFound();
+        $this->get(route('competitions.canonical-result', $competition))
+            ->assertOk()->assertSee(route('notices.public-content', $current))
+            ->assertSee('Zamjenska odluka')->assertDontSee('01-123/26');
+
+        $this->assertSame($formalBefore, $formal->fresh()->getAttributes());
+        $this->assertSame('completed', $competition->fresh()->status);
+    }
+
     // F — public privacy
 
     public function test_f_public_result_shows_only_the_signed_odluka_and_no_internal_data(): void
@@ -626,7 +672,7 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
         $this->actingAs($admin)->delete(route('admin.competitions.destroy', $competition))->assertForbidden();
         $this->actingAs($admin)->post(route('admin.competitions.official-decision.republish', [$competition, CompetitionOfficialDecisionCopy::query()->firstOrFail()]), [
             'business_title' => 'Ponovo', 'business_published_on' => '2026-09-10',
-        ])->assertForbidden();
+        ])->assertRedirect()->assertSessionHasErrors('error');
 
         $this->assertSame('completed', $competition->fresh()->status);
         $this->assertSame(1, Notice::query()->count());
