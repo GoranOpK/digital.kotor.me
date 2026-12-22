@@ -17,8 +17,10 @@ use App\Models\CanonicalPredlog;
 use App\Models\CommissionMember;
 use App\Models\CommissionSession;
 use App\Models\Competition;
+use App\Models\CompetitionOfficialDecisionCopy;
 use App\Models\FinalApplicationClaim;
 use App\Models\MmspDecisionDocument;
+use App\Models\Notice;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\YouthDecisionDocument;
@@ -42,6 +44,7 @@ use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -566,6 +569,98 @@ class MmspDecisionFinalPhaseTest extends TestCase
         $this->assertSame((string) $rankingBeforeRow->finalized_at, (string) CanonicalFinalRanking::query()->findOrFail($rankingBeforeRow->id)->finalized_at);
         $this->assertSame($eventsAfterClose, CanonicalAdministrativeEvent::query()->where('competition_id', $competition->id)->count());
         $this->assertSame($documentsAfterClose, MmspDecisionDocument::query()->where('competition_id', $competition->id)->count());
+    }
+
+    public function test_closed_mmsp_word_flow_allows_separate_official_pdf_lifecycle_without_changing_internal_decision(): void
+    {
+        [$members, $competition, $application] = $this->supportedCompetition();
+        $this->signAll($competition, $members);
+        $chair = $members[G::ROLE_PREDSJEDNIK]->user;
+        $admin = User::factory()->create([
+            'role_id' => Role::where('name', 'konkurs_admin')->firstOrFail()->id,
+            'activation_status' => 'active',
+            'email_verified_at' => now(),
+        ]);
+        $upload = fn (string $title) => [
+            'official_decision_copy' => UploadedFile::fake()->createWithContent('odluka.pdf', "%PDF-1.4\n".$title),
+            'business_title' => $title,
+        ];
+        $date = ['business_published_on' => now()->toDateString()];
+
+        $this->actingAs($admin)->post(route('admin.competitions.official-decision.store', $competition), $upload('Prije zatvaranja'))
+            ->assertForbidden();
+
+        $this->actingAs($chair)->post(route('evaluation.mmsp-decision.generate', $competition), $this->dates())
+            ->assertRedirect()->assertSessionHas('success');
+        $this->post(route('evaluation.mmsp-decision.close', $competition))
+            ->assertRedirect()->assertSessionHas('success');
+
+        $competition->refresh();
+        $document = MmspDecisionDocument::query()->where('competition_id', $competition->id)->sole();
+        $wordBytes = Storage::disk('local')->get($document->storage_path);
+        $snapshot = fn () => [
+            $competition->fresh()->getAttributes(),
+            $application->fresh()->getAttributes(),
+            CanonicalFinalRanking::query()->where('competition_id', $competition->id)->firstOrFail()->getAttributes(),
+            CanonicalOutcome::query()->where('competition_id', $competition->id)->get()->toArray(),
+            MmspDecisionDocument::query()->where('competition_id', $competition->id)->get()->toArray(),
+            CanonicalAdministrativeEvent::query()->where('competition_id', $competition->id)->get()->toArray(),
+        ];
+        $before = $snapshot();
+
+        try {
+            $this->actingAs($this->canonicalActor())->post(route('admin.competitions.official-decision.store', $competition), $upload('Nedozvoljeno'))
+                ->assertForbidden();
+            $this->actingAs($chair)->post(route('admin.competitions.official-decision.store', $competition), $upload('Nedozvoljeno'))
+                ->assertForbidden();
+
+            $this->actingAs($admin)->get(route('admin.competitions.show', $competition))
+                ->assertOk()->assertSee('Zvanična Odluka')->assertSee('Učitaj Odluku');
+            $this->get(route('competitions.canonical-result', $competition))->assertNotFound();
+            $this->post(route('admin.competitions.official-decision.store', $competition), $upload('Potpisana MMSP odluka'))
+                ->assertRedirect()->assertSessionHasNoErrors();
+            $copy = CompetitionOfficialDecisionCopy::query()->where('competition_id', $competition->id)->sole();
+            $this->assertSame(0, Notice::query()->where('source_id', $competition->id)->where('source_type', 'competition_decision')->count());
+            $this->get(route('admin.competitions.show', $competition))->assertOk()->assertSee('Objavi Odluku');
+
+            $this->post(route('admin.competitions.official-decision.publish', [$competition, $copy]), $date)
+                ->assertRedirect()->assertSessionHasNoErrors();
+            $notice = $copy->currentPublicSignedCopyNoticesQuery()->sole();
+            $this->get(route('admin.competitions.show', $competition))->assertOk()
+                ->assertSee('Otvori PDF')->assertSee('Upravljaj objavom')->assertSee('Trajno obriši');
+            $this->get(route('notices.public-content', $notice))->assertOk();
+            $this->get(route('competitions.canonical-result', $competition))->assertOk()
+                ->assertSee('Potpisana MMSP odluka')->assertSee(route('notices.public-content', $notice));
+
+            $this->post(route('admin.competitions.official-decision.update-metadata', [$competition, $copy]), $date + ['business_title' => 'Ispravljen naziv'])
+                ->assertRedirect()->assertSessionHasNoErrors();
+            $this->get(route('competitions.canonical-result', $competition))->assertOk()->assertSee('Ispravljen naziv');
+            $this->post(route('admin.competitions.official-decision.unpublish', [$competition, $copy]))
+                ->assertRedirect()->assertSessionHasNoErrors();
+            $this->get(route('notices.public-content', $notice))->assertNotFound();
+            $this->get(route('competitions.canonical-result', $competition))->assertNotFound();
+            $this->get(route('admin.competitions.show', $competition))->assertOk()->assertSee('Ponovo objavi');
+
+            $this->post(route('admin.competitions.official-decision.republish', [$competition, $copy]), $date + ['business_title' => 'Ponovo objavljena MMSP odluka'])
+                ->assertRedirect()->assertSessionHasNoErrors();
+            $current = $copy->currentPublicSignedCopyNoticesQuery()->sole();
+            $this->assertNotSame($notice->id, $current->id);
+            $this->get(route('competitions.canonical-result', $competition))->assertOk()->assertSee(route('notices.public-content', $current));
+
+            $path = $copy->fresh()->storage_path;
+            $this->post(route('admin.competitions.official-decision.permanent-delete', [$competition, $copy]))
+                ->assertRedirect()->assertSessionHasNoErrors();
+            Storage::disk('local')->assertMissing($path);
+            $this->get(route('notices.public-content', $current))->assertNotFound();
+            $this->get(route('competitions.canonical-result', $competition))->assertNotFound();
+            $this->get(route('admin.competitions.show', $competition))->assertOk()->assertSee('Učitaj Odluku');
+
+            $this->assertSame($before, $snapshot());
+            $this->assertSame($wordBytes, Storage::disk('local')->get($document->storage_path));
+            $this->assertSame(0, CanonicalFormalDecision::query()->where('competition_id', $competition->id)->count());
+        } finally {
+            Storage::disk('local')->deleteDirectory('competitions/'.$competition->id.'/official-decisions');
+        }
     }
 
     public function test_docx_fills_every_marker_for_two_winners_and_keeps_official_parts(): void
