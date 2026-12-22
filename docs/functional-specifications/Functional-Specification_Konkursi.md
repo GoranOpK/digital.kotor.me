@@ -7,10 +7,10 @@
 **Modul:** Konkursi
 **Namespace:** KN
 **Status dokumenta:** USVOJENO
-**Verzija:** 0.2.20
-**Datum:** 2026-12-18
+**Verzija:** 0.2.21
+**Datum:** 2026-12-22
 
-**Poslovni SSOT:** KN-BM-001 v0.2.18 USVOJENO (`docs/business-model/Business_Model_Konkursi.md`; `KN-PATCH-BM-024`; `KN-PATCH-BM-029`; `KN-PATCH-BM-030`; `KN-PATCH-BM-031`)
+**Poslovni SSOT:** KN-BM-001 v0.2.19 USVOJENO (`docs/business-model/Business_Model_Konkursi.md`; `KN-PATCH-BM-024`; `KN-PATCH-BM-029`; `KN-PATCH-BM-030`; `KN-PATCH-BM-031`; `KN-PATCH-BM-032`)
 
 ---
 
@@ -41,6 +41,7 @@
 | 0.2.18 / KN-PATCH-FS-027 | 2026-12-16 | Derivacija KN-BM-001 v0.2.16 / `KN-PATCH-BM-029`. Za kanonski MMSP: sjednice i intervju ostaju obaveze i rokovi, bez obavezne elektronske potvrde; bodovanje se otvara po potpunoj prijavi; kriterijumi, formula i prag 30 ostaju; ispod 30 je automatsko odbijanje; pojedinačni zaključak nema elektronsko glasanje i zaključava se prvim uspješnim čuvanjem; obrazloženje je obavezno za odbijanje i za umanjenje tražene subvencije; bolji rang se štiti, a jednak rang nema automatsku prednost; dvije prijave različitih vrsta idu do dodjele, uz podršku samo jednoj; kalkulatori 50% i 80% i limit od 20% ostaju; konačna rang-lista nastaje automatski; datumi tri sjednice u Word odluci se predlažu i ručno ispravljaju samo u dokumentu. Izmijenjeni KN-FR-010, KN-FR-018, KN-FR-023, KN-FR-024, KN-FR-029, KN-FR-030, KN-FR-031, KN-FR-032, KN-FR-042, §6.7, §6.8, §8.1, §10, §11 i §13. Žensko i omladinsko nepromijenjeni. KN-TS, kod i testovi nijesu mijenjani. Status ostaje USVOJENO. |
 | 0.2.19 / KN-PATCH-FS-028 | 2026-12-18 | Derivacija KN-BM-001 v0.2.17 / `KN-PATCH-BM-030`. Za kanonski MMSP pregled podnosioca prikazuje `submitted` kao „U obradi“ tokom administrativne provjere i bodovanja. Prvo uspješno čuvanje zaključka postavlja `approved` i odobreni iznos, odnosno `rejected` i razlog odbijanja, u istoj transakciji. Konačna rang-lista ostaje uslov za odluku, zatvaranje i izvještaj i ne nastaje samo zato što je pojedinačna prijava odobrena. Izmijenjeni KN-FR-031 i §6.8. Žensko i omladinsko nepromijenjeni. Status ostaje USVOJENO. |
 | 0.2.20 / KN-PATCH-FS-029 | 2026-12-18 | Derivacija KN-BM-001 v0.2.18 / `KN-PATCH-BM-031`. Za kanonski MMSP predsjednik može ponovo generisati Word odluku poslije završetka konkursa; svaki dokument se čuva posebno i preuzima se posljednji ispravan. Odbijeni podnosilac vidi kategoriju razloga i sačuvano obrazloženje, bez internih napomena, i klikom na „Odbijena“ otvara sopstveni P3 samo za čitanje. Ocjene i prosjek vidi tek poslije preliminarne rang-liste. Poslije završetka i sačuvane Word odluke učesnik čita konačnu rang-listu. Otvaranje tih prikaza ne upisuje podatke. Izmijenjeni §6.8 i §10. Žensko i omladinsko nepromijenjeni. Status ostaje USVOJENO. |
+| 0.2.21 / KN-PATCH-FS-030 | 2026-12-22 | Derivacija KN-BM-001 v0.2.19 / `KN-PATCH-BM-032`. Za stvarni zatvoren/završen MMSP omogućena kartica „Zvanična Odluka“ i isti lifecycle javne PDF objave kao kod ženskog, samo za `konkurs_admin`; `admin` i `superadmin` čitaju. TEST i aktivni Pozivi ostaju zaštićeni. Word, rang-lista, bodovi, ishodi, iznosi, status i formalni istorijski zapis se ne mijenjaju. Dopunjen §6.6. Žensko i omladinsko nepromijenjeni. Status ostaje USVOJENO. |
 
 Napomena uz historiju 0.2.3 (red se **ne** mijenja): oznaka „FS PO DECISION 7“ u tom redu je tadašnja numeracija. Od v0.2.4 isto pravilo (jedna konačno predana prijava, User + Competition) evidentirano je kao dio **FS PO DECISION 2 — RESOLVED / USVOJENO** i KN-FR-042. Trenutna numeracija nije FS PO DECISION 7.
 
@@ -361,6 +362,8 @@ Deset pozitivnih kriterijuma: KN-BM §17.1. Tri eliminatorna: KN-BM §17.2 (sva 
 
 Sadržaj Odluke (čl.24, informativno za predlog): ime/naziv korisnika; vrsta; iznosi; ukupan iznos potreban za realizaciju svakog plana. Rješenja i tužba = OUTSIDE V1.
 
+**KN-PATCH-FS-030 — MMSP zvanični PDF nakon zatvaranja (KN-FR-039).** Na administratorskom pregledu stvarnog MMSP Poziva u statusu `closed` ili `completed` prikazuje se odvojena kartica „Zvanična Odluka“. `konkurs_admin` učitava potpisani PDF do 2 MB i naziv dokumenta, unosi datum objave (nije u budućnosti), objavljuje, otvara PDF, ispravlja metapodatke, učitava i objavljuje zamjenu, povlači, ponovo objavljuje ili trajno briše PDF uz potvrdu. Primjenjuje se postojeći lifecycle zvanične PDF odluke kao kod ženskog preduzetništva, uključujući revizijski trag, zabranu duple aktivne objave i ponovni pokušaj nezavršenog fizičkog brisanja. `admin`/`superadmin` vide karticu bez radnji upravljanja; komisija i podnosioci nemaju upravljačke rute. Direktni POST zahtjevi za aktivni ili TEST MMSP se odbijaju. Javni prikaz MMSP rezultata prati trenutno dostupnu objavu potpisanog PDF-a; povučeni, supersedirani ili obrisani javni URL ne služi dokument i bez aktivne objave nema javnog rezultata. Ako je PDF zamijenjen, ne prikazuje se broj ili datum iz ranijeg formalnog zapisa kao da pripada novom dokumentu. Generisani Word dokument je zaseban, nejavan i ne mijenja se; tok Komisije i zatvaranje, rang-lista, bodovi, zaključci, iznosi, status i istorijski formalni zapisi ne mijenjaju se radnjama PDF objave.
+
 ## 6.7 Intervju — digital vs kanal
 
 Usmeni intervju je poslovni korak i ostaje obaveza prije ocjenjivanja (KN-BR-044, KN-BR-046). Sjednice se zakazuju u rokovima Odluke. Sjednice **mogu** biti elektronske (zoom/teams ili viber/whatsapp) — **poslovno dozvoljen kanal** (KN-BR-047). FS **ne** bira tehničku integraciju tih platformi. Elektronska potvrda sjednice ili intervjua **nije** kapija administrativne provjere, bodovanja ni zaključka (`KN-PATCH-FS-027`).
@@ -559,9 +562,9 @@ KN-RG-001
         ↓
 KN-PRO-001
         ↓
-KN-BM-001 v0.2.16 USVOJENO
+KN-BM-001 v0.2.19 USVOJENO
         ↓
-KN-FS-001 v0.2.18 USVOJENO
+KN-FS-001 v0.2.21 USVOJENO
         ↓
 KN-TS-001 = PENDING
 ```
