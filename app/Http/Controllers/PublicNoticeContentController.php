@@ -64,6 +64,13 @@ class PublicNoticeContentController extends Controller
             abort(404);
         }
 
+        $competition = Competition::query()->find($notice->source_id);
+        if ($competition?->type === CompetitionProfileResolver::TYPE_CANONICAL
+            && ($competition->isCanonicalTestMode() || $copy->permanently_deleted_at !== null
+                || $copy->permanent_delete_pending_at !== null)) {
+            abort(404);
+        }
+
         $storagePath = $copy->storage_path;
 
         if (! is_string($storagePath) || $storagePath === '' || ! Storage::disk('local')->exists($storagePath)) {
