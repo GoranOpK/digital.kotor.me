@@ -763,6 +763,8 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             Route::get('/competitions/{competition}/ranking', [AdminController::class, 'rankingList'])->name('competitions.ranking');
             Route::get('/competitions/{competition}/youth-ranking-archive', [\App\Http\Controllers\Admin\ArchivedCompetitionRankingController::class, 'youth'])->name('competitions.youth-ranking-archive');
             Route::get('/competitions/{competition}/mmsp-ranking-archive', [\App\Http\Controllers\Admin\ArchivedCompetitionRankingController::class, 'mmsp'])->name('competitions.mmsp-ranking-archive');
+            Route::get('/competitions/{competition}/mmsp-decision-archive', [\App\Http\Controllers\Admin\ArchivedMmspDecisionController::class, 'show'])->name('competitions.mmsp-decision-archive');
+            Route::get('/competitions/{competition}/mmsp-decision-archive/download', [\App\Http\Controllers\Admin\ArchivedMmspDecisionController::class, 'download'])->name('competitions.mmsp-decision-archive.download');
             Route::post('/competitions/{competition}/winners', [AdminController::class, 'selectWinners'])->name('competitions.select-winners');
             Route::get('/competitions/{competition}/decision', [AdminController::class, 'generateDecision'])->name('competitions.decision');
         });
