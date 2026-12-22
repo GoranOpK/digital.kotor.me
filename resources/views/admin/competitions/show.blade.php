@@ -230,7 +230,9 @@
                         <a href="{{ route('admin.competitions.ranking', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
                     @endif
                 @endif
-                @if(! $competition->isOmladinskoProfile() && in_array($competition->status, ['closed', 'completed']) && ((isset($isCompetitionAdmin) && $isCompetitionAdmin) || (isset($isCommissionMember) && $isCommissionMember) || (isset($isChairman) && $isChairman) || (isset($isSuperAdmin) && $isSuperAdmin)))
+                @if($competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL && in_array($competition->status, ['closed', 'completed'], true) && (!empty($isCompetitionAdmin) || !empty($isSuperAdmin)))
+                    <a href="{{ route('admin.competitions.mmsp-decision-archive', $competition) }}" class="btn" style="background: #0b3d91; color: #fff;">Pregled odluke</a>
+                @elseif(! $competition->isOmladinskoProfile() && in_array($competition->status, ['closed', 'completed']) && ((isset($isCompetitionAdmin) && $isCompetitionAdmin) || (isset($isCommissionMember) && $isCommissionMember) || (isset($isChairman) && $isChairman) || (isset($isSuperAdmin) && $isSuperAdmin)))
                     <a href="{{ route('admin.competitions.decision', $competition) }}" class="btn" style="background: #0b3d91; color: #fff;">Pregled odluke</a>
                 @endif
                 @if(isset($isAdmin) && $isAdmin && !in_array($competition->status, ['closed', 'completed']))

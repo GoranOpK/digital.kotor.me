@@ -4,11 +4,13 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\Admin\ArchivedCompetitionRankingController;
 use App\Models\Application;
+use App\Models\CanonicalAdministrativeEvent;
 use App\Models\CanonicalFinalRanking;
 use App\Models\CanonicalOutcome;
 use App\Models\Commission;
 use App\Models\CommissionMember;
 use App\Models\Competition;
+use App\Models\MmspDecisionDocument;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\CanonicalIndividualScoringService;
@@ -17,6 +19,8 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ArchivedCompetitionRankingTest extends TestCase
@@ -29,6 +33,123 @@ class ArchivedCompetitionRankingTest extends TestCase
         $this->withoutVite();
         $this->seed(RoleSeeder::class);
         Mail::fake();
+    }
+
+    public function test_archived_mmsp_decision_uses_exact_document_recorded_at_close(): void
+    {
+        foreach (['closed', 'completed'] as $status) {
+            $ctx = $this->historicalMmsp($status, true);
+            $competition = $ctx['competition'];
+            $actor = $this->userWithRole('admin');
+            $paths = [];
+
+            try {
+                $original = $this->archivedWord($competition, $actor, 'original stored Word bytes', $paths);
+                $later = $this->archivedWord($competition, $actor, 'other stored Word bytes', $paths);
+                CanonicalAdministrativeEvent::query()->create([
+                    'competition_id' => $competition->id,
+                    'action' => CanonicalAdministrativeEvent::COMPETITION_CLOSED,
+                    'actor_user_id' => $actor->id,
+                    'subject_type' => 'Competition',
+                    'subject_id' => $competition->id,
+                    'payload' => ['mmsp_decision_document_id' => $original->id],
+                ]);
+
+                foreach (['admin', 'superadmin', 'konkurs_admin'] as $role) {
+                    $user = $this->userWithRole($role);
+                    $this->actingAs($user)->get(route('admin.competitions.show', $competition))
+                        ->assertOk()
+                        ->assertSee(route('admin.competitions.mmsp-decision-archive', $competition))
+                        ->assertDontSee(route('admin.competitions.decision', $competition));
+                    $this->assertReadOnlyGet(
+                        $ctx,
+                        route('admin.competitions.mmsp-decision-archive', $competition),
+                        $user,
+                        function ($response) use ($original) {
+                            $response->assertOk()
+                                ->assertSee('data-testid="mmsp-decision-archive-download"', false)
+                                ->assertViewHas('document', fn ($document) => $document->id === $original->id)
+                                ->assertDontSee('Generiši Word odluku');
+                        }
+                    );
+
+                    // A forged version query must not select the other document.
+                    $this->assertReadOnlyGet(
+                        $ctx,
+                        route('admin.competitions.mmsp-decision-archive.download', $competition).'?v='.$later->id,
+                        $user,
+                        function ($response) use ($competition) {
+                            $response->assertOk()
+                                ->assertDownload('Odluka-o-dodjeli-subvencija-MMSP-'.$competition->year.'-'.$competition->id.'.docx');
+                            $this->assertSame('original stored Word bytes', file_get_contents($response->baseResponse->getFile()->getPathname()));
+                        }
+                    );
+                    $this->actingAs($user)->get(route('admin.competitions.decision', $competition))
+                        ->assertForbidden();
+                }
+
+                Storage::disk('local')->put($original->storage_path, 'corrupted');
+                $this->actingAs($actor)->get(route('admin.competitions.mmsp-decision-archive', $competition))
+                    ->assertOk()->assertSee('Provjera integriteta')
+                    ->assertDontSee('data-testid="mmsp-decision-archive-download"', false);
+                $this->get(route('admin.competitions.mmsp-decision-archive.download', $competition))
+                    ->assertStatus(409);
+
+                Storage::disk('local')->delete($original->storage_path);
+                $this->get(route('admin.competitions.mmsp-decision-archive.download', $competition))
+                    ->assertNotFound();
+            } finally {
+                Storage::disk('local')->delete($paths);
+            }
+        }
+    }
+
+    public function test_mmsp_decision_archive_permissions_and_missing_document(): void
+    {
+        $closed = $this->historicalMmsp('completed', true);
+        $active = $this->historicalMmsp('published', true);
+        $youth = $this->historicalYouth('completed', true);
+        $women = $this->historicalWomen('completed');
+        $admin = $this->userWithRole('konkurs_admin');
+
+        foreach (['admin.competitions.mmsp-decision-archive', 'admin.competitions.mmsp-decision-archive.download'] as $route) {
+            foreach ([$active, $youth, $women] as $ctx) {
+                $this->actingAs($admin)->get(route($route, $ctx['competition']))->assertForbidden();
+            }
+            foreach ([$closed['member'], $this->userWithRole('korisnik')] as $user) {
+                $this->actingAs($user)->get(route($route, $closed['competition']))->assertForbidden();
+            }
+        }
+
+        $this->actingAs($admin)->get(route('admin.competitions.mmsp-decision-archive', $closed['competition']))
+            ->assertOk()->assertSee('Sačuvana Word odluka nije dostupna.')
+            ->assertDontSee('data-testid="mmsp-decision-archive-download"', false);
+        $this->get(route('admin.competitions.mmsp-decision-archive.download', $closed['competition']))
+            ->assertNotFound();
+
+        $this->get(route('admin.competitions.show', $active['competition']))
+            ->assertOk()->assertDontSee(route('admin.competitions.mmsp-decision-archive', $active['competition']));
+        $this->get(route('admin.competitions.show', $youth['competition']))
+            ->assertOk()->assertDontSee('mmsp-decision-archive');
+        $this->get(route('admin.competitions.show', $women['competition']))
+            ->assertOk()->assertSee(route('admin.competitions.decision', $women['competition']))
+            ->assertDontSee('mmsp-decision-archive');
+    }
+
+    private function archivedWord(Competition $competition, User $actor, string $bytes, array &$paths): MmspDecisionDocument
+    {
+        $path = 'mmsp-decision-documents/'.$competition->id.'/'.Str::ulid().'.docx';
+        $paths[] = $path;
+        $this->assertTrue(Storage::disk('local')->put($path, $bytes));
+
+        return MmspDecisionDocument::query()->create([
+            'competition_id' => $competition->id,
+            'generated_by' => $actor->id,
+            'generated_at' => now(),
+            'storage_path' => $path,
+            'content_sha256' => hash('sha256', $bytes),
+            'ranking_sha256' => app(\App\Services\Competitions\MmspDecisionRankingIdentity::class)->rankingSha256($competition),
+        ]);
     }
 
     public function test_admin_and_superadmin_can_read_closed_and_completed_youth_rankings_and_print(): void
