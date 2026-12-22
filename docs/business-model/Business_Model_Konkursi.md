@@ -7,8 +7,8 @@
 **Modul:** Konkursi
 **Namespace:** KN
 **Status dokumenta:** USVOJENO
-**Verzija:** 0.2.18
-**Datum:** 2026-12-18
+**Verzija:** 0.2.19
+**Datum:** 2026-12-22
 
 ---
 
@@ -37,6 +37,7 @@
 | 0.2.16 / KN-PATCH-BM-029 | 2026-12-16 | Usklađen MMSP tok sa usvojenim ponašanjem, bez izmjene Odluke, ženskog i omladinskog preduzetništva. Sjednice i intervju ostaju obaveze i rokovi Odluke; elektronska potvrda sjednice ili intervjua nije kapija. Bodovanje se otvara po pojedinačnoj potpunoj prijavi. Kriterijumi, formula i prag 30 ostaju; ispod 30 je automatsko odbijanje. Pojedinačni zaključak nema elektronsko glasanje i trajno se zaključava prvim uspješnim čuvanjem. Obrazloženje je obavezno za odbijanje i za iznos manji od traženog, ne i samo zbog jednakog ranga. Bolje rangirane prijave se štite; jednak rang nema automatsku prednost. Dvije prijave različitih vrsta prolaze cijeli postupak do dodjele, a podrška je samo jedna. Oba kalkulatora, 50% i 80%, i limit od 20% ostaju. Konačna rang-lista nastaje automatski. Datumi tri sjednice u Word odluci se predlažu i mogu se ručno ispraviti samo u tom dokumentu. Dopunjeni KN-BR-024, KN-BR-025 … KN-BR-029, KN-BR-034, KN-BR-038 … KN-BR-041, KN-BR-044, §8.6, §15, §17.4, §18.1, §19.1, §25, §26, §27 i §28. Status ostaje USVOJENO. |
 | 0.2.17 / KN-PATCH-BM-030 | 2026-12-18 | Za MMSP, status podnesene prijave na pregledu podnosioca ostaje „U obradi“ tokom administrativne provjere i individualnog ocjenjivanja. Prvo uspješno čuvanje zaključka predsjednika u istoj transakciji postavlja odobreno i odobreni iznos, odnosno odbijeno i razlog odbijanja. Konačna rang-lista i dalje nastaje tek poslije posljednjeg potrebnog zaključka. Ako ta završna provjera ne uspije, poništavaju se i status i iznos posljednjeg upisa. Žensko i omladinsko nepromijenjeni. Dopunjen §19.1. Status ostaje USVOJENO. |
 | 0.2.18 / KN-PATCH-BM-031 | 2026-12-18 | Za MMSP, aktivni predsjednik može ponovo generisati Word odluku i poslije završetka konkursa. Svako generisanje čuva novi dokument i ne mijenja bodove, rang, zaključke, iznose, formalnu odluku ni status. Podnosilac odbijene prijave vidi kategoriju razloga i sačuvano obrazloženje predsjednika, bez internih napomena. Poslije završetka i trajno sačuvane Word odluke učesnik vidi konačnu rang-listu samo za čitanje. Klik na „Odbijena“ otvara sopstveni P3 samo za čitanje; ocjene i prosjek vide se tek poslije preliminarne rang-liste. Žensko i omladinsko nepromijenjeni. Dopunjen §19.1. Status ostaje USVOJENO. |
+| 0.2.19 / KN-PATCH-BM-032 | 2026-12-22 | PO USVOJENO: za stvarni zatvoren/završen MMSP, administrator konkursa upravlja zvaničnim potpisanim PDF-om po postojećem modelu ženskog preduzetništva. Word odluka, bodovi, rang-lista, zaključci, iznosi, status i formalni istorijski zapis ostaju odvojeni i ne mijenjaju se. TEST ne objavljuje javno. Dopunjen §19.1. Žensko i omladinsko nepromijenjeni. Status ostaje USVOJENO. |
 
 Napomena:
 
@@ -936,6 +937,8 @@ Za Word odluku servis predlaže datume sve tri sjednice. Prvi datum je najkasnij
 
 Aktivni predsjednik Komisije može generisati Word odluku i poslije zatvaranja ili završetka konkursa, ako su ostali uslovi generisanja ispunjeni. Svako generisanje čuva novi dokument i ne prepisuje prethodni. Preuzimanje daje posljednji ispravan dokument. Ponovno generisanje ne mijenja bodove, rang, zaključke, iznose, formalnu odluku ni status konkursa. Poslije završetka konkursa i uspješnog trajnog čuvanja Word odluke, podnosilac koji je učestvovao vidi konačnu rang-listu Komisije samo za čitanje. Korisnik koji nije učestvovao nema taj pristup. Otvaranje liste ne pokreće ponovni obračun ni upis i ne prikazuje interne napomene. Dugme za odluku glasi „Generiši odluku“, a sa stranice odluke „Nazad na rang listu“ vodi na MMSP rang-listu. Na listi je odobrena prijava zelena i označena „✓ Dobitnik sredstava“, odbijena „Odbijena prijava“, a prijava ispod praga „Ispod bodovnog praga“. Ostali članovi Komisije čitaju sačuvano obrazloženje predsjednika i ne mogu ga mijenjati. Formula osnovnih bodova se ovim prikazom ne mijenja.
 
+**KN-PATCH-BM-032 — Zvanična Odluka poslije zatvaranja MMSP.** Na stvarnom zatvorenom ili završenom Pozivu administrator konkursa (`konkurs_admin`) izvršava digitalno upravljanje potpisanim PDF primjerkom zvanične Odluke, kao kod ženskog preduzetništva: učitavanje, prva objava, ispravka naziva/datuma objave, zamjena potpisanim PDF-om, povlačenje, ponovna objava i trajno brisanje PDF-a uz potvrdu i revizijski trag. U jednom trenutku postoji najviše jedna važeća javna objava; povučeni ili zamijenjeni link više nije javno dostupan. `admin` i `superadmin` imaju uvid, ne upravljaju objavom. Samo javno objavljeni potpisani PDF je javni rezultat, ne generisani Word dokument niti interna rang-lista. Administriranje PDF objave ne mijenja status, zaključke, iznose, rangiranje, sačuvane Word dokumente ili istorijske formalne zapise; ne otvara konkurs ponovo niti mijenja pravne nadležnosti i rokove Sekretarijata. MMSP TEST i aktivni komisijski tok ostaju izvan ove promjene.
+
 ---
 
 # 20. Ugovor i isplata
@@ -1292,7 +1295,7 @@ Budući KN-FS zadržava izvorne termine po kontekstu (**PO DECISION 7**, opcija 
 |----------|---------|--------|
 | KN-RG-001 | `docs/reference/Registar-skracenica-i-oznaka-dokumentacije-Konkursi.md` | USVOJENO |
 | KN-PRO-001 | `docs/pravni-okvir/Pravni_okvir_Konkursi.md` | NACRT v0.1.4 |
-| KN-FS-001 | `docs/functional-specifications/Functional-Specification_Konkursi.md` | v0.2.18 USVOJENO |
+| KN-FS-001 | `docs/functional-specifications/Functional-Specification_Konkursi.md` | v0.2.21 USVOJENO |
 | KN-TS-001 | `docs/technical-specifications/Technical-Specification_Konkursi.md` | NACRT — nije mijenjan ovim korakom |
 
 `KN-FR-*`, `KN-CR-REG-*`, `KN-IS-*`, `KN-IR-*` i UC **nisu** kreirani (DK-DS-001 §3).
