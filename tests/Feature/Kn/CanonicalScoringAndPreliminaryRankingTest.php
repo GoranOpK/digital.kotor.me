@@ -551,8 +551,12 @@ class CanonicalScoringAndPreliminaryRankingTest extends TestCase
                 ->assertDontSee($openLabel);
             $this->actingAs($user)->get(route('dashboard'))
                 ->assertOk()
-                ->assertDontSee('Plan bez prigovora')
-                ->assertSee('Plan koji ostaje u bodovanju');
+                ->assertViewHas('applications', fn ($applications) => $applications->contains('id', $kept->id)
+                    && ! $applications->contains('id', $application->id))
+                ->assertDontSee($openLabel)
+                ->assertSee($keptLabel)
+                ->assertDontSee('href="'.route('evaluation.create', $application).'"', false)
+                ->assertSee('href="'.route('evaluation.create', $kept).'"', false);
             $rejectedList = $this->actingAs($user)->get(route('evaluation.index', ['filter' => 'rejected']))
                 ->assertOk()
                 ->assertSee($openLabel)
