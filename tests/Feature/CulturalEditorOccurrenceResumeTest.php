@@ -107,14 +107,14 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $entry))
             ->assertOk()
-            ->assertSee('Vrati u Planirano', false);
+            ->assertSee('Odredi novi termin', false);
 
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence, [
                 'datum' => '2026-10-15',
                 'vrijeme_od' => '19:00',
                 'vrijeme_do' => '21:00',
-            ])
+            ]))
             ->assertRedirect(route('cultural-event-entries.edit', $entry))
             ->assertSessionHas('status');
 
@@ -143,10 +143,10 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
         $this->occurrenceLifecycle->postpone($occurrence);
 
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => '2026-11-01',
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertRedirect(route('cultural-event-entries.edit', $entry));
 
         $this->assertSame(CulturalOccurrence::STATUS_PLANNED, $occurrence->fresh()->status);
@@ -164,10 +164,10 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
         $this->occurrenceLifecycle->postpone($occurrence);
 
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => '2026-09-20',
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertRedirect();
 
         $occurrence->refresh();
@@ -176,7 +176,7 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
         $this->assertSame(CulturalOccurrence::STATUS_PLANNED, $occurrence->status);
     }
 
-    public function test_location_payload_rejected_and_unchanged(): void
+    public function test_location_payload_accepted_on_resume(): void
     {
         $location = CulturalLocation::create([
             'naziv' => 'Stara',
@@ -196,16 +196,16 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => '2026-09-20',
                 'cjelodnevno' => '1',
                 'location_id' => $other->id,
-            ])
-            ->assertSessionHasErrors('occurrence');
+            ]))
+            ->assertRedirect();
 
         $occurrence->refresh();
-        $this->assertSame(CulturalOccurrence::STATUS_POSTPONED, $occurrence->status);
-        $this->assertSame($location->id, $occurrence->location_id);
+        $this->assertSame(CulturalOccurrence::STATUS_PLANNED, $occurrence->status);
+        $this->assertSame($other->id, $occurrence->location_id);
     }
 
     public function test_cancelled_occurrence_resume_rejected(): void
@@ -215,10 +215,10 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => '2026-10-01',
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertSessionHasErrors('occurrence');
 
         $this->assertSame(CulturalOccurrence::STATUS_CANCELLED, $occurrence->fresh()->status);
@@ -230,10 +230,10 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence, [
                 'datum' => '2026-10-01',
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertSessionHasErrors('occurrence');
 
         $this->assertSame(CulturalOccurrence::STATUS_PLANNED, $occurrence->fresh()->status);
@@ -247,10 +247,10 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => '2026-10-01',
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertSessionHasErrors('occurrence');
 
         $this->assertSame(CulturalOccurrence::STATUS_FINISHED, $occurrence->fresh()->status);
@@ -264,10 +264,10 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry->fresh(), $occurrence->fresh()]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry->fresh(), $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => '2026-10-01',
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertSessionHasErrors('occurrence');
     }
 
@@ -279,10 +279,10 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry->fresh(), $occurrence->fresh()]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry->fresh(), $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => '2026-10-01',
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertSessionHasErrors('occurrence');
 
         $this->assertSame(CulturalOccurrence::STATUS_POSTPONED, $occurrence->fresh()->status);
@@ -297,10 +297,10 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => '2026-10-01',
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertSessionHasErrors('occurrence');
 
         $this->assertSame(CulturalOccurrence::STATUS_CANCELLED, $occurrence->fresh()->status);
@@ -319,10 +319,10 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry->fresh(), $occurrence->fresh()]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry->fresh(), $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => '2026-10-01',
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertSessionHasErrors('occurrence');
 
         $this->assertSame(CulturalOccurrence::STATUS_POSTPONED, $occurrence->fresh()->status);
@@ -332,10 +332,10 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
     {
         [$entry, $occurrence] = $this->makePublishedOrgNull(['datum' => '2026-09-10', 'cjelodnevno' => true]);
         $this->occurrenceLifecycle->postpone($occurrence);
-        $payload = [
+        $payload = $this->occurrenceActionPayload($occurrence->fresh(), [
             'datum' => '2026-10-01',
             'cjelodnevno' => '1',
-        ];
+        ]);
 
         $this->actingAs($this->regular)
             ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), $payload)
@@ -360,11 +360,11 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => '2026-10-01',
                 'vrijeme_od' => '20:00',
                 'vrijeme_do' => '18:00',
-            ])
+            ]))
             ->assertSessionHasErrors('occurrence');
 
         $this->assertSame(CulturalOccurrence::STATUS_POSTPONED, $occurrence->fresh()->status);
@@ -380,10 +380,10 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
         $this->occurrenceLifecycle->postpone($occurrence);
 
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => '2026-10-01',
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertRedirect();
 
         $occurrence->refresh();

@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Održavanje događaja  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.14
-**Datum:** 2026-12-22
+**Verzija:** 0.1.17
+**Datum:** 2026-12-23
 
 ---
 
@@ -32,6 +32,9 @@
 | 0.1.12 | 2026-12-21 | **Moderatorsko kreiranje.** §15 i §16: tabela, modal za pojedinačno održavanje i generator „Dodaj više održavanja“. Izmjena nacrta ostaje ista. Nije produkcija. |
 | 0.1.13 | 2026-12-22 | **Završna lokalna evidencija CR-007.** §16 ostaje lokalni generator. CR-010 nije implementiran. Odgađanje i povratak u Planiran ostaju postojeći mehanizam. Nije produkcija. |
 | 0.1.14 | 2026-12-22 | **Status only.** Djelimična praktična evidencija CR-007. Kompletna praktična validacija nije završena. CR-009 nije implementiran i ne mijenja generator. Nije produkcija. |
+| 0.1.15 | 2026-12-22 | **CR-010 lokalno.** §17 opisuje zajednički modal, isto Održavanje, jednu transakciju i kolonu `lifecycle_version`. GET_LOCK i token sesije nijesu potrebni. Tehnička validacija izvršena. Praktična validacija nije izvršena. Nije produkcija. |
+| 0.1.16 | 2026-12-23 | **Vizuelni standard modala.** §18 uvodi obavezni zajednički prikaz svih postojećih i budućih modalnih prozora Kalendara kulture kod Urednika i Moderatora. Sadržaj, poslovna logika, ovlašćenja i validacije ostaju. Nije produkcija. |
+| 0.1.17 | 2026-12-23 | **CR-010 završna lokalna evidencija.** §13 dopunjen redovima za §15–§18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. §18 ostaje usvojeni i lokalno primijenjeni standard. CR-010 ostaje In Progress. CR-007 ostaje In Progress. Nije produkcija. |
 
 Napomena:
 
@@ -597,6 +600,7 @@ Statusni prelazi Planiran ↔ Odgođen / Otkazan su zasebna ovlašćenja (§5).
 4. Odgođen → Planiran tek nakon određivanja **novog termina**; isti zapis; istorija (uključujući prvobitni termin i razlog) sačuvana; novo održavanje se ne kreira (BR-130, BR-131, BM-TR-15). Implementaciono: `resumeWithNewTermin` — upis novog datuma/vremena + status Planiran; **ne** briše `postponement_reason` po defaultu.
 5. Odgođen → Otkazan dozvoljeno; druge tranzicije iz Odgođen nisu dozvoljene (BR-130).
 6. Javni prikaz Odgođenog bez novog termina: status „Odgođeno“, „Prvobitni termin“, originalni datum, opcion razlog — **KK-TS-009**.
+7. Lokalni CR-010 tok je §17. Tačke 1–6 ostaju opis ranijeg i produkcionog mehanizma.
 
 ## 4.8 Automatski završetak
 
@@ -740,6 +744,7 @@ Atributi / svojstva potvrđeni usvojenim BM/FS i zatvorenim N-TR-01 (konceptualn
 | Status | Planiran / Odgođen / Otkazan / Završen | BM-TR-10, BR-067 |
 | Razlog odgađanja (`postponement_reason`) | `text` nullable; opcion; ne blokira postpone; može javno; ostaje nakon resume | PATCH-063 / BR-293 |
 | Razlog otkazivanja OCC (`cancellation_reason`) | `text` nullable na `cultural_occurrences`; **ne** Entry `cancellation_reason`; opcion; može javno | PATCH-063 / BR-294 |
+| Verzija lifecycle akcije (`lifecycle_version`) | `unsignedBigInteger`, default 0; tehnička zaštita od zastarjelih zahtjeva; nije poslovni atribut | CR-010 |
 
 ## 6.3 Referencirani atributi
 
@@ -775,6 +780,7 @@ Atributi / svojstva potvrđeni usvojenim BM/FS i zatvorenim N-TR-01 (konceptualn
 |--------|--------|-----|----------|-------|----------|---------|----------|--------|
 | `cultural_occurrences` | `postponement_reason` | `text` | DA | NE | NE | NE | drop column | Opcion razlog odgađanja |
 | `cultural_occurrences` | `cancellation_reason` | `text` | DA | NE | NE | NE | drop column | Opcion razlog otkazivanja Održavanja (≠ Entry) |
+| `cultural_occurrences` | `lifecycle_version` | `unsignedBigInteger` | NE | NE | NE | 0 | drop column | CR-010 tehnička verzija lifecycle akcije |
 
 # 7. Validacije
 
@@ -1029,6 +1035,10 @@ Za KK-TS-004 trenutno **nema** otvorenih pitanja.
 | §10 NFR | BM-DG-04 | BR-068 | FT-001 | — |
 | §11 Granice V1 | BM-TR-11 | §5.4.3/§5.4.9 | FT-001 | — |
 | §12 Otvorena | — | — (nema otvorenih) | FT-001 | — |
+| §15 Moderatorska forma | BM-DG-14, BM-TR-06 | BR-374, BR-375, BR-376, BR-060 | FT-001 | KK-TS-003, KK-TS-010 |
+| §16 Generator CR-007 | BM-TR-21 | BR-380 | FT-001 | KK-TS-003, KK-TS-010 |
+| §17 CR-010 odgađanje | BM-TR-22 | BR-383 | FT-001 | KK-TS-003, KK-TS-009, KK-TS-010, KK-TS-011 |
+| §18 Vizuelni standard modala | — | — | FT-001 | KK-TS-003, KK-TS-009, KK-TS-010 |
 
 ---
 
@@ -1056,7 +1066,7 @@ Izmjena nacrta: kompaktna tabela, centrirani modal za dodavanje i izmjenu, i zaj
 
 # 16. Unaprijeđeni generator (CR-007)
 
-**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22 na grani `feature/kk-cr-007-occurrence-generator`, od commita `37968373`. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije commitovano. Nije produkcija. CR-010 nije implementiran.
+**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22 na grani `feature/kk-cr-007-occurrence-generator`, od commita `37968373`. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije commitovano. Nije produkcija. CR-010 je opisan u §17.
 
 Sljedivost: BM-TR-21 → BR-380. §3.5 ostaje opis ranijeg generatora bez pregleda.
 
@@ -1067,3 +1077,33 @@ Broj održavanja znači pojedinačna održavanja. Za N termina i S dnevnih termi
 Zajednički modal ima podešavanje i pregled. Pregled dozvoljava izmjenu, dodavanje i uklanjanje redova. Odustajanje odbacuje samo pripremljeni raspored. Nema zamjene ni dopune postojećeg skupa. Najviše 100 redova važi i poslije uređivanja pregleda. Identičan otisak unutar skupa ili prema sačuvanim održavanjima odbija cijelu operaciju. Isti datum sa različitim vremenom ostaje dozvoljen. Preklapanje se ne zabranjuje.
 
 Moderator zadržava aktivni organizatorski kontekst. Na kreiranju i izmjeni „Dodaj više termina“ otvara generator „Raspored održavanja“. Potvrđeni raspored se dodaje u privremenu tabelu i ne briše ranije dodata održavanja. Uredničko kreiranje koristi istu tabelu, prazan prikaz, dugmad „Dodaj termin“ i „Dodaj više termina“, te pojedinačno dodavanje, izmjenu i uklanjanje pripremljenih termina. „Sačuvaj i nastavi“ i „Otkaži“ stoje desno, odvojeni horizontalnom linijom. Ako urednik ne pripremi termin, postojeći tok kreiranja ostaje i događaj se čuva bez održavanja. Pripremljeni termini ulaze u istu transakciju čuvanja. Neispravan red ne ostavlja događaj, održavanje ni nerefenciranu fotografiju. Ovlašćenja Urednika se ne sužavaju na vlasništvo nacrta. Generator ostaje dostupan samo na Nacrtu. Nema migracije.
+
+# 17. Odgađanje sa određivanjem novog termina (CR-010)
+
+**Lokalno stanje:** implementirano i tehnički validirano na grani `feature/kk-cr-010-postpone-modal`, od commita `26f1ca4`. Završna tehnička kontrola 2026-12-23. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Nije commitovano. Nije produkcija. CR-010 ostaje In Progress.
+
+Sljedivost: BM-TR-22 → BR-383. §4.7 ostaje opis ranijeg i produkcionog mehanizma.
+
+Urednik i Moderator koriste isti raspored sekcija i isti modal „Odgodi održavanje“. Na Planiranom Održavanju lijeva sekcija ima polje „Razlog odgađanja (opciono)“ i dugme „Odgodi“, vizuelno usklađena sa desnom sekcijom otkazivanja uz žutu boju. Klik na „Odgodi“ otvara modal i prenosi uneseni razlog, koji u modalu ostaje izmjenjiv. Na uskom prikazu sekcije stoje jedna ispod druge. Razlog odgađanja je opcioni. Checkbox „Odredi novi termin“ prikazuje novi datum, vrijeme, cjelodnevnost i lokaciju. Vrijeme i lokacija se unaprijed popunjavaju. Bez novog termina isto Održavanje prelazi u Odgođen. Sa novim terminom isto Održavanje dobija novi datum, vrijeme i lokaciju i završava u Planiran. Naknadna akcija na Odgođenom Održavanju je „Odredi novi termin“ i koristi isti modal bez razloga odgađanja. Novo Održavanje se ne kreira. Cijela radnja je jedna transakcija. CR-005 ostaje. EV-14 se evidentira kada se lokacija stvarno promijeni. Newsletter ne tvrdi izmjenu datuma ili vremena ako se oni nijesu promijenili.
+
+Kolona `cultural_occurrences.lifecycle_version` je `unsignedBigInteger` sa podrazumijevanom vrijednošću 0. Postojeći redovi dobijaju 0. Svaka uspješna lifecycle akcija povećava verziju u istoj transakciji. Poslije `lockForUpdate` sistem provjerava očekivanu verziju i otisak stanja. Zastarjeli, dvostruki i konkurentni zahtjevi se odbijaju. `updated_at` nije dovoljan jer MySQL `timestamp` nema djelove sekunde. GET_LOCK i token sesije nijesu potrebni: redno zaključavanje, otisak i verzija pokrivaju preklapajuće i uzastopne identične zahtjeve, uključujući dva taba u istoj sekundi.
+
+# 18. Vizuelni standard modalnih prozora
+
+**Stanje:** usvojeno i lokalno primijenjeno 2026-12-23. Nije produkcija. CR-007 ostaje otvoren. CR-008 i CR-009 nijesu implementirani. Vlasnička praktična potvrda svakog pojedinačnog modala nije evidentirana, osim već potvrđenog prikaza sekcija odgađanja i otkazivanja Održavanja.
+
+Ovaj standard je obavezno pravilo za sve postojeće i buduće modalne prozore Kalendara kulture kod Urednika i Moderatora.
+
+1. Modalni prozor je centriran horizontalno i vertikalno u odnosu na vidljivi prostor preglednika.
+2. Naslov modala je uvijek poravnat lijevo.
+3. Dugme za zatvaranje, ako postoji, stoji gore desno.
+4. Unutrašnji razmaci, ivice, polja i vizuelni stil su zajednički.
+5. Dugmad za potvrdu i odustajanje stoje desno u donjem dijelu modala.
+6. Duži sadržaj skroluje unutar modala. Modal ostaje u vidljivom prostoru.
+7. Prikaz na mobilnom uređaju prati širinu preglednika.
+
+Zajednički stil je `resources/views/cultural-calendar/partials/modal-standard-styles.blade.php`. Postojeći identifikatori i klase ostaju radi funkcionalnosti. Širina može ostati vezana za sadržaj: generator je širi, dijalog dana uži, ostali modalni prozori koriste podrazumijevanu širinu.
+
+Obuhvat postojećih modalnih prozora: dijalog dana na naslovnom kalendaru, dodavanje i izmjena termina, generator „Raspored održavanja“, te „Odgodi održavanje“ i „Odredi novi termin“. Nativni `confirm()` preglednika nije modalni prozor Kalendara kulture.
+
+Standard ne mijenja sadržaj modala, poslovnu logiku, funkcionalnosti, ovlašćenja, validacije ni izgled ostatka stranica.

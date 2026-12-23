@@ -7,8 +7,8 @@
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED**.
-**Verzija:** 1.0.31
-**Datum:** 2026-12-22
+**Verzija:** 1.0.33
+**Datum:** 2026-12-23
 
 ---
 
@@ -49,6 +49,8 @@
 | 1.0.29 | 2026-12-21 | **Status only.** Moderatorska forma novog događaja lokalno pojednostavljena. Praktična provjera vlasnika nije izvršena. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.30 | 2026-12-22 | **Status only.** CR-007 lokalno tehnički validiran. Praktična validacija nije izvršena. CR-008, CR-009 i CR-010 evidentirani kao usvojeni i neimplementirani. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.31 | 2026-12-22 | **Status only.** Upisana usvojena pravila CR-009. CR-009 ostaje Planned. Djelimična praktična evidencija CR-007. Kompletna praktična validacija nije završena. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.32 | 2026-12-22 | **Status only.** CR-010 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.33 | 2026-12-23 | **Status only.** CR-010 tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 

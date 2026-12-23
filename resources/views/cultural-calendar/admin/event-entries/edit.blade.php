@@ -77,6 +77,10 @@
             'entry' => $entry,
             'activeOrganizers' => $activeOrganizers,
             'publishedVisualLayout' => true,
+            'locations' => $locations ?? collect(),
+        ])
+        @include('cultural-calendar.partials.occurrence-postpone-modal', [
+            'locations' => $locations ?? collect(),
         ])
     @else
         @php
@@ -162,16 +166,17 @@
                 @endif
             </div>
 
-            <dialog id="kk-occ-add" class="kk-occ-dialog" aria-labelledby="kk-occ-add-title" @if($addingOccurrence && $errors->any()) data-kk-open @endif>
-                <div class="kk-occ-dialog-panel">
-                    <div class="kk-occ-dialog-head">
+            <dialog id="kk-occ-add" class="kk-modal kk-occ-dialog" aria-labelledby="kk-occ-add-title" @if($addingOccurrence && $errors->any()) data-kk-open @endif>
+                <div class="kk-modal-panel kk-occ-dialog-panel">
+                    <div class="kk-modal-head kk-occ-dialog-head">
                         <h3 id="kk-occ-add-title">Dodaj termin</h3>
-                        <button type="button" class="kk-occ-btn kk-occ-btn-secondary" data-kk-dialog-close>Zatvori</button>
+                        <button type="button" class="kk-modal-close kk-occ-btn kk-occ-btn-secondary" data-kk-dialog-close>Zatvori</button>
                     </div>
                     @if($addingOccurrence && $errors->any())
                         <ul class="kk-occ-error">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
                     @endif
-                    <form method="POST" action="{{ route('cultural-event-entries.occurrences.store', $entry) }}" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <form method="POST" action="{{ route('cultural-event-entries.occurrences.store', $entry) }}" class="kk-modal-form">
+                        <div class="kk-modal-body grid grid-cols-1 md:grid-cols-2 gap-3">
                         @csrf
                         <input type="hidden" name="form_target" value="add">
                         <div>
@@ -197,7 +202,8 @@
                             'locationSelectValue' => $addLocationSelect,
                             'manualValue' => $addManual,
                         ])
-                        <div class="md:col-span-2">
+                        </div>
+                        <div class="kk-modal-actions">
                             <button type="submit" class="kk-occ-btn kk-occ-btn-primary">Dodaj termin</button>
                         </div>
                     </form>
@@ -219,16 +225,17 @@
                     $editManual = $isSubmittedEdit ? old('location_manual_name', $occurrence->location_manual_name) : $occurrence->location_manual_name;
                     $editLocationSelect = filled($editManual) && ! filled($editLocationId) ? 'manual' : (string) ($editLocationId ?? '');
                 @endphp
-                <dialog id="kk-occ-edit-{{ $occurrence->id }}" class="kk-occ-dialog" aria-labelledby="kk-occ-edit-title-{{ $occurrence->id }}" @if($isSubmittedEdit && $errors->any()) data-kk-open @endif>
-                    <div class="kk-occ-dialog-panel">
-                        <div class="kk-occ-dialog-head">
+                <dialog id="kk-occ-edit-{{ $occurrence->id }}" class="kk-modal kk-occ-dialog" aria-labelledby="kk-occ-edit-title-{{ $occurrence->id }}" @if($isSubmittedEdit && $errors->any()) data-kk-open @endif>
+                    <div class="kk-modal-panel kk-occ-dialog-panel">
+                        <div class="kk-modal-head kk-occ-dialog-head">
                             <h3 id="kk-occ-edit-title-{{ $occurrence->id }}">Izmjena termina</h3>
-                            <button type="button" class="kk-occ-btn kk-occ-btn-secondary" data-kk-dialog-close>Zatvori</button>
+                            <button type="button" class="kk-modal-close kk-occ-btn kk-occ-btn-secondary" data-kk-dialog-close>Zatvori</button>
                         </div>
                         @if($isSubmittedEdit && $errors->any())
                             <ul class="kk-occ-error">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
                         @endif
-                        <form method="POST" action="{{ route('cultural-event-entries.occurrences.update', [$entry, $occurrence]) }}" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <form method="POST" action="{{ route('cultural-event-entries.occurrences.update', [$entry, $occurrence]) }}" class="kk-modal-form">
+                            <div class="kk-modal-body grid grid-cols-1 md:grid-cols-2 gap-3">
                             @csrf
                             @method('PUT')
                             <input type="hidden" name="form_target" value="edit-{{ $occurrence->id }}">
@@ -256,7 +263,8 @@
                                 'manualValue' => (string) ($editManual ?? ''),
                                 'historicalLocation' => $occurrence->location,
                             ])
-                            <div class="md:col-span-2 flex justify-end">
+                            </div>
+                            <div class="kk-modal-actions">
                                 <button type="submit" class="kk-occ-btn kk-occ-btn-primary">Sačuvaj</button>
                             </div>
                         </form>
@@ -282,6 +290,7 @@
         @endif
     @endif
 </div>
+@include('cultural-calendar.partials.modal-standard-styles')
 @if($publishedDirectEdit)
     @include('cultural-calendar.admin.event-entries.partials.published-page-styles')
 @endif
@@ -314,23 +323,12 @@
     .kk-occ-btn { min-height: 44px; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .kk-occ-btn-primary { background: #b91c1c; color: #fff; border: 0; }
     .kk-occ-btn-secondary { background: #fff; color: #111827; border: 1px solid #d1d5db; }
-    .kk-occ-dialog {
-        position: fixed; inset: 0; margin: auto; height: fit-content;
-        border: 0; padding: 0; width: min(42rem, calc(100vw - 1.5rem));
-        max-height: min(85vh, 40rem); border-radius: 12px; background: #fff; color: #111827;
-        box-shadow: 0 16px 40px rgba(17, 24, 39, 0.28);
-    }
-    .kk-occ-dialog::backdrop { background: rgba(17, 24, 39, 0.55); }
-    .kk-occ-dialog-panel { max-height: min(85vh, 40rem); overflow: auto; padding: 16px; }
-    .kk-occ-dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-    .kk-occ-dialog-head h3 { margin: 0; font-size: 1.15rem; color: #7a0f17; }
     .kk-occ-error { margin: 0 0 12px; padding: 10px 12px 10px 28px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #991b1b; }
     .kk-gen-host > div { margin-top: 0; padding-top: 0; border-top: 0; }
     .kk-gen-host > div > h3 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     #kk-occ-generate .kk-gen-host button[type="submit"] { min-height: 44px; padding: 10px 16px; border-radius: 8px; font-weight: 600; background: #b91c1c; border: 0; }
     [data-kk-manual-wrap][hidden] { display: none !important; }
     @media (max-width: 640px) {
-        .kk-occ-dialog-head { align-items: flex-start; }
         .kk-occ-btn { width: 100%; }
         .kk-occ-toolbar .kk-occ-btn { width: auto; }
         .kk-occ-dialog-head .kk-occ-btn { width: auto; }

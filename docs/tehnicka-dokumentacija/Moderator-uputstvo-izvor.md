@@ -1,11 +1,12 @@
 # Izvor uputstva za Moderatora
 
-**Datum:** 2026-12-22
+**Datum:** 2026-12-23
 
-**Stanje koje opisuje:** lokalni skup CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV i CR-007.
+**Stanje koje opisuje:** lokalni skup CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV, CR-007 i CR-010.
 
 **Javni PDF:** `public/pdf/Moderator uputstvo.pdf` nije zamijenjen. Ovaj fajl je izvor za kasniju verziju, ako je vlasnik projekta posebno odobri.
 **CR-007:** lokalno implementiran. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Javni PDF i dalje opisuje raniji generator. CR-009 ne mijenja ovlašćenja Moderatora.
+**CR-010:** lokalno implementiran. Vlasnik je praktično potvrdio ispravan rad kod Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Javni PDF i dalje opisuje ranije odvojene akcije odgađanja i povratka u Planiran.
 
 Pregledan je cijeli javni PDF, šest stranica. Odstupanja su u prvom poglavlju. Tekst od poglavlja 1 nadalje je predloženo uputstvo za lokalno validirano stanje. Zadržava pravila iz PDF-a koja i dalje važe.
 
@@ -143,9 +144,11 @@ Održavanje se fizički briše samo prije prvog slanja Događaja na odobrenje.
 
 | Akcija | Rezultat |
 | --- | --- |
-| Odgodi | Planirano Održavanje postaje Odgođeno. |
+| Odgodi | Otvara modal „Odgodi održavanje“. Bez novog termina Planirano Održavanje postaje Odgođeno. Sa „Odredi novi termin“ isto Održavanje dobija novi datum, vrijeme i lokaciju i ostaje Planirano. |
 | Otkaži održavanje | Planirano ili Odgođeno Održavanje postaje Otkazano. |
-| Vrati u Planirano | Odgođenom Održavanju se postavlja novi Datum i ono ponovo postaje Planirano. |
+| Odredi novi termin | Odgođenom Održavanju se postavlja novi datum, vrijeme i lokacija i ono ponovo postaje Planirano. Razlog odgađanja se ne unosi. |
+
+Na Planiranom Održavanju lijeva sekcija ima polje „Razlog odgađanja (opciono)“ i dugme „Odgodi“. Desna sekcija ostaje otkazivanje. Sekcije su jednake širine. Na uskom prikazu stoje jedna ispod druge. Klik na „Odgodi“ otvara modal i prenosi uneseni razlog. Razlog u modalu ostaje izmjenjiv. Novi datum bira Moderator. Vrijeme i lokacija se unaprijed popunjavaju. „Nazad“ zatvara modal. „Potvrdi odgađanje“ odgađa bez novog termina. „Odgodi i zakaži novi termin“ odgađa i odmah upisuje novi termin. Korisnik ostaje na istoj stranici Događaja.
 
 „Završen“ je sistemski status i ne postavlja se ručno.
 

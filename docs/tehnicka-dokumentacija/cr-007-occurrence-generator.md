@@ -30,4 +30,4 @@ Nema migracije. Javni PDF nije zamijenjen.
 - `tests/Feature/Cr007CalendarGeneratorStartDateTest.php`
 - `tests/Support/cr007_occurrence_concurrency.php`
 
-Praktični scenariji su u `cultural-calendar-test-checklist.md`. Potvrđeni koraci su evidentirani u stvarnom obuhvatu. Kompletna praktična validacija nije završena. CR-008, CR-009 i CR-010 nijesu implementirani.
+Praktični scenariji su u `cultural-calendar-test-checklist.md`. Potvrđeni koraci su evidentirani u stvarnom obuhvatu. Kompletna praktična validacija nije završena. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. CR-010 je lokalno implementiran na grani `feature/kk-cr-010-postpone-modal`.

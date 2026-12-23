@@ -250,51 +250,11 @@
         font: inherit;
         cursor: pointer;
     }
-    .kk-day-dialog {
-        position: fixed;
-        inset: 0;
-        margin: auto;
-        height: fit-content;
-        border: 0;
-        padding: 0;
-        width: min(36rem, calc(100vw - 1.5rem));
-        max-height: min(85vh, 40rem);
-        border-radius: 12px;
-        background: #fff;
-        color: #111827;
-        box-shadow: 0 16px 40px rgba(17, 24, 39, 0.28);
-    }
-    .kk-day-dialog::backdrop {
-        background: rgba(17, 24, 39, 0.55);
-    }
-    .kk-day-dialog-panel {
-        max-height: min(85vh, 40rem);
-        overflow: auto;
-        padding: 16px;
-    }
-    .kk-day-dialog-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 12px;
-    }
-    .kk-day-dialog-head h2 {
-        margin: 0;
-        font-size: 1.15rem;
-        color: var(--kk-burgundy);
-    }
     .kk-day-dialog-close,
     .kk-day-action {
         min-height: 44px;
         border-radius: 8px;
         font-weight: 600;
-    }
-    .kk-day-dialog-close {
-        border: 1px solid var(--kk-border);
-        background: #fff;
-        color: #111827;
-        padding: 8px 12px;
     }
     .kk-day-item {
         border: 1px solid var(--kk-border);
@@ -309,6 +269,7 @@
     }
     .kk-day-actions {
         display: flex;
+        justify-content: flex-end;
         flex-wrap: wrap;
         gap: 8px;
         margin-top: 12px;
@@ -524,13 +485,15 @@
                         ? 'cultural-manifestations.create'
                         : 'cultural-moderator-manifestations.create';
                 @endphp
-                <dialog id="kk-mod-day-dialog" class="kk-day-dialog" aria-labelledby="kk-mod-day-title">
-                    <div class="kk-day-dialog-panel">
-                        <div class="kk-day-dialog-head">
+                @include('cultural-calendar.partials.modal-standard-styles')
+                <dialog id="kk-mod-day-dialog" class="kk-modal kk-modal-day kk-day-dialog" aria-labelledby="kk-mod-day-title">
+                    <div class="kk-modal-panel kk-day-dialog-panel">
+                        <div class="kk-modal-head kk-day-dialog-head">
                             <h2 id="kk-mod-day-title">Datum</h2>
-                            <button type="button" class="kk-day-dialog-close" data-kk-day-close>Zatvori</button>
+                            <button type="button" class="kk-modal-close kk-day-dialog-close" data-kk-day-close>Zatvori</button>
                         </div>
-                        <div id="kk-mod-day-body"></div>
+                        <div class="kk-modal-body" id="kk-mod-day-body"></div>
+                        <div class="kk-modal-actions kk-day-actions" id="kk-mod-day-actions" hidden></div>
                     </div>
                 </dialog>
                 @foreach($calendarDays as $day)
@@ -565,7 +528,7 @@
                                 <p class="kk-day-empty">Nema događaja ni manifestacija za ovaj datum.</p>
                             @endif
                             @if($canCreate)
-                                <div class="kk-day-actions">
+                                <div class="kk-modal-actions kk-day-actions">
                                     <a class="kk-day-action" href="{{ route($dayEventCreateRoute, ['datum' => $day['date']]) }}">Kreiraj događaj</a>
                                     <a class="kk-day-action" href="{{ route($dayManifestationCreateRoute, ['datum' => $day['date']]) }}">Kreiraj manifestaciju</a>
                                 </div>
@@ -577,6 +540,7 @@
                     (function () {
                         var dialog = document.getElementById('kk-mod-day-dialog');
                         var body = document.getElementById('kk-mod-day-body');
+                        var actionsHost = document.getElementById('kk-mod-day-actions');
                         var title = document.getElementById('kk-mod-day-title');
                         if (!dialog || !body || !title) {
                             return;
@@ -588,8 +552,19 @@
                                 if (!template) {
                                     return;
                                 }
+                                var fragment = template.content.cloneNode(true);
+                                var actions = fragment.querySelector('.kk-day-actions');
                                 body.replaceChildren();
-                                body.appendChild(template.content.cloneNode(true));
+                                if (actionsHost) {
+                                    actionsHost.replaceChildren();
+                                    if (actions) {
+                                        actionsHost.appendChild(actions);
+                                        actionsHost.hidden = false;
+                                    } else {
+                                        actionsHost.hidden = true;
+                                    }
+                                }
+                                body.appendChild(fragment);
                                 var parts = String(date || '').split('-');
                                 title.textContent = parts.length === 3 ? parts[2] + '.' + parts[1] + '.' + parts[0] : date;
                                 if (typeof dialog.showModal === 'function') {

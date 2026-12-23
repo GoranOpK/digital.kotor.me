@@ -8,13 +8,15 @@
         : '';
 @endphp
 
-<dialog id="{{ $dialogId }}" class="kk-gen-dialog" aria-labelledby="{{ $dialogId }}-title">
-    <div class="kk-gen-panel">
-        <div class="kk-gen-head">
+@include('cultural-calendar.partials.modal-standard-styles')
+<dialog id="{{ $dialogId }}" class="kk-modal kk-modal-wide kk-gen-dialog" aria-labelledby="{{ $dialogId }}-title">
+    <div class="kk-modal-panel kk-gen-panel">
+        <div class="kk-modal-head kk-gen-head">
             <h3 id="{{ $dialogId }}-title">Raspored održavanja</h3>
-            <button type="button" class="kk-gen-btn" data-kk-gen-close>Zatvori</button>
+            <button type="button" class="kk-modal-close kk-gen-btn" data-kk-gen-close>Zatvori</button>
         </div>
 
+        <div class="kk-modal-body">
         <p class="kk-gen-error" data-kk-gen-error hidden></p>
 
         <section data-kk-gen-setup>
@@ -61,9 +63,6 @@
                     Kopiraj lokaciju
                 </button>
             </div>
-            <div class="kk-gen-actions kk-gen-actions-end">
-                <button type="button" class="kk-gen-btn kk-gen-btn-primary" data-kk-gen-preview>Generiši raspored</button>
-            </div>
         </section>
 
         <section data-kk-gen-review hidden>
@@ -92,11 +91,15 @@
                     <tbody data-kk-gen-rows></tbody>
                 </table>
             </div>
-            <div class="kk-gen-actions">
-                <button type="button" class="kk-gen-btn" data-kk-gen-cancel>Odustani</button>
-                <button type="button" class="kk-gen-btn kk-gen-btn-primary" data-kk-gen-confirm>Potvrdi raspored</button>
-            </div>
         </section>
+        </div>
+        <div class="kk-modal-actions kk-gen-actions kk-gen-actions-end" data-kk-gen-setup-actions>
+            <button type="button" class="kk-gen-btn kk-gen-btn-primary" data-kk-gen-preview>Generiši raspored</button>
+        </div>
+        <div class="kk-modal-actions kk-gen-actions" data-kk-gen-review-actions hidden>
+            <button type="button" class="kk-gen-btn" data-kk-gen-cancel>Odustani</button>
+            <button type="button" class="kk-gen-btn kk-gen-btn-primary" data-kk-gen-confirm>Potvrdi raspored</button>
+        </div>
     </div>
 </dialog>
 
@@ -137,32 +140,6 @@
 </template>
 
 <style>
-    .kk-gen-dialog {
-        position: fixed;
-        inset: 0;
-        margin: auto;
-        height: fit-content;
-        border: 0;
-        padding: 0;
-        width: min(960px, calc(100vw - 1.5rem));
-        max-height: min(85vh, 40rem);
-        border-radius: 12px;
-        background: #fff;
-        color: #111827;
-        box-shadow: 0 16px 40px rgba(17, 24, 39, 0.28);
-    }
-    .kk-gen-dialog::backdrop { background: rgba(17, 24, 39, 0.55); }
-    .kk-gen-panel { max-height: min(85vh, 40rem); overflow: auto; padding: 16px; }
-    .kk-gen-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin: 0 0 16px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid #e5e7eb;
-    }
-    .kk-gen-head h3 { margin: 0; font-size: 1.2rem; font-weight: 700; color: #7a0f17; }
     .kk-gen-panel h4 { margin: 0 0 10px; font-size: 1rem; font-weight: 700; color: #111827; }
     .kk-gen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; }
     .kk-gen-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -205,7 +182,7 @@
     .kk-gen-check { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font-size: .9rem; color: #111827; }
     .kk-gen-toolbar, .kk-gen-actions, .kk-gen-review-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .kk-gen-toolbar { margin: 4px 0 12px; }
-    .kk-gen-actions { justify-content: space-between; margin-top: 12px; }
+    .kk-gen-actions { justify-content: flex-end; margin-top: 12px; }
     .kk-gen-actions-end { justify-content: flex-end; }
     .kk-gen-review-bar { justify-content: space-between; margin-bottom: 10px; }
     .kk-gen-total { margin: 0; color: #374151; }
@@ -239,14 +216,12 @@
     .kk-gen-icon { min-width: 40px; width: 40px; padding: 0; color: #7a0f17; }
     .kk-gen-icon-danger { color: #991b1b; }
     .kk-gen-error { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #991b1b; }
+    [data-kk-gen-setup][hidden],
+    [data-kk-gen-review][hidden] { display: none !important; }
     @media (max-width: 640px) {
-        .kk-gen-dialog { width: calc(100vw - 1.5rem); max-height: 85vh; }
-        .kk-gen-panel { max-height: 85vh; }
-        .kk-gen-head { align-items: flex-start; }
         .kk-gen-grid, .kk-gen-slot-row { grid-template-columns: 1fr; }
         .kk-gen-actions, .kk-gen-review-bar { align-items: stretch; }
         .kk-gen-actions .kk-gen-btn, .kk-gen-review-bar .kk-gen-btn { width: 100%; }
-        .kk-gen-actions-end .kk-gen-btn { width: auto; }
         .kk-gen-table { min-width: 0; }
         .kk-gen-table thead { display: none; }
         .kk-gen-table, .kk-gen-table tbody, .kk-gen-table tr, .kk-gen-table td { display: block; width: auto; }
@@ -338,6 +313,20 @@
     }
     function setup() { return dialog.querySelector('[data-kk-gen-setup]'); }
     function review() { return dialog.querySelector('[data-kk-gen-review]'); }
+    function setupActions() { return dialog.querySelector('[data-kk-gen-setup-actions]'); }
+    function reviewActions() { return dialog.querySelector('[data-kk-gen-review-actions]'); }
+    function showSetup() {
+        setup().hidden = false;
+        review().hidden = true;
+        if (setupActions()) setupActions().hidden = false;
+        if (reviewActions()) reviewActions().hidden = true;
+    }
+    function showReview() {
+        setup().hidden = true;
+        review().hidden = false;
+        if (setupActions()) setupActions().hidden = true;
+        if (reviewActions()) reviewActions().hidden = false;
+    }
 
     function addSlot() {
         var template = dialog.parentElement.querySelector('[data-kk-gen-slot-template]') || document.querySelector('[data-kk-gen-slot-template]');
@@ -489,8 +478,7 @@
 
     function resetReview() {
         rows = [];
-        review().hidden = true;
-        setup().hidden = false;
+        showSetup();
         showError('');
     }
 
@@ -544,8 +532,7 @@
             slots: collectSlots()
         }).then(function (data) {
             rows = data.rows || [];
-            setup().hidden = true;
-            review().hidden = false;
+            showReview();
             renderRows();
         }).catch(function (error) {
             showError(error.message);

@@ -66,7 +66,11 @@
         'entry' => $entry,
         'activeOrganizers' => $activeOrganizers ?? collect(),
         'publishedVisualLayout' => true,
+        'locations' => $locations ?? collect(),
     ])
 </div>
+@include('cultural-calendar.partials.occurrence-postpone-modal', [
+    'locations' => $locations ?? collect(),
+])
 @include('cultural-calendar.admin.event-entries.partials.published-page-styles')
 @endsection

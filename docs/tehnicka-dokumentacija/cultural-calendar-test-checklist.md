@@ -1,6 +1,10 @@
 # Kalendar kulture — testna evidencija i checklista
 
-**Poslednje ažuriranje:** 2026-12-22
+**Poslednje ažuriranje:** 2026-12-23
+
+## 0g. Vizuelni standard modalnih prozora (obavezno)
+
+Svi postojeći i budući modalni prozori Kalendara kulture kod Urednika i Moderatora moraju biti centrirani u vidljivom prostoru, sa lijevim naslovom, zatvaranjem gore desno ako postoji, zajedničkim razmacima i poljima, akcijama desno na dnu, unutrašnjim skrolovanjem i mobilnim prikazom. Provjera: desktop i mobilni preglednik. Standard ne mijenja sadržaj, poslovnu logiku, ovlašćenja ni validacije. Detalj: KK-TS-004 §18.
 
 ## 0. Lokalno validiran skup (izvršeno)
 
@@ -41,6 +45,20 @@ Ove provjere nijesu kompletna praktična poslovna validacija CR-007.
 2. Urednička izmjena nacrta: kompaktna tabela, modal izmjene i dodavanja, potvrda uklanjanja, generator, „Druga lokacija“, desktop i mobilni prikaz.
 3. Objavljena urednička stranica sa organizatorom i bez organizatora: kontejner 960 px, desktop i mobilni prikaz.
 4. Vizuelno uređenje uredničkih i moderatorskih formi, potvrđeno od vlasnika 2026-12-22.
+
+## 0f. CR-010 tehnička validacija (izvršeno) i praktična validacija (djelimično izvršeno)
+
+Lokalna grana `feature/kk-cr-010-postpone-modal`, osnova `26f1ca4`. Izolovana baza `opstinakotor_digital_testing`. Završna kontrola 2026-12-23.
+
+Namjenski, autorizacioni, lifecycle i konkurentni testovi: 102/102 PASS, 623 asercije. Konkurentni MySQL testovi pokrivaju preklapajuće zahtjeve i identične zahtjeve iz dva taba u istoj sekundi. Puna kolekcija: 4283 testa, 4206 PASS, 54 BASELINE FAIL (12 errors i 42 failures), 23 preskočena, 49511 asercija. Nijedan neuspjeli test nije iz Kalendara kulture. `npm run build` PASS (vite 7.1.6; `app-CxWI5KZa.css`, `app-BJN9wHLa.js`). `git diff --check` čist.
+
+Vlasnik je praktično potvrdio, u stvarnom obuhvatu:
+
+1. Ispravan rad CR-010 kod Urednika — PASS u tom obuhvatu.
+2. Ispravan rad CR-010 kod Moderatora — PASS u tom obuhvatu.
+3. Usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja — PASS u tom obuhvatu.
+
+To **nije** kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora iz §0g je usvojen i lokalno primijenjen. Vlasnička praktična potvrda svakog pojedinačnog modala nije evidentirana.
 
 ## 0e. Preostale praktične provjere
 

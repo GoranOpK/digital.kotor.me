@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.19
-**Datum:** 2026-12-22
+**Verzija:** 0.1.21
+**Datum:** 2026-12-23
 
 ---
 
@@ -37,6 +37,8 @@
 | 0.1.17 | 2026-12-21 | **Uredničko kreiranje.** §15: ista tabela pripremljenih termina kao kod Moderatora. „Sačuvaj i nastavi“ i transakcija ostaju. Nije produkcija. |
 | 0.1.18 | 2026-12-22 | **Završna lokalna evidencija.** §15: urednička izmjena nacrta i objavljene uredničke stranice. CR-008 nije implementiran. Nije produkcija. |
 | 0.1.19 | 2026-12-22 | **CR-009 status only.** Usvojena pravila direktnog objavljivanja sa uredničke forme kreiranja. Trenutni tok ostaje „Sačuvaj i nastavi“ i objava iz sačuvanog Događaja. CR-009 nije implementiran. Nije produkcija. |
+| 0.1.20 | 2026-12-22 | **CR-010 lokalno.** Objavljena urednička stranica koristi zajednički modal odgađanja. CR-008 i CR-009 nijesu implementirani. Nije produkcija. |
+| 0.1.21 | 2026-12-23 | **CR-010 završna lokalna evidencija.** Objavljena urednička stranica koristi zajednički modal i vizuelni standard iz KK-TS-004 §18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. CR-008 i CR-009 nijesu implementirani. Nije produkcija. |
 
 Napomena:
 
@@ -1200,4 +1202,4 @@ Lokalno, nije produkcija. Moderator i Urednik na kreiranju otvaraju isti modal g
 
 Urednička izmjena nacrta koristi kompaktnu tabelu termina, modal za dodavanje i izmjenu, potvrdu uklanjanja, zajednički generator i jedinstven izbor lokacije sa „Druga lokacija“. Urednička ovlašćenja, statusi i posebne akcije ostaju. Širina stranice je najviše 960 px.
 
-Objavljena urednička stranica, sa organizatorom i bez organizatora, koristi isti kontejner od 960 px, kartice pune širine i postojeće akcije životnog ciklusa. CR-008, CR-009 i CR-010 nijesu implementirani. Isticanje ostaje samo na već objavljenom događaju. Uredničko kreiranje i dalje koristi „Sačuvaj i nastavi“; objava se vrši iz sačuvanog Događaja. Odgađanje i povratak u Planiran ostaju postojeće odvojene akcije.
+Objavljena urednička stranica, sa organizatorom i bez organizatora, koristi isti kontejner od 960 px, kartice pune širine i postojeće akcije životnog ciklusa. CR-008 i CR-009 nijesu implementirani. Isticanje ostaje samo na već objavljenom događaju. Uredničko kreiranje i dalje koristi „Sačuvaj i nastavi“; objava se vrši iz sačuvanog Događaja. CR-010 lokalno koristi zajednički modal „Odgodi održavanje“ i „Odredi novi termin“. Modalni prozori koriste zajednički vizuelni standard iz KK-TS-004 §18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Detalj: KK-TS-004 §17 i §18.

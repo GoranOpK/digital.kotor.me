@@ -83,4 +83,4 @@ CR-005 ostaje kompatibilan: ručni i automatski period, zabrana jednog datuma i 
 
 Nijesu zatvoreni niti implementirani: KK-BUG-001, pristup javnom kalendaru bez prijavljivanja, KK-BUG-004, indikator zahtjeva za odobravanje, prikaz aktuelnih i najavljenih manifestacija na naslovnoj strani.
 
-CR-007 je lokalno implementiran na zasebnoj grani `feature/kk-cr-007-occurrence-generator`. Ovaj dokument ostaje opis CR-005/CR-006 skupa. Detalj generatora: `cr-007-occurrence-generator.md`. CR-008, CR-009 i CR-010 nijesu implementirani. CR-009 ne mijenja ovlašćenja Moderatora.
+CR-007 je lokalno implementiran na zasebnoj grani `feature/kk-cr-007-occurrence-generator`. Ovaj dokument ostaje opis CR-005/CR-006 skupa. Detalj generatora: `cr-007-occurrence-generator.md`. CR-008 i CR-009 nijesu implementirani. CR-009 ne mijenja ovlašćenja Moderatora. CR-010 je lokalno implementiran na grani `feature/kk-cr-010-postpone-modal`. CR-007 ostaje In Progress.

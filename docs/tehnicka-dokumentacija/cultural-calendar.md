@@ -1,6 +1,6 @@
 # Kalendar kulturnih događaja
 
-**Poslednje ažuriranje:** 2026-12-22
+**Poslednje ažuriranje:** 2026-12-23
 **Izvor u kodu:** `CulturalCalendarController`, `CulturalPublicEventQuery`, `CulturalEventEntry` / `CulturalOccurrence`; editorial: `CulturalEventEntryController`; Newsletter: `SendCulturalCalendarNewsletter`, `SendCulturalCalendarPriorityNewsletter` (legacy weekly command ostaje na disku, runtime slanje isključeno)
 **Tip dokumenta:** Technical Overview trenutne implementacije
 
@@ -18,7 +18,11 @@
 
 **CR-007 lokalno implementiran i tehnički validiran 2026-12-22, nije commitovan, nije produkcija:** zajednički generator sa pregledom prije upisa, tačan broj održavanja, kreiranje i izmjena kod Moderatora i Urednika. Puna kolekcija: 4257 testova, 4180 PASS, 54 BASELINE FAIL, 23 preskočena, 49340 asercija. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Detalj: `cr-007-occurrence-generator.md`.
 
-**CR-008, CR-009 i CR-010:** poslovno usvojeni, nijesu implementirani, nijesu produkcija. CR-009: urednička forma kreiranja ima „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“; trenutno uredničko kreiranje ostaje „Sačuvaj i nastavi“.
+**CR-010 lokalno implementiran i tehnički validiran, nije commitovan, nije produkcija:** zajednički modal odgađanja, isto Održavanje, jedna transakcija i kolona `lifecycle_version`. Završna tehnička kontrola 2026-12-23: 102/102 PASS, 623 asercije; puna kolekcija 4283 testa, 4206 PASS, 54 BASELINE FAIL, 23 preskočena, 49511 asercija. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Detalj: `cr-010-occurrence-postpone.md`.
+
+**CR-008 i CR-009:** poslovno usvojeni, nijesu implementirani, nijesu produkcija. CR-009: urednička forma kreiranja ima „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“; trenutno uredničko kreiranje ostaje „Sačuvaj i nastavi“.
+
+**Vizuelni standard modalnih prozora (obavezno, lokalno 2026-12-23):** svi postojeći i budući modalni prozori Kalendara kulture kod Urednika i Moderatora koriste zajednički prikaz. Modal je centriran horizontalno i vertikalno u vidljivom prostoru preglednika. Naslov je lijevo. Dugme za zatvaranje, ako postoji, stoji gore desno. Unutrašnji razmaci, ivice, polja i vizuelni stil su zajednički. Dugmad za potvrdu i odustajanje stoje desno u donjem dijelu. Duži sadržaj skroluje unutar modala, bez izlaska iz vidljivog prostora. Mobilni prikaz prati širinu preglednika. Zajednički stil: `resources/views/cultural-calendar/partials/modal-standard-styles.blade.php`. Standard ne mijenja sadržaj, poslovnu logiku, ovlašćenja ni validacije. Detalj: KK-TS-004 §18.
 
 Odlomci ispod koji opisuju flat `CulturalEvent` kao trenutni runtime, i tabela odstupanja sa statusom „Planirano“, istorijski su. Ne opisuju važeći model ni lokalni kod. Važeća pravila su KK-BM-001 v1.1.0 i KK-FS-001 v1.1.0.
 
@@ -144,7 +148,7 @@ HTTP rute (`routes/web.php`):
 
 # Odstupanja trenutne implementacije od usvojenog funkcionalnog modela
 
-Važeći poslovni i funkcionalni model za CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV i CR-007 je u KK-BM-001 v1.1.4 i KK-FS-001 v1.1.4. Lokalni kod tog skupa prati ta pravila. Odstupanje od produkcije je statusno: skup nije produkciono implementiran. CR-007 je lokalno u kodu, tehnički validiran, praktično djelimično potvrđen. CR-009 nije implementiran.
+Važeći poslovni i funkcionalni model za CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV, CR-007 i CR-010 je u KK-BM-001 v1.1.6 i KK-FS-001 v1.1.6. Lokalni kod tog skupa prati ta pravila. Odstupanje od produkcije je statusno: skup nije produkciono implementiran. CR-007 je lokalno u kodu, tehnički validiran, praktično djelimično potvrđen. CR-010 je lokalno u kodu i tehnički validiran. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. CR-009 nije implementiran.
 
 Tabela ispod je **istorijski registar** iz perioda prije kanonskog modela. Redovi koji kažu da manifestacije, održavanja, organizator ili odobrenje nijesu implementirani više nijesu važeći. Zadržani su kao istorija i ne smiju se čitati kao trenutni registar.
 

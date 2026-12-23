@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.27
-**Datum:** 2026-12-22
+**Verzija:** 1.0.30
+**Datum:** 2026-12-23
 
 ---
 
@@ -49,6 +49,9 @@
 | 1.0.25 | 2026-12-18 | **KK-BUG-003 / KK-BUG-005 / CR-005 javni period / KK-UX-NAV.** Važeći §4 više ne opisuje klik Urednika kao prelaz na rutu dana. Zajednički dnevni dijalog, prenos datuma, prioritet `kk_admin`, gost i običan korisnik, te važeći period Manifestacije su u §4.3. Ćelija „Canonical read“ u §4.2 označena je kao istorijski read stranice dana, ne kao ugovor klika. Istorijski redovi 1.0.17 i 1.0.18 ostaju istorija Package A. V1 closeout se ne mijenja. Lokalno stanje nije produkciono. |
 | 1.0.26 | 2026-12-21 | **KK-BUG-005.** Moderatorski prenos datuma nudi izabrani datum pri dodavanju održavanja. Održavanje se ne kreira automatski. Nije produkcija. |
 | 1.0.27 | 2026-12-22 | **Status only.** Naslovni kalendar ostaje originalni izgled; datum dijaloga stoji samo u naslovu. CR-008 nije implementiran; javni istaknuti prikaz i dalje čeka objavu. Nije produkcija. |
+| 1.0.28 | 2026-12-22 | **CR-010 lokalno.** Odgađanje bez novog termina ostaje Odgođeno sa prvobitnim terminom. Odgađanje sa novim terminom završava u Planiran i javni kalendar prikazuje novi datum. Nije produkcija. |
+| 1.0.29 | 2026-12-23 | **Vizuelni standard modala.** Dijalog dana kod Urednika i Moderatora koristi zajednički prikaz iz KK-TS-004 §18. Sadržaj dijaloga ostaje. Nije produkcija. |
+| 1.0.30 | 2026-12-23 | **CR-010 završna lokalna evidencija.** Javni prikaz ostaje: bez novog termina Odgođeno sa prvobitnim terminom; sa novim terminom Planiran i novi datum. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora. To nije kompletna praktična validacija svih scenarija CR-010. Nije produkcija. |
 
 ---
 
@@ -662,7 +665,7 @@ Moderatorske akcije vode na `cultural-moderator-events.create` i `cultural-moder
 
 Gost se preusmjerava na prijavu. Običan korisnik zadržava `index?date=` i ne dobija dijalog.
 
-Dijalog je centriran (`position: fixed; inset: 0; margin: auto`) jer Tailwind preflight poništava podrazumijevano centriranje `<dialog>`.
+Dijalog je centriran horizontalno i vertikalno u vidljivom prostoru preglednika. Naslov je lijevo, zatvaranje gore desno, a akcije kreiranja desno na dnu. Duži sadržaj skroluje unutar dijaloga. Zajednički vizuelni standard svih modalnih prozora Kalendara kulture je KK-TS-004 §18. Sadržaj dijaloga ostaje.
 
 ### Prenos datuma
 

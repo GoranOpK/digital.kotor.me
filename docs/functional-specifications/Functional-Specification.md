@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.4
-**Datum:** 2026-12-22
+**Verzija:** 1.1.6
+**Datum:** 2026-12-23
 
 ---
 
@@ -105,6 +105,8 @@
 | PATCH-FS-080 | 2026-12-21 | **BM PATCH-080.** Moderatorska forma novog događaja: tabela održavanja, modal za pojedinačno dodavanje i izmjenu, generator za više održavanja, jedno dugme „Sačuvaj nacrt“. Usklađeni §5.5.3, BR-015, BR-373, BR-374 i BR-375. Nije produkcija. Verzija 1.1.2. |
 | PATCH-FS-081 | 2026-12-22 | **BM PATCH-081.** Završna lokalna evidencija CR-007. Usklađeni BR-373 i BR-376 sa uredničkim kreiranjem i izmjenom nacrta. Evidentirani CR-008, CR-009 i CR-010 kao poslovno usvojeni i neimplementirani. Dodati BR-381, BR-382 i BR-383. BR-117 i BR-131 ostaju važeći opis trenutnog ponašanja. Praktična poslovna validacija CR-007 nije izvršena. Nije produkcija. Verzija 1.1.3. |
 | PATCH-FS-082 | 2026-12-22 | **BM PATCH-082.** Upisana usvojena poslovna pravila CR-009 u BR-382. Trenutno ponašanje ostaje BR-289 i BR-015. Ovlašćenja Moderatora se ne mijenjaju. CR-009 nije implementiran. Djelimično evidentirana praktična provjera CR-007 u stvarnom obuhvatu. Kompletna praktična validacija CR-007 nije završena. Nije produkcija. Verzija 1.1.4. |
+| PATCH-FS-083 | 2026-12-22 | **BM PATCH-083.** BR-383 lokalno implementiran. Poslovna pravila ostaju ista. Tehnička kolona `lifecycle_version` odbija zastarjele zahtjeve. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije produkcija. Verzija 1.1.5. |
+| PATCH-FS-084 | 2026-12-23 | **BM PATCH-084.** BR-383 ostaje usvojeno pravilo. Tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije produkcija. Verzija 1.1.6. |
 
 Napomena:
 
@@ -5566,13 +5568,13 @@ Prethodno čuvanje nacrta i prelazak na stranicu izmjene nijesu obavezni za obja
 
 #### BR-383 – Odgađanje sa određivanjem novog termina (CR-010)
 
-**Usvojeno, nije implementirano.** Trenutno ponašanje ostaje BR-131 i postojeće odvojene akcije odgađanja i povratka u Planiran.
+**Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BR-131 i postojeće odvojene akcije odgađanja i povratka u Planiran. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010.
 
-Odgađanje bez novog termina prevodi isto održavanje u Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju na isto održavanje i završava u Planiran. Naknadno „Odredi novi termin“ ažurira isto odgođeno održavanje. Izmjena lokacije je dozvoljena. Radnja je jedna transakcija. Novo održavanje se ne kreira. Nema migracije. Ovlašćenja, istorija, newsletter i CR-005 ostaju. Otkazivanje se ne mijenja. EV-14 se evidentira kada se lokacija stvarno promijeni. Naknadna akcija koristi isti modal bez razloga odgađanja.
+Odgađanje bez novog termina prevodi isto održavanje u Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju na isto održavanje i završava u Planiran. Naknadno „Odredi novi termin“ ažurira isto odgođeno održavanje. Izmjena lokacije je dozvoljena. Radnja je jedna transakcija. Novo održavanje se ne kreira. Ovlašćenja, istorija, newsletter i CR-005 ostaju. Otkazivanje se ne mijenja. EV-14 se evidentira kada se lokacija stvarno promijeni. Naknadna akcija koristi isti modal bez razloga odgađanja. Tehnička kolona `lifecycle_version` ne mijenja ova poslovna pravila.
 
-**Kriterijum prihvatanja:** pravilo važi tek nakon odobrene implementacije. Do tada važi BR-131.
+**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Produkcija i dalje slijedi BR-131.
 
-**Status:** Approved / Planned
+**Status:** Approved / In Progress
 
 ---
 
@@ -5691,3 +5693,5 @@ Odgađanje bez novog termina prevodi isto održavanje u Odgođen. Odgađanje sa 
 | 2026-12-21 | FS-001 v1.1.2 (PATCH-FS-080): moderatorska forma novog događaja, tabela i jedno dugme čuvanja nacrta. Nije produkcija. |
 | 2026-12-22 | FS-001 v1.1.3 (PATCH-FS-081): završna lokalna evidencija CR-007; uredničko kreiranje i izmjena nacrta; CR-008, CR-009 i CR-010 usvojeni i neimplementirani. Praktična validacija CR-007 nije izvršena. Nije produkcija. |
 | 2026-12-22 | FS-001 v1.1.4 (PATCH-FS-082): upisana usvojena pravila CR-009. Trenutno uredničko kreiranje ostaje BR-289. CR-009 nije implementiran. Djelimična praktična provjera CR-007 evidentirana u stvarnom obuhvatu. Kompletna praktična validacija nije završena. Nije produkcija. |
+| 2026-12-22 | FS-001 v1.1.5 (PATCH-FS-083): CR-010 lokalno implementiran. BR-383 ostaje usvojeno pravilo. Tehnička validacija izvršena. Praktična validacija nije izvršena. Nije produkcija. |
+| 2026-12-23 | FS-001 v1.1.6 (PATCH-FS-084): završna lokalna evidencija CR-010. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. CR-010 ostaje In Progress. Nije produkcija. |

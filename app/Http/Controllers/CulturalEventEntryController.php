@@ -185,6 +185,10 @@ class CulturalEventEntryController extends Controller
             return view('cultural-calendar.admin.event-entries.show-published', [
                 'entry' => $kanonski_dogadjaj,
                 'activeOrganizers' => collect(),
+                'locations' => \App\Models\CulturalLocation::query()
+                    ->active()
+                    ->orderedByName()
+                    ->get(),
             ]);
         }
 

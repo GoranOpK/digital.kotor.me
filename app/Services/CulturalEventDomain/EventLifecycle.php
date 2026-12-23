@@ -242,6 +242,7 @@ final class EventLifecycle
                 }
 
                 $occurrence->status = CulturalOccurrence::STATUS_CANCELLED;
+                \App\Services\CulturalEventDomain\OccurrenceLifecycleFingerprint::bump($occurrence);
                 $occurrence->save();
             }
 

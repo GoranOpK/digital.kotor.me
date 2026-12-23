@@ -32,13 +32,15 @@
         </form>
     </div>
 </div>
-<dialog id="kk-occ-create-dialog" class="kk-occ-dialog" aria-labelledby="kk-occ-create-title">
-    <div class="kk-occ-dialog-panel">
-        <div class="kk-occ-dialog-head">
+@include('cultural-calendar.partials.modal-standard-styles')
+<dialog id="kk-occ-create-dialog" class="kk-modal kk-occ-dialog" aria-labelledby="kk-occ-create-title">
+    <div class="kk-modal-panel kk-occ-dialog-panel">
+        <div class="kk-modal-head kk-occ-dialog-head">
             <h3 id="kk-occ-create-title">Dodaj termin</h3>
-            <button type="button" class="kk-occ-btn kk-occ-btn-secondary" data-kk-occ-dialog-close>Zatvori</button>
+            <button type="button" class="kk-modal-close kk-occ-btn kk-occ-btn-secondary" data-kk-occ-dialog-close>Zatvori</button>
         </div>
         <p class="kk-occ-error" data-kk-occ-dialog-error hidden></p>
+        <div class="kk-modal-body">
         <div class="kk-occ-dialog-grid">
             <label class="kk-occ-field">
                 <span>Datum</span>
@@ -68,7 +70,8 @@
                 <input type="text" data-kk-occ-field-manual>
             </label>
         </div>
-        <div class="kk-occ-dialog-actions">
+        </div>
+        <div class="kk-modal-actions kk-occ-dialog-actions">
             <button type="button" class="kk-occ-btn kk-occ-btn-primary" data-kk-occ-dialog-save>Dodaj termin</button>
         </div>
     </div>
@@ -373,16 +376,6 @@
     .kk-occ-btn-primary { background: #b91c1c; color: #fff; border: 0; }
     .kk-occ-btn-secondary { background: #fff; color: #111827; border: 1px solid #d1d5db; }
     .kk-create-save { margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; }
-    .kk-occ-dialog {
-        position: fixed; inset: 0; margin: auto; height: fit-content;
-        border: 0; padding: 0; width: min(42rem, calc(100vw - 1.5rem));
-        max-height: min(85vh, 40rem); border-radius: 12px; background: #fff; color: #111827;
-        box-shadow: 0 16px 40px rgba(17, 24, 39, 0.28);
-    }
-    .kk-occ-dialog::backdrop { background: rgba(17, 24, 39, 0.55); }
-    .kk-occ-dialog-panel { max-height: min(85vh, 40rem); overflow: auto; padding: 16px; }
-    .kk-occ-dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-    .kk-occ-dialog-head h3 { margin: 0; font-size: 1.15rem; color: #7a0f17; }
     .kk-occ-error { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #991b1b; }
     .kk-occ-dialog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .kk-occ-field { display: flex; flex-direction: column; gap: 4px; }
@@ -397,7 +390,6 @@
     }
     .kk-occ-dialog input[type="checkbox"] { width: 16px; height: 16px; min-width: 16px; min-height: 16px; margin: 0; accent-color: #7a0f17; }
     .kk-occ-check { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; }
-    .kk-occ-dialog-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
     @media (max-width: 640px) {
         .kk-create-head { flex-wrap: wrap; }
         .kk-create-head-title { flex: 1 1 auto; }
@@ -406,8 +398,6 @@
         .kk-occ-table td { word-break: break-word; }
         .kk-occ-dialog-grid { grid-template-columns: 1fr; }
         .kk-occ-check { margin-top: 0; }
-        .kk-occ-dialog-head { align-items: flex-start; }
-        .kk-occ-dialog-head .kk-occ-btn { width: auto; }
         .kk-occ-toolbar .kk-occ-btn { width: auto; flex: 1 1 0; }
     }
 </style>

@@ -100,6 +100,25 @@ final class NewsletterPriorityChangeRecorder
     /**
      * Proposal OCC update: one pending row with last significant kind.
      */
+    public function supersedePendingOccurrenceChange(CulturalOccurrence $occurrence): void
+    {
+        $event = $occurrence->eventEntry;
+        if (! $this->isPublishedSubject($event)) {
+            return;
+        }
+
+        NewsletterPendingPriorityChange::query()
+            ->where('cultural_event_entry_id', (int) $event->id)
+            ->where('cultural_occurrence_id', (int) $occurrence->id)
+            ->where('status', NewsletterPendingPriorityChange::STATUS_PENDING)
+            ->lockForUpdate()
+            ->get()
+            ->each(function (NewsletterPendingPriorityChange $row): void {
+                $row->status = NewsletterPendingPriorityChange::STATUS_SUPERSEDED;
+                $row->save();
+            });
+    }
+
     public function recordPublishedOccurrenceFieldChanges(
         CulturalOccurrence $before,
         CulturalOccurrence $after

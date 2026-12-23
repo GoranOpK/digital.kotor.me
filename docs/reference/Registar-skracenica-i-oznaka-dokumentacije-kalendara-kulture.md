@@ -4,8 +4,8 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.20
-**Datum:** 2026-12-22
+**Verzija:** 1.1.22
+**Datum:** 2026-12-23
 
 ---
 
@@ -109,9 +109,9 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **CRUD** | Create, Read, Update, Delete | Osnovne operacije nad zapisima (u TS / CRUD poglavljima). |
 | **OFD** | Otvoreni nalaz (Open Finding) | Neriješena dokumentaciona stavka. |
 | **M-TS** | Metodologija — Technical Specification | Pravilo metodologije za TS dokumente (npr. M-TS-001). |
-| **PATCH** | Dokumentaciona zakrpa (Patch) | Identifikator usklađivanja dokumentacije (npr. PATCH-053 u BM). Postojeći `PATCH-001` … `PATCH-082` ostaju legacy/stabilni identifikatori Kalendara kulture; **nema** retroaktivnog `KK-PATCH-*`. |
+| **PATCH** | Dokumentaciona zakrpa (Patch) | Identifikator usklađivanja dokumentacije (npr. PATCH-053 u BM). Postojeći `PATCH-001` … `PATCH-084` ostaju legacy/stabilni identifikatori Kalendara kulture; **nema** retroaktivnog `KK-PATCH-*`. |
 | **HF** | Hotfix / hitna korektivna ispravka | Generička oznaka hitnog produkcionog korektiva u paketnim oznakama (npr. **MOD-UX-01-HF1**, **MOD-UX-01-HF2**). Ordinal (`HF1`, `HF2`…) nije zasebna skraćenica. |
-| **PATCH-FS** | Zakrpa FS (Patch — Functional Specification) | Identifikator zakrpe FS dokumenta (npr. PATCH-FS-053, PATCH-FS-001 … PATCH-FS-082). PATCH-FS namespace ostaje nepromijenjen. |
+| **PATCH-FS** | Zakrpa FS (Patch — Functional Specification) | Identifikator zakrpe FS dokumenta (npr. PATCH-FS-053, PATCH-FS-001 … PATCH-FS-084). PATCH-FS namespace ostaje nepromijenjen. |
 | **KK-BUG** | Evidencija greške Kalendara kulture | Identifikator nalaza, nije Change Request. Aktivni primjeri: KK-BUG-003, KK-BUG-005. KK-BUG-001 i KK-BUG-004 ostaju van zatvorenog obuhvata. |
 | **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. |
 | **QA** | Osiguranje kvaliteta (Quality Assurance) | Oznaka QA odluke ili korektivnog prolaza (npr. QA-TS0108-01). |
@@ -392,7 +392,9 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.18 | 2026-12-21 | Moderatorska forma novog događaja. PATCH-080 i PATCH-FS-080. Bez novih document ID-eva. |
 | 1.1.19 | 2026-12-22 | Dodati CR-008, CR-009 i CR-010. PATCH-081 i PATCH-FS-081. Bez novih document ID-eva. |
 | 1.1.20 | 2026-12-22 | CR-009: upisana usvojena poslovna pravila. PATCH-082 i PATCH-FS-082. Bez novih document ID-eva. |
+| 1.1.21 | 2026-12-22 | CR-010 lokalna implementacija. PATCH-083 i PATCH-FS-083. Bez novih document ID-eva. |
+| 1.1.22 | 2026-12-23 | CR-010 završna lokalna evidencija i vizuelni standard modala. PATCH-084 i PATCH-FS-084. Bez novih document ID-eva. |
 
 ---
 
-**Kraj dokumenta KK-RG-001 v1.1.20 (Stable)**
+**Kraj dokumenta KK-RG-001 v1.1.22 (Stable)**

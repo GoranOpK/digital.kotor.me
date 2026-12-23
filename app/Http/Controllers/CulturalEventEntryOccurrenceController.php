@@ -142,7 +142,22 @@ class CulturalEventEntryOccurrenceController extends Controller
         $this->assertBelongsToEntry($kanonski_dogadjaj, $odrzavanje);
 
         try {
-            $this->occurrenceLifecycle->postpone($odrzavanje, $request->optionalReason(), $request->user());
+            if ($request->wantsNewTermin()) {
+                $this->occurrenceLifecycle->postponeWithNewTermin(
+                    $odrzavanje,
+                    $request->terminPayload(),
+                    $request->optionalReason(),
+                    $request->user(),
+                    $request->expectedState(),
+                );
+            } else {
+                $this->occurrenceLifecycle->postpone(
+                    $odrzavanje,
+                    $request->optionalReason(),
+                    $request->user(),
+                    $request->expectedState(),
+                );
+            }
         } catch (CulturalEventDomainException $e) {
             return redirect()
                 ->back()
@@ -152,7 +167,9 @@ class CulturalEventEntryOccurrenceController extends Controller
 
         return redirect()
             ->route('cultural-event-entries.edit', $kanonski_dogadjaj)
-            ->with('status', 'Održavanje je odgođeno.');
+            ->with('status', $request->wantsNewTermin()
+                ? 'Održavanje je odgođeno i zakazan je novi termin.'
+                : 'Održavanje je odgođeno.');
     }
 
     public function cancel(
@@ -184,7 +201,12 @@ class CulturalEventEntryOccurrenceController extends Controller
         $this->assertBelongsToEntry($kanonski_dogadjaj, $odrzavanje);
 
         try {
-            $this->occurrenceLifecycle->resumeWithNewTermin($odrzavanje, $request->terminPayload(), $request->user());
+            $this->occurrenceLifecycle->resumeWithNewTermin(
+                $odrzavanje,
+                $request->terminPayload(),
+                $request->user(),
+                $request->expectedState(),
+            );
         } catch (CulturalEventDomainException $e) {
             return redirect()
                 ->back()
@@ -194,7 +216,7 @@ class CulturalEventEntryOccurrenceController extends Controller
 
         return redirect()
             ->route('cultural-event-entries.edit', $kanonski_dogadjaj)
-            ->with('status', 'Održavanje je vraćeno u Planirano sa novim terminom.');
+            ->with('status', 'Novi termin je određen.');
     }
 
     private function assertBelongsToDraft(

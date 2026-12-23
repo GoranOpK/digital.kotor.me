@@ -206,6 +206,10 @@ class CulturalModeratorEventEntryController extends Controller
                 'entry' => $moderator_dogadjaj,
                 'activeOrganizer' => $moderator_dogadjaj->organizer,
                 'activeProposal' => $activeProposal,
+                'locations' => \App\Models\CulturalLocation::query()
+                    ->active()
+                    ->orderedByName()
+                    ->get(),
             ]);
         }
 

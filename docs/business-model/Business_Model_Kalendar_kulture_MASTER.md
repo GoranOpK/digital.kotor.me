@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.4
-**Datum:** 2026-12-22
+**Verzija:** 1.1.6
+**Datum:** 2026-12-23
 
 ---
 
@@ -99,6 +99,8 @@
 | PATCH-080 | 2026-12-21 | **Pojednostavljenje moderatorske forme novog događaja.** BM-DG-14 i BM-DG-15: održavanja se dodaju prije čuvanja, nacrt se može sačuvati bez održavanja, a izabrani kalendarski datum se nudi pri dodavanju i ostaje izmjenjiv. Održavanje se ne kreira automatski. Nije produkciono stanje. |
 | PATCH-081 | 2026-12-22 | **Završna lokalna evidencija CR-007 i naknadno usvojenih vizuelnih korekcija.** BM-TR-21 ostaje lokalno implementiran; praktična poslovna validacija nije izvršena. Usklađeni BM-DG-14, BM-DG-15 i BM-UR-17: uredničko kreiranje i izmjena nacrta koriste isti raspored termina kao Moderator, uz postojeća urednička ovlašćenja. Evidentirani CR-008, CR-009 i CR-010 kao poslovno usvojeni i neimplementirani. Dodati BM-PK-43 i BM-TR-22. BM-PK-15 i BM-TR-15 ostaju važeći opis trenutnog i produkcionog ponašanja. Nije commitovano i nije produkcija. |
 | PATCH-082 | 2026-12-22 | **CR-009 usvojena poslovna pravila.** Dodato BM-UR-18: urednička forma kreiranja ima „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“; prethodno čuvanje nacrta i prelazak na izmjenu nijesu obavezni za objavu. BM-UR-14 ostaje važeći opis trenutnog i produkcionog ponašanja. Ovlašćenja Moderatora se ne mijenjaju. CR-009 nije implementiran. Djelimično evidentirana praktična provjera CR-007 u stvarnom obuhvatu. Kompletna praktična validacija CR-007 nije završena. Nije commitovano i nije produkcija. |
+| PATCH-083 | 2026-12-22 | **CR-010 lokalna implementacija.** BM-TR-22 ostaje usvojeno poslovno pravilo. Lokalni kod na grani `feature/kk-cr-010-postpone-modal` prati isto Održavanje, zajednički modal i jednu transakciju. Tehnička kolona `lifecycle_version` uvedena je radi odbijanja zastarjelih zahtjeva. Poslovna pravila nijesu mijenjana. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. |
+| PATCH-084 | 2026-12-23 | **CR-010 završna lokalna evidencija.** Poslovna pravila BM-TR-22 nijesu mijenjana. Tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. |
 
 Napomena:
 
@@ -863,9 +865,9 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 
 ### BM-TR-22 — Odgađanje sa određivanjem novog termina (CR-010)
 
-> **Usvojeno, nije implementirano.** Trenutno i produkciono ponašanje ostaje BM-TR-15 i postojeće odvojene akcije odgađanja i povratka u Planiran.
+> **Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BM-TR-15 i postojeće odvojene akcije odgađanja i povratka u Planiran. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010.
 >
-> Odgađanje bez novog termina ostavlja isto Održavanje u statusu Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju na isto Održavanje i završava u statusu Planiran. Naknadno određivanje novog termina ažurira isto Odgođeno Održavanje. Izmjena lokacije je dozvoljena. Cijela radnja je jedna transakcija. Novo Održavanje se ne kreira. Nema migracije. Ovlašćenja, istorija akcija, newsletter i CR-005 validacije ostaju. Pravila otkazivanja se ne mijenjaju.
+> Odgađanje bez novog termina ostavlja isto Održavanje u statusu Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju na isto Održavanje i završava u statusu Planiran. Naknadno određivanje novog termina ažurira isto Odgođeno Održavanje. Izmjena lokacije je dozvoljena. Cijela radnja je jedna transakcija. Novo Održavanje se ne kreira. Ovlašćenja, istorija akcija, newsletter i CR-005 validacije ostaju. Pravila otkazivanja se ne mijenjaju. Tehnička kolona `lifecycle_version` ne mijenja ova poslovna pravila.
 
 ### BM-TR-16 — Ovlašćenja za status održavanja sa registrovanim Organizatorom
 
@@ -929,7 +931,7 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 
 ## 5. Otvorena pitanja
 
-Za poglavlje BM-06 trenutno nema otvorenih poslovnih pitanja. Pravila BM-TR-21 su usvojena i lokalno implementirana. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkciono stanje. BM-TR-22 je usvojen i nije implementiran.
+Za poglavlje BM-06 trenutno nema otvorenih poslovnih pitanja. Pravila BM-TR-21 su usvojena i lokalno implementirana. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkciono stanje. BM-TR-22 je usvojen i lokalno implementiran. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010.
 
 Teme koje nijesu obuhvaćene ovim poglavljem ne treba dodavati bez nove, izričito usvojene poslovne odluke i narednog numerisanog PATCH-a.
 

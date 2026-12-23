@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.19
-**Datum:** 2026-12-22
+**Verzija:** 0.21
+**Datum:** 2026-12-23
 
 ---
 
@@ -65,7 +65,7 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-007 | Unapređenje generatora održavanja | KK-BM-001 v1.1.4 BM-TR-21; KK-FS-001 v1.1.4 BR-380; KK-TS-004 v0.1.14 §16. Lokalno implementiran i tehnički validiran. Praktična validacija djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkcija | High | UI, Backend | In Progress |
 | CR-008 | Predlaganje i određivanje isticanja događaja | KK-BM-001 v1.1.4 BM-PK-43; KK-FS-001 v1.1.4 BR-381. Poslovno usvojen. Nije implementiran | High | UI, Backend, Permissions | Planned |
 | CR-009 | Direktno objavljivanje događaja kod Urednika | KK-BM-001 v1.1.4 BM-UR-18; KK-FS-001 v1.1.4 BR-382. Poslovno usvojen. Nije implementiran. Trenutno ponašanje ostaje BM-UR-14 / BR-289 | High | UI, Backend | Planned |
-| CR-010 | Odgađanje održavanja sa određivanjem novog termina | KK-BM-001 v1.1.4 BM-TR-22; KK-FS-001 v1.1.4 BR-383. Poslovno usvojen. Nije implementiran | High | UI, Backend | Planned |
+| CR-010 | Odgađanje održavanja sa određivanjem novog termina | KK-BM-001 v1.1.6 BM-TR-22; KK-FS-001 v1.1.6 BR-383; KK-TS-004 v0.1.17 §17. Lokalno implementiran i tehnički validiran. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija. Nije produkcija | High | UI, Backend, Database | In Progress |
 
 ---
 
@@ -402,11 +402,11 @@ KK-BM-001 BM-TR-22; KK-FS-001 BR-383. Trenutno ponašanje ostaje BM-TR-15 / BR-1
 
 ### Opis
 
-Isto održavanje ostaje zapis. Odgađanje bez novog termina vodi u Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju i završava u Planiran. Naknadno određivanje novog termina ažurira isto odgođeno održavanje. Izmjena lokacije je dozvoljena. Jedna transakcija. Nema migracije i nema novog zapisa održavanja.
+Isto održavanje ostaje zapis. Odgađanje bez novog termina vodi u Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju i završava u Planiran. Naknadno određivanje novog termina ažurira isto odgođeno održavanje. Izmjena lokacije je dozvoljena. Jedna transakcija. Nema novog zapisa održavanja. Tehnička kolona `lifecycle_version` uvedena je radi odbijanja zastarjelih, dvostrukih i konkurentnih zahtjeva. Poslovna pravila nijesu mijenjana.
 
 ### Status
 
-**Planned.** Poslovno usvojen. Nije implementiran.
+**In Progress.** Lokalno implementiran na grani `feature/kk-cr-010-postpone-modal` od `26f1ca4`. Tehnička validacija izvršena. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Nije commitovano. Nije produkcija. Nije zatvoren.
 
 ---
 
@@ -473,3 +473,5 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-21 | Naslovni kalendar vraćen na originalni izgled osnove `37968373`. Broj na datumu ostaje broj javno vidljivih događaja sa održavanjem tog dana. Događaj povezan sa manifestacijom računa se jednom. Manifestacija ostaje u dijalogu datuma. Datum u dijalogu stoji samo u naslovu. Nije commitovano i nije produkcija. |
 | 2026-12-22 | Završna lokalna validacija CR-007 i naknadno usvojenih vizuelnih korekcija. Evidentirani CR-008, CR-009 i CR-010 kao poslovno usvojeni i neimplementirani. CR-007 ostaje In Progress. Praktična poslovna validacija CR-007 nije izvršena. Nije commitovano i nije produkcija. KK-BM-001 1.1.3, KK-FS-001 1.1.3. Registar 0.18. |
 | 2026-12-22 | Upisana usvojena poslovna pravila CR-009. Trenutno uredničko kreiranje ostaje BM-UR-14 / BR-289. CR-009 ostaje Planned. Djelimično evidentirana praktična provjera CR-007 u stvarnom obuhvatu. Kompletna praktična validacija CR-007 nije završena. Nije commitovano i nije produkcija. KK-BM-001 1.1.4, KK-FS-001 1.1.4. Registar 0.19. |
+| 2026-12-22 | CR-010 lokalno implementiran na grani `feature/kk-cr-010-postpone-modal`. Uvedena kolona `lifecycle_version`. Tehnička validacija izvršena. Praktična validacija nije izvršena. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. KK-BM-001 1.1.5, KK-FS-001 1.1.5. Registar 0.20. |
+| 2026-12-23 | Završna lokalna evidencija CR-010. Tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. KK-BM-001 1.1.6, KK-FS-001 1.1.6. Registar 0.21. |

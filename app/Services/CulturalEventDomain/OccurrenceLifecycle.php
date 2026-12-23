@@ -27,8 +27,12 @@ final class OccurrenceLifecycle
         private readonly ManifestationPeriodConsistency $periodConsistency,
     ) {}
 
-    public function postpone(CulturalOccurrence $occurrence, ?string $reason = null, ?User $actor = null): CulturalOccurrence
-    {
+    public function postpone(
+        CulturalOccurrence $occurrence,
+        ?string $reason = null,
+        ?User $actor = null,
+        ?array $expectedState = null,
+    ): CulturalOccurrence {
         $reason = $this->normalizeOptionalReason($reason);
 
         $persistAt = now();
@@ -38,6 +42,7 @@ final class OccurrenceLifecycle
             function (CulturalOccurrence $locked) use ($reason, &$persistAt): CulturalOccurrence {
                 $locked->status = CulturalOccurrence::STATUS_POSTPONED;
                 $locked->postponement_reason = $reason;
+                OccurrenceLifecycleFingerprint::bump($locked);
                 $locked->save();
                 $persistAt = $locked->updated_at?->copy() ?? now();
 
@@ -45,7 +50,8 @@ final class OccurrenceLifecycle
                 $this->priorityChangeRecorder->recordPostponed($fresh);
 
                 return $fresh;
-            }
+            },
+            $expectedState,
         );
 
         if ($actor !== null) {
@@ -56,7 +62,39 @@ final class OccurrenceLifecycle
     }
 
     /**
-     * Odgođen → Planiran uz novi termin (isti zapis). Bez Lokacije.
+     * CR-010: odgađanje sa novim terminom na istom zapisu, jedna transakcija, krajnji status Planiran.
+     *
+     * @param  array{
+     *     datum: string|\DateTimeInterface,
+     *     vrijeme_od?: ?string,
+     *     vrijeme_do?: ?string,
+     *     cjelodnevno?: bool,
+     *     location_id?: ?int,
+     *     location_manual_name?: ?string
+     * }  $newTermin
+     * @param  array<string, mixed>|null  $expectedState
+     */
+    public function postponeWithNewTermin(
+        CulturalOccurrence $occurrence,
+        array $newTermin,
+        ?string $reason = null,
+        ?User $actor = null,
+        ?array $expectedState = null,
+    ): CulturalOccurrence {
+        $reason = $this->normalizeOptionalReason($reason);
+
+        return $this->rescheduleSameRecord(
+            $occurrence,
+            $newTermin,
+            $reason,
+            $actor,
+            $expectedState,
+            emitPostpone: true,
+        );
+    }
+
+    /**
+     * Odgođen → Planiran uz novi termin i lokaciju (isti zapis).
      *
      * @param  array{
      *     datum: string|\DateTimeInterface,
@@ -65,42 +103,20 @@ final class OccurrenceLifecycle
      *     cjelodnevno?: bool
      * }  $newTermin
      */
-    public function resumeWithNewTermin(CulturalOccurrence $occurrence, array $newTermin, ?User $actor = null): CulturalOccurrence
-    {
-        $persistAt = now();
-        $occurrence->loadMissing('eventEntry');
-        $expectedManifestationId = $occurrence->eventEntry?->manifestation_id !== null
-            ? (int) $occurrence->eventEntry->manifestation_id
-            : null;
-        $updated = DB::transaction(function () use ($occurrence, $newTermin, &$persistAt, $expectedManifestationId) {
-            $this->periodConsistency->lockManifestationById($expectedManifestationId);
-
-            return $this->withLockedOccurrence(
-                $occurrence,
-                CulturalOccurrence::STATUS_PLANNED,
-                function (CulturalOccurrence $locked) use ($newTermin, &$persistAt, $expectedManifestationId): CulturalOccurrence {
-                    $entry = CulturalEventEntry::query()->whereKey($locked->event_entry_id)->firstOrFail();
-                    $locked->setRelation('eventEntry', $entry);
-                    $this->periodConsistency->assertSameManifestation($entry, $expectedManifestationId);
-                    $this->writer->applyTerminFromLifecycle($locked, $newTermin);
-                    $locked->refresh();
-                    $locked->status = CulturalOccurrence::STATUS_PLANNED;
-                    $locked->save();
-                    $persistAt = $locked->updated_at?->copy() ?? now();
-
-                    $fresh = $locked->fresh(['eventEntry', 'location']);
-                    $this->priorityChangeRecorder->recordDatetimeChanged($fresh);
-
-                    return $fresh;
-                }
-            );
-        });
-
-        if ($actor !== null) {
-            $this->emitOccurrenceUser($updated, $actor, CulturalActivityCatalog::EV_13, $persistAt);
-        }
-
-        return $updated;
+    public function resumeWithNewTermin(
+        CulturalOccurrence $occurrence,
+        array $newTermin,
+        ?User $actor = null,
+        ?array $expectedState = null,
+    ): CulturalOccurrence {
+        return $this->rescheduleSameRecord(
+            $occurrence,
+            $newTermin,
+            null,
+            $actor,
+            $expectedState,
+            emitPostpone: false,
+        );
     }
 
     public function cancel(CulturalOccurrence $occurrence, ?string $reason = null, ?User $actor = null): CulturalOccurrence
@@ -113,6 +129,7 @@ final class OccurrenceLifecycle
             function (CulturalOccurrence $locked) use ($reason): CulturalOccurrence {
                 $locked->status = CulturalOccurrence::STATUS_CANCELLED;
                 $locked->cancellation_reason = $reason;
+                OccurrenceLifecycleFingerprint::bump($locked);
                 $locked->save();
 
                 $fresh = $locked->fresh(['eventEntry']);
@@ -146,6 +163,7 @@ final class OccurrenceLifecycle
                 }
 
                 $locked->status = CulturalOccurrence::STATUS_FINISHED;
+                OccurrenceLifecycleFingerprint::bump($locked);
                 $locked->save();
 
                 return $locked->fresh();
@@ -198,6 +216,7 @@ final class OccurrenceLifecycle
             }
 
             $locked->status = CulturalOccurrence::STATUS_FINISHED;
+            OccurrenceLifecycleFingerprint::bump($locked);
             $locked->save();
 
             return $locked->fresh();
@@ -265,12 +284,16 @@ final class OccurrenceLifecycle
     /**
      * @param  callable(CulturalOccurrence): CulturalOccurrence  $mutator
      */
+    /**
+     * @param  array<string, mixed>|null  $expectedState
+     */
     private function withLockedOccurrence(
         CulturalOccurrence $occurrence,
         string $targetStatus,
         callable $mutator,
+        ?array $expectedState = null,
     ): CulturalOccurrence {
-        return DB::transaction(function () use ($occurrence, $targetStatus, $mutator) {
+        return DB::transaction(function () use ($occurrence, $targetStatus, $mutator, $expectedState) {
             /** @var CulturalEventEntry $entry */
             $entry = CulturalEventEntry::query()
                 ->whereKey($occurrence->event_entry_id)
@@ -289,10 +312,186 @@ final class OccurrenceLifecycle
                 throw new CulturalEventDomainException('Održavanje ne pripada Događaju.');
             }
 
+            $this->assertExpectedState($locked, $expectedState);
             $this->assertTransition($locked, $targetStatus);
 
             return $mutator($locked);
         });
+    }
+
+    /**
+     * @param  array{
+     *     datum: string|\DateTimeInterface,
+     *     vrijeme_od?: ?string,
+     *     vrijeme_do?: ?string,
+     *     cjelodnevno?: bool,
+     *     location_id?: ?int,
+     *     location_manual_name?: ?string
+     * }  $newTermin
+     * @param  array<string, mixed>|null  $expectedState
+     */
+    private function rescheduleSameRecord(
+        CulturalOccurrence $occurrence,
+        array $newTermin,
+        ?string $reason,
+        ?User $actor,
+        ?array $expectedState,
+        bool $emitPostpone,
+    ): CulturalOccurrence {
+        $persistAt = now();
+        $postponeAt = now();
+        $locationChanged = false;
+        $occurrence->loadMissing('eventEntry');
+        $expectedManifestationId = $occurrence->eventEntry?->manifestation_id !== null
+            ? (int) $occurrence->eventEntry->manifestation_id
+            : null;
+
+        $updated = DB::transaction(function () use (
+            $occurrence,
+            $newTermin,
+            $reason,
+            $expectedState,
+            $expectedManifestationId,
+            $emitPostpone,
+            &$persistAt,
+            &$postponeAt,
+            &$locationChanged,
+        ) {
+                $this->periodConsistency->lockManifestationById($expectedManifestationId);
+
+                /** @var CulturalEventEntry $entry */
+                $entry = CulturalEventEntry::query()
+                    ->whereKey($occurrence->event_entry_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $this->assertParentAllowsLifecycleFromEntry($entry);
+                $this->periodConsistency->assertSameManifestation($entry, $expectedManifestationId);
+
+                /** @var CulturalOccurrence $locked */
+                $locked = CulturalOccurrence::query()
+                    ->whereKey($occurrence->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ((int) $locked->event_entry_id !== (int) $entry->id) {
+                    throw new CulturalEventDomainException('Održavanje ne pripada Događaju.');
+                }
+
+                $this->assertExpectedState($locked, $expectedState);
+
+                if ($emitPostpone) {
+                    $this->assertTransition($locked, CulturalOccurrence::STATUS_POSTPONED);
+                } else {
+                    if ($locked->status !== CulturalOccurrence::STATUS_POSTPONED) {
+                        throw new CulturalEventDomainException(sprintf(
+                            'Prelaz Održavanja %s → %s nije dozvoljen.',
+                            $locked->statusLabel(),
+                            CulturalOccurrence::STATUS_LABELS[CulturalOccurrence::STATUS_PLANNED]
+                        ));
+                    }
+                    $this->assertTransition($locked, CulturalOccurrence::STATUS_PLANNED);
+                }
+
+                $before = $locked->fresh(['eventEntry', 'location']);
+                $locked->setRelation('eventEntry', $entry);
+
+                if ($emitPostpone) {
+                    $locked->status = CulturalOccurrence::STATUS_POSTPONED;
+                    $locked->postponement_reason = $reason;
+                    $locked->save();
+                    $postponeAt = $locked->updated_at?->copy() ?? now();
+                    $this->priorityChangeRecorder->recordPostponed($locked->fresh(['eventEntry']));
+                    $locked->refresh();
+                    $locked->setRelation('eventEntry', $entry);
+                }
+
+                $this->writer->applyTerminAndLocationFromLifecycle($locked, $newTermin);
+                $locked->refresh();
+                $locked->status = CulturalOccurrence::STATUS_PLANNED;
+                OccurrenceLifecycleFingerprint::bump($locked);
+                $locked->save();
+                $persistAt = $locked->updated_at?->copy() ?? now();
+
+                $fresh = $locked->fresh(['eventEntry', 'location']);
+                $locationChanged = $this->locationChanged($before, $fresh);
+                $this->recordRescheduleNewsletter($before, $fresh);
+
+                return $fresh;
+        });
+
+        if ($actor !== null) {
+            if ($emitPostpone) {
+                $this->emitOccurrenceUser($updated, $actor, CulturalActivityCatalog::EV_11, $postponeAt);
+            }
+            $this->emitOccurrenceUser($updated, $actor, CulturalActivityCatalog::EV_13, $persistAt);
+            if ($locationChanged) {
+                $this->emitOccurrenceUser($updated, $actor, CulturalActivityCatalog::EV_14, $persistAt);
+            }
+        }
+
+        return $updated;
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $expectedState
+     */
+    private function assertExpectedState(CulturalOccurrence $locked, ?array $expectedState): void
+    {
+        if ($expectedState === null) {
+            return;
+        }
+
+        OccurrenceLifecycleFingerprint::assertMatches($locked, $expectedState);
+    }
+
+    private function locationChanged(CulturalOccurrence $before, CulturalOccurrence $after): bool
+    {
+        return (int) ($before->location_id ?? 0) !== (int) ($after->location_id ?? 0)
+            || trim((string) ($before->location_manual_name ?? '')) !== trim((string) ($after->location_manual_name ?? ''));
+    }
+
+    private function datetimeChanged(CulturalOccurrence $before, CulturalOccurrence $after): bool
+    {
+        $beforeDate = $before->datum instanceof \DateTimeInterface ? $before->datum->format('Y-m-d') : (string) $before->datum;
+        $afterDate = $after->datum instanceof \DateTimeInterface ? $after->datum->format('Y-m-d') : (string) $after->datum;
+
+        $normalize = static function (mixed $value): string {
+            $raw = trim((string) ($value ?? ''));
+            if ($raw === '') {
+                return '';
+            }
+            if (preg_match('/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/', $raw, $m) === 1) {
+                return sprintf('%02d:%02d:%02d', (int) $m[1], (int) $m[2], isset($m[3]) ? (int) $m[3] : 0);
+            }
+
+            return $raw;
+        };
+
+        return $beforeDate !== $afterDate
+            || $normalize($before->vrijeme_od) !== $normalize($after->vrijeme_od)
+            || $normalize($before->vrijeme_do) !== $normalize($after->vrijeme_do)
+            || (bool) $before->cjelodnevno !== (bool) $after->cjelodnevno;
+    }
+
+    private function recordRescheduleNewsletter(CulturalOccurrence $before, CulturalOccurrence $after): void
+    {
+        $datetimeChanged = $this->datetimeChanged($before, $after);
+        $locationChanged = $this->locationChanged($before, $after);
+
+        if ($datetimeChanged) {
+            $this->priorityChangeRecorder->recordDatetimeChanged($after);
+
+            return;
+        }
+
+        if ($locationChanged) {
+            $this->priorityChangeRecorder->recordLocationChanged($after);
+
+            return;
+        }
+
+        $this->priorityChangeRecorder->supersedePendingOccurrenceChange($after);
     }
 
     private function assertParentAllowsLifecycleFromEntry(CulturalEventEntry $entry): void

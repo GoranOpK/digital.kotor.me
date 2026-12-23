@@ -187,7 +187,7 @@ class CulturalEventEntryPublishedLifecycleTest extends TestCase
         $occurrence = $entry->occurrences()->firstOrFail();
 
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]))
+            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence))
             ->assertRedirect(route('cultural-event-entries.edit', $entry));
 
         $this->assertSame(CulturalOccurrence::STATUS_POSTPONED, $occurrence->fresh()->status);
@@ -316,7 +316,7 @@ class CulturalEventEntryPublishedLifecycleTest extends TestCase
             ->assertForbidden();
 
         $this->actingAs($this->regularUser)
-            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]))
+            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence))
             ->assertForbidden();
 
         $this->assertSame(CulturalEventEntry::STATUS_PUBLISHED, $entry->fresh()->status);

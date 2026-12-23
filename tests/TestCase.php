@@ -60,4 +60,24 @@ abstract class TestCase extends BaseTestCase
     {
         config(['identity.ep_identity_flows' => true]);
     }
+
+    /**
+     * @param  array<string, mixed>  $extra
+     * @return array<string, mixed>
+     */
+    protected function occurrenceActionPayload(\App\Models\CulturalOccurrence $occurrence, array $extra = []): array
+    {
+        $fingerprint = \App\Services\CulturalEventDomain\OccurrenceLifecycleFingerprint::fromOccurrence($occurrence);
+
+        return array_merge([
+            'expected_status' => $fingerprint['status'],
+            'expected_datum' => $fingerprint['datum'],
+            'expected_vrijeme_od' => $fingerprint['vrijeme_od'],
+            'expected_vrijeme_do' => $fingerprint['vrijeme_do'],
+            'expected_cjelodnevno' => $fingerprint['cjelodnevno'],
+            'expected_location_id' => $fingerprint['location_id'],
+            'expected_location_manual_name' => $fingerprint['location_manual_name'],
+            'expected_lifecycle_version' => $fingerprint['lifecycle_version'],
+        ], $extra);
+    }
 }
