@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.30
-**Datum:** 2026-12-23
+**Verzija:** 1.0.32
+**Datum:** 2026-12-24
 
 ---
 
@@ -52,6 +52,8 @@
 | 1.0.28 | 2026-12-22 | **CR-010 lokalno.** Odgađanje bez novog termina ostaje Odgođeno sa prvobitnim terminom. Odgađanje sa novim terminom završava u Planiran i javni kalendar prikazuje novi datum. Nije produkcija. |
 | 1.0.29 | 2026-12-23 | **Vizuelni standard modala.** Dijalog dana kod Urednika i Moderatora koristi zajednički prikaz iz KK-TS-004 §18. Sadržaj dijaloga ostaje. Nije produkcija. |
 | 1.0.30 | 2026-12-23 | **CR-010 završna lokalna evidencija.** Javni prikaz ostaje: bez novog termina Odgođeno sa prvobitnim terminom; sa novim terminom Planiran i novi datum. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora. To nije kompletna praktična validacija svih scenarija CR-010. Nije produkcija. |
+| 1.0.31 | 2026-12-23 | **CR-009 lokalno.** Poslije „Sačuvaj nacrt“ urednik ide na izmjenu. Poslije „Objavi događaj“ Događaj je javan. Nacrt ostaje nejavan. Nije produkcija. |
+| 1.0.32 | 2026-12-24 | **Status only.** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. KK-BUG-003 i KK-BUG-005 su lokalno commitovani. Nije na `main`. Nije produkcija. |
 
 ---
 
@@ -644,7 +646,7 @@ Ova napomena ne nalaže B3 table DROP niti redesign `day` UI-ja.
 
 Sljedivost: KK-BM-001 BM-PK-41, BM-DG-15, BM-UR-17, BM-MOD-28, BM-MF-27, BM-MF-28 → KK-FS-001 BR-371, BR-372, BR-373, BR-378 → ovaj paragraf.
 
-**Stanje:** lokalno implementirano i lokalno validirano. Nije commitovano na `main`. Nije produkciono implementirano. Istorijski V1 closeout ostaje.
+**Stanje:** lokalno implementirano, lokalno validirano i lokalno commitovano kao `37968373a75d3f117d55ab97a70892a3e6cb6491`. Nije na `main`. Nije produkciono implementirano. Istorijski V1 closeout ostaje.
 
 ### Prikaz
 
@@ -673,7 +675,7 @@ Dijalog je centriran horizontalno i vertikalno u vidljivom prostoru preglednika.
 
 Moderator: datum se nudi pri dodavanju održavanja novog događaja i puni oba polja perioda manifestacije. Povratak izbora konteksta prihvata samo `event-create` i `manifestation-create`, uz ponovnu provjeru datuma.
 
-Urednik, događaj: skriveno `prefill_datum` na formi kreiranja. Poslije „Sačuvaj i nastavi“ `store` preusmjerava na izmjenu sa `datum` samo ako je prihvaćen. Polje „Dodaj termin“ (`new_datum`) dobija taj datum samo dok nema održavanja. `old()` ima prednost poslije neuspješne validacije. Održavanje se ne kreira automatski.
+Urednik, događaj: skriveno `prefill_datum` na formi kreiranja. Poslije „Sačuvaj nacrt“ `store` preusmjerava na izmjenu sa `datum` samo ako je prihvaćen. Poslije „Objavi događaj“ Događaj je javan. Polje „Dodaj termin“ (`new_datum`) dobija taj datum samo dok nema održavanja. `old()` ima prednost poslije neuspješne validacije. Održavanje se ne kreira automatski.
 
 Urednik, manifestacija: isti datum puni `period_start` i `period_end`. Oba se mogu izmijeniti ili obrisati. Važe pravila CR-005.
 

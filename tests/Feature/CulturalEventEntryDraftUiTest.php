@@ -55,7 +55,9 @@ class CulturalEventEntryDraftUiTest extends TestCase
             ->get(route('cultural-event-entries.create'))
             ->assertOk()
             ->assertSee('Novi događaj', false)
-            ->assertSee('Sačuvaj i nastavi', false)
+            ->assertSee('Sačuvaj nacrt', false)
+            ->assertSee('Objavi događaj', false)
+            ->assertDontSee('Sačuvaj i nastavi', false)
             ->assertSee('Vrijeme održavanja (0)', false)
             ->assertSee('Nijesu uneseni termini održavanja', false)
             ->assertSee('Dodaj termin', false)
@@ -82,12 +84,12 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $category = $this->makeActiveCategory();
 
-        $response = $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), [
+        $response = $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
             'naslov' => 'Kanonski nacrt',
             'opis' => 'Opis',
             'organizer_manual_name' => 'Lokalni ansambl',
             'category_id' => $category->id,
-        ]);
+        ], $this->editor));
 
         $entry = CulturalEventEntry::query()->firstOrFail();
         $response->assertRedirect(route('cultural-event-entries.edit', $entry));
@@ -267,10 +269,10 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'X',
                 'organizer_id' => $organizer->id,
-            ])
+            ], $this->editor))
             ->assertRedirect(route('cultural-event-entries.create'))
             ->assertSessionHasErrors('organizer_id');
 
@@ -286,10 +288,10 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'X',
                 'category_id' => $category->id,
-            ])
+            ], $this->editor))
             ->assertSessionHasErrors('domain');
 
         $this->assertDatabaseCount('cultural_event_entries', 0);
@@ -303,10 +305,10 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'X',
                 'cover_media_id' => $media->id,
-            ])
+            ], $this->editor))
             ->assertSessionHasErrors('cover_media_id');
 
         $this->assertDatabaseCount('cultural_event_entries', 0);
@@ -321,10 +323,10 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'X',
                 'tag_ids' => [$inactive->id],
-            ])
+            ], $this->editor))
             ->assertSessionHasErrors('domain');
 
         $this->assertDatabaseCount('cultural_event_entries', 0);

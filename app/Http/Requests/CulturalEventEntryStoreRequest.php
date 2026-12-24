@@ -5,12 +5,12 @@ namespace App\Http\Requests;
 use App\Exceptions\CulturalEventDomainException;
 use App\Http\Requests\Concerns\HandlesEventCoverUpload;
 use App\Http\Requests\Concerns\ValidatesCulturalCatalogItem;
+use App\Services\CulturalEventDomain\EditorEventCreateFormGuard;
 use App\Services\CulturalEventDomain\EventCatalogGuard;
 use App\Services\CulturalEventDomain\OccurrenceGenerator;
 use App\Services\CulturalEventDomain\OccurrenceWriter;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Validator;
-
 class CulturalEventEntryStoreRequest extends FormRequest
 {
     use HandlesEventCoverUpload;
@@ -30,13 +30,22 @@ class CulturalEventEntryStoreRequest extends FormRequest
             ? trim((string) $this->input('organizer_manual_name'))
             : null;
 
-        $this->merge([
+        $merge = [
             'naslov' => $this->filled('naslov') ? trim((string) $this->input('naslov')) : null,
             'opis' => $this->filled('opis') ? trim((string) $this->input('opis')) : null,
             'organizer_manual_name' => $manual === '' ? null : $manual,
             'category_id' => $this->filled('category_id') ? (int) $this->input('category_id') : null,
             'tag_ids' => array_values(array_filter(array_map('intval', (array) $this->input('tag_ids', [])))),
-        ]);
+            'create_form_token' => $this->filled('create_form_token')
+                ? trim((string) $this->input('create_form_token'))
+                : null,
+        ];
+
+        if ($this->exists('editor_action') && ! is_array($this->input('editor_action'))) {
+            $merge['editor_action'] = trim((string) $this->input('editor_action'));
+        }
+
+        $this->merge($merge);
 
         if ($this->input('naslov') === '') {
             $this->merge(['naslov' => null]);
@@ -48,7 +57,16 @@ class CulturalEventEntryStoreRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $tokenRules = [
+            'create_form_token' => ['required', 'uuid'],
+            'editor_action' => ['required', 'in:draft,publish'],
+        ];
+
+        if ($this->isReplay()) {
+            return $tokenRules;
+        }
+
+        return $tokenRules + [
             'naslov' => ['nullable', 'string', 'max:255'],
             'opis' => ['nullable', 'string', 'max:20000'],
             'organizer_id' => ['prohibited'],
@@ -68,10 +86,54 @@ class CulturalEventEntryStoreRequest extends FormRequest
         ] + $this->eventCoverUploadRules();
     }
 
+    public function messages(): array
+    {
+        return [
+            'editor_action.required' => 'Izaberite čuvanje nacrta ili objavu događaja.',
+            'editor_action.in' => 'Akcija forme nije važeća. Izaberite čuvanje nacrta ili objavu događaja.',
+        ];
+    }
+
+    protected function failedValidation(Validator $validator): void
+    {
+        if ($this->hasFile('cover_file')) {
+            session()->flash(
+                'cover_reselect',
+                'Naslovna fotografija nije sačuvana. Izaberite fotografiju ponovo prije sljedećeg čuvanja ili objave.'
+            );
+        }
+
+        $exception = $validator->getException();
+
+        throw (new $exception($validator))
+            ->errorBag($this->errorBag)
+            ->redirectTo($this->getRedirectUrl());
+    }
+
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
             if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $user = $this->user();
+            $token = (string) $this->input('create_form_token');
+            if ($user === null) {
+                $validator->errors()->add('create_form_token', EditorEventCreateFormGuard::INVALID_MESSAGE);
+
+                return;
+            }
+
+            try {
+                app(EditorEventCreateFormGuard::class)->assertUsable($token, $user);
+            } catch (CulturalEventDomainException $e) {
+                $validator->errors()->add('create_form_token', $e->getMessage());
+
+                return;
+            }
+
+            if ($this->isReplay()) {
                 return;
             }
 
@@ -141,6 +203,27 @@ class CulturalEventEntryStoreRequest extends FormRequest
      *     featured: bool
      * }
      */
+    public function wantsPublish(): bool
+    {
+        return $this->input('editor_action') === 'publish';
+    }
+
+    public function createFormToken(): string
+    {
+        return (string) $this->input('create_form_token');
+    }
+
+    public function isReplay(): bool
+    {
+        $user = $this->user();
+        $token = (string) $this->input('create_form_token');
+        if ($user === null || $token === '') {
+            return false;
+        }
+
+        return app(EditorEventCreateFormGuard::class)->isReplayable($token, $user);
+    }
+
     public function domainPayload(): array
     {
         return [

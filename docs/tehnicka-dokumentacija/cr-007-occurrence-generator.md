@@ -9,14 +9,14 @@
 
 | Sloj | Stanje |
 | --- | --- |
-| Lokalna implementacija | Izvršena, nije commitovana |
+| Lokalna implementacija | Izvršena i lokalno commitovana kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb` |
 | Tehnička validacija | Izvršena 2026-12-22 |
 | Praktična poslovna validacija | Djelimično izvršena u evidentiranom obuhvatu; kompletna validacija nije završena |
 | Produkcija | Nije implementirano |
 
 ## Ponašanje
 
-Jedan `OccurrenceGenerator` služi Moderatoru i Uredniku na kreiranju i izmjeni. Pregled ne upisuje. Potvrda na izmjeni upisuje cijeli skup u jednoj transakciji i čuva ranija održavanja. Na kreiranju i izmjeni „Dodaj više termina“ otvara generator „Raspored održavanja“. Potvrđeni raspored se dodaje u privremenu tabelu i ne briše ranije dodata održavanja. Uredničko kreiranje koristi istu tabelu i dozvoljava pojedinačno dodavanje, izmjenu i uklanjanje pripremljenih termina. Konačno čuvanje događaja i održavanja ostaje jedna transakcija. Moderatorska forma ima jedno dugme „Sačuvaj nacrt“. Urednička forma zadržava „Sačuvaj i nastavi“ i „Otkaži“.
+Jedan `OccurrenceGenerator` služi Moderatoru i Uredniku na kreiranju i izmjeni. Pregled ne upisuje. Potvrda na izmjeni upisuje cijeli skup u jednoj transakciji i čuva ranija održavanja. Na kreiranju i izmjeni „Dodaj više termina“ otvara generator „Raspored održavanja“. Potvrđeni raspored se dodaje u privremenu tabelu i ne briše ranije dodata održavanja. Uredničko kreiranje koristi istu tabelu i dozvoljava pojedinačno dodavanje, izmjenu i uklanjanje pripremljenih termina. Konačno čuvanje događaja i održavanja ostaje jedna transakcija. Moderatorska forma ima jedno dugme „Sačuvaj nacrt“. Urednička forma lokalno koristi „Otkaži“, „Sačuvaj nacrt“ i „Objavi događaj“.
 
 Broj održavanja je broj pojedinačnih termina. Ako broj nije djeljiv brojem dnevnih termina, posljednji datum ima samo potreban broj termina, redom definisanih termina. Krajnji datum pravi sva odgovarajuća održavanja u periodu. Više od 100 odbija cijelu operaciju.
 
@@ -30,4 +30,4 @@ Nema migracije. Javni PDF nije zamijenjen.
 - `tests/Feature/Cr007CalendarGeneratorStartDateTest.php`
 - `tests/Support/cr007_occurrence_concurrency.php`
 
-Praktični scenariji su u `cultural-calendar-test-checklist.md`. Potvrđeni koraci su evidentirani u stvarnom obuhvatu. Kompletna praktična validacija nije završena. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. CR-010 je lokalno implementiran na grani `feature/kk-cr-010-postpone-modal`.
+Praktični scenariji su u `cultural-calendar-test-checklist.md`. Potvrđeni koraci su evidentirani u stvarnom obuhvatu. Kompletna praktična validacija nije završena. CR-007 ostaje In Progress. Lokalno je commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkcija. CR-008 nije implementiran. CR-009 je lokalno implementiran i lokalno commitovan. CR-010 je lokalno implementiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`.

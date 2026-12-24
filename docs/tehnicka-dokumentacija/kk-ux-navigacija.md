@@ -1,6 +1,6 @@
 # KK-UX-NAV — Navigacija Kalendara kulture u jednom redu
 
-**Status:** nije commitovano i nije produkcioni deploy. Ovo je zaseban UX zadatak i nije dio CR-006. Praktično je validiran prikaz Moderatora i Urednika. Običan registrovani korisnik ima automatizovane testove. Prikaz javnog kalendara za gosta nije potvrđen.
+**Status:** lokalno commitovano kao `37968373a75d3f117d55ab97a70892a3e6cb6491`, nije na `main` i nije produkcioni deploy. Ovo je zaseban UX zadatak i nije dio CR-006. Praktično je validiran prikaz Moderatora i Urednika. Običan registrovani korisnik ima automatizovane testove. Prikaz javnog kalendara za gosta nije potvrđen.
 
 Normativni opis je KK-BM-001 v1.1.0 BM-PK-42 i KK-FS-001 v1.1.0 BR-377. Tehnička realizacija je KK-TS-009 v1.0.25 §4.3, odjeljak Navigacija.
 

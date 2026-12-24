@@ -134,12 +134,12 @@ class Cr007OccurrenceGeneratorTest extends TestCase
         $rows = $this->generator->preview($this->cinema(['count' => 3]));
 
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Bioskop nacrt',
                 'category_id' => $this->category->id,
                 'schedule_confirmed' => '1',
                 'occurrences' => $rows,
-            ])
+            ], $this->editor))
             ->assertRedirect();
 
         $entry = CulturalEventEntry::query()->where('naslov', 'Bioskop nacrt')->firstOrFail();
@@ -149,10 +149,10 @@ class Cr007OccurrenceGeneratorTest extends TestCase
     public function test_editor_create_without_schedule_keeps_existing_flow(): void
     {
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Bez rasporeda',
                 'category_id' => $this->category->id,
-            ])
+            ], $this->editor))
             ->assertRedirect();
 
         $entry = CulturalEventEntry::query()->where('naslov', 'Bez rasporeda')->firstOrFail();
@@ -165,7 +165,7 @@ class Cr007OccurrenceGeneratorTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Neispravan raspored',
                 'category_id' => $this->category->id,
                 'schedule_confirmed' => '1',
@@ -174,7 +174,7 @@ class Cr007OccurrenceGeneratorTest extends TestCase
                     'vrijeme_od' => '18:00',
                     'vrijeme_do' => '16:00',
                 ]],
-            ])
+            ], $this->editor))
             ->assertRedirect(route('cultural-event-entries.create'));
 
         $this->assertSame($before, CulturalEventEntry::query()->count());

@@ -15,6 +15,7 @@ use App\Models\CulturalCategory;
 use App\Models\CulturalEventEntry;
 use App\Models\CulturalOrganizer;
 use App\Models\CulturalTag;
+use App\Services\CulturalEventDomain\EditorEventCreateFormGuard;
 use App\Services\CulturalEventDomain\EventCoverBinder;
 use App\Services\CulturalEventDomain\EventLifecycle;
 use App\Services\CulturalEventDomain\EventWriter;
@@ -38,6 +39,7 @@ class CulturalEventEntryController extends Controller
         private readonly EventCoverBinder $coverBinder,
         private readonly OccurrenceGenerator $occurrenceGenerator,
         private readonly OccurrenceWriter $occurrenceWriter,
+        private readonly EditorEventCreateFormGuard $createFormGuard,
     ) {}
 
     public function index(\Illuminate\Http\Request $request): View
@@ -77,6 +79,7 @@ class CulturalEventEntryController extends Controller
             [
                 'prefillDatum' => CalendarCreateDatum::accepted($request->query('datum')),
                 'locations' => \App\Models\CulturalLocation::query()->active()->orderedByName()->get(),
+                'createFormToken' => $this->createFormGuard->issue($request->user()),
             ]
         ));
     }
@@ -117,30 +120,59 @@ class CulturalEventEntryController extends Controller
     public function store(CulturalEventEntryStoreRequest $request): RedirectResponse
     {
         $rows = $request->occurrencePayloads();
+        $publish = $request->wantsPublish();
+        $user = $request->user();
 
         try {
-            $entry = $this->coverBinder->persistDirectEvent(
-                $request->domainPayload(),
-                $request->user(),
-                $request->file('cover_file'),
-                $request->wantsCoverRemoved(),
-                null,
-                function (array $payload) use ($request, $rows) {
-                    return DB::transaction(function () use ($request, $payload, $rows) {
-                        $entry = $this->eventWriter->createDraft($request->user(), $payload);
-                        foreach ($rows as $row) {
-                            $this->occurrenceWriter->create($entry, $row);
-                        }
+            $outcome = $this->createFormGuard->run(
+                $request->createFormToken(),
+                $user,
+                function () use ($request, $rows, $publish, $user) {
+                    $entry = $this->coverBinder->persistDirectEvent(
+                        $request->domainPayload(),
+                        $user,
+                        $request->file('cover_file'),
+                        $request->wantsCoverRemoved(),
+                        null,
+                        function (array $payload) use ($user, $rows, $publish) {
+                            return DB::transaction(function () use ($user, $payload, $rows, $publish) {
+                                $entry = $this->eventWriter->createDraft($user, $payload, false);
+                                foreach ($rows as $row) {
+                                    $this->occurrenceWriter->create($entry, $row);
+                                }
 
-                        return $entry->fresh();
-                    });
+                                if ($publish) {
+                                    $entry = $this->eventLifecycle->publishDirectly($entry->fresh(), $user, false);
+                                }
+
+                                return $entry->fresh();
+                            });
+                        },
+                    );
+
+                    return [
+                        'entry_id' => (int) $entry->id,
+                        'published' => $publish,
+                    ];
                 },
             );
         } catch (CulturalEventDomainException $e) {
+            return $this->storeFailedRedirect($request, $e->getMessage());
+        }
+
+        $entry = CulturalEventEntry::query()->findOrFail($outcome['entry_id']);
+
+        if (! $outcome['replayed']) {
+            $this->eventWriter->emitCreated($entry, $user);
+            if ($outcome['published']) {
+                $this->eventLifecycle->emitPublished($entry, $user);
+            }
+        }
+
+        if ($outcome['published']) {
             return redirect()
-                ->back()
-                ->withInput()
-                ->withErrors(['domain' => $e->getMessage()]);
+                ->route('cultural-event-entries.edit', $entry)
+                ->with('status', 'Događaj je direktno objavljen.');
         }
 
         $datum = CalendarCreateDatum::accepted($request->input('prefill_datum'));
@@ -151,6 +183,23 @@ class CulturalEventEntryController extends Controller
                 'datum' => $datum,
             ]))
             ->with('status', 'Događaj je sačuvan.');
+    }
+
+    private function storeFailedRedirect(CulturalEventEntryStoreRequest $request, string $message): RedirectResponse
+    {
+        $redirect = redirect()
+            ->back()
+            ->withInput()
+            ->withErrors(['domain' => $message]);
+
+        if ($request->hasFile('cover_file')) {
+            $redirect->with(
+                'cover_reselect',
+                'Naslovna fotografija nije sačuvana. Izaberite fotografiju ponovo prije sljedećeg čuvanja ili objave.'
+            );
+        }
+
+        return $redirect;
     }
 
     public function edit(Request $request, CulturalEventEntry $kanonski_dogadjaj): View|RedirectResponse

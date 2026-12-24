@@ -131,7 +131,7 @@ final class EventLifecycle
      * Fail-fast van TX; konačne odluke unutar TX nad zaključanim redom.
      * Ulaz mora biti Nacrt (ne Pending) — Pending → Objavljen ide preko approve.
      */
-    public function publishDirectly(CulturalEventEntry $entry, User $actor): CulturalEventEntry
+    public function publishDirectly(CulturalEventEntry $entry, User $actor, bool $emitActivity = true): CulturalEventEntry
     {
         $this->assertIsDraftForDirectPublish($entry);
 
@@ -171,6 +171,15 @@ final class EventLifecycle
             return $locked->fresh();
         });
 
+        if ($emitActivity) {
+            $this->emitPublished($published, $actor);
+        }
+
+        return $published;
+    }
+
+    public function emitPublished(CulturalEventEntry $published, User $actor): void
+    {
         $this->activityEmitter->emitUser(
             CulturalActivityCatalog::EV_06,
             CulturalActivityEventId::once(CulturalActivityCatalog::EV_06, (int) $published->id),
@@ -179,8 +188,6 @@ final class EventLifecycle
             $published->first_published_at ?? now(),
             ['entry_id' => (int) $published->id],
         );
-
-        return $published;
     }
 
     /**

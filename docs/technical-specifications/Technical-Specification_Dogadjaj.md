@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.21
-**Datum:** 2026-12-23
+**Verzija:** 0.1.23
+**Datum:** 2026-12-24
 
 ---
 
@@ -39,6 +39,8 @@
 | 0.1.19 | 2026-12-22 | **CR-009 status only.** Usvojena pravila direktnog objavljivanja sa uredničke forme kreiranja. Trenutni tok ostaje „Sačuvaj i nastavi“ i objava iz sačuvanog Događaja. CR-009 nije implementiran. Nije produkcija. |
 | 0.1.20 | 2026-12-22 | **CR-010 lokalno.** Objavljena urednička stranica koristi zajednički modal odgađanja. CR-008 i CR-009 nijesu implementirani. Nije produkcija. |
 | 0.1.21 | 2026-12-23 | **CR-010 završna lokalna evidencija.** Objavljena urednička stranica koristi zajednički modal i vizuelni standard iz KK-TS-004 §18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. CR-008 i CR-009 nijesu implementirani. Nije produkcija. |
+| 0.1.22 | 2026-12-23 | **CR-009 lokalno.** Uredničko kreiranje koristi „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Create i objava su jedna transakcija. Token forme štiti od ponovljenog zahtjeva. CR-008 nije implementiran. Nije produkcija. |
+| 0.1.23 | 2026-12-24 | **Status only.** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -432,7 +434,7 @@ Napomena: **„Nacrt prijedloga izmjene“** je faza toka (ne status BM-ST-02). 
 1. Novi događaj nastaje u tehničkom statusu **draft** (BM-ST-03, BR-013). Tehnički `draft` **ostaje**; UI label: Urednik direct → **„U pripremi“**; Moderator → **„Nacrt“**.
 2. Sistem automatski bilježi vrijeme kreiranja i kreatora (BR-014). Registrovani Organizator se bilježi samo u Moderator toku.
 3. Draft se može čuvati nepotpun (BR-015); nije javan (BR-016).
-4. **Urednik create (PATCH-063 / BR-287–289):** ne bira registrovanog Organizatora; `organizer_id = null` (fail-closed — Request ne smije prihvatiti podmetnuti `organizer_id`); opcion `organizer_manual_name` (samo string; dužina ≤ kolona `string`; **ne** kreira `CulturalOrganizer`); UI **„Sačuvaj i nastavi“** → kreira Entry → redirect na edit → dodavanje Održavanja; **nije** auto-publish.
+4. **Urednik create (PATCH-063 / CR-009 / BR-287–289 / BR-382):** ne bira registrovanog Organizatora; `organizer_id = null` (fail-closed — Request ne smije prihvatiti podmetnuti `organizer_id`); opcion `organizer_manual_name` (samo string; dužina ≤ kolona `string`; **ne** kreira `CulturalOrganizer`); UI **„Sačuvaj nacrt“** kreira Entry u `draft` i vodi na izmjenu; **„Objavi događaj“** u istoj transakciji kreira Entry, upisuje pripremljena Održavanja i poziva `publishDirectly`; **„Otkaži“** napušta formu. Zahtjev mora nositi tačno jedan `editor_action` (`draft` ili `publish`); nedostajući ili nevažeći parametar ne čuva Događaj. Produkcija i dalje koristi „Sačuvaj i nastavi“.
 5. **Moderator create (CR-006):** aktivni kontekst Aktivnog Organizatora; `organizer_id` set; `organizer_manual_name` mora biti null; forma sadrži događaj i sekciju održavanja; dodata održavanja stoje u privremenoj tabeli; „Sačuvaj nacrt“ upisuje događaj i sva dodata održavanja u istoj transakciji, ili samo nacrt ako lista ostane prazna; submit i dalje traži najmanje jedno održavanje; bez direct publish. Detalj: §15.
 6. **Urednik i datum iz kalendara (KK-BUG-005):** skriveno `prefill_datum`; poslije čuvanja redirect na edit sa prihvaćenim `datum`; prvo polje održavanja se puni samo dok nema održavanja. Forma se ne objedinjuje.
 7. Napuštanje obrasca bez čuvanja ne kreira zapis; nema automatske izrade nacrta (BR-019).
@@ -1192,7 +1194,7 @@ Forma ima jedno dugme „Sačuvaj nacrt“. Prazna lista čuva nacrt bez održav
 
 ## 15.2 Urednički prenos
 
-Uredničko kreiranje koristi istu tabelu pripremljenih termina kao moderatorsko kreiranje. `prefill_datum` ostaje skriveno polje. Poslije uspješnog čuvanja redirect ide na izmjenu sa filtriranim datumom. `firstOccurrencePrefill` vraća `null` kada održavanja već postoje. `old()` ima prednost poslije neuspješne validacije i vraća pripremljene termine.
+Uredničko kreiranje koristi istu tabelu pripremljenih termina kao moderatorsko kreiranje. `prefill_datum` ostaje skriveno polje. Poslije „Sačuvaj nacrt“ redirect ide na izmjenu sa filtriranim datumom. Poslije „Objavi događaj“ redirect ide na objavljeni Događaj. `firstOccurrencePrefill` vraća `null` kada održavanja već postoje. `old()` ima prednost poslije neuspješne validacije i vraća pripremljene termine.
 
 ## 15.3 Generator na kreiranju (CR-007)
 
@@ -1202,4 +1204,4 @@ Lokalno, nije produkcija. Moderator i Urednik na kreiranju otvaraju isti modal g
 
 Urednička izmjena nacrta koristi kompaktnu tabelu termina, modal za dodavanje i izmjenu, potvrdu uklanjanja, zajednički generator i jedinstven izbor lokacije sa „Druga lokacija“. Urednička ovlašćenja, statusi i posebne akcije ostaju. Širina stranice je najviše 960 px.
 
-Objavljena urednička stranica, sa organizatorom i bez organizatora, koristi isti kontejner od 960 px, kartice pune širine i postojeće akcije životnog ciklusa. CR-008 i CR-009 nijesu implementirani. Isticanje ostaje samo na već objavljenom događaju. Uredničko kreiranje i dalje koristi „Sačuvaj i nastavi“; objava se vrši iz sačuvanog Događaja. CR-010 lokalno koristi zajednički modal „Odgodi održavanje“ i „Odredi novi termin“. Modalni prozori koriste zajednički vizuelni standard iz KK-TS-004 §18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Detalj: KK-TS-004 §17 i §18.
+Objavljena urednička stranica, sa organizatorom i bez organizatora, koristi isti kontejner od 960 px, kartice pune širine i postojeće akcije životnog ciklusa. CR-008 nije implementiran. Isticanje ostaje samo na već objavljenom događaju. Uredničko kreiranje lokalno koristi „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Poslije nacrta otvara se izmjena. Poslije uspješne objave otvara se objavljeni Događaj. Create, pripremljena Održavanja i objava su jedna transakcija. Neuspjeh ne ostavlja Događaj, Održavanje ni nerefenciranu fotografiju. EV-01 i EV-06 idu tek poslije uspješnog commita. Jednokratni token forme, database cache i `cache_locks` odbijaju ponovljeni i konkurentni zahtjev iste forme. Dvije forme sa istim sadržajem ostaju dva Događaja. Kasnija objava sačuvanog nacrta ostaje. CR-010 lokalno koristi zajednički modal „Odgodi održavanje“ i „Odredi novi termin“. Modalni prozori koriste zajednički vizuelni standard iz KK-TS-004 §18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Detalj: KK-TS-004 §17 i §18.

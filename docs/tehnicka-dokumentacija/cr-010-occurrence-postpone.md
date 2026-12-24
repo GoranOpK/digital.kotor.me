@@ -3,13 +3,13 @@
 **Datum:** 2026-12-23
 **Grana:** `feature/kk-cr-010-postpone-modal`
 **Osnova:** `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`
-**Normativno:** KK-BM-001 v1.1.6 BM-TR-22; KK-FS-001 v1.1.6 BR-383; KK-TS-004 v0.1.17 §17; KK-CR-REG-001 v0.21
+**Normativno:** KK-BM-001 v1.1.8 BM-TR-22; KK-FS-001 v1.1.8 BR-383; KK-TS-004 v0.1.19 §17; KK-CR-REG-001 v0.23
 
 ## Stanje
 
 | Sloj | Stanje |
 | --- | --- |
-| Lokalna implementacija | Izvršena, nije commitovana |
+| Lokalna implementacija | Izvršena i lokalno commitovana kao `7fd0c1a870b164717a339f356d938851d9c80503` |
 | Tehnička validacija | Izvršena; završna kontrola 2026-12-23 |
 | Praktična poslovna validacija | Vlasnik je potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010 |
 | Produkcija | Nije implementirano |
@@ -31,4 +31,4 @@ Migracija je izvršena samo na lokalnoj bazi `opstinakotor_digital` i izolovanoj
 
 Namjenski, autorizacioni, lifecycle i konkurentni testovi 2026-12-23: 102/102 PASS, 623 asercije. Obuhvat: `Cr010OccurrencePostponeTest`, `Cr010OccurrencePostponeHttpTest`, `Cr010OccurrencePostponeConcurrencyTest`, `CulturalEditorOccurrenceResumeTest`, `CulturalEventEntryPublishedLifecycleTest`, `CulturalModeratorEventCancelTest`, `CulturalModeratorOccurrenceStatusTest`, `CulturalPatch063Phase5LifecycleReasonsTest`, `Cr006ModeratorOccurrenceEditUiTest`, `Cr007OccurrenceGeneratorHttpTest`. Puna kolekcija: 4283 testa, 4206 PASS, 54 BASELINE FAIL (12 errors i 42 failures), 23 preskočena, 49511 asercija. Nijedan neuspjeli test nije iz Kalendara kulture. `npm run build` PASS (vite 7.1.6; `app-CxWI5KZa.css`, `app-BJN9wHLa.js`). `git diff --check` čist.
 
-Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen; vlasnička praktična potvrda svakog pojedinačnog modala nije evidentirana. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Javni PDF moderatorskog uputstva nije zamijenjen.
+Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen; vlasnička praktična potvrda svakog pojedinačnog modala nije evidentirana. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 nije implementiran. CR-009 je lokalno implementiran i lokalno commitovan na grani `feature/kk-cr-009-direct-publish`. Javni PDF moderatorskog uputstva nije zamijenjen.

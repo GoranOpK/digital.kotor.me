@@ -1,6 +1,6 @@
 # KK-BUG-003, KK-BUG-005 i CR-006
 
-**Status:** lokalno implementirano i lokalno validirano, nije commitovano, nije produkcioni deploy i nije formalno zatvoren zahtjev.
+**Status:** lokalno implementirano i lokalno validirano, lokalno commitovano kao `37968373a75d3f117d55ab97a70892a3e6cb6491`, nije na `main`, nije produkcioni deploy i nije formalno zatvoren zahtjev.
 
 Normativni opis je KK-BM-001 v1.1.0 i KK-FS-001 v1.1.0 (BR-371–BR-377). Tehnička realizacija je u KK-TS-003 v0.1.14 §15, KK-TS-004 v0.1.10 §15, KK-TS-009 v1.0.25 §4.3 i KK-TS-010 v1.0.16. CR-007 nije dio ovog dokumenta kao dostupna funkcija.
 
@@ -83,4 +83,4 @@ CR-005 ostaje kompatibilan: ručni i automatski period, zabrana jednog datuma i 
 
 Nijesu zatvoreni niti implementirani: KK-BUG-001, pristup javnom kalendaru bez prijavljivanja, KK-BUG-004, indikator zahtjeva za odobravanje, prikaz aktuelnih i najavljenih manifestacija na naslovnoj strani.
 
-CR-007 je lokalno implementiran na zasebnoj grani `feature/kk-cr-007-occurrence-generator`. Ovaj dokument ostaje opis CR-005/CR-006 skupa. Detalj generatora: `cr-007-occurrence-generator.md`. CR-008 i CR-009 nijesu implementirani. CR-009 ne mijenja ovlašćenja Moderatora. CR-010 je lokalno implementiran na grani `feature/kk-cr-010-postpone-modal`. CR-007 ostaje In Progress.
+CR-007 je lokalno implementiran i lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Ovaj dokument ostaje opis CR-005/CR-006 skupa. Detalj generatora: `cr-007-occurrence-generator.md`. CR-008 nije implementiran. CR-009 je lokalno implementiran, lokalno commitovan i ne mijenja ovlašćenja Moderatora. CR-010 je lokalno implementiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`. CR-007 ostaje In Progress.

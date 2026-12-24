@@ -109,11 +109,11 @@ class CulturalLegacyCrudDisabledTest extends TestCase
             'status' => CulturalCategory::STATUS_ACTIVE,
         ]);
 
-        $response = $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), [
+        $response = $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
             'naslov' => 'Canonical after legacy removal',
             'opis' => 'Opis',
             'category_id' => $category->id,
-        ]);
+        ], $this->editor));
 
         $entry = CulturalEventEntry::query()->where('naslov', 'Canonical after legacy removal')->firstOrFail();
         $response->assertRedirect(route('cultural-event-entries.edit', $entry));

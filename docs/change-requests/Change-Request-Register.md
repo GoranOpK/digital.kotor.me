@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.21
-**Datum:** 2026-12-23
+**Verzija:** 0.23
+**Datum:** 2026-12-24
 
 ---
 
@@ -60,12 +60,12 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-003 | KK-IS-001 Faza 2 — Filteri Pretrage i pregleda (`q` / `category` / `location`) | KK-FS-001 → BR-257 / BR-107–108; KK-TS-009 §3.3 | Medium | UI, Backend | Implemented |
 | CR-004A | KK-IS-001 Faza 3 — Javni status badge (Predstoji / U toku / Završen / Otkazan) | KK-FS-001 → BR-114; KK-TS-009 §7.1; PO-CR4A-01…05 | Medium | UI, Backend | Implemented |
 | CR-004B | KK-IS-001 Faza 3 — Javni prikaz otkazanih događaja | KK-FS-001 → BR-270–BR-274; BR-001/114/116; KK-TS-009 §7.2; PO-CR4B-01…10 | Medium | UI, Backend | Implemented |
-| CR-005 | Kombinovani period manifestacije | KK-BM-001 v1.1.0 BM-MF-05, BM-MF-24–BM-MF-28; KK-FS-001 v1.1.0 BR-096, BR-378, BR-379; KK-TS-005 v0.1.8 | High | UI, Backend, Database | In Progress |
-| CR-006 | Objedinjena moderatorska forma događaja i održavanja | KK-BM-001 v1.1.3 BM-DG-14; KK-FS-001 v1.1.3 BR-374–BR-376; KK-TS-003 v0.1.18; KK-TS-004 v0.1.13. Kreiranje koristi tabelu, modal i jedno dugme „Sačuvaj nacrt“. Nije produkcija | High | UI, Backend | In Progress |
-| CR-007 | Unapređenje generatora održavanja | KK-BM-001 v1.1.4 BM-TR-21; KK-FS-001 v1.1.4 BR-380; KK-TS-004 v0.1.14 §16. Lokalno implementiran i tehnički validiran. Praktična validacija djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkcija | High | UI, Backend | In Progress |
+| CR-005 | Kombinovani period manifestacije | KK-BM-001 v1.1.0 BM-MF-05, BM-MF-24–BM-MF-28; KK-FS-001 v1.1.0 BR-096, BR-378, BR-379; KK-TS-005 v0.1.8. Lokalno commitovan kao `658bfc5da32d48251e2a1ff751bc1b01c77a9e8d`. Nije na `main`. Nije produkcija | High | UI, Backend, Database | In Progress |
+| CR-006 | Objedinjena moderatorska forma događaja i održavanja | KK-BM-001 v1.1.3 BM-DG-14; KK-FS-001 v1.1.3 BR-374–BR-376; KK-TS-003 v0.1.18; KK-TS-004 v0.1.13. Kreiranje koristi tabelu, modal i jedno dugme „Sačuvaj nacrt“. Lokalno commitovan kao `37968373a75d3f117d55ab97a70892a3e6cb6491`. Nije na `main`. Nije produkcija | High | UI, Backend | In Progress |
+| CR-007 | Unapređenje generatora održavanja | KK-BM-001 v1.1.4 BM-TR-21; KK-FS-001 v1.1.4 BR-380; KK-TS-004 v0.1.14 §16. Lokalno implementiran, tehnički validiran i lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Praktična validacija djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije na `main`. Nije produkcija | High | UI, Backend | In Progress |
 | CR-008 | Predlaganje i određivanje isticanja događaja | KK-BM-001 v1.1.4 BM-PK-43; KK-FS-001 v1.1.4 BR-381. Poslovno usvojen. Nije implementiran | High | UI, Backend, Permissions | Planned |
-| CR-009 | Direktno objavljivanje događaja kod Urednika | KK-BM-001 v1.1.4 BM-UR-18; KK-FS-001 v1.1.4 BR-382. Poslovno usvojen. Nije implementiran. Trenutno ponašanje ostaje BM-UR-14 / BR-289 | High | UI, Backend | Planned |
-| CR-010 | Odgađanje održavanja sa određivanjem novog termina | KK-BM-001 v1.1.6 BM-TR-22; KK-FS-001 v1.1.6 BR-383; KK-TS-004 v0.1.17 §17. Lokalno implementiran i tehnički validiran. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija. Nije produkcija | High | UI, Backend, Database | In Progress |
+| CR-009 | Direktno objavljivanje događaja kod Urednika | KK-BM-001 v1.1.8 BM-UR-18; KK-FS-001 v1.1.8 BR-382. Lokalno implementiran, tehnički validiran, praktično potvrđen za „Sačuvaj nacrt“ i „Objavi događaj“ i lokalno commitovan. Nije na `main`. Nije produkcija. Nije formalno zatvoren. Produkcija ostaje BM-UR-14 / BR-289 | High | UI, Backend | In Progress |
+| CR-010 | Odgađanje održavanja sa određivanjem novog termina | KK-BM-001 v1.1.8 BM-TR-22; KK-FS-001 v1.1.8 BR-383; KK-TS-004 v0.1.19 §17. Lokalno implementiran, tehnički validiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija. Nije na `main`. Nije produkcija | High | UI, Backend, Database | In Progress |
 
 ---
 
@@ -346,7 +346,7 @@ Jedan generator za Moderatora i Urednika, na kreiranju i izmjeni nacrta. Pregled
 
 ### Status
 
-**In Progress.** Lokalno implementiran i tehnički validiran. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije commitovano. Nije produkcija.
+**In Progress.** Lokalno implementiran, tehnički validiran i lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije na `main`. Nije produkcija. Nije zatvoren.
 
 ---
 
@@ -378,7 +378,7 @@ Direktno objavljivanje događaja kod Urednika.
 
 ### Referenca
 
-KK-BM-001 BM-UR-18; KK-FS-001 BR-382. Trenutno ponašanje ostaje BM-UR-14 / BR-289.
+KK-BM-001 BM-UR-18; KK-FS-001 BR-382. Produkciono ponašanje ostaje BM-UR-14 / BR-289.
 
 ### Opis
 
@@ -386,7 +386,7 @@ Na uredničkoj formi kreiranja Događaja postoje tri akcije: „Sačuvaj nacrt�
 
 ### Status
 
-**Planned.** Poslovno usvojen. Nije implementiran.
+**In Progress.** Lokalno implementiran na grani `feature/kk-cr-009-direct-publish` od `7fd0c1a870b164717a339f356d938851d9c80503` i lokalno commitovan. Tehnička validacija izvršena. Ciljana korekcija slanja `editor_action` izvršena 2026-12-23: preglednik je slao formu bez parametra jer je JS isključio dugmad, a server je nedostajuću vrijednost tretirao kao nacrt. Vlasnik je 2026-12-24 praktično potvrdio uspješan rad „Sačuvaj nacrt“ i „Objavi događaj“ poslije te korekcije. Nije na `main`. Nije produkcija. Nije zatvoren.
 
 ---
 
@@ -406,7 +406,7 @@ Isto održavanje ostaje zapis. Odgađanje bez novog termina vodi u Odgođen. Odg
 
 ### Status
 
-**In Progress.** Lokalno implementiran na grani `feature/kk-cr-010-postpone-modal` od `26f1ca4`. Tehnička validacija izvršena. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Nije commitovano. Nije produkcija. Nije zatvoren.
+**In Progress.** Lokalno implementiran na grani `feature/kk-cr-010-postpone-modal` i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503` sa porukom `feat(kk): implement atomic occurrence rescheduling and standardize modals`. Tehnička validacija izvršena. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Nije produkcija. Nije zatvoren.
 
 ---
 
@@ -475,3 +475,6 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-22 | Upisana usvojena poslovna pravila CR-009. Trenutno uredničko kreiranje ostaje BM-UR-14 / BR-289. CR-009 ostaje Planned. Djelimično evidentirana praktična provjera CR-007 u stvarnom obuhvatu. Kompletna praktična validacija CR-007 nije završena. Nije commitovano i nije produkcija. KK-BM-001 1.1.4, KK-FS-001 1.1.4. Registar 0.19. |
 | 2026-12-22 | CR-010 lokalno implementiran na grani `feature/kk-cr-010-postpone-modal`. Uvedena kolona `lifecycle_version`. Tehnička validacija izvršena. Praktična validacija nije izvršena. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. KK-BM-001 1.1.5, KK-FS-001 1.1.5. Registar 0.20. |
 | 2026-12-23 | Završna lokalna evidencija CR-010. Tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. KK-BM-001 1.1.6, KK-FS-001 1.1.6. Registar 0.21. |
+| 2026-12-23 | CR-009 lokalno implementiran na grani `feature/kk-cr-009-direct-publish` od `7fd0c1a870b164717a339f356d938851d9c80503`. CR-010 je lokalno commitovan istim HEAD-om. CR-009 nije commitovan. CR-007 i CR-010 ostaju In Progress. CR-008 nije implementiran. Nije produkcija. KK-BM-001 1.1.7, KK-FS-001 1.1.7. Registar 0.22. |
+| 2026-12-23 | CR-009 ciljana korekcija: JS kopira `event.submitter` u `editor_action` prije isključivanja dugmadi; server zahtijeva eksplicitno `draft` ili `publish` i ne pada na nacrt. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. |
+| 2026-12-24 | Dokumentaciono usklađivanje Git stanja i CR-009 praktične potvrde. CR-005 lokalno commitovan kao `658bfc5da32d48251e2a1ff751bc1b01c77a9e8d`. KK-BUG-003, KK-BUG-005, CR-006 i KK-UX-NAV lokalno commitovani kao `37968373a75d3f117d55ab97a70892a3e6cb6491`. CR-007 lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`; kompletna praktična validacija CR-007 nije završena. CR-010 ostaje lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`; kompletna praktična validacija svih scenarija CR-010 nije evidentirana. CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-008 ostaje Planned. Nijedan od ovih zahtjeva nije na `main`, nije produkcija i nije formalno zatvoren. KK-BM-001 1.1.8, KK-FS-001 1.1.8. Registar 0.23. |

@@ -95,7 +95,9 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
             ->assertSee('Raspored održavanja', false)
             ->assertSee('Generiši raspored', false)
             ->assertSee('Pregled pripremljenog rasporeda', false)
-            ->assertSee('Sačuvaj i nastavi', false)
+            ->assertSee('Sačuvaj nacrt', false)
+            ->assertSee('Objavi događaj', false)
+            ->assertDontSee('Sačuvaj i nastavi', false)
             ->assertSee('Otkaži', false)
             ->assertSee('kk-create-save', false)
             ->assertSee('window.kkApplyConfirmedSchedule', false)
@@ -164,7 +166,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
     public function test_editor_create_store_saves_prepared_rows_and_failed_validation_restores_table(): void
     {
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Urednik tabela',
                 'category_id' => $this->category->id,
                 'occurrences' => [
@@ -179,7 +181,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
                         'cjelodnevno' => '1',
                     ],
                 ],
-            ])
+            ], $this->editor))
             ->assertRedirect();
 
         $entry = CulturalEventEntry::query()->where('naslov', 'Urednik tabela')->firstOrFail();
@@ -188,7 +190,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Urednik povrat',
                 'organizer_id' => 1,
                 'occurrences' => [[
@@ -198,7 +200,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
                     'cjelodnevno' => '0',
                     'location_manual_name' => 'Ljetnja pozornica',
                 ]],
-            ])
+            ], $this->editor))
             ->assertRedirect(route('cultural-event-entries.create'))
             ->assertSessionHasErrors('organizer_id');
 
@@ -219,7 +221,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Sa fotografijom',
                 'category_id' => $this->category->id,
                 'schedule_confirmed' => '1',
@@ -229,7 +231,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
                     'vrijeme_od' => '18:00',
                     'vrijeme_do' => '16:00',
                 ]],
-            ])
+            ], $this->editor))
             ->assertRedirect(route('cultural-event-entries.create'));
 
         $this->assertSame(0, CulturalEventEntry::query()->where('naslov', 'Sa fotografijom')->count());

@@ -59,11 +59,11 @@ class KkBug005EditorCalendarDatumTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create', ['datum' => '2026-12-30']))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Urednički nacrt',
                 'organizer_id' => 1,
                 'prefill_datum' => '2026-12-30',
-            ])
+            ], $this->editor))
             ->assertSessionHasErrors('organizer_id');
 
         $this->actingAs($this->editor)
@@ -72,10 +72,10 @@ class KkBug005EditorCalendarDatumTest extends TestCase
             ->assertSee('name="prefill_datum" value="2026-12-30"', false);
 
         $created = $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Urednički nacrt',
                 'prefill_datum' => '2026-12-30',
-            ]);
+            ], $this->editor));
         $entry = CulturalEventEntry::query()->where('naslov', 'Urednički nacrt')->firstOrFail();
         $created->assertRedirect(route('cultural-event-entries.edit', [
             'kanonski_dogadjaj' => $entry,

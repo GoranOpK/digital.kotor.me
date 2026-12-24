@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.22
+**Verzija:** 1.1.23
 **Datum:** 2026-12-23
 
 ---
@@ -394,7 +394,8 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.20 | 2026-12-22 | CR-009: upisana usvojena poslovna pravila. PATCH-082 i PATCH-FS-082. Bez novih document ID-eva. |
 | 1.1.21 | 2026-12-22 | CR-010 lokalna implementacija. PATCH-083 i PATCH-FS-083. Bez novih document ID-eva. |
 | 1.1.22 | 2026-12-23 | CR-010 završna lokalna evidencija i vizuelni standard modala. PATCH-084 i PATCH-FS-084. Bez novih document ID-eva. |
+| 1.1.23 | 2026-12-23 | CR-009 lokalna implementacija. PATCH-085 i PATCH-FS-085. CR-010 lokalno commitovan. Bez novih document ID-eva. |
 
 ---
 
-**Kraj dokumenta KK-RG-001 v1.1.22 (Stable)**
+**Kraj dokumenta KK-RG-001 v1.1.23 (Stable)**

@@ -1,6 +1,6 @@
 # Kalendar kulture — testna evidencija i checklista
 
-**Poslednje ažuriranje:** 2026-12-23
+**Poslednje ažuriranje:** 2026-12-24
 
 ## 0g. Vizuelni standard modalnih prozora (obavezno)
 
@@ -59,6 +59,14 @@ Vlasnik je praktično potvrdio, u stvarnom obuhvatu:
 3. Usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja — PASS u tom obuhvatu.
 
 To **nije** kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora iz §0g je usvojen i lokalno primijenjen. Vlasnička praktična potvrda svakog pojedinačnog modala nije evidentirana.
+
+## 0h. CR-009 tehnička validacija (izvršeno) i praktična validacija (potvrđeno za nacrt i objavu)
+
+Lokalna grana `feature/kk-cr-009-direct-publish`, osnova `7fd0c1a870b164717a339f356d938851d9c80503`. Izolovana baza `opstinakotor_digital_testing`. Prva tehnička validacija: namjenski HTTP testovi 11/11 PASS, 71 asercija. Konkurentni MySQL testovi: 2/2 PASS, 25 asercija. Fokusirani skup kompatibilnosti: 131/131 PASS, 935 asercija. Puna kolekcija: 4296 testova, 4219 PASS, 54 BASELINE FAIL, 23 preskočena. Nijedan neuspjeli test nije iz Kalendara kulture. `npm run build` PASS (vite 7.1.6; `app-CxWI5KZa.css`, `app-BJN9wHLa.js`). `git diff --check` čist.
+
+Dijagnostikovani uzrok 2026-12-23: klik na „Objavi događaj“ slao je formu bez `editor_action`, jer je JS isključio dugmad prije slanja. Server je nedostajući parametar tretirao kao `draft`. HTTP testovi nijesu uhvatili grešku jer su slali `editor_action=publish` direktno. Korekcija kopira `event.submitter` u skriveno polje, skida `name` sa dugmadi i zahtijeva eksplicitno `draft` ili `publish`. Poslije korekcije: HTTP 15/15 PASS, 105 asercija; konkurencija 2/2 PASS, 25 asercija; povezani skup 129/129 PASS, 1011 asercija. Preglednička provjera potvrdila je `draft` i `publish` slanje, status Objavljen, neuspjelu objavu bez djelimičnog zapisa i ponovno slanje poslije greške: nacrt ID 17, objava ID 18, ponovno slanje ID 20. Detalj: `cr-009-direct-publish.md`.
+
+Vlasnik je 2026-12-24 praktično potvrdio uspješan rad „Sačuvaj nacrt“ i „Objavi događaj“ poslije korekcije `editor_action`. To nije formalno zatvaranje CR-009 i nije produkciono prihvatanje. Testovi nijesu ponovo pokretani 2026-12-24.
 
 ## 0e. Preostale praktične provjere
 

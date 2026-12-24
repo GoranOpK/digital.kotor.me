@@ -1,12 +1,12 @@
 # Izvor uputstva za Moderatora
 
-**Datum:** 2026-12-23
+**Datum:** 2026-12-24
 
-**Stanje koje opisuje:** lokalni skup CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV, CR-007 i CR-010.
+**Stanje koje opisuje:** lokalni skup CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV, CR-007, CR-009 i CR-010.
 
 **Javni PDF:** `public/pdf/Moderator uputstvo.pdf` nije zamijenjen. Ovaj fajl je izvor za kasniju verziju, ako je vlasnik projekta posebno odobri.
-**CR-007:** lokalno implementiran. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Javni PDF i dalje opisuje raniji generator. CR-009 ne mijenja ovlašćenja Moderatora.
-**CR-010:** lokalno implementiran. Vlasnik je praktično potvrdio ispravan rad kod Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Javni PDF i dalje opisuje ranije odvojene akcije odgađanja i povratka u Planiran.
+**CR-007:** lokalno implementiran i lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Javni PDF i dalje opisuje raniji generator. CR-009 je lokalno implementiran, lokalno commitovan i ne mijenja ovlašćenja Moderatora.
+**CR-010:** lokalno implementiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`. Vlasnik je praktično potvrdio ispravan rad kod Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Javni PDF i dalje opisuje ranije odvojene akcije odgađanja i povratka u Planiran.
 
 Pregledan je cijeli javni PDF, šest stranica. Odstupanja su u prvom poglavlju. Tekst od poglavlja 1 nadalje je predloženo uputstvo za lokalno validirano stanje. Zadržava pravila iz PDF-a koja i dalje važe.
 

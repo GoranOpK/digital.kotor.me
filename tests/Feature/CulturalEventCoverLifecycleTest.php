@@ -72,10 +72,10 @@ class CulturalEventCoverLifecycleTest extends TestCase
     public function test_editor_adds_replaces_and_removes_cover_via_upload(): void
     {
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Sa coverom',
                 'cover_file' => $this->uploadJpeg('prva.jpg'),
-            ])
+            ], $this->editor))
             ->assertRedirect();
 
         $entry = CulturalEventEntry::query()->firstOrFail();
@@ -200,10 +200,10 @@ class CulturalEventCoverLifecycleTest extends TestCase
         ]);
 
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Hijack',
                 'cover_media_id' => $foreign->id,
-            ])
+            ], $this->editor))
             ->assertSessionHasErrors('cover_media_id');
 
         $this->assertDatabaseCount('cultural_event_entries', 0);
@@ -455,10 +455,10 @@ class CulturalEventCoverLifecycleTest extends TestCase
     private function createEditorDraftWithCover(): CulturalEventEntry
     {
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Sa coverom',
                 'cover_file' => $this->uploadJpeg(),
-            ]);
+            ], $this->editor));
 
         return CulturalEventEntry::query()->firstOrFail();
     }

@@ -35,7 +35,7 @@ final class EventWriter
      *     tag_ids?: list<int>
      * }  $data
      */
-    public function createDraft(User $creator, array $data): CulturalEventEntry
+    public function createDraft(User $creator, array $data, bool $emitActivity = true): CulturalEventEntry
     {
         $organizerId = $data['organizer_id'] ?? null;
         $organizerManualName = $this->normalizeManualOrganizerName($data['organizer_manual_name'] ?? null);
@@ -75,6 +75,15 @@ final class EventWriter
             return $entry->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences']);
         });
 
+        if ($emitActivity) {
+            $this->emitCreated($created, $creator);
+        }
+
+        return $created;
+    }
+
+    public function emitCreated(CulturalEventEntry $created, User $creator): void
+    {
         $this->activityEmitter->emitUser(
             CulturalActivityCatalog::EV_01,
             CulturalActivityEventId::once(CulturalActivityCatalog::EV_01, (int) $created->id),
@@ -84,8 +93,6 @@ final class EventWriter
             ['entry_id' => (int) $created->id],
             $created->organizer_id !== null ? (int) $created->organizer_id : null,
         );
-
-        return $created;
     }
 
     /**

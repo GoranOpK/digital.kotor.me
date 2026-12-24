@@ -17,20 +17,31 @@
         </div>
     @endif
 
+    @if(session('cover_reselect'))
+        <div class="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3">
+            {{ session('cover_reselect') }}
+        </div>
+    @endif
+
     <div class="bg-white rounded-lg border border-gray-200 p-6 md:p-8 max-w-4xl">
         <form id="editor-event-create-form" method="POST" action="{{ route('cultural-event-entries.store') }}" enctype="multipart/form-data">
             @csrf
+            <input type="hidden" name="create_form_token" value="{{ $createFormToken }}">
             <input type="hidden" name="prefill_datum" value="{{ old('prefill_datum', $prefillDatum ?? '') }}">
+            <input type="hidden" id="editor-action-field" value="" data-kk-editor-action>
             @include('cultural-calendar.admin.event-entries.partials.form')
             @include('cultural-calendar.moderator-events.partials.occurrence-rows', [
                 'prefillDatum' => old('prefill_datum', $prefillDatum ?? ''),
                 'locations' => $locations ?? collect(),
             ])
             <div class="kk-create-save">
-                <button type="submit" class="kk-occ-btn kk-occ-btn-primary">
-                    Sačuvaj i nastavi
-                </button>
                 <a href="{{ route('cultural-event-entries.index') }}" class="kk-occ-btn kk-occ-btn-secondary">Otkaži</a>
+                <button type="submit" name="editor_action" value="draft" class="kk-occ-btn kk-occ-btn-secondary">
+                    Sačuvaj nacrt
+                </button>
+                <button type="submit" name="editor_action" value="publish" class="kk-occ-btn kk-occ-btn-primary">
+                    Objavi događaj
+                </button>
             </div>
         </form>
     </div>
@@ -358,6 +369,23 @@
     };
 
     refresh();
+})();
+(function () {
+    var form = document.getElementById('editor-event-create-form');
+    if (!form) return;
+    var actionField = form.querySelector('[data-kk-editor-action]');
+    form.addEventListener('submit', function (event) {
+        var submitter = event.submitter;
+        var action = submitter && submitter.value ? String(submitter.value) : '';
+        if (actionField) {
+            actionField.setAttribute('name', 'editor_action');
+            actionField.value = action;
+        }
+        form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+            button.removeAttribute('name');
+            button.disabled = true;
+        });
+    });
 })();
 </script>
 <style>

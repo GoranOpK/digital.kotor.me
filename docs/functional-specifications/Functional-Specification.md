@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.6
-**Datum:** 2026-12-23
+**Verzija:** 1.1.8
+**Datum:** 2026-12-24
 
 ---
 
@@ -107,6 +107,8 @@
 | PATCH-FS-082 | 2026-12-22 | **BM PATCH-082.** Upisana usvojena poslovna pravila CR-009 u BR-382. Trenutno ponašanje ostaje BR-289 i BR-015. Ovlašćenja Moderatora se ne mijenjaju. CR-009 nije implementiran. Djelimično evidentirana praktična provjera CR-007 u stvarnom obuhvatu. Kompletna praktična validacija CR-007 nije završena. Nije produkcija. Verzija 1.1.4. |
 | PATCH-FS-083 | 2026-12-22 | **BM PATCH-083.** BR-383 lokalno implementiran. Poslovna pravila ostaju ista. Tehnička kolona `lifecycle_version` odbija zastarjele zahtjeve. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije produkcija. Verzija 1.1.5. |
 | PATCH-FS-084 | 2026-12-23 | **BM PATCH-084.** BR-383 ostaje usvojeno pravilo. Tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije produkcija. Verzija 1.1.6. |
+| PATCH-FS-085 | 2026-12-23 | **BM PATCH-085.** BR-382 lokalno implementiran. Urednička forma kreiranja koristi „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. BR-289 i BR-015 ostaju opis produkcionog ponašanja. Ovlašćenja Moderatora nijesu mijenjana. CR-009 je lokalno implementiran, nije commitovan i nije produkcija. CR-007 i CR-010 ostaju In Progress. CR-010 je lokalno commitovan. CR-008 nije implementiran. Verzija 1.1.7. |
+| PATCH-FS-086 | 2026-12-24 | **BM PATCH-086.** Status only. Poslovna pravila nijesu mijenjana. CR-009 je lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-007 je lokalno commitovan; kompletna praktična validacija nije završena. CR-008 ostaje Planned. Nije produkcija. Verzija 1.1.8. |
 
 Napomena:
 
@@ -880,9 +882,9 @@ Postoje **dva** funkcionalna toka kreiranja Događaja. Oni se ne spajaju.
 1. Urednik pokreće kreiranje novog događaja.
 2. Create forma **ne** prikazuje izbor registrovanog Organizatora (nema dropdown registrovanih Organizatora).
 3. Urednik može opciono unijeti ručno naziv neregistrovanog Organizatora (samo tekstualni naziv) — BR-287 / BR-288.
-4. Urednik koristi akciju **Sačuvaj i nastavi** (BR-289): Događaj se sačuva, nije javno objavljen, ne ide na odobravanje; prikazuje se kao **U pripremi**.
-5. Urednik dopunjava podatke i Održavanja.
-6. Kada su ispunjeni uslovi za objavu, Urednik koristi **Objavi** (direktna objava; bez Pošalji na odobrenje) — BR-018 / BR-291.
+4. Urednik koristi akciju **Sačuvaj nacrt** (BR-382): Događaj se sačuva, nije javno objavljen, ne ide na odobravanje; prikazuje se kao **U pripremi**.
+5. Urednik može dopuniti podatke i Održavanja na sačuvanom Događaju, ili pripremiti Održavanja već na formi kreiranja.
+6. Kada su ispunjeni uslovi za objavu, Urednik koristi **Objavi događaj** sa forme kreiranja ili **Objavi** iz sačuvanog Događaja (direktna objava; bez Pošalji na odobrenje) — BR-018 / BR-291 / BR-382. Prethodno čuvanje nacrta nije obavezno za objavu.
 
 Napomena:
 
@@ -916,7 +918,7 @@ Navedene sistemske vrijednosti korisnik ne može ručno mijenjati.
 
 **Moderator:** Sistem mora omogućiti čuvanje događaja kao **Nacrta** u bilo kojem trenutku, bez slanja na odobrenje. Događaj u statusu Nacrt može biti sačuvan bez svih podataka potrebnih za objavljivanje, uključujući bez održavanja (BR-375). Ako su održavanja dodata na formu, „Sačuvaj nacrt“ čuva događaj i sva dodata održavanja.
 
-**Urednik:** Akcija **Sačuvaj i nastavi** (BR-289) čuva započeti Događaj bez objave i bez slanja na odobrenje. Događaj **U pripremi** može biti sačuvan bez svih podataka potrebnih za objavljivanje (uključujući bez Održavanja).
+**Urednik:** Akcija **Sačuvaj nacrt** (BR-382) čuva započeti Događaj bez objave i bez slanja na odobrenje. Događaj **U pripremi** može biti sačuvan bez svih podataka potrebnih za objavljivanje (uključujući bez Održavanja). Produkcija i dalje koristi **Sačuvaj i nastavi** (BR-289).
 
 ---
 
@@ -4047,6 +4049,8 @@ Urednik može opciono unijeti polje **Organizator** kao tekstualni naziv neregis
 
 #### BR-289 – Sačuvaj i nastavi / U pripremi
 
+**Produkciono ponašanje.** Lokalno uredničko kreiranje prati BR-382.
+
 Akcija **Sačuvaj i nastavi** (Urednik):
 
 * čuva započeti Događaj;
@@ -5442,7 +5446,7 @@ Pored BR-176, BR-181, BR-183 i BR-186, u centralnu Evidenciju **ne ulaze**:
 
 ### 5.17 Kalendar, kreiranje i period
 
-Poglavlje razrađuje BM PATCH-078 i PATCH-079. CR-007 je lokalno implementiran i tehnički validiran. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkcija. CR-009 je usvojen i nije implementiran; trenutno uredničko kreiranje ostaje BR-289.
+Poglavlje razrađuje BM PATCH-078 i PATCH-079. CR-007 je lokalno implementiran, tehnički validiran i lokalno commitovan. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkcija. CR-009 je lokalno implementiran i lokalno commitovan; uredničko kreiranje prati BR-382. Vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Produkcija i dalje slijedi BR-289.
 
 #### BR-371 – Kalendarski pregled izabranog dana
 
@@ -5468,7 +5472,7 @@ Izabrani današnji ili budući datum ostaje izmjenjiv.
 
 Kod Moderatora izabrani datum se nudi pri dodavanju održavanja novog događaja i kao početni datum generatora, i ostaje izmjenjiv. Isti datum puni oba polja perioda nove manifestacije. Održavanje se ne kreira automatski. Ako organizator nije izabran, povratak iz izbora konteksta vodi samo na kreiranje događaja ili manifestacije i ponovo provjerava datum.
 
-Kod Urednika izabrani datum se nudi pri dodavanju termina novog događaja i kao početni datum generatora, i ostaje izmjenjiv. Neuspješna validacija čuva predloženi ili naknadno izmijenjeni datum. Održavanje se ne kreira automatski. Uredničko kreiranje koristi isti raspored pripremljenih termina kao Moderator, uz „Sačuvaj i nastavi“ i postojeća urednička ovlašćenja. Kod uredničke manifestacije isti datum puni oba polja perioda, a pravila BR-096 ostaju na snazi.
+Kod Urednika izabrani datum se nudi pri dodavanju termina novog događaja i kao početni datum generatora, i ostaje izmjenjiv. Neuspješna validacija čuva predloženi ili naknadno izmijenjeni datum. Održavanje se ne kreira automatski. Uredničko kreiranje koristi isti raspored pripremljenih termina kao Moderator. Lokalno važe „Otkaži“, „Sačuvaj nacrt“ i „Objavi događaj“ (BR-382). Produkcija ostaje „Sačuvaj i nastavi“. Postojeća urednička ovlašćenja ostaju. Kod uredničke manifestacije isti datum puni oba polja perioda, a pravila BR-096 ostaju na snazi.
 
 **Kriterijum prihvatanja:** datum stigne u predviđeno polje, može se izmijeniti, a prošli datum ne bude upisan.
 
@@ -5524,7 +5528,7 @@ Skup za usklađenost čine datumi održavanja povezanih događaja u nacrtu, na o
 
 #### BR-380 – Unaprijeđeni generator (CR-007)
 
-**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije commitovano i nije produkcija.
+**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkcija.
 
 Jedan generator zadržava dnevno, sedmično i mjesečno ponavljanje. Dozvoljava više termina po danu, proizvoljan period, uključujući jedan dan, pojedinačne lokacije i jednostavno kopiranje lokacije, cjelodnevna održavanja i datum bez vremena. Prije čuvanja postoji pregled, pojedinačna izmjena, dodavanje i uklanjanje. Jedna operacija ima najviše 100 održavanja. Zabrana identičnih održavanja u generatoru ostaje. Dostupan je pri kreiranju i izmjeni kod Moderatora i Urednika. Događaj i generisana održavanja čuvaju se transakcijski. Prethodno sačuvana održavanja ostaju. Korisnik može odustati od pripremljenog rasporeda i ponovo pokrenuti generator, bez dodatnih opcija zamjene i dopune.
 
@@ -5550,7 +5554,7 @@ Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili
 
 #### BR-382 – Direktno objavljivanje događaja kod Urednika (CR-009)
 
-**Usvojeno, nije implementirano.** Trenutno ponašanje ostaje BR-289 i BR-015: urednička forma kreiranja koristi „Sačuvaj i nastavi“ i „Otkaži“; objava se vrši iz sačuvanog Događaja.
+**Usvojeno, lokalno implementirano i lokalno commitovano.** Produkciono ponašanje ostaje BR-289 i BR-015.
 
 Na uredničkoj formi kreiranja Događaja postoje tri akcije:
 
@@ -5560,9 +5564,9 @@ Na uredničkoj formi kreiranja Događaja postoje tri akcije:
 
 Prethodno čuvanje nacrta i prelazak na stranicu izmjene nijesu obavezni za objavljivanje. Kod Moderatora nema promjene ovlašćenja.
 
-**Kriterijum prihvatanja:** pravilo važi tek nakon odobrene implementacije. Do tada važe BR-289 i BR-015.
+**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Vlasnik je 2026-12-24 praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“ poslije korekcije `editor_action`. Produkcija i dalje slijedi BR-289 i BR-015.
 
-**Status:** Approved / Planned
+**Status:** Approved / In Progress
 
 ---
 
@@ -5695,3 +5699,5 @@ Odgađanje bez novog termina prevodi isto održavanje u Odgođen. Odgađanje sa 
 | 2026-12-22 | FS-001 v1.1.4 (PATCH-FS-082): upisana usvojena pravila CR-009. Trenutno uredničko kreiranje ostaje BR-289. CR-009 nije implementiran. Djelimična praktična provjera CR-007 evidentirana u stvarnom obuhvatu. Kompletna praktična validacija nije završena. Nije produkcija. |
 | 2026-12-22 | FS-001 v1.1.5 (PATCH-FS-083): CR-010 lokalno implementiran. BR-383 ostaje usvojeno pravilo. Tehnička validacija izvršena. Praktična validacija nije izvršena. Nije produkcija. |
 | 2026-12-23 | FS-001 v1.1.6 (PATCH-FS-084): završna lokalna evidencija CR-010. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. CR-010 ostaje In Progress. Nije produkcija. |
+| 2026-12-23 | FS-001 v1.1.7 (PATCH-FS-085): CR-009 lokalno implementiran. BR-382 važi lokalno. Produkcija ostaje BR-289. CR-009 nije commitovan i nije produkcija. CR-007 i CR-010 ostaju In Progress. |
+| 2026-12-24 | FS-001 v1.1.8 (PATCH-FS-086): status only. CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-007 lokalno commitovan; kompletna praktična validacija nije završena. CR-008 ostaje Planned. Nije produkcija. |

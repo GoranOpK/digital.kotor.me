@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-FR-001
 **Status dokumenta:** AKTIVAN
 **Verzija:** 0.2
-**Datum:** 2026-12-23
+**Datum:** 2026-12-24
 **Scope:** modul Kalendar kulture (nije globalni Feature Registry platforme Digital Kotor)
 
 ---
@@ -120,7 +120,8 @@ FT-001 je aktivan modul. **Kalendar kulture V1 = COMPLETE** (Faze 0–8 + Završ
 |------------|---------|----|----|-----|
 | PO-U / BM-UR-12 | Urednik create bez izbora registrovanog Org | BM-UR-12, BM-DG-08, BM-ORG-04 | BR-287, BR-021, BR-045 | KK-TS-003 v0.1.10; KK-TS-010 v1.0.7 |
 | PO-U / BM-UR-13 | Opcion ručni naziv neregistrovanog Org (samo naziv) | BM-UR-13, BM-DG-12 | BR-288 | KK-TS-003 §6.2 (`organizer_manual_name`); KK-TS-009 §7.3.6 |
-| PO-U / BM-UR-14 | Sačuvaj i nastavi → U pripremi (tehnički `draft`; nije novi status; Mod = Nacrt) | BM-UR-14, BM-ST-03, BM-ST-11, BM-EP-11 | BR-013, BR-015, BR-016, BR-289 | KK-TS-003 §4.2–§4.3; KK-TS-010 §10.7.0 / DU-03 |
+| PO-U / BM-UR-14 | Sačuvaj i nastavi → U pripremi (tehnički `draft`; nije novi status; Mod = Nacrt). Produkcija. | BM-UR-14, BM-ST-03, BM-ST-11, BM-EP-11 | BR-013, BR-015, BR-016, BR-289 | KK-TS-003 §4.2–§4.3; KK-TS-010 §10.7.0 / DU-03 |
+| PO-U / BM-UR-18 | CR-009 lokalno: Sačuvaj nacrt / Objavi događaj / Otkaži. Ciljana korekcija slanja `editor_action`. Lokalno commitovano. Vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Nije na `main`. Nije produkcija. Nije formalno zatvoreno. | BM-UR-18 | BR-382, BR-291 | KK-TS-003 §4.3 / §15; KK-TS-010 §10.7.0 |
 | PO-U / BM-UR-15 | Trajno brisanje samo nikad objavljenog (U pripremi / `draft`) | BM-UR-15 | BR-290 | KK-TS-003 §4.12; KK-TS-010 §10.13 |
 | PO-U / PO-DG-05 preciz. | Direct publish bez approval; publish gate; ručni Org ne blokira | BM-ST-04, BM-UR-06 | BR-018, BR-028, BR-291 | KK-TS-003 §4.6; KK-TS-010 |
 | PO-U / BM-UR-16 | Direktan published content edit (Urednik, bez registrovanog Org); Mod proposal ostaje | BM-UR-16, BM-ST-11 | BR-025 (supersede partial), BR-292 | KK-TS-003 §4.7/§4.13; KK-TS-010 §10.5 |
@@ -583,3 +584,5 @@ Istorijski changelog zapisi FT-004 ostaju kao istorija.
 | 2026-12-22 | FT-001 — **CR-009 usvojena pravila i djelimična praktična evidencija CR-007:** CR-009 ostaje Planned. Trenutno uredničko kreiranje ostaje „Sačuvaj i nastavi“. Potvrđeni praktični koraci CR-007 evidentirani u stvarnom obuhvatu. Kompletna praktična validacija nije završena. Nije commitovano i nije produkcija. BM 1.1.4, FS 1.1.4, TS-003 0.1.19, TS-004 0.1.14, TS-010 1.0.21. |
 | 2026-12-22 | FT-001 — **CR-010 lokalno:** implementiran i tehnički validiran na `feature/kk-cr-010-postpone-modal`. Praktična poslovna validacija nije izvršena. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. BM 1.1.5, FS 1.1.5, TS-003 0.1.20, TS-004 0.1.15, TS-009 1.0.28, TS-010 1.0.22. |
 | 2026-12-23 | FT-001 — **CR-010 završna lokalna evidencija:** tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. BM 1.1.6, FS 1.1.6, TS-003 0.1.21, TS-004 0.1.17, TS-009 1.0.30, TS-010 1.0.24. |
+| 2026-12-23 | FT-001 — **CR-009 lokalno:** implementiran na `feature/kk-cr-009-direct-publish`. CR-010 lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`. CR-009 nije commitovan i nije produkcija. CR-007 i CR-010 ostaju In Progress. CR-008 nije implementiran. BM 1.1.7, FS 1.1.7, TS-003 0.1.22, TS-004 0.1.18, TS-009 1.0.31, TS-010 1.0.25. |
+| 2026-12-24 | FT-001 — **status only:** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV, CR-007 i CR-010 usklađeni sa lokalnim commitovima. CR-007 ostaje djelimično praktično validiran. CR-010 ostaje bez kompletne praktične validacije svih scenarija. CR-008 ostaje Planned. Nije na `main`. Nije produkcija. Nije formalno zatvoreno. BM 1.1.8, FS 1.1.8, TS-003 0.1.23, TS-004 0.1.19, TS-009 1.0.32, TS-010 1.0.26. |

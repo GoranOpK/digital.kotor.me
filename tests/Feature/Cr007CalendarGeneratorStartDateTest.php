@@ -128,11 +128,11 @@ class Cr007CalendarGeneratorStartDateTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create', ['datum' => '2026-12-30']))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Urednički nacrt',
                 'organizer_id' => 1,
                 'prefill_datum' => '2027-01-05',
-            ])
+            ], $this->editor))
             ->assertSessionHasErrors('organizer_id');
 
         $editorForm = $this->actingAs($this->editor)
@@ -148,10 +148,10 @@ class Cr007CalendarGeneratorStartDateTest extends TestCase
     public function test_editor_edit_after_calendar_create_prefills_generator_until_occurrence_exists(): void
     {
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Urednički kalendar',
                 'prefill_datum' => '2026-12-30',
-            ])
+            ], $this->editor))
             ->assertRedirect();
 
         $entry = CulturalEventEntry::query()->where('naslov', 'Urednički kalendar')->firstOrFail();

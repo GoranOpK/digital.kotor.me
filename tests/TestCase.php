@@ -65,6 +65,18 @@ abstract class TestCase extends BaseTestCase
      * @param  array<string, mixed>  $extra
      * @return array<string, mixed>
      */
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    protected function editorEventCreatePayload(array $payload, \App\Models\User $editor): array
+    {
+        $payload['create_form_token'] = app(\App\Services\CulturalEventDomain\EditorEventCreateFormGuard::class)->issue($editor);
+        $payload['editor_action'] = $payload['editor_action'] ?? 'draft';
+
+        return $payload;
+    }
+
     protected function occurrenceActionPayload(\App\Models\CulturalOccurrence $occurrence, array $extra = []): array
     {
         $fingerprint = \App\Services\CulturalEventDomain\OccurrenceLifecycleFingerprint::fromOccurrence($occurrence);

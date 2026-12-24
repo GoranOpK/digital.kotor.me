@@ -104,10 +104,11 @@ Planirano je **nekoliko vrsta konkursa** na istom modulu (`Competition.type`). R
 | Redoslijed | Cjelina | Status |
 |------------|---------|--------|
 | — | Kalendar kulture V1 | **Završeno** (produkcija, istorijski V1 baseline) |
-| — | Kalendar kulture CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV | **Lokalno; CR-005 commitovan; CR-006 kreiranje sada koristi tabelu održavanja; vlasnik je potvrdio vizuelno uređenje moderatorske forme i kreiranje sa slanjem na odobrenje; nije produkcija** |
-| — | Kalendar kulture CR-007 | **Lokalno implementiran i tehnički validiran; praktična validacija djelimično izvršena; kompletna praktična validacija nije završena; nije produkcija** |
-| — | Kalendar kulture CR-010 | **Lokalno implementiran i tehnički validiran; vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja; to nije kompletna praktična validacija svih scenarija; nije produkcija** |
-| — | Kalendar kulture CR-008, CR-009 | **Poslovno usvojeni; nijesu implementirani; nije produkcija** |
+| — | Kalendar kulture CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV | **Lokalno; CR-005 commitovan kao `658bfc5da32d48251e2a1ff751bc1b01c77a9e8d`; CR-006, KK-BUG-003, KK-BUG-005 i KK-UX-NAV commitovani kao `37968373a75d3f117d55ab97a70892a3e6cb6491`; CR-006 kreiranje sada koristi tabelu održavanja; vlasnik je potvrdio vizuelno uređenje moderatorske forme i kreiranje sa slanjem na odobrenje; nije na `main`; nije produkcija** |
+| — | Kalendar kulture CR-007 | **Lokalno implementiran, tehnički validiran i lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`; praktična validacija djelimično izvršena; kompletna praktična validacija nije završena; nije na `main`; nije produkcija** |
+| — | Kalendar kulture CR-010 | **Lokalno implementiran, tehnički validiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`; vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja; to nije kompletna praktična validacija svih scenarija; nije na `main`; nije produkcija** |
+| — | Kalendar kulture CR-008 | **Poslovno usvojen; nije implementiran; nije produkcija** |
+| — | Kalendar kulture CR-009 | **Lokalno implementiran, tehnički validiran, praktično potvrđen za „Sačuvaj nacrt“ i „Objavi događaj“ i lokalno commitovan; nije na `main`; nije produkcija; nije formalno zatvoren** |
 | — | Konkurs — žensko preduzetništvo (`zensko`) | **Završeno** (produkcija) |
 | 1 | e-Plaćanje | **Trenutni razvojni prioritet** |
 | — | Konkurs — mladi u preduzetništvu (`omladinsko`) | **Odložen za sada** — baza/UI pripremljeni djelimično; razvoj se ne pokreće |
