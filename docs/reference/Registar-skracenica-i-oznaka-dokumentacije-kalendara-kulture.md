@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.30
+**Verzija:** 1.1.32
 **Datum:** 2026-12-25
 
 ---
@@ -116,7 +116,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. |
 | **KK-PAST-OCC** | Evidencijska oznaka zabrane održavanja u prošlosti | Nije samostalni Change Request. Povezana sa **CR-013**. |
 | **KK-AUTH-EDITOR-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorskog nacrta | Nije samostalni Change Request. |
-| **KK-AUTH-MF-SUBMIT** | Evidencijska oznaka uredničke akcije „Pošalji na odobrenje“ za moderatorski nacrt manifestacije | Nije samostalni Change Request. Naredni zadatak; nije implementiran u CR-014. |
+| **KK-AUTH-MF-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorske manifestacije na odobrenje | Nije samostalni Change Request. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. |
 | **CR-008-NALAZ-OTKAZAN** | Evidencijska oznaka zaštite isticanja otkazanog događaja | Nije samostalni Change Request. Ne otvara CR-008 ponovo. |
 | **QA** | Osiguranje kvaliteta (Quality Assurance) | Oznaka QA odluke ili korektivnog prolaza (npr. QA-TS0108-01). |
 | **AC** | Acceptance Criteria | Identifikator acceptance kriterijuma u TS (npr. AC-NL-01). |
@@ -408,7 +408,9 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.28 | 2026-12-25 | CR-008-NALAZ-OTKAZAN evidentiran kao evidencijska oznaka. Nije Change Request. PATCH-098 i PATCH-FS-098. Bez novih document ID-eva. |
 | 1.1.29 | 2026-12-25 | Dodat CR-014. PATCH-100 i PATCH-FS-100. Bez novih document ID-eva. |
 | 1.1.30 | 2026-12-25 | CR-014 lokalni commit i validacija. KK-AUTH-MF-SUBMIT evidentiran kao evidencijska oznaka. Nije Change Request. PATCH-101 i PATCH-FS-101. Bez novih document ID-eva. |
+| 1.1.31 | 2026-12-25 | KK-AUTH-MF-SUBMIT lokalna implementacija i tehnička validacija. Nije Change Request. PATCH-102 i PATCH-FS-102. Bez novih document ID-eva. |
+| 1.1.32 | 2026-12-25 | KK-AUTH-MF-SUBMIT lokalni commit i prihvatanje. Vlasnik je praktično potvrdio urednički prikaz i direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija automatski provjereni. Nije Change Request. PATCH-103 i PATCH-FS-103. Bez novih document ID-eva. |
 
 ---
 
-**Kraj dokumenta KK-RG-001 v1.1.30 (Stable)**
+**Kraj dokumenta KK-RG-001 v1.1.32 (Stable)**

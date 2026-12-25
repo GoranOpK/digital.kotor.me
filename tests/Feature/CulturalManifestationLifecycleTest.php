@@ -6,6 +6,9 @@ use App\Exceptions\CulturalEventDomainException;
 use App\Models\CulturalCategory;
 use App\Models\CulturalEventEntry;
 use App\Models\CulturalManifestation;
+use App\Models\CulturalModeratorAuthorization;
+use App\Models\CulturalOrganizer;
+use App\Models\CulturalOrganizerCreationRequest;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\CulturalEventDomain\EventLifecycle;
@@ -16,6 +19,7 @@ use App\Services\CulturalManifestationDomain\ManifestationLifecycleMaintenance;
 use App\Services\CulturalManifestationDomain\ManifestationWriter;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class CulturalManifestationLifecycleTest extends TestCase
@@ -25,6 +29,8 @@ class CulturalManifestationLifecycleTest extends TestCase
     private User $editor;
 
     private User $moderator;
+
+    private CulturalOrganizer $organizer;
 
     private EventWriter $eventWriter;
 
@@ -51,6 +57,8 @@ class CulturalManifestationLifecycleTest extends TestCase
             'role_id' => Role::where('name', 'korisnik')->firstOrFail()->id,
             'activation_status' => 'active',
         ]);
+        $this->organizer = $this->makeOrganizer();
+        $this->grant($this->moderator, $this->organizer);
 
         $this->eventWriter = app(EventWriter::class);
         $this->eventLifecycle = app(EventLifecycle::class);
@@ -75,7 +83,10 @@ class CulturalManifestationLifecycleTest extends TestCase
 
     public function test_moderator_submit_requires_at_least_one_linked_event(): void
     {
-        $manifestation = $this->manifestationWriter->createDraft($this->moderator, ['naziv' => 'MF']);
+        $manifestation = $this->manifestationWriter->createDraft($this->moderator, [
+            'naziv' => 'MF',
+            'organizer_id' => $this->organizer->id,
+        ]);
 
         $this->expectException(CulturalEventDomainException::class);
         $this->manifestationLifecycle->submitForApproval($manifestation, $this->moderator);
@@ -86,6 +97,7 @@ class CulturalManifestationLifecycleTest extends TestCase
         $event = $this->makeDraftEvent();
         $manifestation = $this->manifestationWriter->createDraft($this->moderator, [
             'naziv' => 'MF',
+            'organizer_id' => $this->organizer->id,
             'event_entry_ids' => [$event->id],
         ]);
 
@@ -107,6 +119,7 @@ class CulturalManifestationLifecycleTest extends TestCase
         $event = $this->makeDraftEvent();
         $manifestation = $this->manifestationWriter->createDraft($this->moderator, [
             'naziv' => 'MF',
+            'organizer_id' => $this->organizer->id,
             'event_entry_ids' => [$event->id],
         ]);
         $submitted = $this->manifestationLifecycle->submitForApproval($manifestation, $this->moderator);
@@ -155,6 +168,7 @@ class CulturalManifestationLifecycleTest extends TestCase
         $draftEvent = $this->makeDraftEvent();
         $manifestation = $this->manifestationWriter->createDraft($this->moderator, [
             'naziv' => 'MF',
+            'organizer_id' => $this->organizer->id,
             'event_entry_ids' => [$draftEvent->id],
         ]);
         $manifestation = $this->manifestationLifecycle->submitForApproval($manifestation, $this->moderator);
@@ -194,6 +208,7 @@ class CulturalManifestationLifecycleTest extends TestCase
         $draftMf = $this->manifestationWriter->createDraft($this->editor, ['naziv' => 'Draft']);
         $pendingMf = $this->manifestationWriter->createDraft($this->moderator, [
             'naziv' => 'Pending',
+            'organizer_id' => $this->organizer->id,
             'event_entry_ids' => [$this->makeDraftEvent('Pending event')->id],
         ]);
         $pendingMf = $this->manifestationLifecycle->submitForApproval($pendingMf, $this->moderator);
@@ -237,6 +252,36 @@ class CulturalManifestationLifecycleTest extends TestCase
         return $this->eventWriter->createDraft($this->editor, ['naslov' => $title]);
     }
 
+    private function grant(User $user, CulturalOrganizer $organizer): void
+    {
+        CulturalModeratorAuthorization::query()->create([
+            'user_id' => $user->id,
+            'organizer_id' => $organizer->id,
+            'status' => CulturalModeratorAuthorization::STATUS_ACTIVE,
+            'source' => CulturalModeratorAuthorization::SOURCE_INITIAL,
+            'activated_at' => now(),
+        ]);
+    }
+
+    private function makeOrganizer(): CulturalOrganizer
+    {
+        $request = CulturalOrganizerCreationRequest::create([
+            'submitter_user_id' => $this->editor->id,
+            'proposed_moderator_user_id' => $this->editor->id,
+            'proposed_moderator_is_submitter' => true,
+            'proposed_naziv' => 'Org lifecycle',
+            'status' => CulturalOrganizerCreationRequest::STATUS_APPROVED,
+            'decision_user_id' => $this->editor->id,
+            'decision_at' => now(),
+        ]);
+
+        return CulturalOrganizer::create([
+            'naziv' => 'Org lifecycle',
+            'status' => CulturalOrganizer::STATUS_ACTIVE,
+            'approved_creation_request_id' => $request->id,
+        ]);
+    }
+
     private function makePublishedEvent(string $date, string $title = 'DG published'): CulturalEventEntry
     {
         $category = CulturalCategory::create([
@@ -249,12 +294,20 @@ class CulturalManifestationLifecycleTest extends TestCase
             'category_id' => $category->id,
         ]);
 
+        $createDate = Carbon::parse($date)->startOfDay()->lt(now()->startOfDay())
+            ? now()->addDays(10)->toDateString()
+            : $date;
+
         $this->occurrenceWriter->create($entry, [
-            'datum' => $date,
+            'datum' => $createDate,
             'cjelodnevno' => true,
         ]);
 
         $this->eventLifecycle->publishDirectly($entry->fresh(), $this->editor);
+
+        if ($createDate !== $date) {
+            $entry->occurrences()->firstOrFail()->update(['datum' => $date]);
+        }
 
         return $entry->fresh();
     }

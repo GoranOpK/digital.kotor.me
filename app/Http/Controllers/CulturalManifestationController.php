@@ -122,9 +122,6 @@ class CulturalManifestationController extends Controller
             ]);
         }
 
-        $isDraftOrReturned = $kanonska_manifestacija->isDraft()
-            || $kanonska_manifestacija->isReturnedForRevision();
-
         return view('cultural-calendar.admin.manifestations.edit', array_merge($catalogs, [
             'manifestation' => $kanonska_manifestacija,
             'period' => $period,
@@ -132,7 +129,6 @@ class CulturalManifestationController extends Controller
             'contentEditable' => true,
             'linksEditable' => true,
             'canCancel' => $kanonska_manifestacija->isPublished(),
-            'canSubmit' => ! $editorCreated && $isDraftOrReturned,
             'canPublishDirectly' => $editorCreated && $kanonska_manifestacija->isDraft(),
         ]));
     }
@@ -165,15 +161,7 @@ class CulturalManifestationController extends Controller
 
     public function submit(CulturalManifestation $kanonska_manifestacija): RedirectResponse
     {
-        try {
-            $this->lifecycle->submitForApproval($kanonska_manifestacija, request()->user());
-        } catch (CulturalEventDomainException $e) {
-            return redirect()->back()->withErrors(['domain' => $e->getMessage()]);
-        }
-
-        return redirect()
-            ->route('cultural-manifestations.edit', $kanonska_manifestacija)
-            ->with('status', 'Manifestacija je poslata na odobrenje.');
+        abort(403);
     }
 
     public function returnToRevision(CulturalManifestation $kanonska_manifestacija): RedirectResponse

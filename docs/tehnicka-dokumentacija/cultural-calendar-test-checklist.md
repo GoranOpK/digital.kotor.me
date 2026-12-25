@@ -2,6 +2,10 @@
 
 **Poslednje ažuriranje:** 2026-12-25
 
+## 0l. KK-AUTH-MF-SUBMIT zabrana uredničkog slanja manifestacije (lokalno)
+
+Namjenski testovi: `KkAuthMfSubmitAuthorizationTest` 8/8 PASS, 108 asercija, isključivo nad `opstinakotor_digital_testing`. Povezana regresija lifecycle-a, uredničkog i moderatorskog UI-ja, CR-005 perioda, cover lifecycle-a, domena, javnog portala, Evidencije, CR-011, CR-014 i KK-AUTH-EDITOR-SUBMIT: 129/129 PASS, 1008 asercija. Nema migracije. Lokalno commitovan. Vlasnik je 2026-12-25 praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Nije produkcija. Detalj: `kk-auth-mf-submit.md`.
+
 ## 0k. CR-014 naslovni prikaz manifestacija (lokalno)
 
 Namjenski testovi: `Cr014HomepageManifestationsTest` 6/6 PASS, 73 asercije, isključivo nad `opstinakotor_digital_testing`. Prethodna povezana regresija 47/47 PASS: CR-005 period 24/24, javni portal manifestacija 14/14, `CalendarHomepageDayMarksTest` 2/2 i `CulturalPublicIndexDataSwitchTest` 7/7. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. KK-BUG-001 lokalno validiran za događaje i manifestacije. Nema migracije. Lokalno commitovan. Nije produkcija. Detalj: `cr-014-homepage-manifestations.md`.

@@ -468,7 +468,7 @@ class CulturalManifestationCoverLifecycleTest extends TestCase
         return app(ManifestationLifecycle::class)->submitForApproval($mf->fresh(), $this->moderator);
     }
 
-    private function makePublishedEvent(string $date = '2026-09-01'): CulturalEventEntry
+    private function makePublishedEvent(?string $date = null): CulturalEventEntry
     {
         $category = CulturalCategory::create([
             'naziv' => 'Kat '.uniqid(),
@@ -478,11 +478,20 @@ class CulturalManifestationCoverLifecycleTest extends TestCase
             'naslov' => 'DG '.uniqid(),
             'category_id' => $category->id,
         ]);
+        $requested = $date ?? now()->addDays(10)->toDateString();
+        $createDate = \Illuminate\Support\Carbon::parse($requested)->startOfDay()->lt(now()->startOfDay())
+            ? now()->addDays(10)->toDateString()
+            : $requested;
+
         app(OccurrenceWriter::class)->create($entry, [
-            'datum' => $date,
+            'datum' => $createDate,
             'cjelodnevno' => true,
         ]);
         app(EventLifecycle::class)->publishDirectly($entry->fresh(), $this->editor);
+
+        if ($createDate !== $requested) {
+            $entry->occurrences()->firstOrFail()->update(['datum' => $requested]);
+        }
 
         return $entry->fresh();
     }

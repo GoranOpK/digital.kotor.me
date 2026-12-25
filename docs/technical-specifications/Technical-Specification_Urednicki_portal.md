@@ -8,7 +8,7 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.38
+**Verzija:** 1.0.40
 **Datum:** 2026-12-25
 
 ---
@@ -70,6 +70,8 @@
 | 1.0.36 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 | 1.0.37 | 2026-12-25 | **CR-008-NALAZ-OTKAZAN lokalno.** Urednik ne vidi i ne izvršava odluku o predlogu isticanja otkazanog događaja. Direktan HTTP zahtjev se odbija. CR-011 zbir i dalje isključuje predloge o kojima se više ne može odlučivati. Nije commitovano. Nije produkcija. |
 | 1.0.38 | 2026-12-25 | **Status only.** Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere, jer korekcija ne mijenja postojeći korisnički tok. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. CR-008 nije ponovo otvoren. |
+| 1.0.39 | 2026-12-25 | **KK-AUTH-MF-SUBMIT lokalno.** Urednik ne vidi i ne izvršava „Pošalji na odobrenje“ za Manifestaciju. Slanje ostaje Moderatoru sa aktivnim ovlašćenjem. Urednička direktna objava i odlučivanje ostaju. Nije commitovano. Nije produkcija. |
+| 1.0.40 | 2026-12-25 | **Status only.** Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 
 ---
 
@@ -1581,6 +1583,7 @@ Nakon toga **nema** Delete Održavanja. Otkazivanje ≠ Delete (N-TR-04).
 * Link / unlink = sadržajna izmjena Događaja.
 * Na Objavljenom — promjena veze kroz prijedlog izmjene.
 * Manifestacija **ne određuje** CRUD polja događaja.
+* **KK-AUTH-MF-SUBMIT:** Urednik na uredničkoj listi i izmjeni Manifestacije ne vidi i ne izvršava „Pošalji na odobrenje“. Slanje ostaje Moderatoru sa aktivnim ovlašćenjem za Organizatora. Urednička direktna objava, odobravanje i vraćanje na doradu ostaju.
 
 ## 10.12 Naslovna fotografija (MED-26)
 

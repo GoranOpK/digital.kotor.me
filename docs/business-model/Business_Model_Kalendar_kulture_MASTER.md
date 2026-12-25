@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.23
+**Verzija:** 1.1.25
 **Datum:** 2026-12-25
 
 ---
@@ -118,6 +118,8 @@
 | PATCH-099 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere, jer korekcija ne mijenja postojeći korisnički tok. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. CR-008 nije ponovo otvoren. |
 | PATCH-100 | 2026-12-25 | **CR-014.** Dodat BM-PK-45: naslovni prikaz aktuelnih i najavljenih manifestacija. Poslovno usvojeno 2026-12-17. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
 | PATCH-101 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. Završni CR-014 testovi 6/6 PASS, 73 asercije. Prethodna povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
+| PATCH-102 | 2026-12-25 | **KK-AUTH-MF-SUBMIT.** Preciziran BM-MOD-06 za Manifestaciju: moderatorski nacrt na odobrenje šalje isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorsku Manifestaciju kroz urednički portal. Urednik zadržava direktnu objavu Urednik-kreiranih Manifestacija, odobravanje i vraćanje na doradu. Model pripadnosti Organizatoru nije mijenjan. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
+| PATCH-103 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija: namjenski 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. KK-AUTH-MF-SUBMIT lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
 
 Napomena:
 
@@ -418,7 +420,7 @@ Za zahtjeve vezane za Moderatore sistem trajno evidentira: podnosioca; predlože
 | BM-MOD-03 | Podnosilac zahtjeva za kreiranje Organizatora može, ali ne mora, biti predložen kao početni Moderator. Podnosilac i predloženi Moderator mogu biti ista ili različite osobe. |
 | BM-MOD-04 | Kada je Moderator povezan sa više Organizatora, pri svakoj radnji postupa u kontekstu konkretnog Organizatora. Sistem primjenjuje ovlašćenja i pripadnost sadržaja u skladu sa tim aktivnim kontekstom Organizatora. |
 | BM-MOD-05 | Moderator organizatora može obavljati operativne radnje nad sadržajem u ime Organizatora, osim samostalne objave sadržaja. |
-| BM-MOD-06 | Sadržaj koji kreira ili uređuje Moderator organizatora mora biti poslat Uredniku na odobravanje prije objave. Slanje izvršava isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorski nacrt na odobrenje. |
+| BM-MOD-06 | Sadržaj koji kreira ili uređuje Moderator organizatora mora biti poslat Uredniku na odobravanje prije objave. Slanje izvršava isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorski nacrt na odobrenje. Isto važi za Manifestaciju organizatora. |
 | BM-MOD-07 | Organizator mora imati najmanje jednog aktivnog Moderatora organizatora. |
 | BM-MOD-08 | Moderator organizatora može pokrenuti postupak uklanjanja drugog Moderatora organizatora istog Organizatora. |
 | BM-MOD-09 | Moderator organizatora smatra se uklonjenim tek nakon odobrenja Urednika. |

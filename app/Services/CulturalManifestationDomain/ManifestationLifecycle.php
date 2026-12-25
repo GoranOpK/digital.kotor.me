@@ -5,10 +5,12 @@ namespace App\Services\CulturalManifestationDomain;
 use App\Exceptions\CulturalEventDomainException;
 use App\Models\CulturalEventEntry;
 use App\Models\CulturalManifestation;
+use App\Models\CulturalOrganizer;
 use App\Models\User;
 use App\Services\CulturalActivity\CulturalActivityCatalog;
 use App\Services\CulturalActivity\CulturalActivityEmitter;
 use App\Services\CulturalActivity\CulturalActivityEventId;
+use App\Support\CulturalPortalAccess;
 use Illuminate\Support\Facades\DB;
 
 final class ManifestationLifecycle
@@ -26,6 +28,7 @@ final class ManifestationLifecycle
     public function submitForApproval(CulturalManifestation $manifestation, User $actor): CulturalManifestation
     {
         $this->assertNotEditorCreatedForApprovalFlow($manifestation);
+        $this->assertActorMaySubmitForApproval($manifestation, $actor);
         $this->assertTransition($manifestation, CulturalManifestation::STATUS_PENDING_APPROVAL);
         $this->assertReadyForSubmit($manifestation);
         $this->periodConsistency->assertPublishable($manifestation);
@@ -41,6 +44,7 @@ final class ManifestationLifecycle
                 ->firstOrFail();
 
             $this->assertNotEditorCreatedForApprovalFlow($locked);
+            $this->assertActorMaySubmitForApproval($locked, $actor);
             $this->assertTransition($locked, CulturalManifestation::STATUS_PENDING_APPROVAL);
             $this->assertReadyForSubmit($locked);
             $this->periodConsistency->lockLinkedGraph((int) $locked->id);
@@ -229,6 +233,25 @@ final class ManifestationLifecycle
         if ($manifestation->isEditorCreated()) {
             throw new CulturalEventDomainException(
                 'Manifestacija koju je kreirao Urednik ne prolazi postupak odobravanja; koristite direktnu objavu.'
+            );
+        }
+    }
+
+    private function assertActorMaySubmitForApproval(CulturalManifestation $manifestation, User $actor): void
+    {
+        if ($manifestation->organizer_id === null) {
+            throw new CulturalEventDomainException(
+                'Samo Moderator sa aktivnim ovlašćenjem za organizatora može poslati manifestaciju na odobrenje.'
+            );
+        }
+
+        $organizer = $manifestation->relationLoaded('organizer')
+            ? $manifestation->organizer
+            : CulturalOrganizer::query()->find($manifestation->organizer_id);
+
+        if ($organizer === null || ! CulturalPortalAccess::canModerateOrganizer($actor, $organizer)) {
+            throw new CulturalEventDomainException(
+                'Samo Moderator sa aktivnim ovlašćenjem za organizatora može poslati manifestaciju na odobrenje.'
             );
         }
     }

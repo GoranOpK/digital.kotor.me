@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Manifestacija  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.12
+**Verzija:** 0.1.14
 **Datum:** 2026-12-25
 
 ---
@@ -30,6 +30,8 @@
 | 0.1.10 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 0.1.11 | 2026-12-25 | **CR-013 lokalno.** Pravila perioda i konzistentnosti ostaju. Kada manifestacija učestvuje u transakciji upisa održavanja, postojeći redosljed zaključavanja ostaje. Nije produkcija. |
 | 0.1.12 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 0.1.13 | 2026-12-25 | **KK-AUTH-MF-SUBMIT lokalno.** `submitForApproval` zahtijeva Moderatora sa aktivnim ovlašćenjem za Organizatora Manifestacije. Urednička ruta `cultural-manifestations.submit` odbija izvršenje. Nije commitovano. Nije produkcija. |
+| 0.1.14 | 2026-12-25 | **Status only.** Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 
 Napomena:
 
@@ -388,6 +390,7 @@ Napomena: Otkazana → Arhivirana usklađeno sa PO-MF-11 / BR-204.
 1. Validacija: ≥1 Događaj (BM-MF-02, BR-101); porijeklo ≠ EDITOR-CREATED (BR-324).
 2. Status → **pending_approval**.
 3. EDITOR-CREATED: domain odbija submit.
+4. **KK-AUTH-MF-SUBMIT:** slanje izvršava isključivo Moderator sa aktivnim ovlašćenjem za Organizatora te Manifestacije. Domain/`submitForApproval` provjerava stvarnog aktera, aktivno ovlašćenje i pripadnost Manifestacije Organizatoru, uključujući ponovnu provjeru unutar transakcije. Urednički portal ne prikazuje akciju „Pošalji na odobrenje“. Urednička ruta `cultural-manifestations.submit` odbija izvršenje, uključujući direktan HTTP zahtjev. Sesijski kontekst nije dovoljan osnov ovlašćenja.
 
 ## 4.5 Vraćanje na doradu i objava
 
@@ -431,7 +434,7 @@ Organizator (entitet) ne izvršava radnje.
 | Kreirati MF sa Org. | Da — svoj Org. | Da | Ne |
 | Kreirati MF bez Org. | Ne | Da | Ne |
 | Uređivati Nacrt / Vraćena na doradu | Da — MF svog Org. (MOD-CREATED) | Da | Ne |
-| Slanje na odobrenje | Da — MOD-CREATED MF svog Org. | Ne — EDITOR-CREATED; ne self-submit | Ne |
+| Slanje na odobrenje | Da — MOD-CREATED MF svog Org., samo Moderator sa aktivnim ovlašćenjem | Ne — urednički portal; EDITOR-CREATED; ne self-submit | Ne |
 | Direktna objava draft→published | Ne | Da — samo EDITOR-CREATED + BR-191 | Ne |
 | Vraćanje / odobrenje pending | Ne | Da — samo MOD-CREATED pending | Ne |
 | Dodati / ukloniti Događaj (Objavljena) | Da — MF svog Org. | Da | Ne |

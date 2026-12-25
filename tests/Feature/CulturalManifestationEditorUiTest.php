@@ -155,7 +155,7 @@ class CulturalManifestationEditorUiTest extends TestCase
             ->assertRedirect()
             ->assertSessionHasErrors('domain');
 
-        $archived = $this->makePublishedEvent('Arch', '2020-01-01');
+        $archived = $this->makePublishedEvent('Arch');
         $archived->update(['status' => CulturalEventEntry::STATUS_ARCHIVED]);
         $this->actingAs($this->editor)
             ->post(route('cultural-manifestations.events.link', $mf), ['event_entry_id' => $archived->id])
@@ -217,7 +217,7 @@ class CulturalManifestationEditorUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->post(route('cultural-manifestations.submit', $mf))
-            ->assertSessionHasErrors('domain');
+            ->assertForbidden();
         $this->assertSame(CulturalManifestation::STATUS_DRAFT, $mf->fresh()->status);
 
         $this->expectException(\App\Exceptions\CulturalEventDomainException::class);
@@ -342,7 +342,7 @@ class CulturalManifestationEditorUiTest extends TestCase
         return $this->eventWriter->createDraft($this->editor, ['naslov' => $title]);
     }
 
-    private function makePublishedEvent(string $title, string $date = '2026-09-01'): CulturalEventEntry
+    private function makePublishedEvent(string $title, ?string $date = null): CulturalEventEntry
     {
         $category = CulturalCategory::create([
             'naziv' => 'Kat '.uniqid(),
@@ -352,7 +352,10 @@ class CulturalManifestationEditorUiTest extends TestCase
             'naslov' => $title,
             'category_id' => $category->id,
         ]);
-        $this->occurrenceWriter->create($entry, ['datum' => $date, 'cjelodnevno' => true]);
+        $this->occurrenceWriter->create($entry, [
+            'datum' => $date ?? now()->addDays(10)->toDateString(),
+            'cjelodnevno' => true,
+        ]);
         $this->eventLifecycle->publishDirectly($entry->fresh(), $this->editor);
 
         return $entry->fresh();

@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.34
+**Verzija:** 0.36
 **Datum:** 2026-12-25
 
 ---
@@ -630,3 +630,5 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-25 | CR-013: vlasnik je potvrdio praktičnu poslovnu validaciju 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.17, KK-FS-001 1.1.17. Registar 0.32. |
 | 2026-12-25 | Evidentiran CR-014 (In Progress): naslovni prikaz aktuelnih i najavljenih manifestacija. Lokalno implementiran i tehnički validiran na `feature/kk-cr-014-homepage-manifestations`. Praktična validacija nije izvršena. Nije commitovan. Nije na `main`. Nije produkcija. KK-BM-001 1.1.22, KK-FS-001 1.1.22. Registar 0.33. |
 | 2026-12-25 | CR-014: vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Prazna sekcija potvrđena automatskim testom. Završni testovi 6/6 PASS, 73 asercije. Povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-AUTH-MF-SUBMIT evidentiran kao naredni zadatak, bez implementacije u ovom commitu. KK-BM-001 1.1.23, KK-FS-001 1.1.23. Registar 0.34. |
+| 2026-12-25 | KK-AUTH-MF-SUBMIT lokalno implementiran i tehnički validiran na `fix/kk-manifestation-submit-authorization`. Nije Change Request i nije dio CR-014. Namjenski 8/8 PASS, 108 asercija. Povezana regresija 129/129 PASS, 1008 asercija. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-014 ostaje In Progress. KK-BM-001 1.1.24, KK-FS-001 1.1.24. Registar 0.35. |
+| 2026-12-25 | KK-AUTH-MF-SUBMIT: vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. CR-014 ostaje In Progress. KK-BM-001 1.1.25, KK-FS-001 1.1.25. Registar 0.36. |

@@ -327,7 +327,7 @@ class CulturalModeratorManifestationUiTest extends TestCase
             'category_id' => $category->id,
             'organizer_id' => $organizerId,
         ]);
-        $this->occurrenceWriter->create($entry, ['datum' => '2026-09-01', 'cjelodnevno' => true]);
+        $this->occurrenceWriter->create($entry, ['datum' => now()->addDays(10)->toDateString(), 'cjelodnevno' => true]);
 
         if ($organizerId === null) {
             $this->eventLifecycle->publishDirectly($entry->fresh(), $this->editor);
