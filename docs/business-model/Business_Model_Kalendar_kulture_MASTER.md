@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.25
+**Verzija:** 1.1.26
 **Datum:** 2026-12-25
 
 ---
@@ -120,6 +120,7 @@
 | PATCH-101 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. Završni CR-014 testovi 6/6 PASS, 73 asercije. Prethodna povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
 | PATCH-102 | 2026-12-25 | **KK-AUTH-MF-SUBMIT.** Preciziran BM-MOD-06 za Manifestaciju: moderatorski nacrt na odobrenje šalje isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorsku Manifestaciju kroz urednički portal. Urednik zadržava direktnu objavu Urednik-kreiranih Manifestacija, odobravanje i vraćanje na doradu. Model pripadnosti Organizatoru nije mijenjan. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
 | PATCH-103 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija: namjenski 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. KK-AUTH-MF-SUBMIT lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
+| PATCH-104 | 2026-12-25 | **KK-COVER-IMAGE-PRESENTATION.** Precizirani BM-MD-29 i BM-PK-12: javni prikaz koristi `object-fit: contain`. Detalji Događaja i Manifestacije: okvir 440 × 330 px, odnos 4:3, proporcionalan mobilni prikaz. Kartice zadržavaju postojeće dimenzije. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. `CulturalPublicFallbackImageTest` 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Nije Change Request. Nije KK-BUG-001. Produkcijska provjera KK-BUG-001 ostaje otvorena. Nije na `main`. Nije produkcija. |
 
 Napomena:
 
@@ -1264,7 +1265,7 @@ Oznake Događaja su zaseban koncept (BM-08) i **ne pripadaju** fotografiji.
 
 ### BM-MD-29 — Prikaz u okviru (MED-14)
 
-> U UI prostorima sa definisanim proporcijama koristi se `object-fit: cover`.
+> U UI prostorima sa definisanim proporcijama koristi se `object-fit: contain`, tako da je cijela fotografija vidljiva bez deformacije i odsijecanja. Javni detalji Događaja i Manifestacije koriste okvir 440 × 330 px i odnos 4:3. Na manjim ekranima okvir se proporcionalno smanjuje uz isti odnos. Kartice javnog portala zadržavaju postojeće dimenzije okvira.
 
 ### BM-MD-30 — Upozorenje ispod 800 px (MED-15)
 
@@ -1612,7 +1613,7 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 >
 > **Manifestacija (MED-09):** (1) naslovna fotografija Manifestacije; (2) zasebni statički placeholder Manifestacije.
 >
-> Fallback resursi nisu `CulturalMedia` zapisi i nisu poslovna veza. U okvirima sa definisanim proporcijama koristi se `object-fit: cover` (MED-14). U V1 portal ne prikazuje fotografije lokacija niti organizatora. Nema galerije.
+> Fallback resursi nisu `CulturalMedia` zapisi i nisu poslovna veza. U okvirima sa definisanim proporcijama koristi se `object-fit: contain` (MED-14). Javni detalji koriste okvir 440 × 330 px i odnos 4:3. Kartice zadržavaju postojeće dimenzije. U V1 portal ne prikazuje fotografije lokacija niti organizatora. Nema galerije.
 >
 > **PATCH-075 superseduje** ranije tumačenje ovog pravila kao prikaz samostalnog kataloga Medija / `category_default` Media zapisa (PATCH-044).
 

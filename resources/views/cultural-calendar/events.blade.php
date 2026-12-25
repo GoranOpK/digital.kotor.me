@@ -37,6 +37,7 @@
     $kkEditorialCtaStyle = 'display:inline-block; background:#b91c1c; color:#fff; text-decoration:none; padding:10px 14px; border-radius:8px; font-weight:600;';
 @endphp
 <div class="kk-shell mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    @include('cultural-calendar.partials.public-cover-styles')
     <style>
         .kk-events-grid {
             display: grid;
@@ -295,7 +296,7 @@
                             <img
                                 src="{{ $event->imageUrl() }}"
                                 alt="{{ $event->naslov }}"
-                                class="w-full h-44 object-cover"
+                                class="kk-cover-card-image"
                             >
                             @include('cultural-calendar.partials.public-status-badge', ['event' => $event, 'variant' => 'card'])
                         </div>

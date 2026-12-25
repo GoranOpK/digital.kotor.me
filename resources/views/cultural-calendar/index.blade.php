@@ -56,7 +56,7 @@
         width: 100%;
         aspect-ratio: 1 / 1;
         height: auto;
-        object-fit: cover;
+        object-fit: contain;
         object-position: center;
         background: #f3f4f6;
         display: block;
@@ -160,10 +160,12 @@
     .kk-upcoming-image {
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
+        object-position: center;
         display: block;
         margin: 0;
         border-radius: 0;
+        background: #f3f4f6;
     }
     .kk-upcoming-body {
         flex: 1 1 auto;
@@ -428,7 +430,7 @@
         flex: 0 0 110px;
         width: 110px;
         height: 100px;
-        object-fit: cover;
+        object-fit: contain;
         object-position: center;
         display: block;
         background: #f3f4f6;

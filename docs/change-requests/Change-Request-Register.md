@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.36
+**Verzija:** 0.37
 **Datum:** 2026-12-25
 
 ---
@@ -632,3 +632,4 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-25 | CR-014: vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Prazna sekcija potvrđena automatskim testom. Završni testovi 6/6 PASS, 73 asercije. Povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-AUTH-MF-SUBMIT evidentiran kao naredni zadatak, bez implementacije u ovom commitu. KK-BM-001 1.1.23, KK-FS-001 1.1.23. Registar 0.34. |
 | 2026-12-25 | KK-AUTH-MF-SUBMIT lokalno implementiran i tehnički validiran na `fix/kk-manifestation-submit-authorization`. Nije Change Request i nije dio CR-014. Namjenski 8/8 PASS, 108 asercija. Povezana regresija 129/129 PASS, 1008 asercija. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-014 ostaje In Progress. KK-BM-001 1.1.24, KK-FS-001 1.1.24. Registar 0.35. |
 | 2026-12-25 | KK-AUTH-MF-SUBMIT: vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. CR-014 ostaje In Progress. KK-BM-001 1.1.25, KK-FS-001 1.1.25. Registar 0.36. |
+| 2026-12-25 | KK-COVER-IMAGE-PRESENTATION: vlasnik je prihvatio ujednačeni prikaz naslovnih fotografija. Nije Change Request. Nije KK-BUG-001. Povezani UI testovi 53/53 PASS. Fallback test 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Produkcijska provjera KK-BUG-001 ostaje otvorena. Nije na `main`. Nije produkcija. KK-BM-001 1.1.26, KK-FS-001 1.1.26. Registar 0.37. |

@@ -2,6 +2,10 @@
 
 **Poslednje ažuriranje:** 2026-12-25
 
+## 0m. KK-COVER-IMAGE-PRESENTATION ujednačeni prikaz naslovnih fotografija (lokalno)
+
+Povezani UI testovi: 53/53 PASS. `CulturalPublicFallbackImageTest` 11/11 PASS, 60 asercija, isključivo nad `opstinakotor_digital_testing`. Vlasnik je 2026-12-25 prihvatio ujednačeni prikaz: okvir detalja 440 × 330 px i odnos 4:3; proporcionalan mobilni prikaz; cijela fotografija bez deformacije i odsijecanja; očuvane dimenzije postojećih kartica. Pregledački su na desktopu i mobilnom prikazu provjerene horizontalne uploadovane fotografije događaja `Utakmica` i manifestacije `Test manifestacija Urednik`, te kvadratna uploadovana fotografija manifestacije `Test manifestacija 02`. Vertikalna uploadovana fotografija nije bila dostupna. Aplikacioni podaci nijesu mijenjani. Nije KK-BUG-001. Produkcijska provjera KK-BUG-001 ostaje otvorena. Lokalno commitovan. Nije produkcija. Detalj: `kk-cover-image-presentation.md`.
+
 ## 0l. KK-AUTH-MF-SUBMIT zabrana uredničkog slanja manifestacije (lokalno)
 
 Namjenski testovi: `KkAuthMfSubmitAuthorizationTest` 8/8 PASS, 108 asercija, isključivo nad `opstinakotor_digital_testing`. Povezana regresija lifecycle-a, uredničkog i moderatorskog UI-ja, CR-005 perioda, cover lifecycle-a, domena, javnog portala, Evidencije, CR-011, CR-014 i KK-AUTH-EDITOR-SUBMIT: 129/129 PASS, 1008 asercija. Nema migracije. Lokalno commitovan. Vlasnik je 2026-12-25 praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Nije produkcija. Detalj: `kk-auth-mf-submit.md`.

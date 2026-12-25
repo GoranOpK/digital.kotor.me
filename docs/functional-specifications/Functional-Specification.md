@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.25
+**Verzija:** 1.1.26
 **Datum:** 2026-12-25
 
 ---
@@ -126,6 +126,7 @@
 | PATCH-FS-101 | 2026-12-25 | **BM PATCH-101.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. Završni CR-014 testovi 6/6 PASS, 73 asercije. Prethodna povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. Lokalno commitovan. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Preostaju integracija i produkciono prihvatanje. Nije produkcija. Verzija 1.1.23. |
 | PATCH-FS-102 | 2026-12-25 | **BM PATCH-102 / KK-AUTH-MF-SUBMIT.** Preciziran BR-323: Manifestaciju organizatora na odobrenje šalje isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje Manifestaciju kroz urednički portal. BR-321 i BR-322 ostaju. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. Verzija 1.1.24. |
 | PATCH-FS-103 | 2026-12-25 | **BM PATCH-103.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija: namjenski 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan. RG-001 = UPDATE. KK-AUTH-MF-SUBMIT lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. Nije produkcija. Verzija 1.1.25. |
+| PATCH-FS-104 | 2026-12-25 | **BM PATCH-104 / KK-COVER-IMAGE-PRESENTATION.** Precizirani BR-361 i BR-113: javni prikaz koristi `object-fit: contain`. Detalji: okvir 440 × 330 px, odnos 4:3, proporcionalan mobilni prikaz. Kartice zadržavaju postojeće dimenzije. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. `CulturalPublicFallbackImageTest` 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan. RG-001 = UPDATE. Nije Change Request. Nije KK-BUG-001. Nije produkcija. Verzija 1.1.26. |
 
 Napomena:
 
@@ -708,7 +709,7 @@ Naslovna fotografija nije obavezna za objavu. Korisnik nikada ne vidi događaj b
 
 Fallback nije poslovna veza i nije `CulturalMedia` zapis. Legacy `CulturalEvent.slika` nije SSOT. Galerija fotografija nije dio V1 detalja događaja.
 
-U okvirima sa definisanim proporcijama koristi se `object-fit: cover` (MED-14 / BR-361).
+U okvirima sa definisanim proporcijama koristi se `object-fit: contain` (MED-14 / BR-361). Cijela fotografija ostaje vidljiva bez deformacije i odsijecanja.
 
 ---
 
@@ -2714,7 +2715,7 @@ Ako je duža strana >1920 px, proporcionalni resize na maksimalno 1920 px. Nema 
 
 #### BR-361 – Prikaz u okviru (MED-14)
 
-U UI prostorima sa definisanim proporcijama koristi se `object-fit: cover`.
+U UI prostorima sa definisanim proporcijama koristi se `object-fit: contain`, tako da je cijela fotografija vidljiva bez deformacije i odsijecanja. Javni detalji Događaja i Manifestacije koriste okvir 440 × 330 px i odnos 4:3. Na manjim ekranima okvir se proporcionalno smanjuje uz isti odnos. Kartice javnog portala zadržavaju postojeće dimenzije okvira.
 
 ---
 
@@ -3406,7 +3407,7 @@ Javni portal prikazuje naslovnu fotografiju objavljenog Događaja i objavljene M
 
 **Manifestacija:** (1) naslovna fotografija; (2) statički placeholder Manifestacije.
 
-U okvirima sa definisanim proporcijama koristi se `object-fit: cover`. U V1 portal ne prikazuje fotografije lokacija niti organizatora. Nema galerije. Nema `category_default` Media zapisa.
+U okvirima sa definisanim proporcijama koristi se `object-fit: contain`. Javni detalji koriste okvir 440 × 330 px i odnos 4:3. Kartice zadržavaju postojeće dimenzije. U V1 portal ne prikazuje fotografije lokacija niti organizatora. Nema galerije. Nema `category_default` Media zapisa.
 
 > **PATCH-FS-075** superseduje ranije tumačenje ovog pravila kao prikaz samostalnog kataloga Medija.
 
@@ -5797,3 +5798,4 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-25 | FS-001 v1.1.23 (PATCH-FS-101): status only. Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Prazna sekcija potvrđena automatskim testom. Završni testovi 6/6 PASS, 73 asercije. Povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. Lokalno commitovan. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.24 (PATCH-FS-102): KK-AUTH-MF-SUBMIT. Preciziran BR-323. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.25 (PATCH-FS-103): status only. Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija 8/8 i 129/129. Lokalno commitovan. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.26 (PATCH-FS-104): KK-COVER-IMAGE-PRESENTATION. Precizirani BR-361 i BR-113. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. Fallback test 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan. RG-001 = UPDATE. Nije KK-BUG-001. Nije produkcija. |

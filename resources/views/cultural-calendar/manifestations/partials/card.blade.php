@@ -15,7 +15,7 @@
             <img
                 src="{{ $manifestation->imageUrl() }}"
                 alt="{{ $manifestation->naziv }}"
-                class="w-full h-44 object-cover"
+                class="kk-cover-card-image"
             >
             @if($manifestation->isCancelled())
                 <span class="kk-mf-badge-cancelled absolute top-2 left-2 inline-block text-xs font-bold text-red-900 bg-red-100 border border-red-300 rounded px-2 py-0.5">

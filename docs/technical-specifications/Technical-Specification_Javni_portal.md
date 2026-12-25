@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.42
+**Verzija:** 1.0.43
 **Datum:** 2026-12-25
 
 ---
@@ -64,6 +64,7 @@
 | 1.0.40 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Javni prikaz se ne mijenja. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.41 | 2026-12-25 | **CR-014 lokalno.** Početna stranica prikazuje najviše tri objavljene manifestacije u toku ili predstojeće, ispod statistika i iznad kalendara i istaknutih. Period koristi CR-005. Praktična validacija nije izvršena. Nije produkcija. |
 | 1.0.42 | 2026-12-25 | **Status only.** Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Prazna sekcija potvrđena automatskim testom. Završni testovi 6/6 PASS, 73 asercije. Povezana regresija 47/47 PASS. CR-014 lokalno commitovan. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.43 | 2026-12-25 | **KK-COVER-IMAGE-PRESENTATION.** Javni frame-ovi koriste `object-fit: contain`. Detalji Događaja i Manifestacije: 440 × 330 px, 4:3, proporcionalan mobilni prikaz. Kartice zadržavaju postojeće dimenzije. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. Fallback test 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan. RG-001 = UPDATE. Nije KK-BUG-001. Nije produkcija. |
 
 ---
 
@@ -732,7 +733,7 @@ Raspored sekcija: Hero → statistike → aktuelne i najavljene manifestacije (C
 | Maksimum | 3 istaknuta u jednom trenutku |
 | Uslov | Javno objavljeni **i** aktuelni |
 | Izbor | Urednik; bez automatske selekcije sistema |
-| Kartica | Postojeći izgled: naslovna fotografija (ili fallback; `object-fit: cover` u definisanom frame-u), datum, vrijeme, lokacija (ako postoji), naslov, kratak opis, link na detalj |
+| Kartica | Postojeći izgled: naslovna fotografija (ili fallback; `object-fit: contain` u postojećem frame-u), datum, vrijeme, lokacija (ako postoji), naslov, kratak opis, link na detalj |
 | Prazno stanje | Neutralno; **bez** administrativnih poruka na javnom portalu |
 
 ## 5.3 PO-TS9-06C — Statistike
@@ -938,7 +939,7 @@ Nova metoda SSOT (npr. `homepageNextEventsForPublicIndex(): Collection` kandidat
 | Vidljivost | Aktivna lista prikazuje javno dostupne Manifestacije koje nijesu Arhivirane: Objavljene, te Otkazane do isteka izvedenog perioda (PO-6B-08 / §6.7) |
 | Sortiranje | (1) datum početka, (2) naziv |
 | Paginacija | 12 po stranici, standardna |
-| Kartica | Naslovna fotografija ili statički MF placeholder (`object-fit: cover` u definisanom frame-u); naziv; period; kratak opis; broj objavljenih događaja u programu; link „Detalji manifestacije“; za Otkazanu — jasna oznaka „Otkazana“ |
+| Kartica | Naslovna fotografija ili statički MF placeholder (`object-fit: contain` u postojećem frame-u); naziv; period; kratak opis; broj objavljenih događaja u programu; link „Detalji manifestacije“; za Otkazanu — jasna oznaka „Otkazana“ |
 | V1 | Bez pretrage; bez filtera |
 | Prazno | Neutralna poruka |
 
@@ -1064,7 +1065,7 @@ Portalni obuhvat (referenca, ne nova pravila):
 * fotografija / fallback (BM-PK-12 / BR-113 / MED-08; **ne** KK-TS-008 kao aktivni SSOT; **ne** `CulturalEvent.slika`);
   * Događaj: (1) naslovna; (2) statička Git fotografija kanonske kategorije **ako dedicated fajl postoji (READY)**; (3) globalni event placeholder;
   * Manifestacija: (1) naslovna; (2) MF fallback resolver (zaseban ugovor; finalni dedicated MF placeholder = **MED-I4B DEFERRED**; privremeni compatibility path na globalni Event PNG);
-  * definisani image frame-ovi: `object-fit: cover` (MED-14);
+  * definisani image frame-ovi: `object-fit: contain` (MED-14); detalji 440 × 330 px, 4:3; kartice zadržavaju postojeće dimenzije;
   * fallback nisu `CulturalMedia` / `category_default` zapisi;
   * **MED-I4B:** MISSING/AMBIGUOUS dedicated kategorijski fajlovi nisu fizički kompletirani; padaju na globalni Event placeholder. Nije funkcionalni blocker.
 * Održavanja sa terminima i lokacijama (BM-PK-09–10 / BR-110–111 / KK-TS-004);

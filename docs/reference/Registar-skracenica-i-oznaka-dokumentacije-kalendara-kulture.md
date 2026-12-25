@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.32
+**Verzija:** 1.1.33
 **Datum:** 2026-12-25
 
 ---
@@ -117,6 +117,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-PAST-OCC** | Evidencijska oznaka zabrane održavanja u prošlosti | Nije samostalni Change Request. Povezana sa **CR-013**. |
 | **KK-AUTH-EDITOR-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorskog nacrta | Nije samostalni Change Request. |
 | **KK-AUTH-MF-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorske manifestacije na odobrenje | Nije samostalni Change Request. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. |
+| **KK-COVER-IMAGE-PRESENTATION** | Evidencijska oznaka ujednačenog javnog prikaza naslovnih fotografija događaja i manifestacija | Nije samostalni Change Request. Nije KK-BUG-001. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. |
 | **CR-008-NALAZ-OTKAZAN** | Evidencijska oznaka zaštite isticanja otkazanog događaja | Nije samostalni Change Request. Ne otvara CR-008 ponovo. |
 | **QA** | Osiguranje kvaliteta (Quality Assurance) | Oznaka QA odluke ili korektivnog prolaza (npr. QA-TS0108-01). |
 | **AC** | Acceptance Criteria | Identifikator acceptance kriterijuma u TS (npr. AC-NL-01). |
@@ -410,7 +411,8 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.30 | 2026-12-25 | CR-014 lokalni commit i validacija. KK-AUTH-MF-SUBMIT evidentiran kao evidencijska oznaka. Nije Change Request. PATCH-101 i PATCH-FS-101. Bez novih document ID-eva. |
 | 1.1.31 | 2026-12-25 | KK-AUTH-MF-SUBMIT lokalna implementacija i tehnička validacija. Nije Change Request. PATCH-102 i PATCH-FS-102. Bez novih document ID-eva. |
 | 1.1.32 | 2026-12-25 | KK-AUTH-MF-SUBMIT lokalni commit i prihvatanje. Vlasnik je praktično potvrdio urednički prikaz i direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija automatski provjereni. Nije Change Request. PATCH-103 i PATCH-FS-103. Bez novih document ID-eva. |
+| 1.1.33 | 2026-12-25 | KK-COVER-IMAGE-PRESENTATION evidentiran kao evidencijska oznaka. Nije Change Request. Nije KK-BUG-001. Vlasnik je prihvatio ujednačeni prikaz. PATCH-104 i PATCH-FS-104. Bez novih document ID-eva. |
 
 ---
 
-**Kraj dokumenta KK-RG-001 v1.1.32 (Stable)**
+**Kraj dokumenta KK-RG-001 v1.1.33 (Stable)**
