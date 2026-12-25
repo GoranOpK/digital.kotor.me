@@ -16,17 +16,29 @@
         </div>
     @endif
 
+    @if(session('cover_reselect'))
+        <div class="kk-create-card mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3">
+            {{ session('cover_reselect') }}
+        </div>
+    @endif
+
     <div class="kk-create-card bg-white rounded-lg border border-gray-200 p-6">
         <form id="moderator-event-create-form" method="POST" action="{{ route('cultural-moderator-events.store') }}" enctype="multipart/form-data">
             @csrf
+            <input type="hidden" name="create_form_token" value="{{ $createFormToken }}">
+            <input type="hidden" id="moderator-action-field" value="" data-kk-moderator-action>
             @include('cultural-calendar.moderator-events.partials.form')
             @include('cultural-calendar.moderator-events.partials.occurrence-rows', [
                 'prefillDatum' => $prefillDatum ?? null,
                 'locations' => $locations ?? collect(),
             ])
             <div class="kk-create-save">
-                <button type="submit" class="kk-occ-btn kk-occ-btn-primary">
+                <a href="{{ route('cultural-moderator-events.index') }}" class="kk-occ-btn kk-occ-btn-secondary">Otkaži</a>
+                <button type="submit" name="moderator_action" value="draft" class="kk-occ-btn kk-occ-btn-secondary">
                     Sačuvaj nacrt
+                </button>
+                <button type="submit" name="moderator_action" value="submit" class="kk-occ-btn kk-occ-btn-primary">
+                    Pošalji na odobrenje
                 </button>
             </div>
         </form>
@@ -376,7 +388,7 @@
     .kk-occ-btn { min-height: 44px; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .kk-occ-btn-primary { background: #b91c1c; color: #fff; border: 0; }
     .kk-occ-btn-secondary { background: #fff; color: #111827; border: 1px solid #d1d5db; }
-    .kk-create-save { margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; }
+    .kk-create-save { margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 10px; }
     .kk-occ-error { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #991b1b; }
     .kk-occ-dialog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .kk-occ-field { display: flex; flex-direction: column; gap: 4px; }
@@ -400,30 +412,44 @@
         .kk-occ-dialog-grid { grid-template-columns: 1fr; }
         .kk-occ-check { margin-top: 0; }
         .kk-occ-toolbar .kk-occ-btn { width: auto; flex: 1 1 0; }
+        .kk-create-save { flex-wrap: wrap; }
     }
 </style>
 <script>
 (function () {
     var form = document.getElementById('moderator-event-create-form');
     if (!form) return;
+    var actionField = form.querySelector('[data-kk-moderator-action]');
     form.addEventListener('submit', function (event) {
-        if (!window.kkOccurrenceExpiry) return;
-        var expired = false;
-        form.querySelectorAll('[name^="occurrences["][name$="[datum]"]').forEach(function (datumInput) {
-            var match = String(datumInput.name).match(/^occurrences\[(\d+)\]\[datum\]$/);
-            if (!match) return;
-            var prefix = 'occurrences[' + match[1] + ']';
-            var allDay = form.querySelector('[name="' + prefix + '[cjelodnevno]"]');
-            var end = form.querySelector('[name="' + prefix + '[vrijeme_do]"]');
-            var isAllDay = allDay && (allDay.value === '1' || allDay.checked);
-            if (window.kkOccurrenceExpiry.isExpired(datumInput.value, isAllDay ? '' : (end ? end.value : ''))) {
-                expired = true;
-            }
-        });
-        if (expired) {
-            event.preventDefault();
-            window.alert(window.kkOccurrenceExpiry.expiredMessage);
+        var submitter = event.submitter;
+        var action = submitter && submitter.value ? String(submitter.value) : '';
+        if (actionField) {
+            actionField.setAttribute('name', 'moderator_action');
+            actionField.value = action;
         }
+        if (window.kkOccurrenceExpiry) {
+            var expired = false;
+            form.querySelectorAll('[name^="occurrences["][name$="[datum]"]').forEach(function (datumInput) {
+                var match = String(datumInput.name).match(/^occurrences\[(\d+)\]\[datum\]$/);
+                if (!match) return;
+                var prefix = 'occurrences[' + match[1] + ']';
+                var allDay = form.querySelector('[name="' + prefix + '[cjelodnevno]"]');
+                var end = form.querySelector('[name="' + prefix + '[vrijeme_do]"]');
+                var isAllDay = allDay && (allDay.value === '1' || allDay.checked);
+                if (window.kkOccurrenceExpiry.isExpired(datumInput.value, isAllDay ? '' : (end ? end.value : ''))) {
+                    expired = true;
+                }
+            });
+            if (expired) {
+                event.preventDefault();
+                window.alert(window.kkOccurrenceExpiry.expiredMessage);
+                return;
+            }
+        }
+        form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+            button.removeAttribute('name');
+            button.disabled = true;
+        });
     });
 })();
 </script>

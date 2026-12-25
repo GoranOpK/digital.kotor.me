@@ -34,7 +34,7 @@ final class EventLifecycle
      * PO-EV-WF-01 / BM-ST-04 — Događaj bez registrovanog Organizatora ne šalje se na odobrenje
      * (urednički tok = direktna objava).
      */
-    public function submitForApproval(CulturalEventEntry $entry, User $actor): CulturalEventEntry
+    public function submitForApproval(CulturalEventEntry $entry, User $actor, bool $emitActivity = true): CulturalEventEntry
     {
         if ($entry->organizer_id === null) {
             throw new CulturalEventDomainException(
@@ -75,7 +75,22 @@ final class EventLifecycle
 
             return $locked->fresh();
         });
+        if ($emitActivity) {
+            $this->emitSubmitted($updated, $actor, $isResubmit, $fromStatus, $persistAt);
+        }
+
+        return $updated;
+    }
+
+    public function emitSubmitted(
+        CulturalEventEntry $updated,
+        User $actor,
+        bool $isResubmit = false,
+        ?string $fromStatus = null,
+        mixed $persistAt = null,
+    ): void {
         $catalogId = $isResubmit ? CulturalActivityCatalog::EV_04 : CulturalActivityCatalog::EV_02;
+        $persistAt = $persistAt ?? ($updated->updated_at ?? now());
         $eventId = $isResubmit
             ? CulturalActivityEventId::repeatable($catalogId, (int) $updated->id, ['from' => $fromStatus], $persistAt)
             : CulturalActivityEventId::once($catalogId, (int) $updated->id);
@@ -88,8 +103,6 @@ final class EventLifecycle
             ['entry_id' => (int) $updated->id],
             $updated->organizer_id !== null ? (int) $updated->organizer_id : null,
         );
-
-        return $updated;
     }
 
     /**

@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Lokacije  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.1  
-**Datum:** 2026-07-30
+**Verzija:** 0.1.2  
+**Datum:** 2026-12-25
 
 ---
 
@@ -19,6 +19,7 @@
 | 0.1.0 | 2026-07-30 | Prva kompletna tehnička specifikacija za Lokacije. Ugrađene usvojene Product Owner odluke PO-LOC-01–PO-LOC-07 i usklađene sa BM-07, FS §5.9 i TS pravilima projekta. Bez SQL, API ugovora, Laravel koda i migracija. |
 | 0.1.1 | 2026-07-30 | Korekcija prema novim PO odlukama za razrješenje KON-LOC-01 i KON-LOC-02: katalog Lokacija je opcioni za ponovno korišćenje, ručni unos naziva Lokacije je dozvoljen, kataloška referenca je opciona, merge i referencijalni integritet važe za postojeće kataloške veze. Bez promjene opsega V1 (fizičke Lokacije). |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
+| 0.1.2 | 2026-12-25 | **CR-017 Planned.** Evidentirano poslovno usvojeno pravilo BM-LK-13 / BR-390: geografski registar lokacija, opcione koordinate, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Tehnička razrada i implementacija nijesu započete. Nije produkcija. |
 
 ---
 
@@ -91,7 +92,8 @@ KK-TS-006 obuhvata:
 * ovlašćenja Moderator/Urednik/Administrator platforme;
 * referencijalni integritet kataloških veza i atomski merge kataloških Lokacija;
 * audit za poslovno značajne radnje nad Lokacijom;
-* V1 granicu: isključivo fizičke Lokacije.
+* V1 granicu: isključivo fizičke Lokacije;
+* CR-017 Planned: geografski registar lokacija. Tehnička razrada i implementacija nijesu započete.
 
 ## 1.3 Zavisnosti
 

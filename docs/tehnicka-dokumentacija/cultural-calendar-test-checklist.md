@@ -2,6 +2,10 @@
 
 **Poslednje ažuriranje:** 2026-12-25
 
+## 0o. CR-016 direktno slanje sa moderatorske forme kreiranja (lokalno)
+
+Namjenski testovi: `Cr016ModeratorDirectSubmitHttpTest` 13/13 PASS, 114 asercija; `Cr016ModeratorDirectSubmitConcurrencyTest` 2/2 PASS, 28 asercija, isključivo nad `opstinakotor_digital_testing`. Povezana regresija moderatorskog nacrta, CR-006, CR-007, CR-008, CR-009, CR-011, CR-013, CR-015, korica, uredničkog nacrta i KK-AUTH-EDITOR-SUBMIT: 147/147 PASS, 1315 asercija. Nema migracije. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS: „Sačuvaj nacrt“ zadržava postojeći tok; „Pošalji na odobrenje“ omogućava direktno slanje sa forme kreiranja. Lokalno commitovan. Nije produkcija. Detalj: `cr-016-moderator-direct-submit.md`.
+
 ## 0n. CR-015 javni pregled bez prijave (lokalno)
 
 Namjenski testovi: `Cr015GuestPublicAccessTest` 7/7 PASS, 103 asercije, isključivo nad `opstinakotor_digital_testing`. Povezana regresija javnog portala, arhive, navigacije, CR-011, CR-012, CR-005 perioda, CR-014, dana, newsletter zaštite i naslovnih fotografija: 167/167 PASS, 1425 asercija. Nema migracije. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan. Nije produkcija. Detalj: `cr-015-guest-public-access.md`.
@@ -68,7 +72,7 @@ Dijalog prikazuje izabrani datum samo u naslovu. Kalendar zadržava originalni i
 
 ## 0b. Moderatorska forma novog događaja (lokalno)
 
-Forma kreiranja prikazuje „Vrijeme održavanja (N)“, „Nijesu uneseni termini održavanja“, „Dodaj termin“ i „Dodaj više termina“. Prazna lista ne prikazuje tabelu. Generator ima naslov „Raspored održavanja“. Pojedinačno dodavanje i izmjena idu kroz modal. Generator dodaje raspored u tabelu bez brisanja ranijih redova. Jedino dugme čuvanja je „Sačuvaj nacrt“. Namjenski testovi: `Cr006ModeratorEventOccurrenceFormTest`, `Cr007OccurrenceGeneratorHttpTest`, `Cr007CalendarGeneratorStartDateTest`. Vlasnik je 2026-12-22 praktično potvrdio vizuelno uređenje moderatorske forme i poslovni tok kreiranja događaja sa slanjem na odobrenje. To nije kompletna praktična validacija CR-007.
+Forma kreiranja prikazuje „Vrijeme održavanja (N)“, „Nijesu uneseni termini održavanja“, „Dodaj termin“ i „Dodaj više termina“. Prazna lista ne prikazuje tabelu. Generator ima naslov „Raspored održavanja“. Pojedinačno dodavanje i izmjena idu kroz modal. Generator dodaje raspored u tabelu bez brisanja ranijih redova. Lokalno, od CR-016, na dnu stoje „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Namjenski testovi: `Cr006ModeratorEventOccurrenceFormTest`, `Cr007OccurrenceGeneratorHttpTest`, `Cr007CalendarGeneratorStartDateTest`, `Cr016ModeratorDirectSubmitHttpTest`. Vlasnik je 2026-12-22 praktično potvrdio vizuelno uređenje moderatorske forme i poslovni tok kreiranja događaja sa slanjem na odobrenje. To nije kompletna praktična validacija CR-007.
 
 ## 0a. CR-007 tehnička validacija (izvršeno) i praktična validacija (djelimično izvršeno)
 

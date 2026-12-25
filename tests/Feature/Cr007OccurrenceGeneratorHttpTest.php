@@ -132,12 +132,12 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
         $this->assertSame(0, CulturalEventEntry::query()->count());
 
         $this->actingAs($this->moderator)
-            ->post(route('cultural-moderator-events.store'), [
+            ->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
                 'naslov' => 'Moderator bioskop',
                 'category_id' => $this->category->id,
                 'schedule_confirmed' => '1',
                 'occurrences' => $confirmed['rows'],
-            ])
+            ], $this->moderator))
             ->assertRedirect();
 
         $entry = CulturalEventEntry::query()->where('naslov', 'Moderator bioskop')->firstOrFail();

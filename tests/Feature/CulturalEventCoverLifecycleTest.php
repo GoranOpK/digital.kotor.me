@@ -231,11 +231,11 @@ class CulturalEventCoverLifecycleTest extends TestCase
             ->assertSee('data-kk-cover-dropzone', false);
 
         $this->actingAs($this->moderator)
-            ->post(route('cultural-moderator-events.store'), [
+            ->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
                 'naslov' => 'Mod cover',
                 'category_id' => $this->category->id,
                 'cover_file' => $this->uploadJpeg(),
-            ])
+            ], $this->moderator))
             ->assertRedirect();
 
         $entry = CulturalEventEntry::query()->firstOrFail();

@@ -17,6 +17,7 @@ use App\Services\CulturalEventDomain\EventCoverBinder;
 use App\Services\CulturalEventDomain\EventLifecycle;
 use App\Services\CulturalEventDomain\EventWriter;
 use App\Services\CulturalEventDomain\FeaturedProposalService;
+use App\Services\CulturalEventDomain\ModeratorEventCreateFormGuard;
 use App\Services\CulturalEventDomain\OccurrenceGenerator;
 use App\Services\CulturalEventDomain\OccurrenceWriter;
 use App\Support\CalendarCreateDatum;
@@ -40,6 +41,7 @@ class CulturalModeratorEventEntryController extends Controller
         private readonly OccurrenceWriter $occurrenceWriter,
         private readonly OccurrenceGenerator $occurrenceGenerator,
         private readonly FeaturedProposalService $featuredProposalService,
+        private readonly ModeratorEventCreateFormGuard $createFormGuard,
     ) {}
 
     public function index(): View|RedirectResponse
@@ -111,6 +113,7 @@ class CulturalModeratorEventEntryController extends Controller
                 'activeOrganizer' => $active,
                 'prefillDatum' => $datum,
                 'locations' => CulturalLocation::query()->active()->orderedByName()->get(),
+                'createFormToken' => $this->createFormGuard->issue($user),
             ]
         ));
     }
@@ -155,39 +158,92 @@ class CulturalModeratorEventEntryController extends Controller
     public function store(CulturalModeratorEventEntryStoreRequest $request): RedirectResponse
     {
         $rows = $request->occurrencePayloads();
+        $submit = $request->wantsSubmit();
+        $proposeFeatured = $request->wantsFeaturedProposal();
+        $user = $request->user();
 
         try {
-            $entry = $this->coverBinder->persistDirectEvent(
-                $request->domainPayload(),
-                $request->user(),
-                $request->file('cover_file'),
-                $request->wantsCoverRemoved(),
-                null,
-                function (array $payload) use ($request, $rows) {
-                    return DB::transaction(function () use ($request, $payload, $rows) {
-                        $entry = $this->eventWriter->createDraft($request->user(), $payload);
-                        foreach ($rows as $row) {
-                            $this->occurrenceWriter->create($entry, $row);
-                        }
+            $outcome = $this->createFormGuard->run(
+                $request->createFormToken(),
+                $user,
+                function () use ($request, $rows, $submit, $proposeFeatured, $user) {
+                    $entry = $this->coverBinder->persistDirectEvent(
+                        $request->domainPayload(),
+                        $user,
+                        $request->file('cover_file'),
+                        $request->wantsCoverRemoved(),
+                        null,
+                        function (array $payload) use ($user, $rows, $submit, $proposeFeatured) {
+                            return DB::transaction(function () use ($user, $payload, $rows, $submit, $proposeFeatured) {
+                                $entry = $this->eventWriter->createDraft($user, $payload, false);
+                                foreach ($rows as $row) {
+                                    $this->occurrenceWriter->create($entry, $row);
+                                }
 
-                        return $entry->fresh();
-                    });
+                                if ($proposeFeatured) {
+                                    $entry = $this->featuredProposalService->propose($entry->fresh(), $user, true, false);
+                                }
+
+                                if ($submit) {
+                                    $entry = $this->eventLifecycle->submitForApproval($entry->fresh(), $user, false);
+                                }
+
+                                return $entry->fresh();
+                            });
+                        },
+                    );
+
+                    return [
+                        'entry_id' => (int) $entry->id,
+                        'submitted' => $submit,
+                        'featured_proposed' => $proposeFeatured,
+                    ];
                 },
             );
-
-            if ($request->wantsFeaturedProposal()) {
-                $entry = $this->featuredProposalService->propose($entry->fresh(), $request->user(), true);
-            }
         } catch (CulturalEventDomainException $e) {
+            return $this->storeFailedRedirect($request, $e->getMessage());
+        }
+
+        $entry = CulturalEventEntry::query()->findOrFail($outcome['entry_id']);
+
+        if (! $outcome['replayed']) {
+            $this->eventWriter->emitCreated($entry, $user);
+            if ($outcome['featured_proposed']) {
+                $this->featuredProposalService->emitProposed($entry, $user, true);
+            }
+            if ($outcome['submitted']) {
+                $this->eventLifecycle->emitSubmitted($entry, $user);
+            }
+        }
+
+        if ($outcome['submitted']) {
             return redirect()
-                ->back()
-                ->withInput()
-                ->withErrors(['domain' => $e->getMessage()]);
+                ->route('cultural-moderator-events.edit', $entry)
+                ->with('status', 'Događaj je poslat na odobrenje.');
         }
 
         return redirect()
             ->route('cultural-moderator-events.edit', $entry)
             ->with('status', 'Nacrt događaja je kreiran.');
+    }
+
+    private function storeFailedRedirect(
+        CulturalModeratorEventEntryStoreRequest $request,
+        string $message,
+    ): RedirectResponse {
+        $redirect = redirect()
+            ->back()
+            ->withInput()
+            ->withErrors(['domain' => $message]);
+
+        if ($request->hasFile('cover_file')) {
+            $redirect->with(
+                'cover_reselect',
+                'Naslovna fotografija nije sačuvana. Izaberite fotografiju ponovo prije sljedećeg čuvanja ili slanja.'
+            );
+        }
+
+        return $redirect;
     }
 
     public function proposeFeatured(

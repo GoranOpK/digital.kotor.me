@@ -38,7 +38,7 @@ Direktan poziv `/kalendar-kulture/dan/{date}` za urednika i dalje vodi na formu 
 
 Moderatorska forma za novi događaj sadrži osnovne podatke i sekciju „Vrijeme održavanja (N)“. Dok nema termina, tabela se ne prikazuje, a centrirana poruka glasi „Nijesu uneseni termini održavanja“. „Dodaj termin“ i „Dodaj više termina“ stoje jedno pored drugog, jednakih dimenzija. Pojedinačno dodavanje i izmjena otvaraju modal. „Dodaj više termina“ otvara generator. Dodati termini stoje u privremenoj tabeli.
 
-„Sačuvaj nacrt“ je jedino dugme čuvanja, odvojeno horizontalnom linijom i poravnato desno. Prazna lista čuva nacrt bez održavanja. Dodata održavanja prolaze kroz postojeći `OccurrenceWriter::normalizeAndValidate` i čuvaju se zajedno sa događajem. Neuspješna validacija vraća unesene podatke i dodata održavanja.
+CR-006 je ostavio „Sačuvaj nacrt“ kao jedino dugme čuvanja. CR-016 lokalno dodaje „Pošalji na odobrenje“ pored „Otkaži“ i „Sačuvaj nacrt“. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS. CR-016 je lokalno commitovan. Prazna lista čuva nacrt bez održavanja. Dodata održavanja prolaze kroz postojeći `OccurrenceWriter::normalizeAndValidate` i čuvaju se zajedno sa događajem. Neuspješna validacija vraća unesene podatke i dodata održavanja.
 
 Događaj i održavanja nastaju u jednoj transakciji. Fotografija se i dalje skida prije transakcije. Ako upis održavanja padne, transakcija se poništava, a postojeći `discardIngested` uklanja nerefencirani red i fizički fajl. Autorizacija, status nacrta i kapija slanja ostaju isti. Urednička forma nije objedinjena. Nema nove migracije i nema izmjene pravila CR-005.
 

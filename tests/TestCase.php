@@ -62,10 +62,6 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * @param  array<string, mixed>  $extra
-     * @return array<string, mixed>
-     */
-    /**
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
      */
@@ -73,6 +69,18 @@ abstract class TestCase extends BaseTestCase
     {
         $payload['create_form_token'] = app(\App\Services\CulturalEventDomain\EditorEventCreateFormGuard::class)->issue($editor);
         $payload['editor_action'] = $payload['editor_action'] ?? 'draft';
+
+        return $payload;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    protected function moderatorEventCreatePayload(array $payload, \App\Models\User $moderator): array
+    {
+        $payload['create_form_token'] = app(\App\Services\CulturalEventDomain\ModeratorEventCreateFormGuard::class)->issue($moderator);
+        $payload['moderator_action'] = $payload['moderator_action'] ?? 'draft';
 
         return $payload;
     }

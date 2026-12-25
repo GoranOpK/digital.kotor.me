@@ -129,7 +129,7 @@ class Cr006ModeratorEventOccurrenceFormTest extends TestCase
         ]);
 
         $this->actingAs($this->moderator)
-            ->post(route('cultural-moderator-events.store'), [
+            ->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
                 'naslov' => 'Dva termina',
                 'occurrences' => [
                     [
@@ -146,7 +146,7 @@ class Cr006ModeratorEventOccurrenceFormTest extends TestCase
                         'location_manual_name' => 'Trg',
                     ],
                 ],
-            ])
+            ], $this->moderator))
             ->assertRedirect();
 
         $entry = CulturalEventEntry::query()->where('naslov', 'Dva termina')->firstOrFail();
@@ -160,10 +160,10 @@ class Cr006ModeratorEventOccurrenceFormTest extends TestCase
     public function test_save_without_added_occurrences_keeps_draft_and_cover(): void
     {
         $this->actingAs($this->moderator)
-            ->post(route('cultural-moderator-events.store'), [
+            ->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
                 'naslov' => 'Samo nacrt',
                 'cover_file' => $this->uploadJpeg('naslovna.jpg'),
-            ])
+            ], $this->moderator))
             ->assertRedirect();
 
         $entry = CulturalEventEntry::query()->where('naslov', 'Samo nacrt')->firstOrFail();
@@ -182,12 +182,12 @@ class Cr006ModeratorEventOccurrenceFormTest extends TestCase
     {
         $this->actingAs($this->moderator)
             ->from(route('cultural-moderator-events.create'))
-            ->post(route('cultural-moderator-events.store'), [
+            ->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
                 'naslov' => 'Neispravan termin',
                 'occurrences' => [
                     ['vrijeme_od' => '18:00'],
                 ],
-            ])
+            ], $this->moderator))
             ->assertRedirect(route('cultural-moderator-events.create'))
             ->assertSessionHasErrors('occurrences.0.datum');
 
@@ -211,13 +211,13 @@ class Cr006ModeratorEventOccurrenceFormTest extends TestCase
 
         $this->actingAs($this->moderator)
             ->from(route('cultural-moderator-events.create'))
-            ->post(route('cultural-moderator-events.store'), [
+            ->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
                 'naslov' => 'Pad poslije fotografije',
                 'cover_file' => $this->uploadJpeg('pad.jpg'),
                 'occurrences' => [
                     ['datum' => '2026-12-20'],
                 ],
-            ])
+            ], $this->moderator))
             ->assertRedirect(route('cultural-moderator-events.create'))
             ->assertSessionHasErrors('domain');
 
@@ -235,10 +235,10 @@ class Cr006ModeratorEventOccurrenceFormTest extends TestCase
         ]);
 
         $this->actingAs($this->moderator)
-            ->post(route('cultural-moderator-events.store'), [
+            ->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
                 'naslov' => 'Prazan nacrt',
                 'category_id' => $category->id,
-            ])
+            ], $this->moderator))
             ->assertRedirect();
 
         $entry = CulturalEventEntry::query()->where('naslov', 'Prazan nacrt')->firstOrFail();

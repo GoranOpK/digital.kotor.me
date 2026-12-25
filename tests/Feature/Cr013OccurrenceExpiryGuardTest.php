@@ -244,14 +244,14 @@ class Cr013OccurrenceExpiryGuardTest extends TestCase
 
         $this->actingAs($this->moderator)
             ->from(route('cultural-moderator-events.create'))
-            ->post(route('cultural-moderator-events.store'), [
+            ->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
                 'naslov' => 'Moderator mjesoviti',
                 'category_id' => $this->category->id,
                 'occurrences' => [
                     ['datum' => '2026-12-26', 'cjelodnevno' => '1'],
                     ['datum' => '2026-12-24', 'cjelodnevno' => '1'],
                 ],
-            ])
+            ], $this->moderator))
             ->assertRedirect();
         $this->assertSame(0, CulturalEventEntry::query()->where('naslov', 'Moderator mjesoviti')->count());
 

@@ -22,7 +22,7 @@ final class FeaturedProposalService
         private readonly EventWriter $eventWriter,
     ) {}
 
-    public function propose(CulturalEventEntry $entry, User $moderator, bool $desiredFeatured): CulturalEventEntry
+    public function propose(CulturalEventEntry $entry, User $moderator, bool $desiredFeatured, bool $emitActivity = true): CulturalEventEntry
     {
         $updated = DB::transaction(function () use ($entry, $moderator, $desiredFeatured) {
             $locked = $this->lockDraft($entry);
@@ -46,6 +46,15 @@ final class FeaturedProposalService
             return $locked->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences']);
         });
 
+        if ($emitActivity) {
+            $this->emitProposed($updated, $moderator, $desiredFeatured);
+        }
+
+        return $updated;
+    }
+
+    public function emitProposed(CulturalEventEntry $updated, User $moderator, bool $desiredFeatured): void
+    {
         $this->emit(
             CulturalActivityCatalog::EV_22,
             $updated,
@@ -55,8 +64,6 @@ final class FeaturedProposalService
                 'desired' => $desiredFeatured ? 1 : 0,
             ]
         );
-
-        return $updated;
     }
 
     public function withdraw(CulturalEventEntry $entry, User $moderator): CulturalEventEntry

@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.28
+**Verzija:** 1.1.30
 **Datum:** 2026-12-25
 
 ---
@@ -129,6 +129,9 @@
 | PATCH-FS-104 | 2026-12-25 | **BM PATCH-104 / KK-COVER-IMAGE-PRESENTATION.** Precizirani BR-361 i BR-113: javni prikaz koristi `object-fit: contain`. Detalji: okvir 440 × 330 px, odnos 4:3, proporcionalan mobilni prikaz. Kartice zadržavaju postojeće dimenzije. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. `CulturalPublicFallbackImageTest` 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan. RG-001 = UPDATE. Nije Change Request. Nije KK-BUG-001. Nije produkcija. Verzija 1.1.26. |
 | PATCH-FS-105 | 2026-12-25 | **BM PATCH-105 / CR-015.** Dodat BR-388: javni pregled bez prijave. Preciziran BR-371: gost zadržava pregled izabranog dana ispod kalendara. KK-PROVJERA-GOST je povezan sa CR-015. Lokalno implementirano i tehnički validirano. Nije commitovano. Nije produkcija. Verzija 1.1.27. |
 | PATCH-FS-106 | 2026-12-25 | **BM PATCH-106.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije produkcija. Verzija 1.1.28. |
+| PATCH-FS-107 | 2026-12-25 | **BM PATCH-107 / CR-016.** Dodat BR-389: direktno slanje događaja na odobrenje sa moderatorske forme kreiranja. Precizirani §5.5.3, BR-374 i BR-375. Moderator nema direktnu objavu. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. Verzija 1.1.29. |
+| PATCH-FS-108 | 2026-12-25 | **BM PATCH-108.** Status only. Poslovna pravila CR-016 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan. RG-001 = UPDATE zbog CR-017. Preostaju integracija i produkciono prihvatanje. Nije produkcija. Verzija 1.1.30. |
+| PATCH-FS-109 | 2026-12-25 | **BM PATCH-109 / CR-017 Planned.** Dodat BR-390: geografski registar lokacija. Koordinate su opcione. Urednik bira marker. Posjetilac koristi Google Maps navigaciju. Automatska pretraga adresa nije u obuhvatu prve verzije. Nije implementirano. Nije produkcija. Verzija 1.1.30. |
 
 Napomena:
 
@@ -693,7 +696,7 @@ Lokacija pripada održavanju i prikazuje se samo ako je unesena.
 
 U V1 lokacija je tekstualni podatak.
 
-Sistem ne prikazuje mapu niti obavezan GPS prikaz lokacije.
+Sistem ne prikazuje mapu niti obavezan GPS prikaz lokacije. CR-017 je poslovno usvojen kao Planned i nije implementiran: prva verzija geografskog registra predviđa opcione koordinate, izbor markera od strane Urednika i Google Maps navigaciju za posjetioce. Do implementacije CR-017 važi V1 prikaz bez mape.
 
 Napomena: Trenutna implementacija može čuvati datum, vrijeme i lokaciju direktno na događaju bez zasebnog modela održavanja. To je implementaciono odstupanje i evidentira se u Technical Overview-u; funkcionalni zahtjev ostaje usklađen sa Business Modelom.
 
@@ -766,8 +769,8 @@ Nijedna ključna informacija ne smije postati nedostupna na manjem ekranu.
 Sljedeće funkcije i podaci nisu dio V1 detalja događaja:
 
 * galerija fotografija;
-* mapa;
-* GPS prikaz;
+* mapa (V1; CR-017 Planned, nije implementiran);
+* GPS prikaz (V1; CR-017 Planned, nije implementiran);
 * dijeljenje;
 * štampanje kao posebna funkcija;
 * dodavanje u lični kalendar;
@@ -892,10 +895,10 @@ Postoje **dva** funkcionalna toka kreiranja Događaja. Oni se ne spajaju.
 2. Sistem otvara jedan obrazac za podatke događaja i sekciju održavanja (BR-374).
 3. Moderator unosi podatke. Nacrt može biti sačuvan bez održavanja (BR-375). Za slanje na odobrenje mora postojati najmanje jedno održavanje sa terminom (Datum održavanja je obavezan, a vrijeme može biti definisano.).
 4. Moderator može:
-   * sačuvati događaj kao **Nacrt**, sa unesenim održavanjima ili bez njih;
-   * poslati događaj na odobrenje (**Pošalji na odobrenje**).
+   * sačuvati događaj kao **Nacrt**, sa unesenim održavanjima ili bez njih (**Sačuvaj nacrt**);
+   * poslati događaj na odobrenje sa forme kreiranja ili sa izmjene nacrta (**Pošalji na odobrenje**) — BR-389.
 5. Ako je događaj sačuvan kao Nacrt: nije javno vidljiv; dostupan je Moderatorima Organizatora i Uredniku.
-6. Ako je događaj poslat na odobrenje: ulazi u urednički proces; čeka Odobri / Vrati na doradu.
+6. Ako je događaj poslat na odobrenje: ulazi u urednički proces; čeka Odobri / Vrati na doradu. Slanje sa forme kreiranja ne zahtijeva prethodni prelazak na izmjenu nacrta.
 
 **B) Urednik (bez registrovanog Organizatora)**
 
@@ -2182,6 +2185,8 @@ Postojeća Lokacija može se birati iz kataloga lokacija i ne kreira se ponovo.
 Naziv lokacije je obavezan.
 
 Ostali podaci o lokaciji mogu biti definisani.
+
+CR-017 Planned: geografske koordinate kataloške Lokacije su opcione. Lokacija bez koordinata ostaje dozvoljena. Implementacija nije započeta.
 
 ---
 
@@ -3778,6 +3783,26 @@ Glavna navigacija sadrži stavku „Manifestacije“.
 Portal obezbjeđuje listu javno objavljenih Manifestacija, detalj Manifestacije i program Manifestacije.
 
 Ne radi se redizajn portala; uvodi se samo nova funkcionalna cjelina za već usvojeni poslovni entitet Manifestacija.
+
+---
+
+#### BR-389 – Direktno slanje na odobrenje sa moderatorske forme kreiranja (CR-016)
+
+Na dnu moderatorske forme novog događaja stoje tri akcije: „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. „Otkaži“ zadržava postojeće ponašanje. „Sačuvaj nacrt“ zadržava postojeći tok. „Pošalji na odobrenje“ čuva događaj i sva održavanja, po potrebi predlog isticanja, i odmah šalje Uredniku, bez prethodnog prelaska na izmjenu nacrta. Poslije uspješnog slanja prikazuje se potvrda i postojeći zaključani pregled događaja na odobrenju. Nema dodatnog modala, potvrđivanja ni suvišnog klika.
+
+Moderator nema direktnu objavu. Postojeća forma izmjene nacrta i njena akcija „Pošalji na odobrenje“ ostaju. Autorizacija Moderatora, pripadnost organizatoru, CR-013 vremenska validacija i postojeća pravila slanja ostaju. Nedostajuća, nevažeća ili višestruka akcija ne čuva događaj. Ako slanje ne uspije, ne ostaje djelimičan događaj, održavanje, predlog isticanja, medijski zapis ni fizički fajl. Uneseni podaci i termini ostaju. Ako preglednik zahtijeva ponovni izbor fotografije, forma to jasno javlja.
+
+**Kriterijum prihvatanja:** ispravan događaj može se poslati sa forme kreiranja; neuspješno slanje ne ostavlja djelimičan zapis; čuvanje nacrta, izmjena nacrta i urednički tok CR-009 ostaju.
+
+**Status:** In Progress. Lokalno implementirano, tehnički validirano i lokalno commitovano. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS. Nije produkcija. Nije formalno zatvoren.
+
+---
+
+#### BR-390 – Geografski registar lokacija (CR-017)
+
+**Poslovno usvojeno. Status Planned. Nije implementirano.** Kataloška Lokacija može imati opcione geografske koordinate. Urednik bira marker na mapi zasnovanoj na Leaflet/OpenStreetMap. Posjetilac može otvoriti Google Maps navigaciju ka lokaciji sa koordinatama. Automatska pretraga adresa nije u obuhvatu prve verzije. Postojeća pravila kataloga, ručnog naziva i opcionih koordinata ostaju: Lokacija bez koordinata i dalje može postojati.
+
+**Kriterijum prihvatanja:** pravilo je evidentirano kao Planned. Implementacija nije započeta.
 
 ---
 
@@ -5530,7 +5555,7 @@ Kod Urednika izabrani datum se nudi pri dodavanju termina novog događaja i kao 
 
 #### BR-374 – Objedinjena moderatorska forma
 
-Moderatorska forma novog događaja sadrži podatke događaja i sekciju „Vrijeme održavanja (N)“. Dok nema termina, tabela se ne prikazuje, a centrirana poruka glasi „Nijesu uneseni termini održavanja“. Pojedinačni termin se dodaje i mijenja u modalu. „Dodaj više termina“ otvara generator. Dodata održavanja stoje u privremenoj tabeli i mogu se izmijeniti ili ukloniti prije čuvanja. „Sačuvaj nacrt“ upisuje sva dodata održavanja. Događaj i održavanja nastaju zajedno ili se ne sačuvaju. Naslovna fotografija se ne ostavlja bez događaja ako čuvanje održavanja ne uspije. Neuspješna validacija zadržava unesene podatke i dodata održavanja.
+Moderatorska forma novog događaja sadrži podatke događaja i sekciju „Vrijeme održavanja (N)“. Dok nema termina, tabela se ne prikazuje, a centrirana poruka glasi „Nijesu uneseni termini održavanja“. Pojedinačni termin se dodaje i mijenja u modalu. „Dodaj više termina“ otvara generator. Dodata održavanja stoje u privremenoj tabeli i mogu se izmijeniti ili ukloniti prije čuvanja. „Sačuvaj nacrt“ upisuje sva dodata održavanja. „Pošalji na odobrenje“ sa iste forme čuva događaj i sva dodata održavanja i odmah šalje Uredniku (BR-389). Događaj i održavanja nastaju zajedno ili se ne sačuvaju. Naslovna fotografija se ne ostavlja bez događaja ako čuvanje održavanja ne uspije. Neuspješna validacija zadržava unesene podatke i dodata održavanja.
 
 **Kriterijum prihvatanja:** dva održavanja mogu da se sačuvaju sa novim nacrtom, a neuspjeh jednog reda ne ostavlja djelimičan događaj.
 
@@ -5538,7 +5563,7 @@ Moderatorska forma novog događaja sadrži podatke događaja i sekciju „Vrijem
 
 #### BR-375 – Nacrt bez održavanja
 
-Forma novog događaja ima jedno dugme „Sačuvaj nacrt“. Ako nema dodatih održavanja, čuva se nacrt bez održavanja. Ako postoje dodata održavanja, čuvaju se događaj i sva dodata održavanja u jednoj transakciji. Dodato održavanje se ne odbacuje bez uklanjanja iz tabele. Slanje na odobrenje i dalje zahtijeva najmanje jedno održavanje (BR-017).
+Forma novog događaja ima akcije „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“ (BR-389). Ako nema dodatih održavanja, „Sačuvaj nacrt“ čuva nacrt bez održavanja. Ako postoje dodata održavanja, čuvaju se događaj i sva dodata održavanja u jednoj transakciji. Dodato održavanje se ne odbacuje bez uklanjanja iz tabele. Slanje na odobrenje i dalje zahtijeva najmanje jedno održavanje (BR-017).
 
 **Kriterijum prihvatanja:** prazna lista čuva nacrt bez održavanja; dodata održavanja ostaju uz nacrt; slanje bez održavanja ostaje zabranjeno.
 
@@ -5815,3 +5840,8 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-25 | FS-001 v1.1.24 (PATCH-FS-102): KK-AUTH-MF-SUBMIT. Preciziran BR-323. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.25 (PATCH-FS-103): status only. Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija 8/8 i 129/129. Lokalno commitovan. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.26 (PATCH-FS-104): KK-COVER-IMAGE-PRESENTATION. Precizirani BR-361 i BR-113. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. Fallback test 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan. RG-001 = UPDATE. Nije KK-BUG-001. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.27 (PATCH-FS-105): dodat BR-388. CR-015 lokalno implementiran i tehnički validiran. KK-PROVJERA-GOST povezan sa CR-015. Nije commitovano. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.28 (PATCH-FS-106): status only. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan. RG-001 = UPDATE. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.29 (PATCH-FS-107): dodat BR-389. CR-016 lokalno implementiran i tehnički validiran. Namjenski 15/15 PASS, 142 asercije. Povezana regresija 147/147 PASS, 1315 asercija. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.30 (PATCH-FS-108): status only. Vlasnik je potvrdio praktičnu validaciju CR-016 2/2 PASS. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan. RG-001 = UPDATE zbog CR-017. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.30 (PATCH-FS-109): dodat BR-390. CR-017 Planned. Geografski registar lokacija. Nije implementirano. Nije produkcija. |

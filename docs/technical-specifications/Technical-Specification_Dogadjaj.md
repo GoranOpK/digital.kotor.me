@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.35
+**Verzija:** 0.1.37
 **Datum:** 2026-12-25
 
 ---
@@ -53,6 +53,8 @@
 | 0.1.33 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 | 0.1.34 | 2026-12-25 | **CR-008-NALAZ-OTKAZAN lokalno.** Odluka o predlogu isticanja i uredničko isticanje otkazanog događaja se odbijaju, uključujući ponovnu provjeru nakon zaključavanja. Istorija predloga ostaje. CR-008 13/13 nije ponovo otvoren. Nije commitovano. Nije produkcija. |
 | 0.1.35 | 2026-12-25 | **Status only.** Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere, jer korekcija ne mijenja postojeći korisnički tok. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. CR-008 nije ponovo otvoren. |
+| 0.1.36 | 2026-12-25 | **CR-016 lokalno.** Moderatorsko kreiranje koristi „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Create, održavanja, predlog isticanja i slanje su jedna transakcija. Token forme štiti od ponovljenog zahtjeva. Moderator nema direktnu objavu. Nije commitovano. Nije produkcija. |
+| 0.1.37 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-016 2/2 PASS. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan. RG-001 = UPDATE zbog CR-017. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 
 Napomena:
 
@@ -449,7 +451,7 @@ Napomena: **„Nacrt prijedloga izmjene“** je faza toka (ne status BM-ST-02). 
 2. Sistem automatski bilježi vrijeme kreiranja i kreatora (BR-014). Registrovani Organizator se bilježi samo u Moderator toku.
 3. Draft se može čuvati nepotpun (BR-015); nije javan (BR-016).
 4. **Urednik create (PATCH-063 / CR-009 / BR-287–289 / BR-382):** ne bira registrovanog Organizatora; `organizer_id = null` (fail-closed — Request ne smije prihvatiti podmetnuti `organizer_id`); opcion `organizer_manual_name` (samo string; dužina ≤ kolona `string`; **ne** kreira `CulturalOrganizer`); UI **„Sačuvaj nacrt“** kreira Entry u `draft` i vodi na izmjenu; **„Objavi događaj“** u istoj transakciji kreira Entry, upisuje pripremljena Održavanja i poziva `publishDirectly`; **„Otkaži“** napušta formu. Zahtjev mora nositi tačno jedan `editor_action` (`draft` ili `publish`); nedostajući ili nevažeći parametar ne čuva Događaj. Produkcija i dalje koristi „Sačuvaj i nastavi“.
-5. **Moderator create (CR-006):** aktivni kontekst Aktivnog Organizatora; `organizer_id` set; `organizer_manual_name` mora biti null; forma sadrži događaj i sekciju održavanja; dodata održavanja stoje u privremenoj tabeli; „Sačuvaj nacrt“ upisuje događaj i sva dodata održavanja u istoj transakciji, ili samo nacrt ako lista ostane prazna; submit i dalje traži najmanje jedno održavanje; bez direct publish. Detalj: §15.
+5. **Moderator create (CR-006 / CR-016):** aktivni kontekst Aktivnog Organizatora; `organizer_id` set; `organizer_manual_name` mora biti null; forma sadrži događaj i sekciju održavanja; dodata održavanja stoje u privremenoj tabeli; UI **„Sačuvaj nacrt“** upisuje događaj i sva dodata održavanja u istoj transakciji, ili samo nacrt ako lista ostane prazna, i vodi na izmjenu; **„Pošalji na odobrenje“** u istoj transakciji kreira Entry, upisuje pripremljena Održavanja, po potrebi predlog isticanja i poziva `submitForApproval`; **„Otkaži“** napušta formu. Zahtjev mora nositi tačno jedan `moderator_action` (`draft` ili `submit`); nedostajući ili nevažeći parametar ne čuva Događaj. Submit i dalje traži najmanje jedno održavanje; bez direct publish. Detalj: §15.
 6. **Urednik i datum iz kalendara (KK-BUG-005):** skriveno `prefill_datum`; poslije čuvanja redirect na edit sa prihvaćenim `datum`; prvo polje održavanja se puni samo dok nema održavanja. Forma se ne objedinjuje.
 7. Napuštanje obrasca bez čuvanja ne kreira zapis; nema automatske izrade nacrta (BR-019).
 8. XOR Organizatora — §6.2 / §6.5.
@@ -1136,7 +1138,7 @@ Usvojene granice V1 za KK-TS-003:
 4. Ručno arhiviranje nije dio V1.
 5. Izlaz iz statusa Arhiviran nije usvojen u V1.
 6. Prelaz Otkazan → Objavljen, ponovna objava i reaktivacija otkazanog događaja nisu dio V1 (BM-DG-09, BR-064).
-7. Funkcionalnosti prikaza isključene u FS §5.4.9 (galerija, mapa/GPS, share/print, lični kalendar, kontakt/web/društvene mreže Organizatora, dokumenti, cijena, rezervacije, SEO) nisu dio obuhvata ovog TS-a.
+7. Funkcionalnosti prikaza isključene u FS §5.4.9 (galerija, mapa/GPS, share/print, lični kalendar, kontakt/web/društvene mreže Organizatora, dokumenti, cijena, rezervacije, SEO) nisu dio obuhvata ovog TS-a. CR-017 je Planned i nije implementiran; mapa i GPS ostaju van V1 dok se CR-017 posebno ne odobri za implementaciju.
 8. Autosave nacrta pri napuštanju obrasca nije dio V1 (BR-019).
 9. Detaljan dizajn FT-003 / KK-TS-012 nije dio KK-TS-003.
 
@@ -1207,9 +1209,9 @@ Sljedivost: BM-DG-14, BM-DG-15 → BR-373, BR-374, BR-375 → `CulturalModerator
 
 ## 15.1 Transakcija i fotografija
 
-`CulturalModeratorEventEntryController@store` upisuje događaj i neprazne redove održavanja unutar `DB::transaction`, unutar `EventCoverBinder::persistDirectEvent`. Naslovna fotografija se skida prije transakcije. Ako upis održavanja baci `CulturalEventDomainException`, korisnik se vraća na formu sa unosom. Ako transakcija padne, `discardIngested` uklanja nerefencirani medijski red i fizički fajl.
+`CulturalModeratorEventEntryController@store` upisuje događaj i neprazne redove održavanja unutar `DB::transaction`, unutar `EventCoverBinder::persistDirectEvent`. Naslovna fotografija se skida prije transakcije. Ako upis održavanja ili slanje baci `CulturalEventDomainException`, korisnik se vraća na formu sa unosom. Ako transakcija padne, `discardIngested` uklanja nerefencirani medijski red i fizički fajl.
 
-Forma ima jedno dugme „Sačuvaj nacrt“. Prazna lista čuva nacrt bez održavanja. Dodata održavanja ulaze u istu transakciju. `old()` poslije neuspješne validacije vraća podatke događaja i dodata održavanja. Backend i dalje prihvata `skip_occurrences` radi kompatibilnosti; forma ga ne šalje.
+CR-016: forma ima „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Zahtjev mora nositi tačno jedan `moderator_action`. JS prije isključivanja dugmadi kopira `event.submitter` u skriveno polje i skida `name` sa dugmadi. Prazna lista čuva nacrt bez održavanja. Dodata održavanja ulaze u istu transakciju. „Pošalji na odobrenje“ u istoj transakciji kreira Događaj, upisuje Održavanja, po potrebi predlog isticanja dok je Događaj još nacrt, i poziva `submitForApproval`. Poslije uspješnog slanja otvara se postojeći zaključani pregled na odobrenju. EV-01, EV-22 i EV-02 idu tek poslije uspješnog commita. Jednokratni token forme, database cache i `cache_locks` odbijaju ponovljeni i konkurentni zahtjev iste forme. Ključevi tokena su odvojeni od uredničkog CR-009 tokena. `old()` poslije neuspješne validacije vraća podatke događaja i dodata održavanja. Ako je fotografija bila izabrana, forma javlja da je treba izabrati ponovo. Backend i dalje prihvata `skip_occurrences` radi kompatibilnosti; forma ga ne šalje. Izmjena nacrta i postojeće slanje sa izmjene ostaju. Moderator nema direktnu objavu.
 
 ## 15.2 Urednički prenos
 

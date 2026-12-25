@@ -219,19 +219,19 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
 
         $this->actingAs($this->moderator)
             ->from(route('cultural-moderator-events.create'))
-            ->post(route('cultural-moderator-events.store'), [
+            ->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
                 'naslov' => 'Mod hak',
                 'organizer_manual_name' => 'Ne smije',
-            ])
+            ], $this->moderator))
             ->assertRedirect(route('cultural-moderator-events.create'))
             ->assertSessionHasErrors('organizer_manual_name');
 
         $this->assertDatabaseCount('cultural_event_entries', 0);
 
-        $ok = $this->actingAs($this->moderator)->post(route('cultural-moderator-events.store'), [
+        $ok = $this->actingAs($this->moderator)->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
             'naslov' => 'Mod OK',
             'category_id' => $this->category->id,
-        ]);
+        ], $this->moderator));
 
         $entry = CulturalEventEntry::query()->firstOrFail();
         $ok->assertRedirect(route('cultural-moderator-events.edit', $entry));

@@ -108,13 +108,13 @@ class Cr007CalendarGeneratorStartDateTest extends TestCase
     {
         $this->actingAs($this->moderator)
             ->from(route('cultural-moderator-events.create', ['datum' => '2026-12-30']))
-            ->post(route('cultural-moderator-events.store'), [
+            ->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
                 'naslov' => 'Moderator nacrt',
                 'category_id' => 999999,
                 'occurrences' => [
                     ['datum' => '2027-01-05'],
                 ],
-            ])
+            ], $this->moderator))
             ->assertSessionHasErrors();
 
         $moderatorForm = $this->actingAs($this->moderator)

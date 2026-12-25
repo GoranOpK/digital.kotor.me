@@ -274,6 +274,7 @@ class Cr009DirectPublishHttpTest extends TestCase
             ->get(route('cultural-moderator-events.create'))
             ->assertOk()
             ->assertSee('Sačuvaj nacrt', false)
+            ->assertSee('Pošalji na odobrenje', false)
             ->assertDontSee('Objavi događaj', false)
             ->assertDontSee('Sačuvaj i nastavi', false);
     }

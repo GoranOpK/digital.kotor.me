@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.28
+**Verzija:** 1.1.30
 **Datum:** 2026-12-25
 
 ---
@@ -123,6 +123,9 @@
 | PATCH-104 | 2026-12-25 | **KK-COVER-IMAGE-PRESENTATION.** Precizirani BM-MD-29 i BM-PK-12: javni prikaz koristi `object-fit: contain`. Detalji Događaja i Manifestacije: okvir 440 × 330 px, odnos 4:3, proporcionalan mobilni prikaz. Kartice zadržavaju postojeće dimenzije. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. `CulturalPublicFallbackImageTest` 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Nije Change Request. Nije KK-BUG-001. Produkcijska provjera KK-BUG-001 ostaje otvorena. Nije na `main`. Nije produkcija. |
 | PATCH-105 | 2026-12-25 | **CR-015.** Dodat BM-PK-46: gost bez prijave pregleda javni portal. Preciziran BM-PK-41: gost zadržava pregled izabranog dana ispod kalendara, kao običan korisnik. Kreiranje, izmjene, moderiranje, uredničko odlučivanje i podnošenje zahtjeva ostaju za prijavljene ovlašćene korisnike. KK-PROVJERA-GOST je povezan sa CR-015. Lokalno implementirano i tehnički validirano. Nije commitovano. Nije produkcija. |
 | PATCH-106 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
+| PATCH-107 | 2026-12-25 | **CR-016.** Dodat BM-MOD-29: moderatorska forma kreiranja ima „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Slanje sa forme kreiranja čuva događaj i sva održavanja i odmah šalje Uredniku. Moderator nema direktnu objavu. Preciziran BM-DG-14. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| PATCH-108 | 2026-12-25 | **Status only.** Poslovna pravila CR-016 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS: „Sačuvaj nacrt“ zadržava postojeći tok; „Pošalji na odobrenje“ omogućava direktno slanje sa forme kreiranja. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE zbog CR-017. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
+| PATCH-109 | 2026-12-25 | **CR-017 Planned.** Dodat BM-LK-13: geografski registar lokacija. Koordinate postojećih lokacija su opcione. Urednik bira marker. Posjetilac koristi Google Maps navigaciju. Automatska pretraga adresa nije u obuhvatu prve verzije. Nije implementirano. Nije produkcija. |
 
 Napomena:
 
@@ -446,6 +449,7 @@ Za zahtjeve vezane za Moderatore sistem trajno evidentira: podnosioca; predlože
 | BM-MOD-26 | **UI predlaganja (PO-ORG-06):** Forme za početnog i narednog Moderatora **ne** prikazuju listu korisnika, e-mail katalog, status naloga, verification ili activation state. Nema e-mail confirmation polja i nema consent checkbox-a u V1. |
 | BM-MOD-27 | **Uklanjanje odbijenog zahtjeva za Moderatora iz uredničkog prikaza (PO-ORG/MOD editor cleanup):** Urednik (`kk_admin`) može ukloniti zahtjev za ADD ili REMOVE Moderatora iz redovne radne liste **samo** kada je status **Odbijen**. Uklanjanje iz prikaza **nije** brisanje: status ostaje Odbijen; decision metadata KEEP; aktivni Moderator grant ostaje netaknut; resubmission / duplicate pravila (BM-MOD-20) ne mijenjaju se. Sistem trajno čuva zapis i bilježi ko/kad je uklonio iz prikaza. Isto pravilo za rejected ADD i rejected REMOVE. |
 | BM-MOD-28 | Kalendarski pregled i kreiranje iz kalendara ne proširuju moderatorska ovlašćenja. Moderator radi samo u aktivnom kontekstu Organizatora. Ako kontekst nije izabran, postojeći izbor konteksta vraća samo na kreiranje Događaja ili Manifestacije, uz ponovo provjeren datum. |
+| BM-MOD-29 | **CR-016. Usvojeno, lokalno implementirano i lokalno commitovano.** Na moderatorskoj formi kreiranja Događaja postoje tri akcije: „Otkaži“ napušta formu; „Sačuvaj nacrt“ čuva Nacrt i otvara izmjenu; „Pošalji na odobrenje“ čuva Događaj i sva Održavanja i odmah šalje Uredniku, bez prethodnog prelaska na izmjenu nacrta. Poslije uspješnog slanja prikazuje se potvrda i postojeći zaključani pregled Događaja na odobrenju. Moderator nema direktnu objavu. Postojeća izmjena nacrta i njeno slanje na odobrenje ostaju. Ovlašćenja Moderatora se ne proširuju. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS. Nije produkcija. |
 
 ## 5. Odnosi sa drugim poslovnim cjelinama
 
@@ -593,7 +597,7 @@ Pojedinačno održavanje događaja može biti otkazano bez uticaja na ostala odr
 | BM-DG-11 | Pri prelazu Događaja Objavljen → Otkazan, u okviru iste atomske poslovne operacije otkazivanja, sva Održavanja koja su u tom trenutku u statusu Planiran ili Odgođen automatski prelaze u status Otkazan. Održavanja u statusu Završen ili Otkazan ostaju nepromijenjena. Nakon operacije na Otkazanom Događaju ne smije ostati Planirano niti Odgođeno Održavanje. Ovo nije prelaz Planiran → Završen; to je posljedica otkazivanja roditeljskog Događaja (PO-AUTO-01). |
 | BM-DG-12 | Ručno uneseni naziv neregistrovanog Organizatora je opcion tekstualni podatak Događaja u uredničkom toku. Nije registrovani Organizator, ne kreira zapis Organizatora, ne pokreće odobravanje i ne zamjenjuje vezu sa registrovanim Organizatorom. Kada postoji veza sa registrovanim Organizatorom, važi ta veza; ručni naziv nije alternativni način dodjele registrovanog Organizatora. |
 | BM-DG-13 | Trajno brisanje Događaja dozvoljeno je isključivo ako Događaj nikada nije bio objavljen. Nakon prve objave brisanje nije dozvoljeno (uključujući Objavljen, Otkazan i Arhiviran). |
-| BM-DG-14 | **CR-006.** Moderator pri kreiranju Događaja može unijeti jedno ili više Održavanja zajedno sa podacima Događaja. Nacrt se može sačuvati i bez Održavanja. Slanje na odobrenje i dalje zahtijeva najmanje jedno Održavanje. Uredničko kreiranje koristi isti raspored pripremljenih termina. Lokalno uredničko kreiranje prati BM-UR-18. Produkcija zadržava „Sačuvaj i nastavi“. Urednik zadržava postojeća ovlašćenja i tok bez registrovanog Organizatora. Ako Urednik ne pripremi termin, Događaj se može sačuvati bez Održavanja. |
+| BM-DG-14 | **CR-006 / CR-016.** Moderator pri kreiranju Događaja može unijeti jedno ili više Održavanja zajedno sa podacima Događaja. Nacrt se može sačuvati i bez Održavanja. Slanje na odobrenje i dalje zahtijeva najmanje jedno Održavanje. Lokalno moderatorsko kreiranje prati BM-MOD-29: „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Uredničko kreiranje koristi isti raspored pripremljenih termina. Lokalno uredničko kreiranje prati BM-UR-18. Produkcija zadržava „Sačuvaj i nastavi“. Urednik zadržava postojeća ovlašćenja i tok bez registrovanog Organizatora. Ako Urednik ne pripremi termin, Događaj se može sačuvati bez Održavanja. |
 | BM-DG-15 | **KK-BUG-005.** Izabrani današnji ili budući kalendarski datum prenosi se u kreiranje Događaja i ostaje izmjenjiv. Kod Moderatora i Urednika datum se nudi pri dodavanju Održavanja novog Događaja i kao početni datum generatora. Održavanje se ne kreira automatski. Prošli ili neispravan datum se ne prenosi. |
 
 ## 5. Otvorena pitanja
@@ -1038,6 +1042,10 @@ Moderator može odabrati postojeću Lokaciju iz kataloga ili ručno unijeti nazi
 ### BM-LK-12 — Opseg V1
 
 > U V1 opsegu Lokacija podržane su isključivo fizičke Lokacije. Online i hibridne Lokacije nijesu dio V1 i zahtijevaju novu Product Owner odluku.
+
+### BM-LK-13 — Geografski registar lokacija (CR-017)
+
+> **CR-017. Poslovno usvojeno. Status Planned. Nije implementirano.** Kataloška Lokacija može imati opcione geografske koordinate. Urednik bira marker na mapi zasnovanoj na Leaflet/OpenStreetMap. Posjetilac može otvoriti Google Maps navigaciju ka lokaciji sa koordinatama. Automatska pretraga adresa nije u obuhvatu prve verzije. Postojeća pravila kataloga, ručnog naziva i V1 fizičkih Lokacija ostaju.
 
 ## 5. Otvorena pitanja
 
