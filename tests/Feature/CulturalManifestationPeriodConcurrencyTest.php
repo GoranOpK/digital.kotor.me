@@ -85,26 +85,26 @@ class CulturalManifestationPeriodConcurrencyTest extends TestCase
 
     public function test_period_narrow_and_occurrence_update_cannot_both_commit_inconsistently(): void
     {
-        $event = $this->draftOnPublished('2026-06-15', '2026-06-01', '2026-06-30');
+        $event = $this->draftOnPublished('2027-06-15', '2027-06-01', '2027-06-30');
         $manifestationId = (int) $event->manifestation_id;
         $occurrence = $event->occurrences()->first();
         $this->publishFixtures();
 
         $result = $this->overlap(
-            ['occurrence', (string) $occurrence->id, '2026-07-01'],
+            ['occurrence', (string) $occurrence->id, '2027-07-01'],
             function () use ($manifestationId): void {
                 app(ManifestationWriter::class)->updateContent(
                     CulturalManifestation::query()->findOrFail($manifestationId),
                     $this->editor,
-                    ['period_start' => '2026-06-01', 'period_end' => '2026-06-20']
+                    ['period_start' => '2027-06-01', 'period_end' => '2027-06-20']
                 );
             },
             $manifestationId
         );
 
         $this->assertStringStartsWith('RESULT:rejected:', $result);
-        $this->assertSame('2026-06-15', $occurrence->fresh()->datum->toDateString());
-        $this->assertSame('2026-06-20', CulturalManifestation::query()->findOrFail($manifestationId)->period_end->toDateString());
+        $this->assertSame('2027-06-15', $occurrence->fresh()->datum->toDateString());
+        $this->assertSame('2027-06-20', CulturalManifestation::query()->findOrFail($manifestationId)->period_end->toDateString());
     }
 
     public function test_opposite_moves_lock_manifestations_in_id_order_without_deadlock(): void
@@ -134,16 +134,16 @@ class CulturalManifestationPeriodConcurrencyTest extends TestCase
             ['approve', (string) $proposal->id, (string) $this->editor->id],
             function () use ($manifestation): void {
                 app(ManifestationWriter::class)->updateContent($manifestation->fresh(), $this->editor, [
-                    'period_start' => '2026-06-01',
-                    'period_end' => '2026-06-20',
+                    'period_start' => '2027-06-01',
+                    'period_end' => '2027-06-20',
                 ]);
             },
             (int) $manifestation->id
         );
 
         $this->assertStringStartsWith('RESULT:rejected:', $result);
-        $this->assertSame('2026-06-15', $occurrence->fresh()->datum->toDateString());
-        $this->assertSame('2026-06-20', $manifestation->fresh()->period_end->toDateString());
+        $this->assertSame('2027-06-15', $occurrence->fresh()->datum->toDateString());
+        $this->assertSame('2027-06-20', $manifestation->fresh()->period_end->toDateString());
     }
 
     public function test_archive_waits_and_rechecks_after_period_extension(): void
@@ -163,7 +163,7 @@ class CulturalManifestationPeriodConcurrencyTest extends TestCase
             function () use ($manifestation): void {
                 app(ManifestationWriter::class)->updateContent($manifestation->fresh(), $this->editor, [
                     'period_start' => '2020-01-01',
-                    'period_end' => '2026-12-31',
+                    'period_end' => '2027-12-31',
                 ]);
             },
             (int) $manifestation->id
@@ -171,7 +171,7 @@ class CulturalManifestationPeriodConcurrencyTest extends TestCase
 
         $this->assertStringStartsWith('RESULT:rejected:', $result);
         $this->assertSame(CulturalManifestation::STATUS_PUBLISHED, $manifestation->fresh()->status);
-        $this->assertSame('2026-12-31', $manifestation->fresh()->period_end->toDateString());
+        $this->assertSame('2027-12-31', $manifestation->fresh()->period_end->toDateString());
     }
 
     private function publishFixtures(): void
@@ -226,7 +226,7 @@ class CulturalManifestationPeriodConcurrencyTest extends TestCase
 
     private function draftOnPublished(string $date, string $start, string $end): CulturalEventEntry
     {
-        $anchor = $this->publishedEvent('2026-06-10');
+        $anchor = $this->publishedEvent('2027-06-10');
         $manifestation = app(ManifestationWriter::class)->createDraft($this->editor, [
             'naziv' => 'Zaključana',
             'event_entry_ids' => [$anchor->id],
@@ -245,25 +245,25 @@ class CulturalManifestationPeriodConcurrencyTest extends TestCase
      */
     private function twoPublishedManifestations(): array
     {
-        $lowerAnchor = $this->publishedEvent('2026-06-10');
-        $lowerMoving = $this->publishedEvent('2026-06-12');
+        $lowerAnchor = $this->publishedEvent('2027-06-10');
+        $lowerMoving = $this->publishedEvent('2027-06-12');
         $lower = app(ManifestationLifecycle::class)->publishDirectly(
             app(ManifestationWriter::class)->createDraft($this->editor, [
                 'naziv' => 'Niža',
                 'event_entry_ids' => [$lowerAnchor->id, $lowerMoving->id],
-                'period_start' => '2026-01-01',
-                'period_end' => '2026-12-31',
+                'period_start' => '2027-01-01',
+                'period_end' => '2027-12-31',
             ]),
             $this->editor
         );
-        $higherAnchor = $this->publishedEvent('2026-06-11');
-        $higherMoving = $this->publishedEvent('2026-06-13');
+        $higherAnchor = $this->publishedEvent('2027-06-11');
+        $higherMoving = $this->publishedEvent('2027-06-13');
         $higher = app(ManifestationLifecycle::class)->publishDirectly(
             app(ManifestationWriter::class)->createDraft($this->editor, [
                 'naziv' => 'Viša',
                 'event_entry_ids' => [$higherAnchor->id, $higherMoving->id],
-                'period_start' => '2026-01-01',
-                'period_end' => '2026-12-31',
+                'period_start' => '2027-01-01',
+                'period_end' => '2027-12-31',
             ]),
             $this->editor
         );
@@ -315,7 +315,7 @@ class CulturalManifestationPeriodConcurrencyTest extends TestCase
             'organizer_id' => $organizer->id,
         ]);
         $occurrence = app(OccurrenceWriter::class)->create($entry, [
-            'datum' => '2026-06-15',
+            'datum' => '2027-06-15',
             'cjelodnevno' => true,
         ]);
         app(EventLifecycle::class)->submitForApproval($entry->fresh(), $this->editor);
@@ -326,14 +326,14 @@ class CulturalManifestationPeriodConcurrencyTest extends TestCase
             app(ManifestationWriter::class)->createDraft($this->editor, [
                 'naziv' => 'MF prijedlog',
                 'event_entry_ids' => [$entry->id],
-                'period_start' => '2026-06-01',
-                'period_end' => '2026-06-30',
+                'period_start' => '2027-06-01',
+                'period_end' => '2027-06-30',
             ]),
             $this->editor
         );
         $proposal = app(EventChangeProposalWriter::class)->createFromPublished($entry, $moderator);
         app(EventChangeProposalWriter::class)->upsertOccurrenceUpdateOp($proposal, $moderator, $occurrence, [
-            'datum' => '2026-07-01',
+            'datum' => '2027-07-01',
             'cjelodnevno' => true,
         ]);
         $proposal = app(EventChangeProposalLifecycle::class)->submit($proposal->fresh(), $moderator);
@@ -351,18 +351,41 @@ class CulturalManifestationPeriodConcurrencyTest extends TestCase
             'naslov' => 'Nacrt '.$date,
             'category_id' => $category->id,
         ]);
+        $writeDate = $this->writableOccurrenceDate($date);
         app(OccurrenceWriter::class)->create($entry, [
-            'datum' => $date,
+            'datum' => $writeDate,
             'cjelodnevno' => true,
         ]);
+        if ($writeDate !== $date) {
+            $entry->occurrences()->firstOrFail()->forceFill(['datum' => $date])->save();
+        }
 
         return $entry->fresh(['occurrences']);
     }
 
     private function publishedEvent(string $date): CulturalEventEntry
     {
-        return app(EventLifecycle::class)
-            ->publishDirectly($this->draftEvent($date), $this->editor)
+        $writeDate = $this->writableOccurrenceDate($date);
+        $entry = $this->draftEvent($writeDate);
+        $published = app(EventLifecycle::class)
+            ->publishDirectly($entry, $this->editor)
             ->fresh(['occurrences']);
+        if ($writeDate !== $date) {
+            $published->occurrences()->firstOrFail()->forceFill(['datum' => $date])->save();
+        }
+
+        return $published->fresh(['occurrences']);
+    }
+
+    private function writableOccurrenceDate(string $date): string
+    {
+        $probe = new CulturalOccurrence([
+            'datum' => $date,
+            'cjelodnevno' => true,
+        ]);
+
+        return $probe->isExpiredAt(now('Europe/Belgrade'))
+            ? now('Europe/Belgrade')->addDays(30)->toDateString()
+            : $date;
     }
 }

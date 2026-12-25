@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.38
+**Verzija:** 1.0.40
 **Datum:** 2026-12-25
 
 ---
@@ -60,6 +60,8 @@
 | 1.0.36 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Cijeli red kategorije vodi na filtriranu listu. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.37 | 2026-12-25 | **CR-012 lokalno.** Odbijeni događaj nije javan i ne ulazi u javnu arhivu. Javni statusi published/cancelled ostaju. Nije produkcija. |
 | 1.0.38 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Javni prikaz se ne mijenja. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.39 | 2026-12-25 | **CR-013 lokalno.** Javni prikaz se ne mijenja. Zabrana isteklog termina važi na uredničkim ulazima prije objave. Nije produkcija. |
+| 1.0.40 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Javni prikaz se ne mijenja. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 
 ---
 

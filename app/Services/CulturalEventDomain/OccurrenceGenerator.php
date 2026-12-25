@@ -33,6 +33,7 @@ final class OccurrenceGenerator
     public function __construct(
         private readonly OccurrenceWriter $occurrenceWriter,
         private readonly ManifestationPeriodConsistency $periodConsistency,
+        private readonly OccurrenceExpiryGuard $expiryGuard,
     ) {}
 
     /**
@@ -67,6 +68,7 @@ final class OccurrenceGenerator
         }
 
         $this->assertPeriod($entry, $manifestationId, $rows);
+        $this->expiryGuard->assertNoneExpired($rows);
 
         return $rows;
     }
@@ -112,6 +114,7 @@ final class OccurrenceGenerator
             if ($lockedManifestation !== null) {
                 $lockedManifestation->refresh();
             }
+            $this->expiryGuard->assertNoneExpired($normalized);
             foreach ($normalized as $row) {
                 $this->periodConsistency->assertDatumAllowed($locked, $row['datum']);
             }
@@ -160,6 +163,8 @@ final class OccurrenceGenerator
             $seen[$fp] = true;
             $normalized[] = $item;
         }
+
+        $this->expiryGuard->assertNoneExpired($normalized);
 
         return $normalized;
     }

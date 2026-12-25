@@ -171,13 +171,13 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
                 'category_id' => $this->category->id,
                 'occurrences' => [
                     [
-                        'datum' => '2026-08-10',
+                        'datum' => '2027-08-10',
                         'vrijeme_od' => '18:00',
                         'vrijeme_do' => '20:00',
                         'cjelodnevno' => '0',
                     ],
                     [
-                        'datum' => '2026-08-11',
+                        'datum' => '2027-08-11',
                         'cjelodnevno' => '1',
                     ],
                 ],
@@ -194,7 +194,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
                 'naslov' => 'Urednik povrat',
                 'organizer_id' => 1,
                 'occurrences' => [[
-                    'datum' => '2026-08-12',
+                    'datum' => '2027-08-12',
                     'vrijeme_od' => '19:00',
                     'vrijeme_do' => '21:00',
                     'cjelodnevno' => '0',
@@ -208,7 +208,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
             ->get(route('cultural-event-entries.create'))
             ->assertOk()
             ->assertSee('Vrijeme održavanja (1)', false)
-            ->assertSee('12.08.2026', false)
+            ->assertSee('12.08.2027', false)
             ->assertSee('19:00 – 21:00', false)
             ->assertSee('Ljetnja pozornica', false)
             ->assertSee('name="occurrences[0][datum]"', false)
@@ -227,7 +227,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
                 'schedule_confirmed' => '1',
                 'cover_file' => $this->uploadJpeg('raspored.jpg'),
                 'occurrences' => [[
-                    'datum' => '2026-08-10',
+                    'datum' => '2027-08-10',
                     'vrijeme_od' => '18:00',
                     'vrijeme_do' => '16:00',
                 ]],
@@ -251,12 +251,12 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
             ->assertForbidden();
         $this->actingAs($this->regular)
             ->postJson(route('cultural-event-entries.schedule.confirm'), [
-                'occurrences' => [['datum' => '2026-08-10', 'cjelodnevno' => true]],
+                'occurrences' => [['datum' => '2027-08-10', 'cjelodnevno' => true]],
             ])
             ->assertForbidden();
         $this->actingAs($this->moderator)
             ->postJson(route('cultural-event-entries.occurrences.confirm', $entry), [
-                'occurrences' => [['datum' => '2026-08-10', 'cjelodnevno' => true]],
+                'occurrences' => [['datum' => '2027-08-10', 'cjelodnevno' => true]],
             ])
             ->assertForbidden();
         $this->actingAs($this->regular)
@@ -281,7 +281,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
             'category_id' => $this->category->id,
         ]);
         app(\App\Services\CulturalEventDomain\OccurrenceWriter::class)->create($entry, [
-            'datum' => '2026-08-01',
+            'datum' => '2027-08-01',
             'cjelodnevno' => true,
         ]);
 
@@ -305,7 +305,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
             ->assertOk();
 
         $this->assertSame(4, $entry->fresh()->occurrences()->count());
-        $this->assertTrue($entry->occurrences()->whereDate('datum', '2026-08-01')->exists());
+        $this->assertTrue($entry->occurrences()->whereDate('datum', '2027-08-01')->exists());
     }
 
     public function test_moderator_edit_confirm_and_manual_add_remain_available(): void
@@ -337,7 +337,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
 
         $this->actingAs($this->moderator)
             ->post(route('cultural-moderator-events.occurrences.store', $entry), [
-                'datum' => '2026-09-01',
+                'datum' => '2027-09-01',
                 'cjelodnevno' => '1',
             ])
             ->assertRedirect();
@@ -353,7 +353,7 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
     {
         return array_merge([
             'recurrence_type' => 'daily',
-            'start_date' => '2026-08-10',
+            'start_date' => '2027-08-10',
             'count' => 3,
             'slots' => [
                 ['vrijeme_od' => '16:00', 'vrijeme_do' => '18:00'],

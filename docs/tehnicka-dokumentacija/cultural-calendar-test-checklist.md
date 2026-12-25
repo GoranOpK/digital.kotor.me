@@ -2,6 +2,17 @@
 
 **Poslednje ažuriranje:** 2026-12-25
 
+## 0j. CR-013 zabrana održavanja u prošlosti (lokalno)
+
+Namjenski testovi: `Cr013OccurrenceExpiryGuardTest` i `Cr013OccurrenceExpiryConcurrencyTest` 12/12 PASS, 151 asercija, isključivo nad `opstinakotor_digital_testing`. Povezana regresija CR-012, CR-009, CR-007, CR-010, CR-006, CR-005 perioda, predloga izmjena, nacrta, domena događaja i lifecycle komande: 203/203 PASS, 1471 asercija. Nema migracije. Puna kolekcija nije ponovo pokretana.
+
+Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju **3/3 PASS**:
+- Moderator: prošli datum i današnji istekli termin sa vremenom završetka nijesu dozvoljeni; termin bez vremena završetka ostaje dozvoljen do kraja dana;
+- Moderator: generator sa isteklim terminom odbija cijelu operaciju;
+- Urednik: istekli termin je odbijen, a direktna objava sa budućim održavanjem uspijeva.
+
+Preostali scenariji su automatski, a ne praktično provjereni. Puna kolekcija nije ponovo pokretana. Status In Progress. Nije produkcija. Nije formalno zatvoren. Detalj: `cr-013-occurrence-expiry-guard.md`.
+
 ## 0i. CR-012 odbijanje događaja kojima je isteklo vrijeme održavanja (lokalno)
 
 Namjenski testovi: `Cr012RejectExpiredPendingEventTest` i `Cr012RejectExpiredPendingEventConcurrencyTest` 19/19 PASS, 163 asercije, isključivo nad `opstinakotor_digital_testing`. Povezana regresija lifecycle, arhive, CR-011, kontrolne table, CR-008, javnog prikaza i CR-005 konzistentnosti: 124/124 PASS, 585 asercija. Aditivna migracija izvršena nad testnom bazom i, uz odobrenje vlasnika, nad lokalnom aplikacionom bazom. Poslije terminološke korekcije ponovljeni su samo CR-012 testovi: 19/19 PASS, 166 asercija.

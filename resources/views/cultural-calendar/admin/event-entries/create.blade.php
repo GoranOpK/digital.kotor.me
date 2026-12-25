@@ -59,7 +59,7 @@
         <div class="kk-occ-dialog-grid">
             <label class="kk-occ-field">
                 <span>Datum</span>
-                <input type="date" data-kk-occ-field-datum required>
+                <input type="date" data-kk-occ-field-datum data-kk-expiry-date required>
             </label>
             <label class="kk-occ-field">
                 <span>Vrijeme od</span>
@@ -279,6 +279,7 @@
 
     function validateItem(item) {
         if (!item.datum) return 'Datum Održavanja je obavezan.';
+        if (window.kkOccurrenceExpiry && window.kkOccurrenceExpiry.isExpired(item.datum, item.cjelodnevno ? '' : item.vrijeme_do)) return window.kkOccurrenceExpiry.expiredMessage;
         if (item.cjelodnevno && (item.vrijeme_od || item.vrijeme_do)) return 'Cjelodnevno Održavanje ne smije imati vrijeme od/do.';
         if (!item.cjelodnevno && item.vrijeme_do && !item.vrijeme_od) return 'Vrijeme završetka ne može postojati bez vremena početka.';
         if (!item.cjelodnevno && item.vrijeme_od && item.vrijeme_do && item.vrijeme_do <= item.vrijeme_od) return 'Vrijeme završetka mora biti nakon vremena početka.';
@@ -382,6 +383,25 @@
             actionField.setAttribute('name', 'editor_action');
             actionField.value = action;
         }
+        if (window.kkOccurrenceExpiry) {
+            var expired = false;
+            form.querySelectorAll('[name^="occurrences["][name$="[datum]"]').forEach(function (datumInput) {
+                var match = String(datumInput.name).match(/^occurrences\[(\d+)\]\[datum\]$/);
+                if (!match) return;
+                var prefix = 'occurrences[' + match[1] + ']';
+                var allDay = form.querySelector('[name="' + prefix + '[cjelodnevno]"]');
+                var end = form.querySelector('[name="' + prefix + '[vrijeme_do]"]');
+                var isAllDay = allDay && (allDay.value === '1' || allDay.checked);
+                if (window.kkOccurrenceExpiry.isExpired(datumInput.value, isAllDay ? '' : (end ? end.value : ''))) {
+                    expired = true;
+                }
+            });
+            if (expired) {
+                event.preventDefault();
+                window.alert(window.kkOccurrenceExpiry.expiredMessage);
+                return;
+            }
+        }
         form.querySelectorAll('button[type="submit"]').forEach(function (button) {
             button.removeAttribute('name');
             button.disabled = true;
@@ -434,4 +454,5 @@
         .kk-create-save { flex-wrap: wrap; }
     }
 </style>
+@include('cultural-calendar.partials.occurrence-expiry-ui')
 @endsection

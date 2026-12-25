@@ -213,4 +213,5 @@
     'locations' => $locations ?? collect(),
 ])
 @include('cultural-calendar.partials.occurrence-lifecycle-action-styles')
+@include('cultural-calendar.partials.occurrence-expiry-ui')
 @endsection

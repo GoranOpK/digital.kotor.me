@@ -271,7 +271,7 @@ class CulturalEventDomainTest extends TestCase
         ]);
 
         $this->occurrenceWriter->create($entry, [
-            'datum' => '2026-09-01',
+            'datum' => '2027-09-01',
             'cjelodnevno' => true,
         ]);
 

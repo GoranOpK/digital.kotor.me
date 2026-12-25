@@ -100,13 +100,13 @@ class Cr007OccurrenceGeneratorConcurrencyTest extends TestCase
 
     public function test_period_change_between_preview_and_confirm_rejects_write(): void
     {
-        $anchor = $this->published('2026-08-01');
+        $anchor = $this->published('2027-08-01');
         $manifestation = app(ManifestationLifecycle::class)->publishDirectly(
             app(ManifestationWriter::class)->createDraft($this->editor, [
                 'naziv' => 'Period CR007',
                 'event_entry_ids' => [$anchor->id],
-                'period_start' => '2026-08-01',
-                'period_end' => '2026-08-31',
+                'period_start' => '2027-08-01',
+                'period_end' => '2027-08-31',
             ]),
             $this->editor
         );
@@ -117,14 +117,14 @@ class Cr007OccurrenceGeneratorConcurrencyTest extends TestCase
         DB::commit();
 
         $result = $this->holdThenConfirm(
-            ['hold-period', (string) $manifestation->id, '2026-08-10', (string) $this->editor->id],
+            ['hold-period', (string) $manifestation->id, '2027-08-10', (string) $this->editor->id],
             $entry->id,
             $rows
         );
 
         $this->assertStringStartsWith('RESULT:rejected:', $result);
         $this->assertSame(0, $entry->fresh()->occurrences()->count());
-        $this->assertSame('2026-08-10', $manifestation->fresh()->period_end->toDateString());
+        $this->assertSame('2027-08-10', $manifestation->fresh()->period_end->toDateString());
     }
 
     /**
@@ -246,7 +246,7 @@ class Cr007OccurrenceGeneratorConcurrencyTest extends TestCase
     {
         return array_merge([
             'recurrence_type' => 'daily',
-            'start_date' => '2026-08-10',
+            'start_date' => '2027-08-10',
             'count' => 3,
             'slots' => [
                 ['vrijeme_od' => '16:00', 'vrijeme_do' => '18:00'],

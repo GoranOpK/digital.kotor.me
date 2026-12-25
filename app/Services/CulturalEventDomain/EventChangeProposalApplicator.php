@@ -65,6 +65,12 @@ final class EventChangeProposalApplicator
 
             $this->periodConsistency->assertSameManifestation($entry, $expectedManifestationId);
 
+            CulturalOccurrence::query()
+                ->where('event_entry_id', $entry->id)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
             $this->lifecycle->assertProposalOperableAgainstEvent($locked, $entry);
 
             if (! $locked->isPendingReview()) {

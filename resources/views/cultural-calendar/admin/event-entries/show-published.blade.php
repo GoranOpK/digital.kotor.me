@@ -77,4 +77,5 @@
     'locations' => $locations ?? collect(),
 ])
 @include('cultural-calendar.admin.event-entries.partials.published-page-styles')
+@include('cultural-calendar.partials.occurrence-expiry-ui')
 @endsection

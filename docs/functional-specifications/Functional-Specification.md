@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.15
+**Verzija:** 1.1.17
 **Datum:** 2026-12-25
 
 ---
@@ -116,6 +116,8 @@
 | PATCH-FS-091 | 2026-12-25 | **BM PATCH-091.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija: CR-011 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. CR-011 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.13. |
 | PATCH-FS-092 | 2026-12-25 | **BM PATCH-092.** Izmijenjen BR-044 i dodat BR-385: konačno odbijanje događaja na odobrenju kojem su istekla ili otkazana sva relevantna održavanja. Ranije V1 pravilo bez statusa Odbijen i akcije Odbij više ne važi za taj slučaj. CR-012 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije produkcija. Verzija 1.1.14. |
 | PATCH-FS-093 | 2026-12-25 | **BM PATCH-093.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija: CR-012 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. CR-012 lokalno commitovan. RG-001 = KEEP. CR-012 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.15. |
+| PATCH-FS-094 | 2026-12-25 | **BM PATCH-094.** Dodat BR-386: zabrana održavanja u prošlosti i uslov slanja/direktne objave. CR-012 / BR-385 ostaje za događaj već na odobrenju. CR-013 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije produkcija. Verzija 1.1.16. |
+| PATCH-FS-095 | 2026-12-25 | **BM PATCH-095.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija: CR-013 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. CR-013 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.17. |
 
 Napomena:
 
@@ -238,7 +240,7 @@ Ako postojeća implementacija ispunjava poslovnu svrhu i ne postoji nijedan od n
    - 5.14.3 Funkcionalni obuhvat Uredničkog portala (BR-126–BR-128)
    - 5.15 Newsletter (BR-138–BR-169, BR-328–BR-344)
    - 5.16 Evidencija aktivnosti (BR-170–BR-188, BR-349–BR-350, katalog Manifestacije; PATCH-FS-074 freeze)
-   - 5.17 Kalendar, kreiranje i period (BR-371–BR-383; PATCH-FS-078, PATCH-FS-081, PATCH-FS-082)
+   - 5.17 Kalendar, kreiranje i period (BR-371–BR-386; PATCH-FS-078, PATCH-FS-081, PATCH-FS-082, PATCH-FS-094)
 2. Istorija verzija (zaglavlje dokumenta)
 3. Change Log
 
@@ -5617,6 +5619,22 @@ Ovo pravilo mijenja raniji BR-044 za opisani slučaj. Pravila za objavljene, otk
 
 ---
 
+#### BR-386 – Zabrana održavanja u prošlosti (CR-013)
+
+**Usvojeno i lokalno implementirano.** Pravilo važi jednako za Urednika i Moderatora. Zabranjeno je kreiranje održavanja kojem je vrijeme isteklo. Tekuća i buduća održavanja su dozvoljena. Zabranjeno je pomjeranje ili ponovno zakazivanje na istekli termin. Isteklo održavanje ne može se naknadno mijenjati dok zadržava istekli termin. Na nacrtu se istekli planirani termin može pomjeriti na dozvoljeni budući termin.
+
+Istek se računa prema postojećem pravilu isteka održavanja, bez čekanja na automatski proces. Odgođeni termin se ne smatra isteklim. Postojeća pravila za završena, otkazana i odgođena održavanja ostaju. Izmjena opštih podataka događaja ne mijenja istorijska održavanja. Ako generator ili objedinjena forma kreiranja sadrži makar jedan istekli novi termin, cijela operacija se odbija bez djelimičnih upisa.
+
+Slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održavanje koje je trenutno u toku ili predstoji. Zabranjeni su slučajevi: sva održavanja istekla; sva održavanja otkazana; postoje samo odgođena održavanja bez novog termina; nema nijednog održavanja. Kombinacija istorijskih i dozvoljenih planiranih održavanja ostaje dozvoljena. Odgođeni termin sam po sebi nije dovoljan osnov za prvo slanje ili direktnu objavu. CR-012 / BR-385 za događaj koji je već na odobrenju ostaje.
+
+Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek današnjeg termina prema vremenu završetka. Poruke su na crnogorskom. Serverska validacija ostaje mjerodavna.
+
+**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 3/3. Preostali scenariji su automatski, a ne praktično provjereni. To nije produkciono prihvatanje i nije formalno zatvaranje.
+
+**Status:** Approved / In Progress
+
+---
+
 ## Change Log
 
 | Datum | Izmjena |
@@ -5743,3 +5761,5 @@ Ovo pravilo mijenja raniji BR-044 za opisani slučaj. Pravila za objavljene, otk
 | 2026-12-25 | FS-001 v1.1.13 (PATCH-FS-091): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. CR-011 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 2026-12-25 | FS-001 v1.1.14 (PATCH-FS-092): izmijenjen BR-044 i dodat BR-385. CR-012 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.15 (PATCH-FS-093): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. CR-012 lokalno commitovan. RG-001 = KEEP. CR-012 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 2026-12-25 | FS-001 v1.1.16 (PATCH-FS-094): dodat BR-386. CR-013 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.17 (PATCH-FS-095): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. CR-013 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |

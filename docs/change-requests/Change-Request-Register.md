@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.30
+**Verzija:** 0.32
 **Datum:** 2026-12-25
 
 ---
@@ -68,6 +68,7 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-010 | Odgađanje održavanja sa određivanjem novog termina | KK-BM-001 v1.1.8 BM-TR-22; KK-FS-001 v1.1.8 BR-383; KK-TS-004 v0.1.19 §17. Lokalno implementiran, tehnički validiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija. Nije na `main`. Nije produkcija | High | UI, Backend, Database | In Progress |
 | CR-011 | Indikator predmeta za Urednika | KK-BM-001 v1.1.13 BM-PK-44; KK-FS-001 v1.1.13 BR-384. Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-011-editor-pending-inbox`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
 | CR-012 | Odbijanje događaja kojima je isteklo vrijeme održavanja | KK-BM-001 v1.1.15 BM-ST-12; KK-FS-001 v1.1.15 BR-385. Lokalno implementiran, tehnički validiran, praktično potvrđen 5/5 i lokalno commitovan na `feature/kk-cr-012-reject-expired-events`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend, Database | In Progress |
+| CR-013 | Zabrana održavanja u prošlosti | KK-BM-001 v1.1.17 BM-TR-23, BM-ST-13; KK-FS-001 v1.1.17 BR-386. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-013-occurrence-expiry-guard`. Preostali scenariji su automatski, a ne praktično provjereni. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
 
 ---
 
@@ -488,6 +489,37 @@ Urednik može konačno odbiti događaj na odobrenju kada su sva relevantna održ
 
 ---
 
+# CR-013
+
+### Naziv
+
+Zabrana održavanja u prošlosti.
+
+### Referenca
+
+KK-BM-001 BM-TR-23, BM-ST-13; KK-FS-001 BR-386. KK-PAST-OCC je evidencijska oznaka ovog zahtjeva.
+
+### Opis
+
+Urednik i Moderator ne mogu kreirati održavanje kojem je vrijeme isteklo, niti pomjeriti ili ponovo zakazati na istekli termin. Slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održavanje koje je u toku ili predstoji. CR-012 pravila za događaj već na odobrenju ostaju. Istek koristi postojeći PO-AUTO-02.
+
+### Status
+
+**In Progress.** Lokalno implementiran na grani `feature/kk-cr-013-occurrence-expiry-guard` od `d95b7e4c2554325af915bfe45c4a90f8fbd1295b` i lokalno commitovan ovim odobrenim lokalnim commitom. Nema migracije. Tehnička validacija CR-013 12/12 PASS, 151 asercija. Povezana regresija 203/203 PASS, 1471 asercija. Vlasnik je potvrdio praktičnu poslovnu validaciju 3/3. Preostali scenariji su automatski, a ne praktično provjereni. RG-001 = KEEP. Nije na `main`. Nije produkcija. Nije formalno zatvoren. Ostaje In Progress do produkcionog prihvatanja.
+
+### Kriterijumi prihvatanja (CR-013)
+
+1. Kreiranje isteklog održavanja je zabranjeno; tekuće i buduće je dozvoljeno.
+2. Pomjeranje ili ponovno zakazivanje na istekli termin je zabranjeno.
+3. Isteklo održavanje ne može se mijenjati dok zadržava istekli termin; na nacrtu se može pomjeriti na dozvoljeni budući termin.
+4. Generator ili objedinjena forma sa makar jednim isteklim novim terminom odbija cijelu operaciju bez djelimičnih upisa.
+5. Slanje i direktna objava zahtijevaju najmanje jedno planirano tekuće ili predstojeće održavanje.
+6. Istorijska održavanja ostaju pri izmjeni opštih podataka događaja.
+7. CR-012 pravila za događaj već na odobrenju ostaju.
+8. Direktni HTTP zahtjevi ne mogu zaobići serversku zabranu.
+
+---
+
 # Sljedivost (Traceability)
 
 Za svaki Change Request treba biti moguće pratiti njegov životni ciklus kroz projektnu dokumentaciju.
@@ -563,3 +595,5 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-25 | CR-011: vlasnik je potvrdio praktičnu poslovnu validaciju 4/4. Tehnička validacija 10/10 PASS, 89 asercija nakon navigacione korekcije. Povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.13, KK-FS-001 1.1.13. Registar 0.28. |
 | 2026-12-25 | Evidentiran CR-012 (In Progress): odbijanje događaja kojima je isteklo vrijeme održavanja. Lokalno implementiran i tehnički validiran na `feature/kk-cr-012-reject-expired-events`. Izmijenjen raniji BR-044. Praktična poslovna validacija nije izvršena. Nije commitovan. Nije na `main`. Nije produkcija. KK-BM-001 1.1.14, KK-FS-001 1.1.14. Registar 0.29. |
 | 2026-12-25 | CR-012: vlasnik je potvrdio praktičnu poslovnu validaciju 5/5. Tehnička validacija 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. Terminološka korekcija pregleda odbijenog događaja. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.15, KK-FS-001 1.1.15. Registar 0.30. |
+| 2026-12-25 | Evidentiran CR-013 (In Progress): zabrana održavanja u prošlosti. Lokalno implementiran i tehnički validiran na `feature/kk-cr-013-occurrence-expiry-guard`. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Praktična poslovna validacija nije izvršena. Nije commitovan. Nije na `main`. Nije produkcija. KK-BM-001 1.1.16, KK-FS-001 1.1.16. Registar 0.31. |
+| 2026-12-25 | CR-013: vlasnik je potvrdio praktičnu poslovnu validaciju 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.17, KK-FS-001 1.1.17. Registar 0.32. |

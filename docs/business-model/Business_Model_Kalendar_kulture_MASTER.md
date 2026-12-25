@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.15
+**Verzija:** 1.1.17
 **Datum:** 2026-12-25
 
 ---
@@ -110,6 +110,8 @@
 | PATCH-091 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija: CR-011 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 je lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. CR-011 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
 | PATCH-092 | 2026-12-25 | **CR-012 lokalna implementacija.** Dodat status Odbijen i BM-ST-12. Ranije V1 pravilo BM-ST-10 / PO-DG-10 koje je dozvoljavalo samo Odobri ili Vrati na doradu mijenja se za događaj na odobrenju podoban za odbijanje. Pravila za Objavljen, Otkazan i Arhiviran ostaju. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. |
 | PATCH-093 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija: CR-012 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. Terminološka korekcija pregleda odbijenog događaja: „Istorijski zapis – samo pregled“. CR-012 je lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. CR-012 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| PATCH-094 | 2026-12-25 | **CR-013 lokalna implementacija.** Dodati BM-TR-23 i BM-ST-13: zabrana kreiranja, pomjeranja i ponovnog zakazivanja na istekli termin; slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održavanje koje je u toku ili predstoji. CR-012 pravila za događaj već na odobrenju ostaju. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. |
+| PATCH-095 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija: CR-013 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 je lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. CR-013 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -878,6 +880,12 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 >
 > Odgađanje bez novog termina ostavlja isto Održavanje u statusu Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju na isto Održavanje i završava u statusu Planiran. Naknadno određivanje novog termina ažurira isto Odgođeno Održavanje. Izmjena lokacije je dozvoljena. Cijela radnja je jedna transakcija. Novo Održavanje se ne kreira. Ovlašćenja, istorija akcija, newsletter i CR-005 validacije ostaju. Pravila otkazivanja se ne mijenjaju. Tehnička kolona `lifecycle_version` ne mijenja ova poslovna pravila.
 
+### BM-TR-23 — Zabrana održavanja u prošlosti (CR-013)
+
+> **Usvojeno i lokalno implementirano.** Pravilo važi jednako za Urednika i Moderatora. Zabranjeno je kreiranje održavanja kojem je vrijeme isteklo. Tekuća i buduća održavanja su dozvoljena. Zabranjeno je pomjeranje ili ponovno zakazivanje na istekli termin. Isteklo održavanje ne može se naknadno mijenjati dok zadržava istekli termin. Na nacrtu se istekli planirani termin može pomjeriti na dozvoljeni budući termin.
+>
+> Istek se računa prema PO-AUTO-02: strogo poslije `expiresAt()`. Ako postoji vrijeme završetka, istek je taj trenutak; inače kraj kalendarskog dana. Odgođeni termin se ne smatra isteklim. Postojeća pravila za završena, otkazana i odgođena održavanja ostaju. Izmjena opštih podataka događaja ne mijenja istorijska održavanja. Ako generator ili objedinjena forma kreiranja sadrži makar jedan istekli novi termin, cijela operacija se odbija bez djelimičnih upisa.
+
 ### BM-TR-16 — Ovlašćenja za status održavanja sa registrovanim Organizatorom
 
 > Kada održavanje pripada događaju sa registrovanim Organizatorom:
@@ -940,7 +948,7 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 
 ## 5. Otvorena pitanja
 
-Za poglavlje BM-06 trenutno nema otvorenih poslovnih pitanja. Pravila BM-TR-21 su usvojena i lokalno implementirana. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkciono stanje. BM-TR-22 je usvojen i lokalno implementiran. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010.
+Za poglavlje BM-06 trenutno nema otvorenih poslovnih pitanja. Pravila BM-TR-21 su usvojena i lokalno implementirana. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkciono stanje. BM-TR-22 je usvojen i lokalno implementiran. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. BM-TR-23 je usvojen i lokalno implementiran. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Preostali scenariji su automatski, a ne praktično provjereni.
 
 Teme koje nijesu obuhvaćene ovim poglavljem ne treba dodavati bez nove, izričito usvojene poslovne odluke i narednog numerisanog PATCH-a.
 
@@ -1491,6 +1499,12 @@ Promjena statusa predstavlja posljedicu dozvoljene poslovne radnje koju izvršav
 > Istek se računa prema PO-AUTO-02, bez čekanja na automatsko završavanje. Status **Odbijen** je konačan. Nema fizičkog brisanja, ponovnog aktiviranja, automatskog odbijanja ni automatskog arhiviranja. Razlog odbijanja je obavezan i izmjenjiv; ponuđeni tekst za istekla održavanja je „Vrijeme održavanja događaja je isteklo.“ Moderator vidi status i razlog, bez prava odbijanja. Odbijeni događaj nije javan i ne ulazi u indikator predmeta za Urednika.
 >
 > Ovo pravilo mijenja raniju V1 granicu BM-ST-10 / PO-DG-10 i BR-044 samo za opisani slučaj. Pravila za Objavljen, Otkazan i Arhiviran ostaju.
+
+### BM-ST-13 — Slanje i direktna objava zahtijevaju tekuće ili predstojeće planirano održavanje (CR-013)
+
+> **Usvojeno i lokalno implementirano.** Slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održavanje koje je trenutno u toku ili predstoji. Zabranjeni su slučajevi: sva održavanja istekla; sva održavanja otkazana; postoje samo odgođena održavanja bez novog termina; nema nijednog održavanja. Kombinacija istorijskih i dozvoljenih planiranih održavanja ostaje dozvoljena. Odgođeni termin ne smatra se isteklim, ali sam po sebi nije dovoljan osnov za prvo slanje ili direktnu objavu.
+>
+> Ovo pravilo ne mijenja CR-012 / BM-ST-12 za događaj koji je već na odobrenju.
 
 ### BM-ST-11 — Direktno uređivanje Objavljenog Događaja u uredničkom toku
 

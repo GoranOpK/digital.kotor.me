@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.29
+**Verzija:** 0.1.31
 **Datum:** 2026-12-25
 
 ---
@@ -47,6 +47,8 @@
 | 0.1.27 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 0.1.28 | 2026-12-25 | **CR-012 lokalno.** Status `rejected` / Odbijen; prelaz samo iz `pending_approval`. Jedinstveni predikat podobnosti, zaključavanje `returnToDraft`, aditivne kolone `rejection_reason`, `rejected_by`, `rejected_at`. Ranija V1 granica BR-044 izmijenjena za ovaj slučaj. Nije produkcija. |
 | 0.1.29 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. Pregled odbijenog događaja prikazuje „Istorijski zapis – samo pregled“. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 0.1.30 | 2026-12-25 | **CR-013 lokalno.** Slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održavanje koje je u toku ili predstoji. CR-012 odluka o događaju već na odobrenju ostaje. Nema migracije. Nije produkcija. |
+| 0.1.31 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -471,6 +473,8 @@ flowchart TD
 **Zabrana:** događaj sa Organizatorom ne smije biti direktno objavljen umjesto ovog toka (BR-018, BR-028, BM-ST-04).
 
 **Zabrana (PO-EV-WF-01):** Događaj **bez** Organizatora (`organizer_id === null`) **ne** smije ući u ovaj tok. Domain/`submitForApproval` mora odbiti; jedini put je direktna objava (BR-018 / BR-325). Sakrivanje UI akcije nije dovoljno.
+
+**CR-013 / BR-386:** slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održavanje koje je trenutno u toku ili predstoji. Provjera se ponavlja unutar transakcije nad zaključanim događajem i održavanjima. CR-012 predikat podobnosti za događaj već na odobrenju ostaje.
 
 ## 4.5 Urednički pregled, odobrenje i vraćanje
 
@@ -1212,4 +1216,4 @@ Lokalno, nije produkcija. Moderator i Urednik na kreiranju otvaraju isti modal g
 
 Urednička izmjena nacrta koristi kompaktnu tabelu termina, modal za dodavanje i izmjenu, potvrdu uklanjanja, zajednički generator i jedinstven izbor lokacije sa „Druga lokacija“. Urednička ovlašćenja, statusi i posebne akcije ostaju. Širina stranice je najviše 960 px.
 
-Objavljena urednička stranica, sa organizatorom i bez organizatora, koristi isti kontejner od 960 px, kartice pune širine i postojeće akcije životnog ciklusa. CR-008 je lokalno implementiran: Urednik može označiti isticanje prije objave; Moderator predlaže; javni prikaz čeka objavu. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Korisnički naslovi sekcija su „Objavljivanje događaja“, „Odlučivanje o događaju“ i „Upravljanje događajem“. Produkcija ostaje: isticanje samo na već objavljenom događaju. Uredničko kreiranje lokalno koristi „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Poslije nacrta otvara se izmjena. Poslije uspješne objave otvara se objavljeni Događaj. Create, pripremljena Održavanja i objava su jedna transakcija. Neuspjeh ne ostavlja Događaj, Održavanje ni nerefenciranu fotografiju. EV-01 i EV-06 idu tek poslije uspješnog commita. Jednokratni token forme, database cache i `cache_locks` odbijaju ponovljeni i konkurentni zahtjev iste forme. Dvije forme sa istim sadržajem ostaju dva Događaja. Kasnija objava sačuvanog nacrta ostaje. CR-010 lokalno koristi zajednički modal „Odgodi održavanje“ i „Odredi novi termin“. Modalni prozori koriste zajednički vizuelni standard iz KK-TS-004 §18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Detalj: KK-TS-004 §17 i §18.
+Objavljena urednička stranica, sa organizatorom i bez organizatora, koristi isti kontejner od 960 px, kartice pune širine i postojeće akcije životnog ciklusa. CR-008 je lokalno implementiran: Urednik može označiti isticanje prije objave; Moderator predlaže; javni prikaz čeka objavu. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Korisnički naslovi sekcija su „Objavljivanje događaja“, „Odlučivanje o događaju“ i „Upravljanje događajem“. Produkcija ostaje: isticanje samo na već objavljenom događaju. Uredničko kreiranje lokalno koristi „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Poslije nacrta otvara se izmjena. Poslije uspješne objave otvara se objavljeni Događaj. Create, pripremljena Održavanja i objava su jedna transakcija. Neuspjeh ne ostavlja Događaj, Održavanje ni nerefenciranu fotografiju. CR-013: ako pripremljeni skup sadrži istekli novi termin, cijela transakcija se odbija; direktna objava dodatno zahtijeva planirano tekuće ili predstojeće održavanje. EV-01 i EV-06 idu tek poslije uspješnog commita. Jednokratni token forme, database cache i `cache_locks` odbijaju ponovljeni i konkurentni zahtjev iste forme. Dvije forme sa istim sadržajem ostaju dva Događaja. Kasnija objava sačuvanog nacrta ostaje. CR-010 lokalno koristi zajednički modal „Odgodi održavanje“ i „Odredi novi termin“. Modalni prozori koriste zajednički vizuelni standard iz KK-TS-004 §18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Detalj: KK-TS-004 §17 i §18.

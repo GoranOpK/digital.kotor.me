@@ -73,7 +73,8 @@ class CulturalModeratorOccurrenceResumeRequest extends FormRequest
             }
 
             try {
-                app(OccurrenceWriter::class)->normalizeAndValidate($this->terminPayload());
+                $normalized = app(OccurrenceWriter::class)->normalizeAndValidate($this->terminPayload());
+                app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class)->assertRescheduleAllowed($normalized);
             } catch (CulturalEventDomainException $e) {
                 $validator->errors()->add('occurrence', $e->getMessage());
             }

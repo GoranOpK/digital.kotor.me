@@ -61,18 +61,24 @@
     @if(! $publishedDirectEdit)
         <div class="kk-edit-card bg-white rounded-lg border border-gray-200 p-6 mb-8">
             <h2 class="text-lg font-semibold text-gray-900 mb-4">Objavljivanje događaja</h2>
+            @php
+                $canPublishOrSubmit = app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class)->hasPublishableOccurrence($entry);
+            @endphp
+            @unless($canPublishOrSubmit)
+                <p class="text-sm text-red-700 mb-3">{{ \App\Services\CulturalEventDomain\OccurrenceExpiryGuard::NO_PUBLISHABLE_MESSAGE }}</p>
+            @endunless
             <div class="flex flex-wrap gap-2">
                 @if($entry->organizer_id === null)
                     <form method="POST" action="{{ route('cultural-event-entries.publish', $entry) }}" data-kk-featured-publish-form>
                         @csrf
-                        <button type="submit" class="px-3 py-1.5 border border-green-600 rounded-md text-green-800 hover:bg-green-50 font-semibold">
+                        <button type="submit" class="px-3 py-1.5 border border-green-600 rounded-md text-green-800 hover:bg-green-50 font-semibold" @disabled(! $canPublishOrSubmit)>
                             Objavi
                         </button>
                     </form>
                 @else
                     <form method="POST" action="{{ route('cultural-event-entries.submit', $entry) }}">
                         @csrf
-                        <button type="submit" class="px-3 py-1.5 border border-blue-300 rounded-md text-blue-800 hover:bg-blue-50 font-semibold">
+                        <button type="submit" class="px-3 py-1.5 border border-blue-300 rounded-md text-blue-800 hover:bg-blue-50 font-semibold" @disabled(! $canPublishOrSubmit)>
                             Pošalji na odobrenje
                         </button>
                     </form>
@@ -190,7 +196,7 @@
                         <input type="hidden" name="form_target" value="add">
                         <div>
                             <label for="new_datum" class="block text-sm font-medium text-gray-700 mb-1">Datum</label>
-                            <input type="date" id="new_datum" name="datum" value="{{ $addDate }}" required class="w-full rounded-md border-gray-300 shadow-sm">
+                            <input type="date" id="new_datum" name="datum" value="{{ $addDate }}" required data-kk-expiry-date class="w-full rounded-md border-gray-300 shadow-sm">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Vrijeme od</label>
@@ -250,7 +256,7 @@
                             <input type="hidden" name="form_target" value="edit-{{ $occurrence->id }}">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Datum</label>
-                                <input type="date" name="datum" value="{{ $editDate }}" required class="w-full rounded-md border-gray-300 shadow-sm">
+                                <input type="date" name="datum" value="{{ $editDate }}" required data-kk-expiry-date class="w-full rounded-md border-gray-300 shadow-sm">
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Vrijeme od</label>
@@ -400,4 +406,5 @@
 @if(! $publishedDirectEdit && $entry->isDraft() && $entry->organizer_id === null)
     @include('cultural-calendar.partials.featured-limit-modal', ['entry' => $entry])
 @endif
+@include('cultural-calendar.partials.occurrence-expiry-ui')
 @endsection

@@ -52,7 +52,7 @@
                 <div class="kk-postpone-grid">
                     <div>
                         <label for="kk-postpone-datum" class="block text-sm font-medium text-gray-700 mb-1">Novi datum</label>
-                        <input id="kk-postpone-datum" type="date" name="datum" class="w-full rounded-md border-gray-300 shadow-sm">
+                        <input id="kk-postpone-datum" type="date" name="datum" data-kk-expiry-date class="w-full rounded-md border-gray-300 shadow-sm">
                     </div>
                     <div>
                         <label class="kk-postpone-check">
@@ -222,7 +222,18 @@
     if (toggle) toggle.addEventListener('change', function () { syncMode(false); });
     if (allDay) allDay.addEventListener('change', syncTimes);
     if (locationSelect) locationSelect.addEventListener('change', syncLocation);
-    form.addEventListener('submit', function () {
+    form.addEventListener('submit', function (event) {
+        var fields = dialog.querySelector('[data-kk-new-termin-fields]');
+        if (window.kkOccurrenceExpiry && fields && !fields.hidden) {
+            var datum = document.getElementById('kk-postpone-datum');
+            var allDay = form.querySelector('[data-kk-cjelodnevno]');
+            var end = form.querySelector('[data-kk-vrijeme-do]');
+            if (datum && window.kkOccurrenceExpiry.isExpired(datum.value, allDay && allDay.checked ? '' : (end ? end.value : ''))) {
+                event.preventDefault();
+                window.alert(window.kkOccurrenceExpiry.expiredMessage);
+                return;
+            }
+        }
         if (submit) submit.disabled = true;
     });
 })();

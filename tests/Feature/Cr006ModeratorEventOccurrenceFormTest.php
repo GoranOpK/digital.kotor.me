@@ -78,7 +78,7 @@ class Cr006ModeratorEventOccurrenceFormTest extends TestCase
             ->assertSee('Nijesu uneseni termini održavanja', false)
             ->assertSee('data-kk-occ-table hidden', false)
             ->assertSee('data-kk-prefill-datum="2026-12-20"', false)
-            ->assertSee('data-kk-gen-start value="2026-12-20"', false)
+            ->assertSee('data-kk-gen-start data-kk-expiry-date value="2026-12-20"', false)
             ->assertSee('Sačuvaj nacrt', false)
             ->assertDontSee('Sačuvaj nacrt bez održavanja', false)
             ->assertSee('Dodaj termin', false)

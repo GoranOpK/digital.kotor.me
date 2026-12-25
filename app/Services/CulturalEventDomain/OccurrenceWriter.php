@@ -18,6 +18,7 @@ final class OccurrenceWriter
     public function __construct(
         private readonly NewsletterPriorityChangeRecorder $priorityChangeRecorder,
         private readonly ManifestationPeriodConsistency $periodConsistency,
+        private readonly OccurrenceExpiryGuard $expiryGuard,
     ) {}
 
     /**
@@ -33,10 +34,12 @@ final class OccurrenceWriter
     public function create(CulturalEventEntry $entry, array $data): CulturalOccurrence
     {
         $normalized = $this->normalizeAndValidate($data);
+        $this->expiryGuard->assertNewTerminAllowed($normalized);
 
         return DB::transaction(function () use ($entry, $normalized) {
             $locked = $this->periodConsistency->lockEventForWrite((int) $entry->id);
             $this->guardOccurrenceCreate($locked);
+            $this->expiryGuard->assertNewTerminAllowed($normalized);
             $this->periodConsistency->assertDatumAllowed($locked, $normalized['datum']);
 
             return CulturalOccurrence::create([
@@ -104,6 +107,7 @@ final class OccurrenceWriter
             && (int) $data['location_id'] !== (int) $occurrence->location_id;
 
         $normalized = $this->normalizeAndValidate($merged, validateNewLocation: $locationChanging);
+        $this->expiryGuard->assertOccurrenceUpdateAllowed($occurrence, $normalized);
 
         return DB::transaction(function () use ($occurrence, $normalized) {
             $lockedEntry = $this->periodConsistency->lockEventForWrite((int) $occurrence->event_entry_id);
@@ -114,6 +118,7 @@ final class OccurrenceWriter
                 throw new CulturalEventDomainException('Održavanje ne pripada Događaju.');
             }
 
+            $this->expiryGuard->assertOccurrenceUpdateAllowed($locked, $normalized);
             $this->periodConsistency->assertDatumAllowed($lockedEntry, $normalized['datum']);
             $locked->fill($normalized);
             $locked->save();
@@ -180,6 +185,7 @@ final class OccurrenceWriter
         }
 
         $normalized = $this->normalizeAndValidate($data);
+        $this->expiryGuard->assertNewTerminAllowed($normalized);
         $this->periodConsistency->assertDatumAllowed($entry, $normalized['datum']);
 
         return CulturalOccurrence::create([
@@ -250,6 +256,7 @@ final class OccurrenceWriter
         ];
 
         $normalized = $this->normalizeAndValidate($merged, validateNewLocation: false);
+        $this->expiryGuard->assertRescheduleAllowed($normalized);
         if ($entry !== null) {
             $this->periodConsistency->assertDatumAllowed($entry, $normalized['datum']);
         }
@@ -319,6 +326,7 @@ final class OccurrenceWriter
             || trim((string) ($merged['location_manual_name'] ?? '')) !== trim((string) ($occurrence->location_manual_name ?? ''));
 
         $normalized = $this->normalizeAndValidate($merged, validateNewLocation: $locationChanging);
+        $this->expiryGuard->assertRescheduleAllowed($normalized);
         if ($entry !== null) {
             $this->periodConsistency->assertDatumAllowed($entry, $normalized['datum']);
         }
@@ -378,6 +386,7 @@ final class OccurrenceWriter
             && (int) ($data['location_id'] ?? 0) !== (int) $occurrence->location_id;
 
         $normalized = $this->normalizeAndValidate($merged, validateNewLocation: $locationChanging);
+        $this->expiryGuard->assertOccurrenceUpdateAllowed($occurrence, $normalized);
         if ($entry !== null) {
             $this->periodConsistency->assertDatumAllowed($entry, $normalized['datum']);
         }

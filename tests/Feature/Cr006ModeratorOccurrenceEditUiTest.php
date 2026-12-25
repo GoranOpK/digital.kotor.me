@@ -56,7 +56,7 @@ class Cr006ModeratorOccurrenceEditUiTest extends TestCase
         CulturalOrganizerContext::set($this->moderator, $this->organizer->id);
         $entry = $this->makeDraft('UI događaj');
         app(OccurrenceWriter::class)->create($entry, [
-            'datum' => '2026-12-22',
+            'datum' => '2027-12-22',
             'vrijeme_od' => '18:00',
             'vrijeme_do' => '19:30',
             'cjelodnevno' => false,
@@ -69,7 +69,7 @@ class Cr006ModeratorOccurrenceEditUiTest extends TestCase
             ->assertSee('Vrijeme održavanja', false)
             ->assertSee('Termini održavanja (1)', false)
             ->assertSee('Nacrt može imati 0 ili više održavanja. Održavanje se može ukloniti dok je događaj nacrt.', false)
-            ->assertSee('22.12.2026', false)
+            ->assertSee('22.12.2027', false)
             ->assertSee('18:00 – 19:30', false)
             ->assertSee('Kotor', false)
             ->assertSee('Dodaj termin', false)
@@ -97,7 +97,7 @@ class Cr006ModeratorOccurrenceEditUiTest extends TestCase
         CulturalOrganizerContext::set($this->moderator, $this->organizer->id);
         $entry = $this->makeDraft('UI validacija');
         app(OccurrenceWriter::class)->create($entry, [
-            'datum' => '2026-12-22',
+            'datum' => '2027-12-22',
             'cjelodnevno' => true,
         ]);
         $existing = $entry->occurrences()->firstOrFail();
@@ -120,7 +120,7 @@ class Cr006ModeratorOccurrenceEditUiTest extends TestCase
         $this->assertMatchesRegularExpression('/<dialog id="kk-occ-add"[^>]*data-kk-open/', $html);
         $this->assertDoesNotMatchRegularExpression('/<dialog id="kk-occ-edit-'.$existing->id.'"[^>]*data-kk-open/', $html);
         $this->assertDoesNotMatchRegularExpression('/<dialog id="kk-occ-generate"[^>]*data-kk-open/', $html);
-        $this->assertStringContainsString('value="2026-12-22"', $html);
+        $this->assertStringContainsString('value="2027-12-22"', $html);
     }
 
     public function test_editor_edit_page_uses_compact_table_and_centered_dialogs(): void
@@ -131,7 +131,7 @@ class Cr006ModeratorOccurrenceEditUiTest extends TestCase
             'category_id' => $this->category->id,
         ]);
         app(OccurrenceWriter::class)->create($entry, [
-            'datum' => '2026-12-22',
+            'datum' => '2027-12-22',
             'vrijeme_od' => '18:00',
             'vrijeme_do' => '19:30',
             'cjelodnevno' => false,
@@ -143,7 +143,7 @@ class Cr006ModeratorOccurrenceEditUiTest extends TestCase
             ->assertOk()
             ->assertSee('Vrijeme održavanja', false)
             ->assertSee('Termini održavanja (1)', false)
-            ->assertSee('22.12.2026', false)
+            ->assertSee('22.12.2027', false)
             ->assertSee('18:00 – 19:30', false)
             ->assertSee('Kotor', false)
             ->assertSee('Dodaj termin', false)
@@ -174,7 +174,7 @@ class Cr006ModeratorOccurrenceEditUiTest extends TestCase
             'category_id' => $this->category->id,
         ]);
         app(OccurrenceWriter::class)->create($entry, [
-            'datum' => '2026-12-22',
+            'datum' => '2027-12-22',
             'cjelodnevno' => true,
         ]);
         $existing = $entry->occurrences()->firstOrFail();
@@ -197,7 +197,7 @@ class Cr006ModeratorOccurrenceEditUiTest extends TestCase
         $this->assertMatchesRegularExpression('/<dialog id="kk-occ-add"[^>]*data-kk-open/', $html);
         $this->assertDoesNotMatchRegularExpression('/<dialog id="kk-occ-edit-'.$existing->id.'"[^>]*data-kk-open/', $html);
         $this->assertDoesNotMatchRegularExpression('/<dialog id="kk-occ-generate"[^>]*data-kk-open/', $html);
-        $this->assertStringContainsString('value="2026-12-22"', $html);
+        $this->assertStringContainsString('value="2027-12-22"', $html);
     }
 
     private function makeOrganizer(string $naziv): CulturalOrganizer

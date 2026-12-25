@@ -273,36 +273,35 @@ class Cr012RejectExpiredPendingEventTest extends TestCase
 
     public function test_expiry_uses_po_auto_02_without_waiting_for_cron(): void
     {
-        Carbon::setTestNow(Carbon::parse('2026-12-25 18:00:00', config('app.timezone')));
+        Carbon::setTestNow(Carbon::parse('2026-12-25 17:00:00', config('app.timezone')));
 
         $dateOnly = $this->makePendingWithOccurrence('Samo datum', [
             'datum' => '2026-12-25',
             'cjelodnevno' => true,
         ]);
-        $this->assertFalse(app(PendingEventRejectionEligibility::class)->isEligibleForRejection($dateOnly->fresh(['occurrences'])));
-
         $ended = $this->makePendingWithOccurrence('Zavrseno vrijeme', [
             'datum' => '2026-12-25',
             'vrijeme_od' => '16:00:00',
             'vrijeme_do' => '17:59:59',
             'cjelodnevno' => false,
         ]);
-        $this->assertSame(CulturalOccurrence::STATUS_PLANNED, $ended->occurrences()->firstOrFail()->status);
-        $this->assertTrue(app(PendingEventRejectionEligibility::class)->isEligibleForRejection($ended->fresh(['occurrences'])));
-
         $exactEnd = $this->makePendingWithOccurrence('Tacan kraj', [
             'datum' => '2026-12-25',
             'vrijeme_od' => '16:00:00',
             'vrijeme_do' => '18:00:00',
             'cjelodnevno' => false,
         ]);
-        $this->assertFalse(app(PendingEventRejectionEligibility::class)->isEligibleForRejection($exactEnd->fresh(['occurrences'])));
-
         $startWithoutEnd = $this->makePendingWithOccurrence('Pocetak bez kraja', [
             'datum' => '2026-12-25',
             'vrijeme_od' => '10:00:00',
             'cjelodnevno' => false,
         ]);
+
+        Carbon::setTestNow(Carbon::parse('2026-12-25 18:00:00', config('app.timezone')));
+        $this->assertFalse(app(PendingEventRejectionEligibility::class)->isEligibleForRejection($dateOnly->fresh(['occurrences'])));
+        $this->assertSame(CulturalOccurrence::STATUS_PLANNED, $ended->occurrences()->firstOrFail()->status);
+        $this->assertTrue(app(PendingEventRejectionEligibility::class)->isEligibleForRejection($ended->fresh(['occurrences'])));
+        $this->assertFalse(app(PendingEventRejectionEligibility::class)->isEligibleForRejection($exactEnd->fresh(['occurrences'])));
         $this->assertFalse(app(PendingEventRejectionEligibility::class)->isEligibleForRejection($startWithoutEnd->fresh(['occurrences'])));
 
         Carbon::setTestNow(Carbon::parse('2026-12-26 00:00:01', config('app.timezone')));
@@ -318,7 +317,7 @@ class Cr012RejectExpiredPendingEventTest extends TestCase
             'organizer_id' => $this->organizer->id,
         ]);
         app(OccurrenceWriter::class)->create($entry, [
-            'datum' => now()->subDays(2)->toDateString(),
+            'datum' => now()->addDays(2)->toDateString(),
             'cjelodnevno' => true,
         ]);
         app(OccurrenceWriter::class)->create($entry, [
@@ -326,6 +325,9 @@ class Cr012RejectExpiredPendingEventTest extends TestCase
             'cjelodnevno' => true,
         ]);
         app(EventLifecycle::class)->submitForApproval($entry->fresh(), $this->editor);
+        $entry->occurrences()->orderBy('id')->firstOrFail()->update([
+            'datum' => now()->subDays(2)->toDateString(),
+        ]);
         $entry = $entry->fresh(['occurrences']);
 
         $this->assertFalse(app(PendingEventRejectionEligibility::class)->isEligibleForRejection($entry->fresh(['occurrences'])));
@@ -521,10 +523,15 @@ class Cr012RejectExpiredPendingEventTest extends TestCase
 
     private function makeExpiredPending(string $naslov): CulturalEventEntry
     {
-        return $this->makePendingWithOccurrence($naslov, [
-            'datum' => now()->subDays(2)->toDateString(),
+        $entry = $this->makePendingWithOccurrence($naslov, [
+            'datum' => now()->addDays(5)->toDateString(),
             'cjelodnevno' => true,
         ]);
+        $entry->occurrences()->firstOrFail()->update([
+            'datum' => now()->subDays(2)->toDateString(),
+        ]);
+
+        return $entry->fresh(['occurrences']);
     }
 
     private function makeFuturePending(string $naslov): CulturalEventEntry

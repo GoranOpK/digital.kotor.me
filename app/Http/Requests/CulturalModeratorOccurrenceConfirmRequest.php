@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Exceptions\CulturalEventDomainException;
 use App\Models\CulturalEventEntry;
 use App\Services\CulturalEventDomain\OccurrenceGenerator;
+use App\Services\CulturalEventDomain\OccurrenceWriter;
 use App\Support\CulturalModeratorEventAccess;
 use App\Support\CulturalOrganizerContext;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class CulturalModeratorOccurrenceConfirmRequest extends FormRequest
 {
@@ -39,6 +42,25 @@ class CulturalModeratorOccurrenceConfirmRequest extends FormRequest
             'occurrences.*.location_id' => ['nullable', 'integer'],
             'occurrences.*.location_manual_name' => ['nullable', 'string', 'max:255'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            try {
+                $normalized = [];
+                foreach ($this->occurrenceRows() as $row) {
+                    $normalized[] = app(OccurrenceWriter::class)->normalizeAndValidate($row);
+                }
+                app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class)->assertNoneExpired($normalized);
+            } catch (CulturalEventDomainException $e) {
+                $validator->errors()->add('occurrences', $e->getMessage());
+            }
+        });
     }
 
     /**

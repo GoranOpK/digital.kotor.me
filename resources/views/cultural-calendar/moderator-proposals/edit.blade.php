@@ -135,7 +135,7 @@
                         @endphp
                         <div>
                             <label class="block text-xs text-gray-600 mb-1">Datum</label>
-                            <input type="date" name="datum" value="{{ $datum }}" required class="w-full rounded-md border-gray-300 text-sm">
+                            <input type="date" name="datum" value="{{ $datum }}" required data-kk-expiry-date class="w-full rounded-md border-gray-300 text-sm">
                         </div>
                         <div>
                             <label class="block text-xs text-gray-600 mb-1">Vrijeme od</label>
@@ -184,7 +184,7 @@
                         @method('PUT')
                         <div>
                             <label class="block text-xs text-gray-600 mb-1">Datum</label>
-                            <input type="date" name="datum" value="{{ old('datum', $op->proposed_datum?->format('Y-m-d')) }}" required class="w-full rounded-md border-gray-300 text-sm">
+                            <input type="date" name="datum" value="{{ old('datum', $op->proposed_datum?->format('Y-m-d')) }}" required data-kk-expiry-date class="w-full rounded-md border-gray-300 text-sm">
                         </div>
                         <div>
                             <label class="block text-xs text-gray-600 mb-1">Vrijeme od</label>
@@ -231,7 +231,7 @@
             @csrf
             <div>
                 <label class="block text-xs text-gray-600 mb-1">Datum</label>
-                <input type="date" name="datum" value="{{ old('datum') }}" required class="w-full rounded-md border-gray-300 text-sm">
+                <input type="date" name="datum" value="{{ old('datum') }}" required data-kk-expiry-date class="w-full rounded-md border-gray-300 text-sm">
             </div>
             <div>
                 <label class="block text-xs text-gray-600 mb-1">Vrijeme od</label>
@@ -264,4 +264,5 @@
         </form>
     </div>
 </div>
+@include('cultural-calendar.partials.occurrence-expiry-ui')
 @endsection

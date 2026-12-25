@@ -110,7 +110,7 @@ class CulturalModeratorEventEntryStoreRequest extends FormRequest
                 }
 
                 try {
-                    $this->occurrencePayloads[] = $writer->normalizeAndValidate([
+                    $normalized = $writer->normalizeAndValidate([
                         'datum' => $row['datum'] ?? null,
                         'vrijeme_od' => $row['vrijeme_od'] ?? null,
                         'vrijeme_do' => $row['vrijeme_do'] ?? null,
@@ -118,6 +118,8 @@ class CulturalModeratorEventEntryStoreRequest extends FormRequest
                         'location_id' => ($row['location_id'] ?? null) !== '' ? ($row['location_id'] ?? null) : null,
                         'location_manual_name' => $row['location_manual_name'] ?? null,
                     ]);
+                    app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class)->assertNewTerminAllowed($normalized);
+                    $this->occurrencePayloads[] = $normalized;
                 } catch (CulturalEventDomainException $e) {
                     $validator->errors()->add('occurrences.'.$index.'.datum', $e->getMessage());
                 }

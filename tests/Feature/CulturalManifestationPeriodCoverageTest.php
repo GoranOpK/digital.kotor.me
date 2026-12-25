@@ -93,40 +93,40 @@ class CulturalManifestationPeriodCoverageTest extends TestCase
         $this->actingAs($this->moderator)
             ->post(route('cultural-moderator-manifestations.store'), [
                 'naziv' => 'Moderatorski par',
-                'period_start' => '2026-06-01',
-                'period_end' => '2026-06-30',
+                'period_start' => '2027-06-01',
+                'period_end' => '2027-06-30',
             ])
             ->assertRedirect();
 
         $manifestation = CulturalManifestation::query()->where('naziv', 'Moderatorski par')->firstOrFail();
         $this->assertSame($this->organizer->id, $manifestation->organizer_id);
         $this->assertSame($this->moderator->id, $manifestation->created_by);
-        $this->assertSame('2026-06-01', $manifestation->period_start->toDateString());
-        $this->assertSame('2026-06-30', $manifestation->period_end->toDateString());
+        $this->assertSame('2027-06-01', $manifestation->period_start->toDateString());
+        $this->assertSame('2027-06-30', $manifestation->period_end->toDateString());
         $this->assertTrue($manifestation->isDraft());
     }
 
     public function test_moderator_http_rejects_a_single_period_date(): void
     {
-        $manifestation = $this->moderatorDraft('Jedan datum', '2026-06-01', '2026-06-30');
+        $manifestation = $this->moderatorDraft('Jedan datum', '2027-06-01', '2027-06-30');
         $this->setContext($this->moderator, $this->organizer);
 
         $this->actingAs($this->moderator)
             ->put(route('cultural-moderator-manifestations.update', $manifestation), [
                 'naziv' => 'Jedan datum',
-                'period_start' => '2026-07-01',
+                'period_start' => '2027-07-01',
             ])
             ->assertSessionHasErrors('period_start');
 
         $fresh = $manifestation->fresh();
         $this->assertSame('Jedan datum', $fresh->naziv);
-        $this->assertSame('2026-06-01', $fresh->period_start->toDateString());
-        $this->assertSame('2026-06-30', $fresh->period_end->toDateString());
+        $this->assertSame('2027-06-01', $fresh->period_start->toDateString());
+        $this->assertSame('2027-06-30', $fresh->period_end->toDateString());
     }
 
     public function test_moderator_http_clearing_both_dates_returns_to_automatic_period(): void
     {
-        $manifestation = $this->moderatorDraft('Brisanje para', '2026-06-01', '2026-06-30');
+        $manifestation = $this->moderatorDraft('Brisanje para', '2027-06-01', '2027-06-30');
         $this->setContext($this->moderator, $this->organizer);
 
         $this->actingAs($this->moderator)
@@ -145,7 +145,7 @@ class CulturalManifestationPeriodCoverageTest extends TestCase
 
     public function test_moderator_http_omitted_period_fields_preserve_the_stored_pair(): void
     {
-        $manifestation = $this->moderatorDraft('Bez polja', '2026-06-01', '2026-06-30');
+        $manifestation = $this->moderatorDraft('Bez polja', '2027-06-01', '2027-06-30');
         $this->setContext($this->moderator, $this->organizer);
 
         $this->actingAs($this->moderator)
@@ -156,46 +156,46 @@ class CulturalManifestationPeriodCoverageTest extends TestCase
 
         $fresh = $manifestation->fresh();
         $this->assertSame('Bez polja, novi naziv', $fresh->naziv);
-        $this->assertSame('2026-06-01', $fresh->period_start->toDateString());
-        $this->assertSame('2026-06-30', $fresh->period_end->toDateString());
+        $this->assertSame('2027-06-01', $fresh->period_start->toDateString());
+        $this->assertSame('2027-06-30', $fresh->period_end->toDateString());
     }
 
     public function test_moderator_period_update_keeps_existing_authorization_limits(): void
     {
-        $manifestation = $this->moderatorDraft('Tuđi period', '2026-06-01', '2026-06-30');
+        $manifestation = $this->moderatorDraft('Tuđi period', '2027-06-01', '2027-06-30');
         $this->setContext($this->otherModerator, $this->otherOrganizer);
 
         $this->actingAs($this->otherModerator)
             ->put(route('cultural-moderator-manifestations.update', $manifestation), [
                 'naziv' => 'Tuđi period',
-                'period_start' => '2026-08-01',
-                'period_end' => '2026-08-31',
+                'period_start' => '2027-08-01',
+                'period_end' => '2027-08-31',
             ])
             ->assertForbidden();
 
         $this->actingAs($this->editor)
             ->post(route('cultural-moderator-manifestations.store'), [
                 'naziv' => 'Urednik ne smije ovdje',
-                'period_start' => '2026-06-01',
-                'period_end' => '2026-06-30',
+                'period_start' => '2027-06-01',
+                'period_end' => '2027-06-30',
             ])
             ->assertForbidden();
 
         $fresh = $manifestation->fresh();
-        $this->assertSame('2026-06-01', $fresh->period_start->toDateString());
-        $this->assertSame('2026-06-30', $fresh->period_end->toDateString());
+        $this->assertSame('2027-06-01', $fresh->period_start->toDateString());
+        $this->assertSame('2027-06-30', $fresh->period_end->toDateString());
         $this->assertNull(CulturalManifestation::query()->where('naziv', 'Urednik ne smije ovdje')->first());
     }
 
     public function test_submit_for_approval_rejects_inconsistency_and_passes_after_it_is_removed(): void
     {
-        $event = $this->draftEvent('2026-07-15', $this->organizer->id);
+        $event = $this->draftEvent('2027-07-15', $this->organizer->id);
         $manifestation = $this->manifestationWriter->createDraft($this->moderator, [
             'naziv' => 'Slanje',
             'organizer_id' => $this->organizer->id,
             'event_entry_ids' => [$event->id],
-            'period_start' => '2026-06-01',
-            'period_end' => '2026-06-30',
+            'period_start' => '2027-06-01',
+            'period_end' => '2027-06-30',
         ]);
         $before = $manifestation->fresh();
 
@@ -210,32 +210,32 @@ class CulturalManifestationPeriodCoverageTest extends TestCase
         $this->assertTrue($rejected->isDraft());
         $this->assertNull($rejected->first_submitted_at);
         $this->assertSame($before->naziv, $rejected->naziv);
-        $this->assertSame('2026-06-01', $rejected->period_start->toDateString());
-        $this->assertSame('2026-06-30', $rejected->period_end->toDateString());
+        $this->assertSame('2027-06-01', $rejected->period_start->toDateString());
+        $this->assertSame('2027-06-30', $rejected->period_end->toDateString());
         $this->assertSame($manifestation->id, $event->fresh()->manifestation_id);
-        $this->assertSame('2026-07-15', $event->occurrences()->first()->datum->toDateString());
+        $this->assertSame('2027-07-15', $event->occurrences()->first()->datum->toDateString());
 
         $this->manifestationWriter->updateContent($rejected, $this->moderator, [
-            'period_start' => '2026-07-01',
-            'period_end' => '2026-07-31',
+            'period_start' => '2027-07-01',
+            'period_end' => '2027-07-31',
         ]);
 
         $submitted = $this->manifestationLifecycle->submitForApproval($rejected->fresh(), $this->moderator);
         $this->assertTrue($submitted->isPendingApproval());
         $this->assertNotNull($submitted->first_submitted_at);
-        $this->assertSame('2026-07-01', $submitted->period_start->toDateString());
-        $this->assertSame('2026-07-31', $submitted->period_end->toDateString());
+        $this->assertSame('2027-07-01', $submitted->period_start->toDateString());
+        $this->assertSame('2027-07-31', $submitted->period_end->toDateString());
     }
 
     public function test_returned_manifestation_can_save_inconsistent_period_but_cannot_be_resubmitted(): void
     {
-        $event = $this->draftEvent('2026-06-15', $this->organizer->id);
+        $event = $this->draftEvent('2027-06-15', $this->organizer->id);
         $manifestation = $this->manifestationWriter->createDraft($this->moderator, [
             'naziv' => 'Vraćena',
             'organizer_id' => $this->organizer->id,
             'event_entry_ids' => [$event->id],
-            'period_start' => '2026-06-01',
-            'period_end' => '2026-06-30',
+            'period_start' => '2027-06-01',
+            'period_end' => '2027-06-30',
         ]);
         $this->manifestationLifecycle->submitForApproval($manifestation, $this->moderator);
         $this->manifestationLifecycle->returnToRevision($manifestation->fresh(), $this->editor);
@@ -244,21 +244,21 @@ class CulturalManifestationPeriodCoverageTest extends TestCase
         $this->actingAs($this->moderator)
             ->put(route('cultural-moderator-manifestations.update', $manifestation->fresh()), [
                 'naziv' => 'Vraćena',
-                'period_start' => '2026-06-01',
-                'period_end' => '2026-06-10',
+                'period_start' => '2027-06-01',
+                'period_end' => '2027-06-10',
             ])
             ->assertRedirect();
 
         $saved = $manifestation->fresh();
         $this->assertTrue($saved->isReturnedForRevision());
-        $this->assertSame('2026-06-01', $saved->period_start->toDateString());
-        $this->assertSame('2026-06-10', $saved->period_end->toDateString());
+        $this->assertSame('2027-06-01', $saved->period_start->toDateString());
+        $this->assertSame('2027-06-10', $saved->period_end->toDateString());
 
         $this->actingAs($this->moderator)
             ->get(route('cultural-moderator-manifestations.edit', $saved))
             ->assertOk()
             ->assertSee('van ručno definisanog perioda')
-            ->assertSee('15.06.2026');
+            ->assertSee('15.06.2027');
 
         $this->actingAs($this->moderator)
             ->post(route('cultural-moderator-manifestations.submit', $saved))
@@ -266,23 +266,23 @@ class CulturalManifestationPeriodCoverageTest extends TestCase
 
         $blocked = $saved->fresh();
         $this->assertTrue($blocked->isReturnedForRevision());
-        $this->assertSame('2026-06-01', $blocked->period_start->toDateString());
-        $this->assertSame('2026-06-10', $blocked->period_end->toDateString());
-        $this->assertSame('2026-06-15', $event->fresh()->occurrences()->first()->datum->toDateString());
+        $this->assertSame('2027-06-01', $blocked->period_start->toDateString());
+        $this->assertSame('2027-06-10', $blocked->period_end->toDateString());
+        $this->assertSame('2027-06-15', $event->fresh()->occurrences()->first()->datum->toDateString());
     }
 
     public function test_generator_rejects_dates_outside_published_manual_period_without_partial_rows(): void
     {
-        $published = $this->publishedEvent('2026-06-05');
-        $manifestation = $this->publishWithPeriod($published, '2026-06-01', '2026-06-10');
-        $draft = $this->draftEvent('2026-06-05');
+        $published = $this->publishedEvent('2027-06-05');
+        $manifestation = $this->publishWithPeriod($published, '2027-06-01', '2027-06-10');
+        $draft = $this->draftEvent('2027-06-05');
         $this->manifestationWriter->linkEvent($manifestation, $draft->id, $this->editor);
         $beforeIds = $draft->occurrences()->pluck('id')->all();
 
         try {
             $this->generator->generate($draft->fresh(), [
                 'recurrence_type' => 'daily',
-                'start_date' => '2026-06-08',
+                'start_date' => '2027-06-08',
                 'count' => 4,
                 'cjelodnevno' => true,
             ]);
@@ -297,46 +297,46 @@ class CulturalManifestationPeriodCoverageTest extends TestCase
             ->pluck('datum')
             ->map(fn ($datum) => $datum->toDateString())
             ->all();
-        $this->assertSame(['2026-06-05'], $dates);
+        $this->assertSame(['2027-06-05'], $dates);
         $this->assertSame($beforeIds, $draft->occurrences()->pluck('id')->all());
         $fresh = $manifestation->fresh();
-        $this->assertSame('2026-06-01', $fresh->period_start->toDateString());
-        $this->assertSame('2026-06-10', $fresh->period_end->toDateString());
+        $this->assertSame('2027-06-01', $fresh->period_start->toDateString());
+        $this->assertSame('2027-06-10', $fresh->period_end->toDateString());
     }
 
     public function test_generator_accepts_dates_inside_published_manual_period(): void
     {
-        $published = $this->publishedEvent('2026-06-05');
-        $manifestation = $this->publishWithPeriod($published, '2026-06-01', '2026-06-10');
-        $draft = $this->draftEvent('2026-06-04');
+        $published = $this->publishedEvent('2027-06-05');
+        $manifestation = $this->publishWithPeriod($published, '2027-06-01', '2027-06-10');
+        $draft = $this->draftEvent('2027-06-04');
         $this->manifestationWriter->linkEvent($manifestation, $draft->id, $this->editor);
 
         $created = $this->generator->generate($draft->fresh(), [
             'recurrence_type' => 'daily',
-            'start_date' => '2026-06-06',
+            'start_date' => '2027-06-06',
             'count' => 3,
             'cjelodnevno' => true,
         ]);
 
         $this->assertSame(
-            ['2026-06-06', '2026-06-07', '2026-06-08'],
+            ['2027-06-06', '2027-06-07', '2027-06-08'],
             $created->map(fn (CulturalOccurrence $occurrence) => $occurrence->datum->toDateString())->all()
         );
         $fresh = $manifestation->fresh();
-        $this->assertSame('2026-06-01', $fresh->period_start->toDateString());
-        $this->assertSame('2026-06-10', $fresh->period_end->toDateString());
+        $this->assertSame('2027-06-01', $fresh->period_start->toDateString());
+        $this->assertSame('2027-06-10', $fresh->period_end->toDateString());
     }
 
     public function test_resume_outside_published_manual_period_keeps_the_previous_termin(): void
     {
-        $event = $this->publishedEvent('2026-06-15');
-        $manifestation = $this->publishWithPeriod($event, '2026-06-01', '2026-06-30');
+        $event = $this->publishedEvent('2027-06-15');
+        $manifestation = $this->publishWithPeriod($event, '2027-06-01', '2027-06-30');
         $occurrence = $event->occurrences()->firstOrFail();
         $this->occurrenceLifecycle->postpone($occurrence, 'Odgođeno');
 
         try {
             $this->occurrenceLifecycle->resumeWithNewTermin($occurrence->fresh(), [
-                'datum' => '2026-07-15',
+                'datum' => '2027-07-15',
                 'cjelodnevno' => true,
             ], $this->editor);
             $this->fail('Ponovno zakazivanje van perioda je prošlo.');
@@ -346,30 +346,30 @@ class CulturalManifestationPeriodCoverageTest extends TestCase
 
         $freshOccurrence = $occurrence->fresh();
         $this->assertSame(CulturalOccurrence::STATUS_POSTPONED, $freshOccurrence->status);
-        $this->assertSame('2026-06-15', $freshOccurrence->datum->toDateString());
+        $this->assertSame('2027-06-15', $freshOccurrence->datum->toDateString());
         $fresh = $manifestation->fresh();
-        $this->assertSame('2026-06-01', $fresh->period_start->toDateString());
-        $this->assertSame('2026-06-30', $fresh->period_end->toDateString());
+        $this->assertSame('2027-06-01', $fresh->period_start->toDateString());
+        $this->assertSame('2027-06-30', $fresh->period_end->toDateString());
     }
 
     public function test_resume_inside_published_manual_period_succeeds(): void
     {
-        $event = $this->publishedEvent('2026-06-15');
-        $manifestation = $this->publishWithPeriod($event, '2026-06-01', '2026-06-30');
+        $event = $this->publishedEvent('2027-06-15');
+        $manifestation = $this->publishWithPeriod($event, '2027-06-01', '2027-06-30');
         $occurrence = $event->occurrences()->firstOrFail();
         $this->occurrenceLifecycle->postpone($occurrence, 'Odgođeno');
 
         $resumed = $this->occurrenceLifecycle->resumeWithNewTermin($occurrence->fresh(), [
-            'datum' => '2026-06-20',
+            'datum' => '2027-06-20',
             'cjelodnevno' => true,
         ], $this->editor);
 
         $this->assertSame(CulturalOccurrence::STATUS_PLANNED, $resumed->status);
-        $this->assertSame('2026-06-20', $resumed->datum->toDateString());
+        $this->assertSame('2027-06-20', $resumed->datum->toDateString());
         $this->assertSame($occurrence->id, $resumed->id);
         $fresh = $manifestation->fresh();
-        $this->assertSame('2026-06-01', $fresh->period_start->toDateString());
-        $this->assertSame('2026-06-30', $fresh->period_end->toDateString());
+        $this->assertSame('2027-06-01', $fresh->period_start->toDateString());
+        $this->assertSame('2027-06-30', $fresh->period_end->toDateString());
     }
 
     private function moderatorDraft(string $naziv, string $start, string $end): CulturalManifestation

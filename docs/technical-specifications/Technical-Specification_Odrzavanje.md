@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Održavanje događaja  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.23
+**Verzija:** 0.1.25
 **Datum:** 2026-12-25
 
 ---
@@ -41,6 +41,8 @@
 | 0.1.21 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Odgađanje i otkazivanje se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
 | 0.1.22 | 2026-12-25 | **CR-012 lokalno.** Istek za podobnost odbijanja koristi postojeći PO-AUTO-02. Održavanja odbijenog događaja ostaju istorijski zapis. Nije produkcija. |
 | 0.1.23 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 0.1.24 | 2026-12-25 | **CR-013 lokalno.** §19 uvodi `OccurrenceExpiryGuard` nad postojećim PO-AUTO-02. `normalizeAndValidate()` ostaje bez vremenske zabrane. Nema migracije. Nije produkcija. |
+| 0.1.25 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -1113,3 +1115,13 @@ Zajednički stil je `resources/views/cultural-calendar/partials/modal-standard-s
 Obuhvat postojećih modalnih prozora: dijalog dana na naslovnom kalendaru, dodavanje i izmjena termina, generator „Raspored održavanja“, te „Odgodi održavanje“ i „Odredi novi termin“. Nativni `confirm()` preglednika nije modalni prozor Kalendara kulture.
 
 Standard ne mijenja sadržaj modala, poslovnu logiku, funkcionalnosti, ovlašćenja, validacije ni izgled ostatka stranica.
+
+# 19. Zabrana održavanja u prošlosti (CR-013)
+
+**Lokalno stanje:** implementirano, tehnički validirano, praktično potvrđeno 3/3 i lokalno commitovano na grani `feature/kk-cr-013-occurrence-expiry-guard`, od commita `d95b7e4`. Preostali scenariji su automatski, a ne praktično provjereni. Nije produkcija. CR-013 ostaje In Progress.
+
+Sljedivost: BM-TR-23, BM-ST-13 → BR-386.
+
+Centralna provjera je `OccurrenceExpiryGuard`. Istek koristi isključivo `CulturalOccurrence::expiresAt()` i `isExpiredAt()`. `OccurrenceWriter::normalizeAndValidate()` ne sadrži vremensku zabranu, jer generator pri normalizaciji slotova koristi privremeni datum. Provjera se primjenjuje na objedinjenu formu, pojedinačno dodavanje i izmjenu, generator, direktnu objavu, ponovno zakazivanje, predloge izmjena održavanja i direktne HTTP zahtjeve.
+
+Konačne provjere idu unutar transakcija nad zaključanim stanjem. Redosljed zaključavanja ostaje usklađen sa CR-005, CR-012 i ostalim domenskim servisima, uključujući manifestacije kada učestvuju u transakciji. Generator i objedinjena forma odbijaju cijeli skup ako postoji makar jedan istekli novi termin. Izmjena opštih podataka događaja ne prepisuje istorijska održavanja. UI postavlja `min` na odgovarajuća datumska polja i klijentski provjerava istek današnjeg termina; server ostaje mjerodavan.

@@ -24,7 +24,7 @@
             <div class="kk-gen-grid">
                 <label class="kk-gen-field">
                     <span>Početni datum</span>
-                    <input type="date" data-kk-gen-start value="{{ $prefillStartDate }}" required>
+                    <input type="date" data-kk-gen-start data-kk-expiry-date value="{{ $prefillStartDate }}" required>
                 </label>
                 <label class="kk-gen-field">
                     <span>Ponavljanje</span>
@@ -47,7 +47,7 @@
                 </label>
                 <label class="kk-gen-field" data-kk-gen-end-wrap hidden>
                     <span>Krajnji datum</span>
-                    <input type="date" data-kk-gen-end>
+                    <input type="date" data-kk-gen-end data-kk-expiry-date>
                 </label>
             </div>
 
@@ -425,7 +425,7 @@
             var tr = document.createElement('tr');
             var manualSelected = !row.location_id && !!row.location_manual_name;
             tr.innerHTML =
-                '<td><input type="date" data-row-datum value="' + escapeHtml(row.datum || '') + '"></td>' +
+                '<td><input type="date" data-row-datum data-kk-expiry-date min="' + escapeHtml(window.kkOccurrenceExpiry ? window.kkOccurrenceExpiry.today : '') + '" value="' + escapeHtml(row.datum || '') + '"></td>' +
                 '<td><input type="time" data-row-from value="' + escapeHtml(String(row.vrijeme_od || '').slice(0, 5)) + '"></td>' +
                 '<td><input type="time" data-row-to value="' + escapeHtml(String(row.vrijeme_do || '').slice(0, 5)) + '"></td>' +
                 '<td><input type="checkbox" data-row-allday' + (row.cjelodnevno ? ' checked' : '') + '></td>' +
@@ -561,6 +561,10 @@
     dialog.querySelector('[data-kk-gen-confirm]').addEventListener('click', function () {
         rows = readRows();
         showError('');
+        if (window.kkOccurrenceExpiry && window.kkOccurrenceExpiry.rowsExpired(rows)) {
+            showError(window.kkOccurrenceExpiry.expiredMessage);
+            return;
+        }
         if (mode === 'create') {
             post(confirmUrl, { occurrences: rows }).then(function (data) {
                 rows = data.rows || [];

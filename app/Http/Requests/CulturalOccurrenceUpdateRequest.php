@@ -70,10 +70,12 @@ class CulturalOccurrenceUpdateRequest extends FormRequest
             $locationChanging = (int) $this->input('location_id') !== (int) $occurrence->location_id;
 
             try {
-                app(OccurrenceWriter::class)->normalizeAndValidate(
+                $normalized = app(OccurrenceWriter::class)->normalizeAndValidate(
                     $this->domainPayload(),
                     validateNewLocation: $locationChanging
                 );
+                app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class)
+                    ->assertOccurrenceUpdateAllowed($occurrence, $normalized);
             } catch (CulturalEventDomainException $e) {
                 $validator->errors()->add('occurrence', $e->getMessage());
             }

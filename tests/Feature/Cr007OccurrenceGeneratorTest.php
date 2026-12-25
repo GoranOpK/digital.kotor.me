@@ -66,7 +66,7 @@ class Cr007OccurrenceGeneratorTest extends TestCase
         }
 
         $monthlyTen = $this->generator->preview($this->cinema(['recurrence_type' => 'monthly', 'count' => 10]));
-        $this->assertSame('2026-11-10', $monthlyTen[9]['datum']);
+        $this->assertSame('2027-11-10', $monthlyTen[9]['datum']);
 
         $this->assertSame(0, CulturalOccurrence::query()->count());
     }
@@ -88,7 +88,7 @@ class Cr007OccurrenceGeneratorTest extends TestCase
         try {
             $this->generator->preview($this->cinema([
                 'count' => null,
-                'end_date' => '2026-09-20',
+                'end_date' => '2027-09-20',
             ]));
             $this->fail('Expected end-date overflow reject');
         } catch (CulturalEventDomainException $e) {
@@ -100,7 +100,7 @@ class Cr007OccurrenceGeneratorTest extends TestCase
     {
         $entry = $this->draft();
         app(\App\Services\CulturalEventDomain\OccurrenceWriter::class)->create($entry, [
-            'datum' => '2026-08-01',
+            'datum' => '2027-08-01',
             'cjelodnevno' => true,
         ]);
 
@@ -170,7 +170,7 @@ class Cr007OccurrenceGeneratorTest extends TestCase
                 'category_id' => $this->category->id,
                 'schedule_confirmed' => '1',
                 'occurrences' => [[
-                    'datum' => '2026-08-10',
+                    'datum' => '2027-08-10',
                     'vrijeme_od' => '18:00',
                     'vrijeme_do' => '16:00',
                 ]],
@@ -197,14 +197,14 @@ class Cr007OccurrenceGeneratorTest extends TestCase
     {
         $oneDay = $this->generator->preview($this->cinema([
             'count' => null,
-            'end_date' => '2026-08-10',
+            'end_date' => '2027-08-10',
         ]));
         $this->assertCount(3, $oneDay);
-        $this->assertSame(['2026-08-10', '2026-08-10', '2026-08-10'], array_column($oneDay, 'datum'));
+        $this->assertSame(['2027-08-10', '2027-08-10', '2027-08-10'], array_column($oneDay, 'datum'));
 
         $allDay = $this->generator->preview([
             'recurrence_type' => 'daily',
-            'start_date' => '2026-08-10',
+            'start_date' => '2027-08-10',
             'count' => 2,
             'slots' => [['cjelodnevno' => true]],
         ]);
@@ -213,7 +213,7 @@ class Cr007OccurrenceGeneratorTest extends TestCase
 
         $dateOnly = $this->generator->preview([
             'recurrence_type' => 'weekly',
-            'start_date' => '2026-08-10',
+            'start_date' => '2027-08-10',
             'count' => 2,
             'slots' => [['cjelodnevno' => false]],
         ]);
@@ -245,7 +245,7 @@ class Cr007OccurrenceGeneratorTest extends TestCase
         $rows[1]['vrijeme_do'] = '20:00';
         array_pop($rows);
         $rows[] = [
-            'datum' => '2026-08-20',
+            'datum' => '2027-08-20',
             'vrijeme_od' => '10:00',
             'vrijeme_do' => '11:00',
             'cjelodnevno' => false,
@@ -256,7 +256,7 @@ class Cr007OccurrenceGeneratorTest extends TestCase
         $created = $this->generator->confirm($entry, $rows);
         $this->assertCount(3, $created);
         $this->assertSame('19:00:00', $created[1]->vrijeme_od);
-        $this->assertSame('2026-08-20', $created[2]->datum->toDateString());
+        $this->assertSame('2027-08-20', $created[2]->datum->toDateString());
 
         $tooMany = $this->generator->preview($this->cinema(['count' => 100]));
         $tooMany[] = $tooMany[0];
@@ -293,7 +293,7 @@ class Cr007OccurrenceGeneratorTest extends TestCase
     {
         return array_merge([
             'recurrence_type' => 'daily',
-            'start_date' => '2026-08-10',
+            'start_date' => '2027-08-10',
             'count' => 3,
             'end_date' => null,
             'slots' => [

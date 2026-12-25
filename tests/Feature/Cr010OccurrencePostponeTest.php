@@ -59,7 +59,7 @@ class Cr010OccurrencePostponeTest extends TestCase
     public function test_postpone_without_new_termin_keeps_same_record(): void
     {
         [$entry, $occurrence] = $this->published([
-            'datum' => '2026-09-10',
+            'datum' => '2027-09-10',
             'vrijeme_od' => '18:00',
             'vrijeme_do' => '20:00',
         ]);
@@ -69,7 +69,7 @@ class Cr010OccurrencePostponeTest extends TestCase
 
         $this->assertSame($id, $updated->id);
         $this->assertSame(CulturalOccurrence::STATUS_POSTPONED, $updated->status);
-        $this->assertSame('2026-09-10', $updated->datum->toDateString());
+        $this->assertSame('2027-09-10', $updated->datum->toDateString());
         $this->assertSame('18:00:00', $updated->vrijeme_od);
         $this->assertSame(1, CulturalOccurrence::query()->where('event_entry_id', $entry->id)->count());
         $this->assertSame(CulturalEventEntry::STATUS_PUBLISHED, $entry->fresh()->status);
@@ -84,7 +84,7 @@ class Cr010OccurrencePostponeTest extends TestCase
         $old = CulturalLocation::create(['naziv' => 'Stara sala', 'status' => CulturalLocation::STATUS_ACTIVE]);
         $new = CulturalLocation::create(['naziv' => 'Nova sala', 'status' => CulturalLocation::STATUS_ACTIVE]);
         [$entry, $occurrence] = $this->published([
-            'datum' => '2026-09-10',
+            'datum' => '2027-09-10',
             'vrijeme_od' => '18:00',
             'vrijeme_do' => '20:00',
             'location_id' => $old->id,
@@ -94,7 +94,7 @@ class Cr010OccurrencePostponeTest extends TestCase
         $updated = $this->lifecycle->postponeWithNewTermin(
             $occurrence,
             [
-                'datum' => '2026-10-01',
+                'datum' => '2027-10-01',
                 'vrijeme_od' => '19:00',
                 'vrijeme_do' => '21:00',
                 'cjelodnevno' => false,
@@ -107,7 +107,7 @@ class Cr010OccurrencePostponeTest extends TestCase
 
         $this->assertSame($id, $updated->id);
         $this->assertSame(CulturalOccurrence::STATUS_PLANNED, $updated->status);
-        $this->assertSame('2026-10-01', $updated->datum->toDateString());
+        $this->assertSame('2027-10-01', $updated->datum->toDateString());
         $this->assertSame($new->id, $updated->location_id);
         $this->assertSame('Pomjereno', $updated->postponement_reason);
         $this->assertSame(1, CulturalOccurrence::query()->where('event_entry_id', $entry->id)->count());
@@ -125,7 +125,7 @@ class Cr010OccurrencePostponeTest extends TestCase
         $old = CulturalLocation::create(['naziv' => 'Trg', 'status' => CulturalLocation::STATUS_ACTIVE]);
         $new = CulturalLocation::create(['naziv' => 'Sala', 'status' => CulturalLocation::STATUS_ACTIVE]);
         [, $occurrence] = $this->published([
-            'datum' => '2026-09-10',
+            'datum' => '2027-09-10',
             'cjelodnevno' => true,
             'location_id' => $old->id,
         ]);
@@ -134,7 +134,7 @@ class Cr010OccurrencePostponeTest extends TestCase
         $updated = $this->lifecycle->resumeWithNewTermin(
             $occurrence->fresh(),
             [
-                'datum' => '2026-09-10',
+                'datum' => '2027-09-10',
                 'cjelodnevno' => true,
                 'location_id' => $new->id,
             ],
@@ -153,7 +153,7 @@ class Cr010OccurrencePostponeTest extends TestCase
     public function test_resume_without_datetime_or_location_change_does_not_claim_datetime_changed(): void
     {
         [, $occurrence] = $this->published([
-            'datum' => '2026-09-10',
+            'datum' => '2027-09-10',
             'cjelodnevno' => true,
         ]);
         $this->lifecycle->postpone($occurrence, null, $this->editor);
@@ -161,7 +161,7 @@ class Cr010OccurrencePostponeTest extends TestCase
         $this->lifecycle->resumeWithNewTermin(
             $occurrence->fresh(),
             [
-                'datum' => '2026-09-10',
+                'datum' => '2027-09-10',
                 'cjelodnevno' => true,
             ],
             $this->editor,
@@ -176,7 +176,7 @@ class Cr010OccurrencePostponeTest extends TestCase
     public function test_failed_new_termin_rolls_back_combined_action(): void
     {
         [$entry, $occurrence] = $this->published([
-            'datum' => '2026-08-10',
+            'datum' => '2027-08-10',
             'vrijeme_od' => '18:00',
             'vrijeme_do' => '20:00',
         ]);
@@ -186,7 +186,7 @@ class Cr010OccurrencePostponeTest extends TestCase
             $this->lifecycle->postponeWithNewTermin(
                 $occurrence,
                 [
-                    'datum' => '2026-08-10',
+                    'datum' => '2027-08-10',
                     'vrijeme_od' => '20:00',
                     'vrijeme_do' => '18:00',
                     'cjelodnevno' => false,
@@ -203,7 +203,7 @@ class Cr010OccurrencePostponeTest extends TestCase
         $fresh = $occurrence->fresh();
         $this->assertSame($id, $fresh->id);
         $this->assertSame(CulturalOccurrence::STATUS_PLANNED, $fresh->status);
-        $this->assertSame('2026-08-10', $fresh->datum->toDateString());
+        $this->assertSame('2027-08-10', $fresh->datum->toDateString());
         $this->assertSame('18:00:00', $fresh->vrijeme_od);
         $this->assertNull($fresh->postponement_reason);
         $this->assertSame(0, (int) $fresh->lifecycle_version);
@@ -214,9 +214,9 @@ class Cr010OccurrencePostponeTest extends TestCase
 
     public function test_stale_fingerprint_is_rejected(): void
     {
-        [, $occurrence] = $this->published(['datum' => '2026-09-10', 'cjelodnevno' => true]);
+        [, $occurrence] = $this->published(['datum' => '2027-09-10', 'cjelodnevno' => true]);
         $expected = OccurrenceLifecycleFingerprint::fromOccurrence($occurrence);
-        $expected['datum'] = '2026-09-11';
+        $expected['datum'] = '2027-09-11';
 
         $this->expectException(CulturalEventDomainException::class);
         $this->lifecycle->postpone($occurrence, null, $this->editor, $expected);
@@ -224,7 +224,7 @@ class Cr010OccurrencePostponeTest extends TestCase
 
     public function test_stale_lifecycle_version_is_rejected(): void
     {
-        [, $occurrence] = $this->published(['datum' => '2026-09-10', 'cjelodnevno' => true]);
+        [, $occurrence] = $this->published(['datum' => '2027-09-10', 'cjelodnevno' => true]);
         $expected = OccurrenceLifecycleFingerprint::fromOccurrence($occurrence);
         $this->lifecycle->postpone($occurrence, null, $this->editor, $expected);
 
@@ -243,7 +243,7 @@ class Cr010OccurrencePostponeTest extends TestCase
 
     public function test_cancel_increments_lifecycle_version(): void
     {
-        [, $occurrence] = $this->published(['datum' => '2026-09-10', 'cjelodnevno' => true]);
+        [, $occurrence] = $this->published(['datum' => '2027-09-10', 'cjelodnevno' => true]);
 
         $updated = $this->lifecycle->cancel($occurrence, 'Otkazano', $this->editor);
 

@@ -151,10 +151,13 @@ class Cr012RejectExpiredPendingEventConcurrencyTest extends TestCase
             'organizer_id' => $this->organizer->id,
         ]);
         app(OccurrenceWriter::class)->create($entry, [
-            'datum' => now()->subDays(2)->toDateString(),
+            'datum' => now()->addDays(5)->toDateString(),
             'cjelodnevno' => true,
         ]);
         app(EventLifecycle::class)->submitForApproval($entry->fresh(), $this->editor);
+        $entry->occurrences()->firstOrFail()->update([
+            'datum' => now()->subDays(2)->toDateString(),
+        ]);
 
         return $entry->fresh();
     }

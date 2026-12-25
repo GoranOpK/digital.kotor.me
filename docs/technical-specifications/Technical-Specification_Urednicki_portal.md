@@ -8,7 +8,7 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.32
+**Verzija:** 1.0.34
 **Datum:** 2026-12-25
 
 ---
@@ -64,6 +64,8 @@
 | 1.0.30 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. Status In Progress. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.31 | 2026-12-25 | **CR-012 lokalno.** Urednik na isteklom ili potpuno otkazanom događaju na odobrenju vidi Pregled i Odbij događaj. Moderator vidi status i razlog, bez prava odbijanja. Ovlašćenja ostaju: samo Urednik odbija. Nije produkcija. |
 | 1.0.32 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Pregled odbijenog događaja prikazuje „Istorijski zapis – samo pregled“. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.33 | 2026-12-25 | **CR-013 lokalno.** Urednik i Moderator ne mogu kreirati, pomjeriti ni ponovo zakazati istekli termin. Slanje i direktna objava zahtijevaju planirano tekuće ili predstojeće održavanje. Ovlašćenja se ne mijenjaju. Nije produkcija. |
+| 1.0.34 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
 
 ---
 
@@ -1462,13 +1464,14 @@ Sve ključne provjere izvršavaju se **serverski**. Vidljivost UI kontrole nije 
 | Organizator je Aktivan | Da |
 | Moderator: aktivno ovlašćenje + kontekst | Da |
 | ≥1 validno Održavanje; sva po KK-TS-004 | Da |
+| CR-013: ≥1 planirano održavanje koje je u toku ili predstoji | Da |
 | Ostale obavezne veze i poslovni gate-ovi | Da |
 
 Naslov kao gate slanja/objave = operacionalizacija **BR-017** i zahtjeva javnog prikaza; nije novo polje.
 
 ### 10.7.3 Direktna objava događaja bez Organizatora (Urednik)
 
-Isti sadržajni gate-ovi koji važe za objavu (uključujući naslov, kategoriju, ≥1 Održavanje, itd.).
+Isti sadržajni gate-ovi koji važe za objavu (uključujući naslov, kategoriju, ≥1 Održavanje, itd.). CR-013: direktna objava zahtijeva najmanje jedno planirano održavanje koje je u toku ili predstoji.
 
 ### 10.7.4 Sačuvaj prijedlog izmjene
 
@@ -1505,7 +1508,7 @@ Ne uvode se proizvoljni brojčani limiti u ovom dokumentu. Ne uvodi se rich-text
 
 ## 10.9 Održavanja — nested CRUD
 
-Koristi se **KK-TS-004 v0.1.8** bez redefinisanja. Model: **jedno Održavanje = jedan kalendarski datum** (N-TR-01).
+Koristi se **KK-TS-004** bez redefinisanja. Model: **jedno Održavanje = jedan kalendarski datum** (N-TR-01). CR-013 / KK-TS-004 §19 zabranjuje kreiranje, izmjenu i generisanje isteklog termina.
 
 ### 10.9.1 Create
 

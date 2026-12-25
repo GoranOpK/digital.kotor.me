@@ -25,6 +25,7 @@ final class EventLifecycle
         private readonly CulturalActivityEmitter $activityEmitter,
         private readonly FeaturedLimitGuard $featuredLimitGuard,
         private readonly PendingEventRejectionEligibility $rejectionEligibility,
+        private readonly OccurrenceExpiryGuard $expiryGuard,
     ) {}
 
     /**
@@ -42,11 +43,35 @@ final class EventLifecycle
 
         $this->assertTransition($entry, CulturalEventEntry::STATUS_PENDING_APPROVAL);
         $this->assertReadyForPublishGate($entry);
+        $this->expiryGuard->assertHasPublishableOccurrence($entry);
 
         $isResubmit = $entry->first_submitted_at !== null;
         $fromStatus = $entry->status;
         $persistAt = now();
-        $updated = $this->apply($entry, CulturalEventEntry::STATUS_PENDING_APPROVAL, $actor, markSubmitted: true, persistAt: $persistAt);
+        $updated = DB::transaction(function () use ($entry, $actor, &$persistAt) {
+            /** @var CulturalEventEntry $locked */
+            $locked = CulturalEventEntry::query()
+                ->whereKey($entry->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->lockOccurrencesOf($locked);
+            $locked->load('occurrences');
+
+            $this->assertTransition($locked, CulturalEventEntry::STATUS_PENDING_APPROVAL);
+            $this->assertReadyForPublishGate($locked);
+            $this->expiryGuard->assertHasPublishableOccurrence($locked);
+
+            $locked->status = CulturalEventEntry::STATUS_PENDING_APPROVAL;
+            $locked->last_modified_by = $actor->id;
+            if ($locked->first_submitted_at === null) {
+                $locked->first_submitted_at = now();
+            }
+            $locked->save();
+            $persistAt = $locked->updated_at?->copy() ?? now();
+
+            return $locked->fresh();
+        });
         $catalogId = $isResubmit ? CulturalActivityCatalog::EV_04 : CulturalActivityCatalog::EV_02;
         $eventId = $isResubmit
             ? CulturalActivityEventId::repeatable($catalogId, (int) $updated->id, ['from' => $fromStatus], $persistAt)
@@ -217,6 +242,7 @@ final class EventLifecycle
         }
 
         $this->assertReadyForPublishGate($entry);
+        $this->expiryGuard->assertHasPublishableOccurrence($entry);
 
         $published = $this->publishLocked($entry, $actor, CulturalEventEntry::STATUS_DRAFT, $publishWithoutFeaturing);
 
@@ -550,6 +576,10 @@ final class EventLifecycle
                 }
 
                 $this->assertReadyForPublishGate($locked);
+
+                if ($requiredStatus === CulturalEventEntry::STATUS_DRAFT) {
+                    $this->expiryGuard->assertHasPublishableOccurrence($locked);
+                }
 
                 if ($publishWithoutFeaturing) {
                     $locked->featured = false;

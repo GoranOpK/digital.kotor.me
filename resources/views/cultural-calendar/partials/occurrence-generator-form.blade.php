@@ -38,7 +38,7 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Početni datum</label>
-                <input type="date" name="start_date" value="{{ $genOld('start_date') }}" required class="w-full rounded-md border-gray-300 shadow-sm">
+                <input type="date" name="start_date" value="{{ $genOld('start_date') }}" required data-kk-expiry-date class="w-full rounded-md border-gray-300 shadow-sm">
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Završetak</label>
@@ -53,7 +53,7 @@
             </div>
             <div id="gen_end_date_wrap" class="hidden">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Krajnji datum</label>
-                <input type="date" name="end_date" id="gen_end_date" value="{{ $genOld('end_date') }}" class="w-full rounded-md border-gray-300 shadow-sm">
+                <input type="date" name="end_date" id="gen_end_date" value="{{ $genOld('end_date') }}" data-kk-expiry-date class="w-full rounded-md border-gray-300 shadow-sm">
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Vrijeme od</label>

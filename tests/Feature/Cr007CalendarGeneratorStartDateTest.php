@@ -63,7 +63,7 @@ class Cr007CalendarGeneratorStartDateTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString('data-kk-gen-start value="2026-12-30"', $moderatorForm);
+        $this->assertStringContainsString('data-kk-gen-start data-kk-expiry-date value="2026-12-30"', $moderatorForm);
         $this->assertStringContainsString('data-kk-prefill-datum="2026-12-30"', $moderatorForm);
         $this->assertDoesNotMatchRegularExpression('/data-kk-gen-start[^>]*readonly/', $moderatorForm);
         $this->assertStringContainsString("startInput.dataset.kkDirty === '1'", $moderatorForm);
@@ -73,7 +73,7 @@ class Cr007CalendarGeneratorStartDateTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString('data-kk-gen-start value="2026-12-30"', $editorForm);
+        $this->assertStringContainsString('data-kk-gen-start data-kk-expiry-date value="2026-12-30"', $editorForm);
         $this->assertStringContainsString('name="prefill_datum" value="2026-12-30"', $editorForm);
         $this->assertDoesNotMatchRegularExpression('/data-kk-gen-start[^>]*readonly/', $editorForm);
         $this->assertStringContainsString("startInput.dataset.kkDirty === '1'", $editorForm);
@@ -84,23 +84,23 @@ class Cr007CalendarGeneratorStartDateTest extends TestCase
         $this->actingAs($this->moderator)
             ->get(route('cultural-moderator-events.create'))
             ->assertOk()
-            ->assertSee('data-kk-gen-start value=""', false);
+            ->assertSee('data-kk-gen-start data-kk-expiry-date value=""', false);
 
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.create'))
             ->assertOk()
-            ->assertSee('data-kk-gen-start value=""', false);
+            ->assertSee('data-kk-gen-start data-kk-expiry-date value=""', false);
 
         $this->actingAs($this->moderator)
             ->get(route('cultural-moderator-events.create', ['datum' => '2020-01-01']))
             ->assertOk()
-            ->assertSee('data-kk-gen-start value=""', false)
+            ->assertSee('data-kk-gen-start data-kk-expiry-date value=""', false)
             ->assertDontSee('value="2020-01-01"', false);
 
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.create', ['datum' => '2020-01-01']))
             ->assertOk()
-            ->assertSee('data-kk-gen-start value=""', false)
+            ->assertSee('data-kk-gen-start data-kk-expiry-date value=""', false)
             ->assertDontSee('value="2020-01-01"', false);
     }
 
@@ -123,8 +123,8 @@ class Cr007CalendarGeneratorStartDateTest extends TestCase
             ->getContent();
 
         $this->assertStringContainsString('name="occurrences[0][datum]" value="2027-01-05"', $moderatorForm);
-        $this->assertStringContainsString('data-kk-gen-start value="2027-01-05"', $moderatorForm);
-        $this->assertStringNotContainsString('data-kk-gen-start value="2026-12-30"', $moderatorForm);
+        $this->assertStringContainsString('data-kk-gen-start data-kk-expiry-date value="2027-01-05"', $moderatorForm);
+        $this->assertStringNotContainsString('data-kk-gen-start data-kk-expiry-date value="2026-12-30"', $moderatorForm);
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create', ['datum' => '2026-12-30']))
@@ -141,8 +141,8 @@ class Cr007CalendarGeneratorStartDateTest extends TestCase
             ->getContent();
 
         $this->assertStringContainsString('name="prefill_datum" value="2027-01-05"', $editorForm);
-        $this->assertStringContainsString('data-kk-gen-start value="2027-01-05"', $editorForm);
-        $this->assertStringNotContainsString('data-kk-gen-start value="2026-12-30"', $editorForm);
+        $this->assertStringContainsString('data-kk-gen-start data-kk-expiry-date value="2027-01-05"', $editorForm);
+        $this->assertStringNotContainsString('data-kk-gen-start data-kk-expiry-date value="2026-12-30"', $editorForm);
     }
 
     public function test_editor_edit_after_calendar_create_prefills_generator_until_occurrence_exists(): void
@@ -164,7 +164,7 @@ class Cr007CalendarGeneratorStartDateTest extends TestCase
             ->assertOk()
             ->assertSee('id="new_datum"', false)
             ->assertSee('value="2026-12-30"', false)
-            ->assertSee('data-kk-gen-start value="2026-12-30"', false);
+            ->assertSee('data-kk-gen-start data-kk-expiry-date value="2026-12-30"', false);
 
         $this->actingAs($this->editor)
             ->post(route('cultural-event-entries.occurrences.store', $entry), [
@@ -179,7 +179,7 @@ class Cr007CalendarGeneratorStartDateTest extends TestCase
                 'datum' => '2026-12-30',
             ]))
             ->assertOk()
-            ->assertSee('data-kk-gen-start value=""', false);
+            ->assertSee('data-kk-gen-start data-kk-expiry-date value=""', false);
     }
 
     private function makeOrganizer(): CulturalOrganizer

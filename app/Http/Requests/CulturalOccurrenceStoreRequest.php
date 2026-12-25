@@ -65,7 +65,8 @@ class CulturalOccurrenceStoreRequest extends FormRequest
             }
 
             try {
-                app(OccurrenceWriter::class)->normalizeAndValidate($this->domainPayload());
+                $normalized = app(OccurrenceWriter::class)->normalizeAndValidate($this->domainPayload());
+                app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class)->assertNewTerminAllowed($normalized);
             } catch (CulturalEventDomainException $e) {
                 $validator->errors()->add('occurrence', $e->getMessage());
             }

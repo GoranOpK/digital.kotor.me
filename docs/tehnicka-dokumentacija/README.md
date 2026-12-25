@@ -43,6 +43,7 @@ Centralni folder za svu tehničku dokumentaciju projekta: konvencije, indeks, ar
 | [cultural-calendar.md](cultural-calendar.md) | Kalendar kulture — pregled stanja |
 | [cr-005-manifestation-period.md](cr-005-manifestation-period.md) | CR-005, lokalno commitovan |
 | [cr-012-reject-expired-events.md](cr-012-reject-expired-events.md) | CR-012, lokalno commitovan, praktično 5/5, nije produkcija |
+| [cr-013-occurrence-expiry-guard.md](cr-013-occurrence-expiry-guard.md) | CR-013, lokalno commitovan, praktično 3/3, nije produkcija |
 | [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) | KK-BUG-003, KK-BUG-005 i CR-006 |
 | [kk-ux-navigacija.md](kk-ux-navigacija.md) | KK-UX-NAV |
 | [cultural-calendar-test-checklist.md](cultural-calendar-test-checklist.md) | Testna evidencija i istorijska checklista |
