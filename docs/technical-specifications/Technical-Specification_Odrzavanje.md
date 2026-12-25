@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Održavanje događaja  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.21
+**Verzija:** 0.1.23
 **Datum:** 2026-12-25
 
 ---
@@ -39,6 +39,8 @@
 | 0.1.19 | 2026-12-24 | **Status only.** CR-007 lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`; kompletna praktična validacija nije završena. CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Nije produkcija. |
 | 0.1.20 | 2026-12-24 | **CR-008 lokalno.** Modal limita isticanja koristi zajednički vizuelni standard iz §18. Odgađanje i otkazivanje se ne mijenjaju. Nije produkcija. |
 | 0.1.21 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Odgađanje i otkazivanje se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
+| 0.1.22 | 2026-12-25 | **CR-012 lokalno.** Istek za podobnost odbijanja koristi postojeći PO-AUTO-02. Održavanja odbijenog događaja ostaju istorijski zapis. Nije produkcija. |
+| 0.1.23 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -383,7 +385,7 @@ KK-TS-010 (urednički portal) koristi ovaj model održavanja **bez redefinisanja
 ### Obuhvat V1
 
 * Dostupan **samo** dok je Događaj **Nacrt** (novi ili vraćen na doradu).
-* **Nije** dostupan: Na odobrenju (PO-DG-10), Objavljen, Otkazan, Arhiviran.
+* **Nije** dostupan: Na odobrenju (PO-DG-10), Objavljen, Otkazan, Arhiviran, Odbijen (CR-012).
 * U V1 **nema** generatora kroz Prijedlog izmjena Objavljenog.
 * Pravo = isto kao ručno dodavanje Održavanja na tom Nacrtu (Moderator u kontekstu / Urednik).
 

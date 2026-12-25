@@ -105,17 +105,33 @@
                                             </form>
                                         @endif
                                     @elseif($entry->isPendingApproval())
+                                        @php
+                                            $eligibility = app(\App\Services\CulturalEventDomain\PendingEventRejectionEligibility::class);
+                                            $eligibleForRejection = $eligibility->isEligibleForRejection($entry);
+                                            $rejectionBadge = $eligibility->listBadge($entry);
+                                        @endphp
+                                        @if($rejectionBadge)
+                                            <span class="px-2 py-1 text-xs text-gray-500">{{ $rejectionBadge }}</span>
+                                        @endif
                                         <a href="{{ route('cultural-event-entries.edit', $entry) }}" class="px-3 py-1.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
                                             Pregled
                                         </a>
-                                        <form method="POST" action="{{ route('cultural-event-entries.approve', $entry) }}">
-                                            @csrf
-                                            <button type="submit" class="px-3 py-1.5 border border-green-300 rounded-md text-green-800 hover:bg-green-50">
-                                                Odobri
-                                            </button>
-                                        </form>
-                                        <a href="{{ route('cultural-event-entries.edit', $entry) }}" class="px-3 py-1.5 border border-amber-300 rounded-md text-amber-800 hover:bg-amber-50">
-                                            Vrati na doradu
+                                        @unless($eligibleForRejection)
+                                            @if($eligibility->canApprove($entry))
+                                                <form method="POST" action="{{ route('cultural-event-entries.approve', $entry) }}">
+                                                    @csrf
+                                                    <button type="submit" class="px-3 py-1.5 border border-green-300 rounded-md text-green-800 hover:bg-green-50">
+                                                        Odobri
+                                                    </button>
+                                                </form>
+                                            @endif
+                                            <a href="{{ route('cultural-event-entries.edit', $entry) }}" class="px-3 py-1.5 border border-amber-300 rounded-md text-amber-800 hover:bg-amber-50">
+                                                Vrati na doradu
+                                            </a>
+                                        @endunless
+                                    @elseif($entry->isRejected())
+                                        <a href="{{ route('cultural-event-entries.edit', $entry) }}" class="px-3 py-1.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                                            Pregled
                                         </a>
                                     @elseif($entry->isPublished())
                                         <a href="{{ route('cultural-event-entries.edit', $entry) }}" class="px-3 py-1.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">

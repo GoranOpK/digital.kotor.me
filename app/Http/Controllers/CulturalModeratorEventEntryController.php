@@ -244,6 +244,13 @@ class CulturalModeratorEventEntryController extends Controller
             ]);
         }
 
+        if ($moderator_dogadjaj->isRejected()) {
+            return view('cultural-calendar.moderator-events.show-rejected', [
+                'entry' => $moderator_dogadjaj,
+                'activeOrganizer' => $moderator_dogadjaj->organizer,
+            ]);
+        }
+
         if ($moderator_dogadjaj->isPublished()) {
             $activeProposal = CulturalEventChangeProposal::query()
                 ->where('active_for_event_id', $moderator_dogadjaj->id)

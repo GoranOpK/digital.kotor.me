@@ -112,6 +112,13 @@ final class FeaturedProposalService
                     );
                 }
 
+                $locked->load('occurrences');
+                if (app(PendingEventRejectionEligibility::class)->blocksFeaturingDecisions($locked)) {
+                    throw new CulturalEventDomainException(
+                        'Odluka o predlogu isticanja nije dostupna za događaj podoban za odbijanje ili već odbijen.'
+                    );
+                }
+
                 $desired = (bool) $locked->featured_proposal_desired;
                 $before = (bool) $locked->featured;
 
@@ -161,6 +168,13 @@ final class FeaturedProposalService
             if (! $locked->featuredProposalIsPending()) {
                 throw new CulturalEventDomainException(
                     'Nema predloga isticanja koji čeka odluku.'
+                );
+            }
+
+            $locked->load('occurrences');
+            if (app(PendingEventRejectionEligibility::class)->blocksFeaturingDecisions($locked)) {
+                throw new CulturalEventDomainException(
+                    'Odluka o predlogu isticanja nije dostupna za događaj podoban za odbijanje ili već odbijen.'
                 );
             }
 

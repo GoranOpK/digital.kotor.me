@@ -309,6 +309,12 @@ final class ManifestationWriter
                 throw new CulturalEventDomainException('Događaj nije povezan sa traženom Manifestacijom.');
             }
 
+            if ($entry->isRejected()) {
+                throw new CulturalEventDomainException(
+                    'Odbijen Događaj zadržava istorijsku vezu sa Manifestacijom.'
+                );
+            }
+
             $this->assertUnlinkKeepsPublishedInvariant($locked, $entry);
 
             $entry->manifestation_id = null;

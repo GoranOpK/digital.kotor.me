@@ -8,7 +8,7 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.30
+**Verzija:** 1.0.32
 **Datum:** 2026-12-25
 
 ---
@@ -62,6 +62,8 @@
 | 1.0.28 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Korisnički naslovi sekcija događaja usklađeni. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.29 | 2026-12-25 | **CR-011 lokalno.** Indikator predmeta za Urednika, DU-06 i DU-07, zajednički izvor brojeva. Ovlašćenja se ne mijenjaju. Nije produkcija. |
 | 1.0.30 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. Status In Progress. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.31 | 2026-12-25 | **CR-012 lokalno.** Urednik na isteklom ili potpuno otkazanom događaju na odobrenju vidi Pregled i Odbij događaj. Moderator vidi status i razlog, bez prava odbijanja. Ovlašćenja ostaju: samo Urednik odbija. Nije produkcija. |
+| 1.0.32 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Pregled odbijenog događaja prikazuje „Istorijski zapis – samo pregled“. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
 
 ---
 
@@ -936,7 +938,7 @@ Odnosi se na **Prijedlog izmjene Objavljenog** (i slične zahtjeve gdje je BR-03
 | **Ko vidi** | Urednik. |
 | **Guard** | Status **Na odobrenju** (Event ili Prijedlog po pravilima); obavezan razlog (BR-040–BR-041). |
 | **Rezultat** | **Event:** status Nacrt; Moderator ponovo uređuje; `first_submitted_at` se ne briše. **Prijedlog:** otključavanje za Moderatora; javna verzija Objavljenog nepromijenjena (BR-042). |
-| **Naredno stanje** | **Nacrt**. Nije status „Vraćen na doradu“ niti „Odbijeno“ (BR-044). |
+| **Naredno stanje** | **Nacrt**. Nije status „Vraćen na doradu“. CR-012 uvodi zaseban konačni status **Odbijen** samo za događaj na odobrenju podoban za odbijanje (BR-385). Raniji BR-044 ostaje istorijski zapis. |
 
 ### 7.4.6 Objavi
 

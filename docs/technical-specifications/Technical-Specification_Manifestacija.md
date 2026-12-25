@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Manifestacija  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.8
-**Datum:** 2026-12-18
+**Verzija:** 0.1.10
+**Datum:** 2026-12-25
 
 ---
 
@@ -26,6 +26,8 @@
 | 0.1.7 | 2026-08-16 | **MED documentation closeout:** MF cover upload/lifecycle/lock **IMPLEMENTATION COMPLETE / VERIFIED**. MED-19 i dalje **nije** MF destroy. Fallback resolver COMPLETE; **zaseban finalni MF placeholder fajl = MED-I4B DEFERRED** (privremeni compatibility path na globalni Event PNG; nije kanonizacija Event cover-a kao MF sadržaja). |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 0.1.8 | 2026-12-18 | **CR-005.** §3.3 više ne tvrdi da ručni unos perioda nije zahtjev. Važeći model je kombinovani period: nullable `period_start` / `period_end`, konzistentnost, brave, javni period i arhiva. Istorijski V1 closeout ostaje. Lokalno je commitovano na `658bfc5`, nije produkciono implementirano. |
+| 0.1.9 | 2026-12-25 | **CR-012 lokalno.** Odbijeni događaj zadržava istorijsku vezu sa manifestacijom. Novo povezivanje nije dozvoljeno. Javni program, izvedeni period i provjera usklađenosti ne uključuju odbijeni događaj. Status manifestacije se ne mijenja automatski. Nije produkcija. |
+| 0.1.10 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -376,7 +378,7 @@ Napomena: Otkazana → Arhivirana usklađeno sa PO-MF-11 / BR-204.
 
 1. Moderator kreira u kontekstu svog Organizatora, ili Urednik kreira sa Org. ili bez Org. (BR-100).
 2. Nacrt može biti bez Događaja (BR-093).
-3. Uređivanje nacrta: naziv, opis, Org. (opciono), fotografija, URL, povezivanje Događaja.
+3. Uređivanje nacrta: naziv, opis, Org. (opciono), fotografija, URL, povezivanje Događaja. CR-012: odbijeni Događaj zadržava postojeću vezu kao istorijski podatak; novo povezivanje odbijenog Događaja nije dozvoljeno.
 4. `created_by` se postavlja pri create i određuje porijeklo (BR-321).
 
 ## 4.4 Slanje na odobrenje (samo MODERATOR-CREATED)

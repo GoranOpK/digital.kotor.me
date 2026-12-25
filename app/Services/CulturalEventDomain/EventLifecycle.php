@@ -24,6 +24,7 @@ final class EventLifecycle
         private readonly NewsletterPriorityChangeRecorder $priorityChangeRecorder,
         private readonly CulturalActivityEmitter $activityEmitter,
         private readonly FeaturedLimitGuard $featuredLimitGuard,
+        private readonly PendingEventRejectionEligibility $rejectionEligibility,
     ) {}
 
     /**
@@ -90,8 +91,6 @@ final class EventLifecycle
      */
     public function returnToDraft(CulturalEventEntry $entry, User $actor, string $reason): CulturalEventEntry
     {
-        $this->assertTransition($entry, CulturalEventEntry::STATUS_DRAFT);
-
         $reason = trim($reason);
         if ($reason === '') {
             throw new CulturalEventDomainException('Razlog vraćanja na doradu je obavezan.');
@@ -99,13 +98,30 @@ final class EventLifecycle
 
         $persistAt = now();
         $updated = DB::transaction(function () use ($entry, $actor, $reason, &$persistAt) {
-            $entry->status = CulturalEventEntry::STATUS_DRAFT;
-            $entry->return_reason = $reason;
-            $entry->last_modified_by = $actor->id;
-            $entry->save();
-            $persistAt = $entry->updated_at?->copy() ?? now();
+            /** @var CulturalEventEntry $locked */
+            $locked = CulturalEventEntry::query()
+                ->whereKey($entry->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-            return $entry->fresh();
+            $this->lockOccurrencesOf($locked);
+            $locked->load('occurrences');
+
+            $this->assertTransition($locked, CulturalEventEntry::STATUS_DRAFT);
+
+            if (! $this->rejectionEligibility->canReturnToDraft($locked)) {
+                throw new CulturalEventDomainException(
+                    'Događaj podoban za odbijanje ne može se vratiti na doradu.'
+                );
+            }
+
+            $locked->status = CulturalEventEntry::STATUS_DRAFT;
+            $locked->return_reason = $reason;
+            $locked->last_modified_by = $actor->id;
+            $locked->save();
+            $persistAt = $locked->updated_at?->copy() ?? now();
+
+            return $locked->fresh();
         });
 
         $this->activityEmitter->emitUser(
@@ -119,6 +135,60 @@ final class EventLifecycle
             $actor,
             (int) $updated->id,
             $updated->updated_at ?? now(),
+            ['entry_id' => (int) $updated->id],
+            $updated->organizer_id !== null ? (int) $updated->organizer_id : null,
+        );
+
+        return $updated;
+    }
+
+    /**
+     * CR-012 — Na odobrenju → Odbijen. Konačna odluka; razlog obavezan.
+     * Lock order: Event → Occurrence-i (id ASC).
+     */
+    public function reject(CulturalEventEntry $entry, User $actor, string $reason): CulturalEventEntry
+    {
+        $reason = trim($reason);
+        if ($reason === '') {
+            throw new CulturalEventDomainException('Razlog odbijanja je obavezan.');
+        }
+
+        $persistAt = now();
+        $updated = DB::transaction(function () use ($entry, $actor, $reason, &$persistAt) {
+            /** @var CulturalEventEntry $locked */
+            $locked = CulturalEventEntry::query()
+                ->whereKey($entry->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->lockOccurrencesOf($locked);
+            $locked->load('occurrences');
+
+            $this->assertTransition($locked, CulturalEventEntry::STATUS_REJECTED);
+
+            if (! $this->rejectionEligibility->isEligibleForRejection($locked)) {
+                throw new CulturalEventDomainException(
+                    'Odbijanje je dozvoljeno samo kada su sva relevantna održavanja istekla ili otkazana.'
+                );
+            }
+
+            $locked->status = CulturalEventEntry::STATUS_REJECTED;
+            $locked->rejection_reason = $reason;
+            $locked->rejected_by = $actor->id;
+            $locked->rejected_at = now();
+            $locked->last_modified_by = $actor->id;
+            $locked->save();
+            $persistAt = $locked->updated_at?->copy() ?? now();
+
+            return $locked->fresh(['occurrences']);
+        });
+
+        $this->activityEmitter->emitUser(
+            CulturalActivityCatalog::EV_26,
+            CulturalActivityEventId::once(CulturalActivityCatalog::EV_26, (int) $updated->id),
+            $actor,
+            (int) $updated->id,
+            $updated->rejected_at ?? $persistAt,
             ['entry_id' => (int) $updated->id],
             $updated->organizer_id !== null ? (int) $updated->organizer_id : null,
         );
@@ -460,6 +530,9 @@ final class EventLifecycle
                     );
                 }
 
+                $this->lockOccurrencesOf($locked);
+                $locked->load('occurrences');
+
                 if ($requiredStatus === CulturalEventEntry::STATUS_DRAFT) {
                     $this->assertIsDraftForDirectPublish($locked);
                     if ($locked->organizer_id !== null) {
@@ -469,6 +542,11 @@ final class EventLifecycle
                     }
                 } else {
                     $this->assertTransition($locked, CulturalEventEntry::STATUS_PUBLISHED);
+                    if (! $this->rejectionEligibility->canApprove($locked)) {
+                        throw new CulturalEventDomainException(
+                            'Događaj podoban za odbijanje ili bez održavanja ne može se odobriti.'
+                        );
+                    }
                 }
 
                 $this->assertReadyForPublishGate($locked);
@@ -501,6 +579,15 @@ final class EventLifecycle
         if ($entry->first_published_at === null) {
             $entry->first_published_at = now();
         }
+    }
+
+    private function lockOccurrencesOf(CulturalEventEntry $entry): void
+    {
+        CulturalOccurrence::query()
+            ->where('event_entry_id', $entry->id)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
     }
 
     private function apply(

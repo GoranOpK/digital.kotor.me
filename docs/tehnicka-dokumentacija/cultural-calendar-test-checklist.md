@@ -2,6 +2,19 @@
 
 **Poslednje ažuriranje:** 2026-12-25
 
+## 0i. CR-012 odbijanje događaja kojima je isteklo vrijeme održavanja (lokalno)
+
+Namjenski testovi: `Cr012RejectExpiredPendingEventTest` i `Cr012RejectExpiredPendingEventConcurrencyTest` 19/19 PASS, 163 asercije, isključivo nad `opstinakotor_digital_testing`. Povezana regresija lifecycle, arhive, CR-011, kontrolne table, CR-008, javnog prikaza i CR-005 konzistentnosti: 124/124 PASS, 585 asercija. Aditivna migracija izvršena nad testnom bazom i, uz odobrenje vlasnika, nad lokalnom aplikacionom bazom. Poslije terminološke korekcije ponovljeni su samo CR-012 testovi: 19/19 PASS, 166 asercija.
+
+Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju **5/5 PASS**:
+- događaj sa budućim održavanjima ne može biti odbijen;
+- istekli događaj prikazuje upozorenje, razlog i jednu akciju odbijanja;
+- odbijanje uspijeva; status i razlog su sačuvani, sadržaj zaključan;
+- CR-011 indikator nestaje nakon rješavanja posljednjeg predmeta;
+- Moderator vidi odbijeni događaj i razlog, bez akcija izmjene.
+
+Puna kolekcija nije ponovo pokretana. Status In Progress. Nije produkcija. Nije formalno zatvoren. Detalj: `cr-012-reject-expired-events.md`.
+
 ## 0h. CR-011 indikator predmeta za Urednika (lokalno)
 
 Namjenski testovi: `Cr011EditorPendingInboxTest` 10/10 PASS, 89 asercija nakon navigacione korekcije, isključivo nad `opstinakotor_digital_testing`. Povezana regresija Kontrolne table, navigacije i CR-008: 47/47 PASS, 472 asercije. Preglednička provjera širina 1920, 1440, 1280, 1024, 768 i 390 px izvršena na lokalnoj aplikaciji. Desktop i mobilni prikaz preglednički potvrđeni, uključujući klik na cijeli red kategorije.

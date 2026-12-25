@@ -4,8 +4,8 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.24
-**Datum:** 2026-12-23
+**Verzija:** 1.1.25
+**Datum:** 2026-12-25
 
 ---
 
@@ -84,7 +84,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-IR** | Implementacioni roadmap Kalendara kulture | Dokumentacioni prefiks IR. Kanonski dokument: **KK-IR-001**. |
 | **KK-RG** | Registar skraćenica i oznaka dokumentacije Kalendara kulture | Ovaj dokument. Kanonski dokument: **KK-RG-001**. |
 | **KK-FR** | Feature Registry dokument Kalendara kulture | Dokumentacioni ID registra funkcionalnosti. Kanonski dokument: **KK-FR-001**. **Nije** Feature ID (`FT-*`) i **nije** Functional Requirement (`FR-*`). |
-| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-011`, uključujući `CR-004A` i `CR-004B`. |
+| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-012`, uključujući `CR-004A` i `CR-004B`. |
 | **BM** | Poslovni model (Business Model) | Tip dokumenta: poslovni model (pravila i koncepti), bez implementacije. Poslovne oznake ostaju `BM-01`…`BM-17`, `BM-ORG-*` itd. (bez KK prefiksa). |
 | **FS** | Funkcionalna specifikacija (Functional Specification) | Tip dokumenta: šta sistem radi za korisnika. |
 | **TS** | Tehnička specifikacija (Technical Specification) | Tip dokumenta: tehnička razrada usvojenog BM/FS. Dokumentacioni ID koristi `KK-TS-*`. |
@@ -398,7 +398,8 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.22 | 2026-12-23 | CR-010 završna lokalna evidencija i vizuelni standard modala. PATCH-084 i PATCH-FS-084. Bez novih document ID-eva. |
 | 1.1.23 | 2026-12-23 | CR-009 lokalna implementacija. PATCH-085 i PATCH-FS-085. CR-010 lokalno commitovan. Bez novih document ID-eva. |
 | 1.1.24 | 2026-12-25 | Dodat CR-011, DU-06 i DU-07. PATCH-090 i PATCH-FS-090. Bez novih document ID-eva. |
+| 1.1.25 | 2026-12-25 | Dodat CR-012. PATCH-092 i PATCH-FS-092. Bez novih document ID-eva. TS12-EV-26 ostaje tehnički identifikator kataloga Evidencije. |
 
 ---
 
-**Kraj dokumenta KK-RG-001 v1.1.24 (Stable)**
+**Kraj dokumenta KK-RG-001 v1.1.25 (Stable)**

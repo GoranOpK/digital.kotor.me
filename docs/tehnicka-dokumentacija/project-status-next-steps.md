@@ -1,6 +1,6 @@
 # Status projekta i indeks dokumentacije
 
-**Poslednje ažuriranje:** 2026-09-11
+**Poslednje ažuriranje:** 2026-12-25
 
 Portal **digital.kotor.me** — Laravel 12 aplikacija Opštine Kotor. **Konceptualni model:** [platforma + cjeline](architecture-overview.md#konceptualni-model-projekta-važeće) — trenutno produkcija: biblioteka dokumenata (platforma), kalendar kulture, Podrška ženskom preduzetništvu. Hosting: Plesk.
 
@@ -17,12 +17,7 @@ Pregled po **cjelinama** (v. [architecture-overview.md](architecture-overview.md
 | **Platforma** | JMB/JMBG enkripcija | **6/6 CLOSED / PRODUCTION ACCEPTED.** Plaintext retired na NULL (72). Encrypted autoritativan. Lookup uniqueness. `JMB_PLAINTEXT_RETIREMENT_ENABLED=true` obavezan produkcijski runtime. Fizički DROP kolona izvan closeout-a. | [jmb-encryption.md](jmb-encryption.md) |
 | **Platforma** | Biblioteka dokumenata + MEGA | **Produkcija** | [document-library-and-mega.md](document-library-and-mega.md) |
 | **Kalendar kulture** | V1 pregled, admin, newsletter | **Produkcija (V1 baseline)** | [cultural-calendar.md](cultural-calendar.md) |
-| **Kalendar kulture** | CR-005 | **Lokalno commitovano kao `658bfc5da32d48251e2a1ff751bc1b01c77a9e8d`; nije na `main`; nije produkcija** | [cr-005-manifestation-period.md](cr-005-manifestation-period.md) |
-| **Kalendar kulture** | CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV | **Lokalno commitovano kao `37968373a75d3f117d55ab97a70892a3e6cb6491`; kreiranje događaja sada koristi tabelu održavanja; vlasnik je potvrdio vizuelno uređenje moderatorske forme i kreiranje sa slanjem na odobrenje; nije na `main`; nije produkcija** | [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md), [kk-ux-navigacija.md](kk-ux-navigacija.md) |
-| **Kalendar kulture** | CR-007 | **Lokalno implementiran, tehnički validiran i lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`; praktična validacija djelimično izvršena; kompletna praktična validacija nije završena; nije na `main`; nije produkcija** | [cr-007-occurrence-generator.md](cr-007-occurrence-generator.md) |
-| **Kalendar kulture** | CR-010 | **Lokalno implementiran, tehnički validiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`; vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja; to nije kompletna praktična validacija svih scenarija; nije na `main`; nije produkcija** | [cr-010-occurrence-postpone.md](cr-010-occurrence-postpone.md) |
-| **Kalendar kulture** | CR-008 | **Poslovno usvojen; nije implementiran; nije produkcija** | [Change-Request-Register.md](../change-requests/Change-Request-Register.md) |
-| **Kalendar kulture** | CR-009 | **Lokalno implementiran, tehnički validiran, praktično potvrđen za „Sačuvaj nacrt“ i „Objavi događaj“ i lokalno commitovan; nije na `main`; nije produkcija; nije formalno zatvoren** | [cr-009-direct-publish.md](cr-009-direct-publish.md) |
+| **Kalendar kulture** | Lokalni skup CR-005–CR-012 i povezani nalazi | **Nije na `main`; nije produkcija.** Jedinstvena evidencija otvorenih, odloženih i djelimično validiranih zadataka je u odjeljku ispod. | [cultural-calendar.md](cultural-calendar.md), [Change-Request-Register.md](../change-requests/Change-Request-Register.md) |
 | **Podrška ženskom preduzetništvu** | Prijave (1a/1b, biznis plan) | **Produkcija** | [application-lifecycle.md](application-lifecycle.md) |
 | **Podrška ženskom preduzetništvu** | Evaluacija i komisija | **Produkcija** | [application-lifecycle.md](application-lifecycle.md) |
 | **Podrška ženskom preduzetništvu** | Ugovori i izvještaji | **Produkcija** (osnovni tok) | [application-lifecycle.md](application-lifecycle.md) |
@@ -34,6 +29,96 @@ Pregled po **cjelinama** (v. [architecture-overview.md](architecture-overview.md
 | Platforma (stub) | `/notifications` (`NotificationController`) | **Stub** (nije FT-004 Obavještenja) | [stubs-and-future-modules.md](stubs-and-future-modules.md) |
 
 *Nove cjeline na platformu dokumentovati tek nakon eksplicitne najave.*
+
+---
+
+## Kalendar kulture — jedinstvena evidencija otvorenih, odloženih i djelimično validiranih zadataka
+
+**Datum evidencije:** 2026-12-25
+**Grana:** `feature/kk-cr-012-reject-expired-events`
+**HEAD:** lokalni CR-012 commit ove grane, iznad `0896fa7994817605bd2d44fe42d593ae0f60c8fe` (CR-011)
+**`main`:** `3a9793e62b742152cac0816a3f65a5146947aa4d`
+**Produkcija:** V1 baseline. Lokalni skup poslije V1 nije produkciono implementiran.
+
+Ovaj odjeljak je jedinstvena operativna evidencija. Ne zamjenjuje CR registar, BM, FS ni tematske CR dokumente. Završeni V1 zahtjevi CR-001–CR-004B i V1 closeout se ne otvaraju ponovo. Lokalno validirani obuhvati se ne ponavljaju kao novi razvojni zahtjevi.
+
+Oznake bez postojećeg CR/BUG identifikatora su evidencijske oznake ovog spiska. Nijesu novi Change Request.
+
+### A. Potvrđeni propusti i otvoreni zahtjevi za izmjenu
+
+| Oznaka | Opis | Poslovna odluka | Stvarni status | Referenca | Zavisnosti | Preostali korak |
+| --- | --- | --- | --- | --- | --- | --- |
+| **KK-PAST-OCC** | Zabrana kreiranja, izmjene i generisanja Održavanja u prošlosti, uključujući zaštitu slanja na odobrenje i objave. | Vlasnik je 2026-12-25 naložio evidenciju ovog zahtjeva. BR-372 zabranjuje samo kreiranje iz kalendara za prošli datum. BM/FS nemaju usvojeno pravilo da datum Održavanja ne smije biti u prošlosti. Nije dodijeljen CR. | **Otvoren zahtjev, nije implementiran.** Store/update/confirm/generator validacije Održavanja prihvataju `date` bez zabrane prošlog datuma. CR-012 štiti samo odluku o već isteklom događaju na odobrenju. | Ovaj nalog; FS BR-372; `CulturalOccurrenceStoreRequest`, `CulturalOccurrenceUpdateRequest`, `CulturalOccurrenceConfirmRequest`, `ValidatesOccurrenceGeneratorInput` | Usvajanje poslovnog pravila i CR prije implementacije. Ne miješati sa CR-012. | Vlasnik usvaja pravilo, granicu isteka i obuhvat slanja/objave. Zatim CR, implementacija, tehnička i praktična validacija. |
+| **KK-AUTH-EDITOR-SUBMIT** | Urednik može poslati moderatorski nacrt na odobrenje. Na uredničkoj listi i izmjeni nacrta sa Organizatorom stoji „Pošalji na odobrenje“. `CulturalEventEntryController::submit()` zove `EventLifecycle::submitForApproval()` bez provjere da je akter Moderator. | FS §5.5.5: slanje pokreće Moderator. BM-MOD-06: sadržaj Moderatora ide Uredniku na odobravanje. Urednik i Moderator su razdvojene uloge. CR-009 ne uvodi uredničko slanje moderatorskog nacrta. | **Potvrđen propust razdvajanja ovlašćenja.** Nije CR-012 regresija i nije CR-009 regresija. HEAD CR-011 već je imao uredničko dugme i rutu. 2026-12-25 nalog `kk.urednik@localhost.test` (ID 1, `kk_admin`, bez moderatorskog ovlašćenja) poslao je događaj 30 koji je kreirao Moderator. Isto dugme ostaje na preostalim moderatorskim nacrtima. | READ-ONLY analiza 2026-12-25; `admin/event-entries/index.blade.php`; `edit.blade.php`; `CulturalEventEntryController::submit()`; `EventLifecycle::submitForApproval()` | Odluka vlasnika. Ne dirati CR-009 direktnu objavu događaja bez Organizatora. | Vlasnik odlučuje o zabrani uredničkog slanja. Zatim ovlašćena implementacija UI i serverske zaštite, pa validacija. |
+| **CR-008-NALAZ-OTKAZAN** | Serverska odluka o predlogu isticanja ne provjerava status otkazanog događaja. | CR-008 kriterijum 14: ponašanje otkazanog događaja nije mijenjano. CR-011 evidentira nalaz i ne mijenja CR-008. | **Potvrđen nalaz, nije ispravljen.** `FeaturedProposalService::accept()` / `reject()` i dalje ne odbijaju otkazan događaj. CR-012 dodaje samo blokadu za događaj podoban za odbijanje ili već odbijen. CR-008 ostaje lokalno 13/13; ovaj nalaz se vodi odvojeno i ne otvara CR-008 ponovo. | [cr-008-featured-proposal.md](cr-008-featured-proposal.md); [cr-011-editor-pending-inbox.md](cr-011-editor-pending-inbox.md); CR-008 kriterijum 14 | Odluka vlasnika da li se CR-008 ponašanje mijenja. | Vlasnik odlučuje. Ako se nalaže izmjena: zaseban ovlašćeni zahvat, bez ponovnog otvaranja potvrđenog CR-008 obuhvata 13/13. |
+| **KK-BUG-001** | Uploadovane naslovne fotografije događaja nijesu dostupne na javnom prikazu. Pregledač prikazuje neispravnu sliku; podrazumijevana slika radi. | Javni prikaz mora prikazati sačuvanu naslovnu fotografiju ili fallback. Nalaz nije CR. | **Otvoren, nije implementiran.** Produkcijski simptom prijavljen 2026-12-16. Lokalni READ-ONLY audit: upload ide na disk `public` / `storage/app/public/cultural-media/`; javni URL je `/storage/...`; `public/storage` nije u repou. Na 2026-12-25 lokalni `public/storage` i dalje ne postoji. Produkcijski symlink ovom evidencijom nije ponovo provjeren. | RG-001 KK-BUG; [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) van obuhvata; audit 2026-12-16 | Storage link na svakom okruženju; MED javni URL. | Potvrditi uzrok na lokalnom i produkcijskom okruženju, zatim ovlašćena ispravka i provjera kartica, detalja i manifestacije. |
+
+### B. Djelimično validirani lokalni zahtjevi
+
+| Oznaka | Opis | Poslovna odluka | Stvarni status | Referenca | Zavisnosti | Preostali korak |
+| --- | --- | --- | --- | --- | --- | --- |
+| **CR-007** | Unaprijeđeni generator održavanja sa pregledom prije upisa. | BM-TR-21; BR-380. | **Lokalno implementiran, tehnički validiran, lokalno commitovan, djelimično praktično validiran.** Commit `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Potvrđeni praktični koraci ostaju. Kompletna praktična validacija nije završena. Nije na `main`. Nije produkcija. | [cr-007-occurrence-generator.md](cr-007-occurrence-generator.md); checklist §0a i §0e | CR-006 tabela termina. KK-PAST-OCC može kasnije dirati generator. | Preostala praktična validacija: urednička izmjena sa generatorom; bioskopski raspored 9/10/21; pregled i korekcija; ponovno generisanje; desktop i mobilni prikaz u poslovnom toku. Ne ponavljati potvrđene korake iz §0a. |
+| **CR-010** | Odgađanje održavanja sa određivanjem novog termina. | BM-TR-22; BR-383. | **Lokalno implementiran, tehnički validiran, lokalno commitovan, djelimično praktično validiran.** Commit `7fd0c1a870b164717a339f356d938851d9c80503`. Vlasnik je potvrdio rad kod Urednika i Moderatora i vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna validacija svih scenarija. Vlasnička potvrda svakog pojedinačnog modala nije evidentirana. Nije na `main`. Nije produkcija. | [cr-010-occurrence-postpone.md](cr-010-occurrence-postpone.md); checklist §0f i §0g | CR-007 commit. Zajednički modalni standard. | Preostala praktična validacija svih scenarija CR-010 i pojedinačnih modala. Ne ponavljati već potvrđeni rad Urednika/Moderatora i prikaz sekcija. |
+| **KK-UX-NAV** | Navigacija Kalendara kulture u jednom redu. | BM-PK-42; BR-377. Nije CR-006. | **Lokalno commitovan, djelimično praktično validiran.** Commit `37968373a75d3f117d55ab97a70892a3e6cb6491`. Praktično: Moderator i Urednik. Običan registrovani korisnik ima automatske testove; pregledački prikaz nije potvrđen. Javni kalendar za gosta nije potvrđen. CR-011 kasnije preglednički potvrdio indikator u navigaciji; to ne zatvara preostali KK-UX-NAV obuhvat. Nije na `main`. Nije produkcija. | [kk-ux-navigacija.md](kk-ux-navigacija.md); checklist §0e | KK-PROVJERA-GOST preklapa se sa gostujućim prikazom. | Pregledačka potvrda navigacije običnog registrovanog korisnika i javnog kalendara za gosta. |
+
+### C. Stavke koje zahtijevaju provjeru
+
+| Oznaka | Opis | Poslovna odluka | Stvarni status | Referenca | Zavisnosti | Preostali korak |
+| --- | --- | --- | --- | --- | --- | --- |
+| **KK-PROVJERA-MF-NASLOVNA** | Provjera realizacije prikaza aktuelnih i najavljenih manifestacija na naslovnoj strani. | Poslovno usvojeno 2026-12-17. BR-105 / BR-265 ostaju javni pregled Manifestacija. Naslovna danas prikazuje manifestacije u dijalogu izabranog dana. | **Poslovno usvojeno; preostaje provjera implementacije.** Nije potvrđen propust dok se implementacija ne provjeri. | Vlasnička odluka 2026-12-17; [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) van obuhvata; FS BR-105, BR-265; `cultural-calendar/index.blade.php` | CR-005 javni period. Ne miješati sa dijalogom dana. | Provjeriti da li je usvojeni naslovni prikaz aktuelnih i najavljenih manifestacija realizovan. |
+| **KK-PROVJERA-GOST** | Pristup i prikaz javnog kalendara bez prijavljivanja. | FS: gost ide na prijavu pri kalendarskom kliku kreiranja; javni portal je namijenjen pregledu. Lokalne KK rute stoje u grupi `auth` + `verified`. | **Zahtijeva provjeru.** Checklist i KK-UX-NAV ostavljaju gostujući prikaz nepotvrđenim. Nije ovom evidencijom utvrđeno da li je trenutna prijava uslov namjerno produkciono stanje ili otvoreni nalaz. | `routes/web.php`; FS BR-371; checklist §0e; [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) | KK-UX-NAV preostala validacija. | Vlasnik potvrđuje da li gost smije vidjeti javni kalendar. Zatim praktična provjera ili evidencija nalaza. |
+| **KK-BUG-001-OKRUZENJE** | Da li je KK-BUG-001 i dalje prisutan na produkciji i da li je lokalni uzrok samo nedostajući `public/storage`. | Isto kao KK-BUG-001. | **Zahtijeva provjeru okruženja.** Lokalni symlink nedostaje. Produkcija nije ponovo pregledana u ovoj evidenciji. | Audit 2026-12-16; lokalna putanja `public/storage` 2026-12-25 | KK-BUG-001 | Read-only provjera lokalnog i produkcijskog `/storage/cultural-media/...` prije izmjene koda. |
+
+### D. Lokalno završeni obuhvati koji čekaju samo integraciju, bez ponovnog otvaranja
+
+Ovi zahtjevi nijesu ponovo otvoreni. Ostaju In Progress samo zato što nijesu na `main`, nijesu produkcija i nijesu formalno zatvoreni.
+
+| Oznaka | Opis | Poslovna odluka | Stvarni status | Referenca | Zavisnosti | Preostali korak |
+| --- | --- | --- | --- | --- | --- | --- |
+| **CR-005** | Kombinovani period manifestacije. | BM-MF-05, BM-MF-24–28; BR-096, BR-378, BR-379. | Lokalno validiran 17/17 i commitovan `658bfc5da32d48251e2a1ff751bc1b01c77a9e8d`. Nije na `main`. Nije produkcija. | [cr-005-manifestation-period.md](cr-005-manifestation-period.md) | Integracioni skup. | Ući u završnu integraciju. Ne ponavljati 17/17. |
+| **CR-006** | Objedinjena moderatorska forma događaja i održavanja. | BM-DG-14; BR-374–BR-376. | Lokalno validiran u skupu 20/20 i commitovan `37968373a75d3f117d55ab97a70892a3e6cb6491`. Nije na `main`. Nije produkcija. | [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) | CR-005. | Integracija. Ne ponavljati 20/20. |
+| **KK-BUG-003** | Kalendarski dijalog Moderatora i Urednika. | BR-371, BR-372. | Lokalno validiran u skupu 20/20, isti commit kao CR-006. Nije produkcija. | [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) | CR-006. | Integracija. |
+| **KK-BUG-005** | Prenos izabranog datuma u forme. | BR-373. | Lokalno validiran u skupu 20/20, isti commit. Nije produkcija. | [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) | KK-BUG-003. | Integracija. |
+| **CR-008** | Predlaganje i određivanje isticanja. | BM-PK-43; BR-381. | Lokalno implementiran, tehnički validiran, praktično 13/13, lokalno commitovan `6b98902c`. Nije formalno zatvoren. Odvojeni nalaz CR-008-NALAZ-OTKAZAN ostaje u odjeljku A. | [cr-008-featured-proposal.md](cr-008-featured-proposal.md); commit `6b98902c3d57ceb0f494f29753f710ffdc842259` | CR-009. | Integracija potvrđenog obuhvata. Nalaz o otkazanom događaju rješavati odvojeno. |
+| **CR-009** | Direktno objavljivanje događaja kod Urednika. | BM-UR-18; BR-382. | Lokalno implementiran, tehnički validiran, praktično potvrđen za „Sačuvaj nacrt“ i „Objavi događaj“, lokalno commitovan `284d113c`. Nije formalno zatvoren. | [cr-009-direct-publish.md](cr-009-direct-publish.md) | CR-010. KK-AUTH-EDITOR-SUBMIT je odvojen propust. | Integracija. Ne tretirati uredničko slanje moderatorskog nacrta kao CR-009 regresiju. |
+| **CR-011** | Indikator predmeta za Urednika. | BM-PK-44; BR-384. | Lokalno implementiran, tehnički validiran, praktično 4/4, lokalno commitovan `0896fa79`. Nije formalno zatvoren. Kasniji opis „indikator zahtjeva za odobravanje“ uz KK-BUG-004 pokriven je ovim CR-om i ne vodi se kao poseban otvoreni razvoj. | [cr-011-editor-pending-inbox.md](cr-011-editor-pending-inbox.md) | CR-008. | Integracija. |
+| **CR-012** | Odbijanje događaja na odobrenju kojima su istekla ili otkazana sva relevantna održavanja. | BM-ST-12; BR-385; izmijenjeni BR-044 za ovaj slučaj. | Lokalno implementiran, tehnički validiran 19/19 i 124/124, praktično 5/5, migracija lokalne aplikacione baze uspješna, lokalno commitovan ovim odobrenim lokalnim commitom. Ostaje In Progress do produkcionog prihvatanja. Nije formalno zatvoren. KK-PAST-OCC i KK-AUTH-EDITOR-SUBMIT nijesu dio CR-012. | [cr-012-reject-expired-events.md](cr-012-reject-expired-events.md); CR registar 0.30 | CR-011. | Integracija. Ne ponavljati 5/5. |
+
+### E. Odloženo, van tekućeg lokalnog skupa
+
+| Oznaka | Opis | Poslovna odluka | Stvarni status | Referenca | Zavisnosti | Preostali korak |
+| --- | --- | --- | --- | --- | --- | --- |
+| **B3** | Fizički DROP tabele `cultural_events` i legacy shell. | V1 closeout: DEFERRED / POST-V1 / NON-BLOCKING. | Odloženo. Preduslov kasnijeg rada: produkcijski read-only recheck. | KK-IR-001; KK-FR-001; KK-TS-009 | Produkcijski recheck. | Ostaje odloženo do posebne odluke poslije V1. |
+| **MED-I4B** | Finalni namjenski vizuelni resursi kategorija i MF placeholder. | DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Fallback resolver je završen. | Odloženo. Nije funkcionalni blocker. | KK-IR-001; KK-TS-005; KK-TS-009 | MED closeout. | Isporuka vizuela po posebnom nalogu. |
+| **cultural_media cleanup** | Čišćenje zastarjelih `cultural_media` kolona. | DEFERRED / NON-BLOCKING. | Odloženo. Nema migracije u MED closeout-u. | KK-IR-001 | MED. | Posebna odluka. |
+| **ADMIN-AUDIT-02** | Test gap administracije. | NON-BLOCKING. Nije KK-RG oznaka. | Odloženo / non-blocking. | KK-IR-001 v1.0.25 | V1 closeout. | Ostaje non-blocking dok se posebno ne naloži. |
+| **ADMIN-AUDIT-04** | Prazan leftover `admin/media` direktorijum. | LOW / NON-BLOCKING. | Odloženo / non-blocking. | KK-IR-001 v1.0.25 | MED-I5. | Ostaje non-blocking. |
+| **KK-PDF-MODERATOR** | Javni PDF moderatorskog uputstva nije zamijenjen. | Izvor nove verzije postoji; zamjena samo uz odobrenje vlasnika. | Odloženo. PDF i dalje opisuje raniji generator i ranije odgađanje. | [Moderator-uputstvo-izvor.md](Moderator-uputstvo-izvor.md) | Lokalni skup CR-005–CR-010. | Vlasnik odobrava zamjenu PDF-a poslije stabilizacije lokalnog skupa. |
+| **KK-SEC-001** | Ojačavanje provisioning-a administratorskih naloga. | Commit postoji samo na lokalnoj grani `fix/kk-sec-001-admin-seeders`. | Nije na trenutnom HEAD-u. Nije na `main`. Nije dio CR-012 grane. | Commit `368b41b20752bf7bebb1fa9589acbcb1ef401de3` | Posebna odluka o integraciji. | Vlasnik odlučuje da li se grana uključuje u kasniju integraciju. Ne miješati sa CR-012. |
+| **V1-HEAD-PROD** | Produkcijski deploy istorijskog V1 HEAD-a `4595a14`. | V1 closeout: COMMITTED/PUSHED; production deploy NOT CONFIRMED. | Istorijski otvoren status closeout-a. Trenutni `main` je `3a9793e`. | KK-FR-001; KK-IR-001 | Produkcijska evidencija. | Ne tretirati kao novi razvoj. Pri produkcijskom prihvatanju lokalnog skupa posebno evidentirati stvarni produkcijski HEAD. |
+
+### F. Završna integracija, regresija i produkcijsko prihvatanje
+
+| Oznaka | Opis | Poslovna odluka | Stvarni status | Referenca | Zavisnosti | Preostali korak |
+| --- | --- | --- | --- | --- | --- | --- |
+| **KK-INT-PROD** | Završna integracija lokalnog skupa na `main`, regresija i produkcijsko prihvatanje. | Nijedan CR-005–CR-012 nije na `main` niti u produkciji. Formalno zatvaranje slijedi poslije prihvatanja. CR-012 ostaje In Progress do produkcionog prihvatanja. | **Nije započeto.** Lokalni lanac: CR-005 → CR-006/KK-BUG-003/KK-BUG-005/KK-UX-NAV → CR-007 → CR-010 → CR-009 → CR-008 → CR-011 → CR-012. `main` ostaje `3a9793e`. | CR registar; [cultural-calendar.md](cultural-calendar.md); Git istorija lokalnih KK commitova | Preostale praktične validacije CR-007, CR-010 i KK-UX-NAV; odluke o potvrđenim propustima koje vlasnik želi u istom produkcijskom talasu; backup i migracije CR-005, CR-008, CR-010 i CR-012. | Integracija po odobrenom redoslijedu, puna regresija, produkcijski deploy i prihvatanje. Bez ovog koraka nijedan lokalni CR se ne zatvara. |
+
+### G. Pregledano i nije ponovo otvoreno
+
+| Oznaka | Razlog izostavljanja iz otvorenog razvoja |
+| --- | --- |
+| CR-001, CR-002, CR-003, CR-004A, CR-004B | Implemented. V1. |
+| V1 Faze 0–8, MED closeout, Faza 6A/6B, Faza 7, Faza 8 | CLOSED / COMPLETE. |
+| KK-BUG-002 | READ-ONLY audit 2026-12-16: padajući meni svih moderatora na formama kreiranja ne postoji; `organizer_id` se veže serverski. Nije evidentiran kao otvoren propust. |
+| KK-BUG-004, izvorni opis | Klik običnog korisnika i lista ispod kalendara ostaju usvojeno FS ponašanje §5.3.2. Kasniji opis indikatora pokriva CR-011. |
+| 54 BASELINE FAIL | Nijesu testovi Kalendara kulture; identitet skupa potvrđen na `3a9793e`. |
+
+### H. Preporučeni redoslijed preostalog rada
+
+1. Odluke vlasnika o KK-PAST-OCC, KK-AUTH-EDITOR-SUBMIT i CR-008-NALAZ-OTKAZAN.
+2. Provjere KK-BUG-001, KK-PROVJERA-MF-NASLOVNA i KK-PROVJERA-GOST.
+3. Preostala praktična validacija CR-007, CR-010 i KK-UX-NAV.
+4. KK-INT-PROD: integracija, regresija i produkcijsko prihvatanje. CR-012 ostaje In Progress do tog prihvatanja.
 
 ---
 
@@ -100,12 +185,13 @@ Indeks: [README.md](README.md) — Plesk, MEGA setup, cleanup, code review izvje
 
 ## Sljedeći koraci (prioritet)
 
-Vidi [project-todo.md](project-todo.md) za detaljan spisak. **Redoslijed tima:**
+Vidi [project-todo.md](project-todo.md) za platformski spisak. Otvoreni, odloženi i djelimično validirani zadaci Kalendara kulture vode se u odjeljku iznad. **Redoslijed tima:**
 
 1. **e-Plaćanje** — trenutni razvojni prioritet. Aplikacioni kod se razvija lokalno; produkcioni deploy aplikacionog koda nije odobren.
-2. **Konkurs za mlade u preduzetništvu** (`omladinsko`) — odložen za sada
-3. **Tenderi** — stub / future module (namespace nije usvojen)
-4. Uputstva za Predsjednika i članove komisije (dokumentacija)
-5. Dogovor sa drugim administratorom o **feature branch** strategiji
-6. Čišćenje `evaluator` / `/evaluations` **nakon** završetka tekućeg konkursa
-7. Dopuniti `.env.example` sa `MEGA_*` i `NODE_BINARY` (kad se traži izmjena koda)
+2. **Kalendar kulture** — lokalni skup CR-005–CR-012 nije na `main` i nije produkcija. Preostali koraci su u evidenciji Kalendara kulture u ovom dokumentu.
+3. **Konkurs za mlade u preduzetništvu** (`omladinsko`) — odložen za sada
+4. **Tenderi** — stub / future module (namespace nije usvojen)
+5. Uputstva za Predsjednika i članove komisije (dokumentacija)
+6. Dogovor sa drugim administratorom o **feature branch** strategiji
+7. Čišćenje `evaluator` / `/evaluations` **nakon** završetka tekućeg konkursa
+8. Dopuniti `.env.example` sa `MEGA_*` i `NODE_BINARY` (kad se traži izmjena koda)

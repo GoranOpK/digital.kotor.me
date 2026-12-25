@@ -122,6 +122,12 @@ final class EventWriter
             );
         }
 
+        if ($entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis i ne može se mijenjati.'
+            );
+        }
+
         if ($entry->isCancelled()) {
             if (array_key_exists('cancellation_reason', $data) && count($data) === 1) {
                 $previous = $entry->cancellation_reason;
@@ -241,9 +247,9 @@ final class EventWriter
                 );
             }
 
-            if ($locked->isCancelled() || $locked->status === CulturalEventEntry::STATUS_ARCHIVED) {
+            if ($locked->isCancelled() || $locked->isRejected() || $locked->status === CulturalEventEntry::STATUS_ARCHIVED) {
                 throw new CulturalEventDomainException(
-                    'Sadržaj se ne može mijenjati na otkazanom ili arhiviranom događaju.'
+                    'Sadržaj se ne može mijenjati na otkazanom, odbijenom ili arhiviranom događaju.'
                 );
             }
 
@@ -511,6 +517,13 @@ final class EventWriter
                     ->lockForUpdate()
                     ->firstOrFail();
 
+                $locked->load('occurrences');
+                if (app(PendingEventRejectionEligibility::class)->blocksFeaturingDecisions($locked)) {
+                    throw new CulturalEventDomainException(
+                        'Isticanje nije dostupno za događaj podoban za odbijanje ili već odbijen.'
+                    );
+                }
+
                 if ($featured && ! $locked->featured) {
                     $this->assertEditorMayEnableFeatured($locked);
                 }
@@ -584,9 +597,17 @@ final class EventWriter
      */
     public function assertEditorMayEnableFeatured(CulturalEventEntry $entry): void
     {
-        if ($entry->isCancelled() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
+        if ($entry->isCancelled() || $entry->isRejected() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
             throw new CulturalEventDomainException(
-                'Isticanje nije dostupno za otkazan ili arhiviran događaj.'
+                'Isticanje nije dostupno za otkazan, odbijen ili arhiviran događaj.'
+            );
+        }
+
+        if ($entry->isPendingApproval()
+            && app(PendingEventRejectionEligibility::class)->blocksFeaturingDecisions($entry)
+        ) {
+            throw new CulturalEventDomainException(
+                'Isticanje nije dostupno za događaj podoban za odbijanje.'
             );
         }
 

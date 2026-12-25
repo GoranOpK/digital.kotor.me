@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.27
+**Verzija:** 0.1.29
 **Datum:** 2026-12-25
 
 ---
@@ -45,6 +45,8 @@
 | 0.1.25 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Korisnički naslovi sekcija: „Objavljivanje događaja“, „Odlučivanje o događaju“, „Upravljanje događajem“. Nije produkcija. Nije formalno zatvoren. |
 | 0.1.26 | 2026-12-25 | **CR-011 lokalno.** Lista događaja prihvata filter `featured_proposal_status=pending` za predloge isticanja koji čekaju odluku Urednika. CR-008 tok se ne mijenja. Nije produkcija. |
 | 0.1.27 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 0.1.28 | 2026-12-25 | **CR-012 lokalno.** Status `rejected` / Odbijen; prelaz samo iz `pending_approval`. Jedinstveni predikat podobnosti, zaključavanje `returnToDraft`, aditivne kolone `rejection_reason`, `rejected_by`, `rejected_at`. Ranija V1 granica BR-044 izmijenjena za ovaj slučaj. Nije produkcija. |
+| 0.1.29 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. Pregled odbijenog događaja prikazuje „Istorijski zapis – samo pregled“. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -480,7 +482,7 @@ flowchart TD
 4. **Odobri** → status **Objavljen**; javna vidljivost (BR-039, BM-ST-06).
 5. **Vrati na doradu** → status **Nacrt**; razlog obavezan; otključavanje za Moderatora; `first_submitted_at` nepromijenjen (BR-040–BR-042, BM-ST-05).
 6. Ako je vraćen **Prijedlog izmjene** objavljenog događaja, javno ostaje prethodna odobrena verzija (BR-011, BR-042) — Proposal tok ostaje zaseban (§4.7).
-7. V1 nema trajnog odbijanja — samo odobri / vrati (BR-044).
+7. Prvi pregled ima Odobri / Vrati, osim CR-012: podoban događaj na odobrenju može se konačno odbiti (BR-385). Raniji BR-044 bez odbijanja ostaje istorijski zapis.
 8. Audit odluke: Urednik, vrijeme, vrsta odluke (BR-043).
 
 **Napomena:** Poseban početak pregleda, uređivanje Urednika tokom pregleda i povlačenje Moderatora ostaju aktivni samo za **Prijedlog izmjene Objavljenog**, ne za prvi Event review.
@@ -799,7 +801,7 @@ Atributi / svojstva potvrđeni usvojenim BM/FS (konceptualno):
 | Atribut / svojstvo | Obrazloženje | Izvor |
 |--------------------|--------------|-------|
 | Identitet događaja | Jedinstvena identifikacija | tehnička nužnost agregata |
-| Status | Tehnički: draft / pending_approval / published / cancelled / archived. UI draft: „U pripremi“ (Urednik) / „Nacrt“ (Moderator) | BM-ST-02, BR-062, PATCH-063 |
+| Status | Tehnički: draft / pending_approval / published / cancelled / archived / rejected. UI draft: „U pripremi“ (Urednik) / „Nacrt“ (Moderator). UI rejected: „Odbijen“ | BM-ST-02, BM-ST-12, BR-062, BR-385, PATCH-063 |
 | Organizator (referenca `organizer_id`) | 0..1 registrovani `CulturalOrganizer` | BM-DG-08, BR-018, BR-045 |
 | Ručni naziv Organizatora (`organizer_manual_name`) | Nullable `string` na `cultural_event_entries`; analogija `location_manual_name`; bez indexa / backfill-a / defaulta; **ne** kreira Org. entitet | PATCH-063 / BR-288 |
 | Primarna kategorija | 0..1; obavezna za slanje/objavu | BM-DG-06/07, BR |
@@ -1119,7 +1121,7 @@ Usvojene granice V1 za KK-TS-003:
 
 1. Ovaj dokument ne projektuje implementaciju (kod, Laravel, SQL, migracije, API ugovore i rute).
 2. Puni tehnički modeli Održavanja, Manifestacije, Lokacije, Kategorija, Medija, Portala, Newslettera i Evidencije nisu dio KK-TS-003 (samo granice §9).
-3. Trajno odbijanje događaja nije dio V1 — samo odobrenje ili vraćanje na doradu (BR-044).
+3. Trajno odbijanje događaja uvedeno je CR-012 samo za događaj na odobrenju podoban za odbijanje (BR-385). Raniji BR-044 ostaje istorijski zapis.
 4. Ručno arhiviranje nije dio V1.
 5. Izlaz iz statusa Arhiviran nije usvojen u V1.
 6. Prelaz Otkazan → Objavljen, ponovna objava i reaktivacija otkazanog događaja nisu dio V1 (BM-DG-09, BR-064).

@@ -89,6 +89,8 @@ final class CulturalActivityCatalog
 
     public const EV_25 = 'TS12-EV-25';
 
+    public const EV_26 = 'TS12-EV-26';
+
     public const MF_01 = 'TS12-MF-01';
 
     public const MF_02 = 'TS12-MF-02';
@@ -168,6 +170,7 @@ final class CulturalActivityCatalog
         self::EV_23 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.withdraw', 'target' => 'event'],
         self::EV_24 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.accept', 'target' => 'event'],
         self::EV_25 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.reject', 'target' => 'event'],
+        self::EV_26 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.rejected', 'target' => 'event'],
         self::MF_01 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.create', 'target' => 'manifestation'],
         self::MF_02 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.submit', 'target' => 'manifestation'],
         self::MF_03 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.return', 'target' => 'manifestation'],
@@ -233,6 +236,7 @@ final class CulturalActivityCatalog
         'event.featured_proposal.withdraw' => 'Povlačenje predloga isticanja',
         'event.featured_proposal.accept' => 'Prihvatanje predloga isticanja',
         'event.featured_proposal.reject' => 'Odbijanje predloga isticanja',
+        'event.rejected' => 'Odbijanje događaja',
         'mf.create' => 'Kreiranje Manifestacije',
         'mf.submit' => 'Slanje na odobrenje',
         'mf.return' => 'Vraćanje na doradu',

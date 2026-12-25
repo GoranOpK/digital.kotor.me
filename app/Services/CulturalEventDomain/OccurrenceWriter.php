@@ -83,6 +83,12 @@ final class OccurrenceWriter
             );
         }
 
+        if ($entry !== null && $entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
+            );
+        }
+
         $merged = [
             'datum' => $data['datum'] ?? $occurrence->datum,
             'vrijeme_od' => array_key_exists('vrijeme_od', $data) ? $data['vrijeme_od'] : $occurrence->vrijeme_od,
@@ -138,6 +144,12 @@ final class OccurrenceWriter
             );
         }
 
+        if ($entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može ukloniti.'
+            );
+        }
+
         if (! $entry->isDraft() || $entry->hasEnteredEditorialFlow()) {
             throw new CulturalEventDomainException(
                 'Fizičko uklanjanje Održavanja dozvoljeno je samo dok je Događaj Nacrt i nije bio u uredničkom postupku.'
@@ -161,9 +173,9 @@ final class OccurrenceWriter
      */
     public function applyCreateFromApprovedProposal(CulturalEventEntry $entry, array $data): CulturalOccurrence
     {
-        if ($entry->isCancelled() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
+        if ($entry->isCancelled() || $entry->isRejected() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
             throw new CulturalEventDomainException(
-                'Održavanje se ne može dodati na otkazan ili arhiviran Događaj.'
+                'Održavanje se ne može dodati na otkazan, odbijen ili arhiviran Događaj.'
             );
         }
 
@@ -205,6 +217,12 @@ final class OccurrenceWriter
         if ($entry !== null && $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
             throw new CulturalEventDomainException(
                 'Arhiviran Događaj; Održavanje se ne može mijenjati.'
+            );
+        }
+
+        if ($entry !== null && $entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
             );
         }
 
@@ -272,6 +290,12 @@ final class OccurrenceWriter
             );
         }
 
+        if ($entry !== null && $entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
+            );
+        }
+
         if (array_key_exists('status', $termin)) {
             throw new CulturalEventDomainException(
                 'Status Održavanja se ne postavlja kroz upis termina.'
@@ -328,6 +352,12 @@ final class OccurrenceWriter
         if ($entry !== null && $entry->isCancelled()) {
             throw new CulturalEventDomainException(
                 'Otkazan Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
+            );
+        }
+
+        if ($entry !== null && $entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
             );
         }
 
@@ -391,9 +421,9 @@ final class OccurrenceWriter
             );
         }
 
-        if ($entry->isCancelled() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
+        if ($entry->isCancelled() || $entry->isRejected() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
             throw new CulturalEventDomainException(
-                'Održavanje se ne može dodati na otkazan ili arhiviran Događaj.'
+                'Održavanje se ne može dodati na otkazan, odbijen ili arhiviran Događaj.'
             );
         }
     }
@@ -415,6 +445,12 @@ final class OccurrenceWriter
         if ($entry->isCancelled()) {
             throw new CulturalEventDomainException(
                 'Otkazan Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
+            );
+        }
+
+        if ($entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
             );
         }
     }

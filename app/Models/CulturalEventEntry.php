@@ -32,6 +32,8 @@ class CulturalEventEntry extends Model
 
     public const STATUS_ARCHIVED = 'archived';
 
+    public const STATUS_REJECTED = 'rejected';
+
     /** Maksimum istaknutih objavljenih/aktuelnih događaja (BM-PK-15 / BR-117). */
     public const MAX_FEATURED = 3;
 
@@ -53,6 +55,7 @@ class CulturalEventEntry extends Model
         self::STATUS_PUBLISHED,
         self::STATUS_CANCELLED,
         self::STATUS_ARCHIVED,
+        self::STATUS_REJECTED,
     ];
 
     public const STATUS_LABELS = [
@@ -61,6 +64,7 @@ class CulturalEventEntry extends Model
         self::STATUS_PUBLISHED => 'Objavljen',
         self::STATUS_CANCELLED => 'Otkazan',
         self::STATUS_ARCHIVED => 'Arhiviran',
+        self::STATUS_REJECTED => 'Odbijen',
     ];
 
     /**
@@ -99,7 +103,9 @@ class CulturalEventEntry extends Model
         self::STATUS_PENDING_APPROVAL => [
             self::STATUS_PUBLISHED,
             self::STATUS_DRAFT, // vraćanje na doradu
+            self::STATUS_REJECTED, // CR-012 — konačno odbijanje isteklih/otkazanih termina
         ],
+        self::STATUS_REJECTED => [],
         self::STATUS_PUBLISHED => [
             self::STATUS_CANCELLED,
             self::STATUS_ARCHIVED, // Sistem
@@ -129,6 +135,9 @@ class CulturalEventEntry extends Model
         'featured_decision_at',
         'cancellation_reason',
         'return_reason',
+        'rejection_reason',
+        'rejected_by',
+        'rejected_at',
         'created_by',
         'last_modified_by',
         'first_submitted_at',
@@ -141,6 +150,8 @@ class CulturalEventEntry extends Model
         'featured_decision_by' => 'integer',
         'featured_proposed_at' => 'datetime',
         'featured_decision_at' => 'datetime',
+        'rejected_by' => 'integer',
+        'rejected_at' => 'datetime',
         'organizer_id' => 'integer',
         'manifestation_id' => 'integer',
         'category_id' => 'integer',
@@ -176,11 +187,17 @@ class CulturalEventEntry extends Model
         return $this->status === self::STATUS_CANCELLED;
     }
 
+    public function isRejected(): bool
+    {
+        return $this->status === self::STATUS_REJECTED;
+    }
+
     public function isContentLocked(): bool
     {
         return $this->isPendingApproval()
             || $this->isPublished()
             || $this->isCancelled()
+            || $this->isRejected()
             || $this->status === self::STATUS_ARCHIVED;
     }
 
@@ -313,6 +330,11 @@ class CulturalEventEntry extends Model
     public function featuredDecisionMaker(): BelongsTo
     {
         return $this->belongsTo(User::class, 'featured_decision_by');
+    }
+
+    public function rejectedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'rejected_by');
     }
 
     public function featuredProposalIsPending(): bool

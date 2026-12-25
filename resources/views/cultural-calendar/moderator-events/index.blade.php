@@ -65,7 +65,7 @@
                         <td class="px-4 py-3">{{ $entry->featured ? 'Da' : 'Ne' }}</td>
                         <td class="px-4 py-3">{{ $entry->featuredProposalStatusLabel() }}</td>
                         <td class="px-4 py-3 text-right">
-                            @if($entry->isDraft() || $entry->isPendingApproval())
+                            @if($entry->isDraft() || $entry->isPendingApproval() || $entry->isRejected())
                                 <a href="{{ route('cultural-moderator-events.edit', $entry) }}" class="px-3 py-1.5 border border-gray-300 rounded-md">
                                     {{ $entry->isDraft() ? 'Uredi' : 'Pregled' }}
                                 </a>

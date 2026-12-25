@@ -62,22 +62,24 @@
         </dl>
         <div class="mt-4">
             @include('cultural-calendar.partials.featured-status', ['entry' => $entry])
-            <div class="kk-featured-actions">
-                @if($entry->featured)
-                    <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
-                        @csrf
-                        <input type="hidden" name="featured" value="0">
-                        <button type="submit" class="kk-featured-action-btn kk-featured-action-muted">Ukloni isticanje</button>
-                    </form>
-                @else
-                    <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
-                        @csrf
-                        <input type="hidden" name="featured" value="1">
-                        <button type="submit" class="kk-featured-action-btn kk-featured-action-primary">Istakni događaj</button>
-                    </form>
-                @endif
-            </div>
-            @include('cultural-calendar.admin.event-entries.partials.featured-proposal-decision', ['entry' => $entry])
+            @unless($blocksFeaturingDecisions ?? false)
+                <div class="kk-featured-actions">
+                    @if($entry->featured)
+                        <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
+                            @csrf
+                            <input type="hidden" name="featured" value="0">
+                            <button type="submit" class="kk-featured-action-btn kk-featured-action-muted">Ukloni isticanje</button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
+                            @csrf
+                            <input type="hidden" name="featured" value="1">
+                            <button type="submit" class="kk-featured-action-btn kk-featured-action-primary">Istakni događaj</button>
+                        </form>
+                    @endif
+                </div>
+                @include('cultural-calendar.admin.event-entries.partials.featured-proposal-decision', ['entry' => $entry])
+            @endunless
         </div>
     </div>
 
@@ -106,25 +108,45 @@
 
     <div class="bg-white rounded-lg border border-gray-200 p-6 max-w-3xl">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Odlučivanje o događaju</h2>
-        <div class="flex flex-wrap gap-3 mb-6">
-            <form method="POST" action="{{ route('cultural-event-entries.approve', $entry) }}">
+        @if($eligibleForRejection ?? false)
+            <div class="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 text-sm">
+                {{ $rejectionWarning }}
+            </div>
+            <form method="POST" action="{{ route('cultural-event-entries.reject', $entry) }}" class="space-y-3">
                 @csrf
-                <button type="submit" style="background:#15803d; color:#fff; padding:10px 16px; border-radius:8px; font-weight:600; border:0;">
-                    Odobri
+                <div>
+                    <label for="rejection_reason" class="block text-sm font-medium text-gray-700 mb-1">Razlog odbijanja</label>
+                    <textarea id="rejection_reason" name="rejection_reason" rows="3" required class="w-full rounded-md border-gray-300 shadow-sm">{{ old('rejection_reason', $defaultRejectionReason) }}</textarea>
+                </div>
+                <button type="submit" class="px-4 py-2 border border-red-600 rounded-md text-red-800 hover:bg-red-50 font-semibold">
+                    Odbij događaj
                 </button>
             </form>
-        </div>
+        @else
+            @if($canApprove ?? true)
+                <div class="flex flex-wrap gap-3 mb-6">
+                    <form method="POST" action="{{ route('cultural-event-entries.approve', $entry) }}">
+                        @csrf
+                        <button type="submit" style="background:#15803d; color:#fff; padding:10px 16px; border-radius:8px; font-weight:600; border:0;">
+                            Odobri
+                        </button>
+                    </form>
+                </div>
+            @endif
 
-        <form method="POST" action="{{ route('cultural-event-entries.return', $entry) }}" class="space-y-3">
-            @csrf
-            <div>
-                <label for="return_reason" class="block text-sm font-medium text-gray-700 mb-1">Razlog vraćanja na doradu (obavezno)</label>
-                <textarea id="return_reason" name="return_reason" rows="3" required class="w-full rounded-md border-gray-300 shadow-sm">{{ old('return_reason') }}</textarea>
-            </div>
-            <button type="submit" class="px-4 py-2 border border-amber-600 rounded-md text-amber-800 hover:bg-amber-50 font-semibold">
-                Vrati na doradu
-            </button>
-        </form>
+            @if($canReturnToDraft ?? true)
+                <form method="POST" action="{{ route('cultural-event-entries.return', $entry) }}" class="space-y-3">
+                    @csrf
+                    <div>
+                        <label for="return_reason" class="block text-sm font-medium text-gray-700 mb-1">Razlog vraćanja na doradu (obavezno)</label>
+                        <textarea id="return_reason" name="return_reason" rows="3" required class="w-full rounded-md border-gray-300 shadow-sm">{{ old('return_reason') }}</textarea>
+                    </div>
+                    <button type="submit" class="px-4 py-2 border border-amber-600 rounded-md text-amber-800 hover:bg-amber-50 font-semibold">
+                        Vrati na doradu
+                    </button>
+                </form>
+            @endif
+        @endif
     </div>
 </div>
 @include('cultural-calendar.partials.modal-standard-styles')

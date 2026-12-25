@@ -193,7 +193,7 @@ final class OccurrenceLifecycle
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($entry->isCancelled() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
+            if ($entry->isCancelled() || $entry->isRejected() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
                 return null;
             }
 
@@ -505,6 +505,12 @@ final class OccurrenceLifecycle
         if ($entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
             throw new CulturalEventDomainException(
                 'Arhiviran Događaj; status Održavanja se ne može mijenjati.'
+            );
+        }
+
+        if ($entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; status Održavanja se ne može mijenjati.'
             );
         }
     }

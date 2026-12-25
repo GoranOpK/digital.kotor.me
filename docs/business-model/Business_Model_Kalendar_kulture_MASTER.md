@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.13
+**Verzija:** 1.1.15
 **Datum:** 2026-12-25
 
 ---
@@ -108,6 +108,8 @@
 | PATCH-089 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. CR-008 je lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. CR-008 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
 | PATCH-090 | 2026-12-25 | **CR-011 lokalna implementacija.** Dodat BM-PK-44: indikator predmeta koji čekaju postupanje Urednika. CR-011 je lokalno implementiran i tehnički validiran. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. |
 | PATCH-091 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija: CR-011 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 je lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. CR-011 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| PATCH-092 | 2026-12-25 | **CR-012 lokalna implementacija.** Dodat status Odbijen i BM-ST-12. Ranije V1 pravilo BM-ST-10 / PO-DG-10 koje je dozvoljavalo samo Odobri ili Vrati na doradu mijenja se za događaj na odobrenju podoban za odbijanje. Pravila za Objavljen, Otkazan i Arhiviran ostaju. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. |
+| PATCH-093 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija: CR-012 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. Terminološka korekcija pregleda odbijenog događaja: „Istorijski zapis – samo pregled“. CR-012 je lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. CR-012 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -1403,6 +1405,7 @@ Promjena statusa predstavlja posljedicu dozvoljene poslovne radnje koju izvršav
 > * Objavljen
 > * Otkazan
 > * Arhiviran
+> * Odbijen
 >
 > **„U pripremi“ nije status životnog ciklusa.** Predstavlja poslovni prikaz za Urednikov još neobjavljeni Događaj (BM-UR-14 / BM-ST-03). Moderatorski tok zadržava poslovni status **Nacrt**.
 
@@ -1474,12 +1477,20 @@ Promjena statusa predstavlja posljedicu dozvoljene poslovne radnje koju izvršav
 >
 > * status **Na odobrenju** je jedinstveno stanje čekanja odluke Urednika; nije podstatus „pregled započet“ niti posebna akcija „Počni pregled“;
 > * od trenutka slanja na odobrenje Događaj je **sadržajno zaključan** (Moderator i Urednik ne uređuju sadržaj ni Održavanja);
-> * Urednik donosi isključivo: **Odobri** (→ Objavljen) ili **Vrati na doradu** (→ Nacrt, razlog obavezan);
+> * Urednik donosi isključivo: **Odobri** (→ Objavljen) ili **Vrati na doradu** (→ Nacrt, razlog obavezan), osim kada je događaj podoban za odbijanje prema BM-ST-12 / CR-012;
 > * Moderator **ne** povlači Događaj iz Na odobrenju u Nacrt.
 >
 > Ovo pravilo **ne** mijenja tok Prijedloga izmjene Objavljenog Događaja (gdje ostaju postojeća pravila slanja, početka pregleda, uređivanja Prijedloga, povlačenja prije pregleda i odluke Urednika).
 >
 > Ovo pravilo **ne** mijenja direktno uređivanje Objavljenog Događaja bez registrovanog Organizatora od strane Urednika (BM-UR-16 / BM-ST-11).
+
+### BM-ST-12 — Odbijanje događaja kojem je isteklo vrijeme održavanja (CR-012)
+
+> **Usvojeno i lokalno implementirano.** Urednik može konačno odbiti događaj u statusu Na odobrenju kada su sva relevantna održavanja istekla ili kada su sva održavanja otkazana. Odgođeno održavanje blokira odbijanje. Ako postoji buduće ili tekuće održavanje, ostaju postojeće akcije Odobri i Vrati na doradu. Događaj bez održavanja može se vratiti na doradu; objava i odbijanje nijesu dozvoljeni.
+>
+> Istek se računa prema PO-AUTO-02, bez čekanja na automatsko završavanje. Status **Odbijen** je konačan. Nema fizičkog brisanja, ponovnog aktiviranja, automatskog odbijanja ni automatskog arhiviranja. Razlog odbijanja je obavezan i izmjenjiv; ponuđeni tekst za istekla održavanja je „Vrijeme održavanja događaja je isteklo.“ Moderator vidi status i razlog, bez prava odbijanja. Odbijeni događaj nije javan i ne ulazi u indikator predmeta za Urednika.
+>
+> Ovo pravilo mijenja raniju V1 granicu BM-ST-10 / PO-DG-10 i BR-044 samo za opisani slučaj. Pravila za Objavljen, Otkazan i Arhiviran ostaju.
 
 ### BM-ST-11 — Direktno uređivanje Objavljenog Događaja u uredničkom toku
 
@@ -1638,7 +1649,7 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 
 > **Usvojeno i lokalno implementirano.** Urednik vidi ukupan broj predmeta koji čekaju njegovo postupanje. Indikator je vidljiv isključivo Uredniku. Kada nema predmeta, indikator se ne prikazuje. Brojevi se ažuriraju pri učitavanju stranice.
 >
-> Indikator obuhvata događaje na odobrenju, manifestacije na odobrenju, zahtjeve za organizatora, zahtjeve za moderatora, predloge izmjena objavljenih događaja i predloge isticanja koji čekaju odluku Urednika. Predlozi isticanja na nacrtu, događaju na odobrenju i objavljenom događaju ulaze u zbir. Isti događaj koji čeka odobrenje i odluku o isticanju računa se kao dva predmeta. Nacrti bez predloga, završeni zahtjevi i predmeti koji ne zahtijevaju postupanje Urednika ne ulaze u zbir.
+> Indikator obuhvata događaje na odobrenju, manifestacije na odobrenju, zahtjeve za organizatora, zahtjeve za moderatora, predloge izmjena objavljenih događaja i predloge isticanja koji čekaju odluku Urednika. Predlozi isticanja na nacrtu, događaju na odobrenju i objavljenom događaju ulaze u zbir. Isti događaj koji čeka odobrenje i odluku o isticanju računa se kao dva predmeta. Nacrti bez predloga, završeni zahtjevi i predmeti koji ne zahtijevaju postupanje Urednika ne ulaze u zbir. CR-012: predlog isticanja na događaju podobnom za odbijanje ili već odbijenom ne čeka odluku i ne ulazi u zbir.
 >
 > Klik na broj otvara pregled kategorija sa nazivom, brojem i direktnim linkom na filtriranu listu. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Kategorije sa nulom se ne prikazuju. Klik na naziv navigacione stavke zadržava postojeću funkcionalnost. Kontrolna tabla zadržava postojeće kartice i prikazuje i manifestacije na odobrenju i predloge isticanja. Ovlašćenja i tokovi odlučivanja se ne mijenjaju.
 

@@ -33,7 +33,7 @@ Klik na broj otvara kompaktan pregled kategorija sa nazivom, brojem i linkom na 
 3. Zahtjevi za organizatora — `submitted`
 4. Zahtjevi za moderatora — `submitted`
 5. Predlozi izmjena događaja — `pending_review` na objavljenom događaju
-6. Predlozi isticanja — `featured_proposal_status=pending` na nacrtu, događaju na odobrenju ili objavljenom događaju
+6. Predlozi isticanja — `featured_proposal_status=pending` na nacrtu, događaju na odobrenju ili objavljenom događaju, osim događaja na odobrenju podobnog za odbijanje (CR-012)
 
 Isti događaj koji čeka odobrenje i odluku o isticanju računa se kao dva predmeta. Nacrti bez predloga, završeni zahtjevi i predmeti koji ne zahtijevaju postupanje Urednika ne ulaze u zbir. DU-03 ostaje na Kontrolnoj tabli i nije dio navigacionog zbira.
 

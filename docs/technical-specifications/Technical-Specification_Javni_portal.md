@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.36
+**Verzija:** 1.0.38
 **Datum:** 2026-12-25
 
 ---
@@ -58,6 +58,8 @@
 | 1.0.34 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Javni istaknuti prikaz se ne mijenja. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.35 | 2026-12-25 | **CR-011 lokalno.** Pored „Urednički portal“ Urednik vidi ukupan broj predmeta koji čekaju postupanje. KK-UX-NAV ostaje. Nije produkcija. |
 | 1.0.36 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Cijeli red kategorije vodi na filtriranu listu. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.37 | 2026-12-25 | **CR-012 lokalno.** Odbijeni događaj nije javan i ne ulazi u javnu arhivu. Javni statusi published/cancelled ostaju. Nije produkcija. |
+| 1.0.38 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Javni prikaz se ne mijenja. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 
 ---
 
@@ -1386,7 +1388,7 @@ Prikazuju se **sva** javno relevantna Održavanja (BM-PK-09 / BR-110).
 Portalni obuhvat (referenca):
 
 * **Princip (PO-6A09):** Arhiviran = interni lifecycle; Javna Arhiva = istorijski pogled (BM-PK-35 / BR-286) — nije lista svih `archived`.
-* Aktivne površine: samo `published`|`cancelled` — `archived` se **ne** dodaje u `base()` / `PUBLICLY_VISIBLE_STATUSES`.
+* Aktivne površine: samo `published`|`cancelled` — `archived` se **ne** dodaje u `base()` / `PUBLICLY_VISIBLE_STATUSES`. Status `rejected` (CR-012) nije javan i ne ulazi u javnu arhivu.
 * Javna Arhiva: **poseban** archive-only query; može uključiti `published`|`cancelled` (prošli) i `archived` sa sačuvanim izvornim statusom ∈ {published, cancelled}.
 * Ulazak u Javnu Arhivu zahtijeva **i** dokazano prethodno javno stanje **i** istorijski kriterijum Održavanja; samo `archived_from_status` nije dovoljan.
 * Očuvanje izvornog statusa pri arhiviranju (radni naziv: `archived_from_status`); zabranjen SSOT: `cancellation_reason`, OCC status, audit parsing.

@@ -10,6 +10,7 @@ use App\Http\Requests\CulturalEventEntryFeaturedDecisionRequest;
 use App\Http\Requests\CulturalEventEntryFeaturedRequest;
 use App\Http\Requests\CulturalEventEntryLinkOrganizerRequest;
 use App\Http\Requests\CulturalEventEntryPublishRequest;
+use App\Http\Requests\CulturalEventEntryRejectRequest;
 use App\Http\Requests\CulturalEventEntryReturnRequest;
 use App\Http\Requests\CulturalEventEntryStoreRequest;
 use App\Http\Requests\CulturalOccurrenceGenerateRequest;
@@ -25,6 +26,7 @@ use App\Services\CulturalEventDomain\EventWriter;
 use App\Services\CulturalEventDomain\FeaturedProposalService;
 use App\Services\CulturalEventDomain\OccurrenceGenerator;
 use App\Services\CulturalEventDomain\OccurrenceWriter;
+use App\Services\CulturalEventDomain\PendingEventRejectionEligibility;
 use App\Support\CalendarCreateDatum;
 use App\Support\CulturalEditorPendingInbox;
 use Illuminate\Http\JsonResponse;
@@ -51,7 +53,7 @@ class CulturalEventEntryController extends Controller
     public function index(\Illuminate\Http\Request $request): View
     {
         $query = CulturalEventEntry::query()
-            ->with(['organizer', 'category'])
+            ->with(['organizer', 'category', 'occurrences'])
             ->withCount('occurrences');
 
         $status = $request->query('status');
@@ -68,6 +70,7 @@ class CulturalEventEntryController extends Controller
         if ($featuredProposalPending) {
             $query->where('featured_proposal_status', CulturalEventEntry::FEATURED_PROPOSAL_PENDING)
                 ->whereIn('status', CulturalEditorPendingInbox::featuredProposalCountableStatuses());
+            app(PendingEventRejectionEligibility::class)->excludePendingEventsEligibleForRejection($query);
         }
 
         $entries = $query
@@ -241,7 +244,21 @@ class CulturalEventEntryController extends Controller
         $kanonski_dogadjaj->load(['organizer', 'category', 'coverMedia', 'tags', 'occurrences.location']);
 
         if ($kanonski_dogadjaj->isPendingApproval()) {
+            $eligibility = app(PendingEventRejectionEligibility::class);
+
             return view('cultural-calendar.admin.event-entries.show-pending', [
+                'entry' => $kanonski_dogadjaj,
+                'eligibleForRejection' => $eligibility->isEligibleForRejection($kanonski_dogadjaj),
+                'canApprove' => $eligibility->canApprove($kanonski_dogadjaj),
+                'canReturnToDraft' => $eligibility->canReturnToDraft($kanonski_dogadjaj),
+                'rejectionWarning' => $eligibility->warningText($kanonski_dogadjaj),
+                'defaultRejectionReason' => $eligibility->defaultRejectionReason($kanonski_dogadjaj),
+                'blocksFeaturingDecisions' => $eligibility->blocksFeaturingDecisions($kanonski_dogadjaj),
+            ]);
+        }
+
+        if ($kanonski_dogadjaj->isRejected()) {
+            return view('cultural-calendar.admin.event-entries.show-rejected', [
                 'entry' => $kanonski_dogadjaj,
             ]);
         }
@@ -462,6 +479,28 @@ class CulturalEventEntryController extends Controller
         return redirect()
             ->route('cultural-event-entries.edit', $kanonski_dogadjaj)
             ->with('status', 'Događaj je vraćen na doradu.');
+    }
+
+    public function reject(
+        CulturalEventEntryRejectRequest $request,
+        CulturalEventEntry $kanonski_dogadjaj,
+    ): RedirectResponse {
+        try {
+            $this->eventLifecycle->reject(
+                $kanonski_dogadjaj,
+                $request->user(),
+                (string) $request->validated('rejection_reason')
+            );
+        } catch (CulturalEventDomainException $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->withErrors(['rejection_reason' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('cultural-event-entries.edit', $kanonski_dogadjaj)
+            ->with('status', 'Događaj je odbijen.');
     }
 
     public function cancel(

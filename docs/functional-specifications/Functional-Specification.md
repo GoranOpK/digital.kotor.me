@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.13
+**Verzija:** 1.1.15
 **Datum:** 2026-12-25
 
 ---
@@ -114,6 +114,8 @@
 | PATCH-FS-089 | 2026-12-25 | **BM PATCH-089.** Status only. Poslovna pravila nijesu mijenjana. CR-008 je lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. CR-008 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.11. |
 | PATCH-FS-090 | 2026-12-25 | **BM PATCH-090.** Dodat BR-384: indikator predmeta za Urednika. CR-011 lokalno implementiran i tehnički validiran. Praktična poslovna validacija nije izvršena. Nije produkcija. Verzija 1.1.12. |
 | PATCH-FS-091 | 2026-12-25 | **BM PATCH-091.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija: CR-011 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. CR-011 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.13. |
+| PATCH-FS-092 | 2026-12-25 | **BM PATCH-092.** Izmijenjen BR-044 i dodat BR-385: konačno odbijanje događaja na odobrenju kojem su istekla ili otkazana sva relevantna održavanja. Ranije V1 pravilo bez statusa Odbijen i akcije Odbij više ne važi za taj slučaj. CR-012 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije produkcija. Verzija 1.1.14. |
+| PATCH-FS-093 | 2026-12-25 | **BM PATCH-093.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija: CR-012 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. CR-012 lokalno commitovan. RG-001 = KEEP. CR-012 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.15. |
 
 Napomena:
 
@@ -1314,16 +1316,13 @@ Ovi audit podaci nisu ručno izmjenjivi.
 
 ##### BR-044 – Granice V1 uredničkih odluka
 
-U V1 Urednik nema mogućnost trajnog odbijanja prijedloga.
+U V1 Urednik nema mogućnost trajnog odbijanja prijedloga izmjene objavljenog događaja.
 
-Dozvoljene uredničke odluke su isključivo:
+Za prvi pregled događaja na odobrenju dozvoljene uredničke odluke su odobravanje i vraćanje na doradu, osim kada je događaj podoban za odbijanje prema BR-385 / CR-012.
 
-* odobravanje;
-* vraćanje na doradu.
+Ranije V1 pravilo „Ne uvoditi status Odbijeno niti akciju Odbij“ ostaje istorijski zapis. CR-012 uvodi status **Odbijen** i akciju **Odbij događaj** samo za događaj na odobrenju kojem su istekla ili otkazana sva relevantna održavanja.
 
-Ne uvoditi status **„Odbijeno“** niti akciju **„Odbij“**.
-
-**Status:** Approved
+**Status:** Approved / izmijenjen CR-012
 
 ---
 
@@ -1337,6 +1336,7 @@ stateDiagram-v2
     Nacrt --> Objavljen : Direktna objava Urednika (bez Organizatora)
     Na_odobrenju --> Objavljen : Odobri (Urednik)
     Na_odobrenju --> Nacrt : Vrati na doradu (Urednik + razlog)
+    Na_odobrenju --> Odbijen : Odbij događaj (Urednik + razlog; CR-012)
 
     Objavljen --> Nacrt_prijedloga_izmjene : Izmjene
     Nacrt_prijedloga_izmjene --> Na_odobrenju : Pošalji na odobrenje
@@ -5593,9 +5593,25 @@ Odgađanje bez novog termina prevodi isto održavanje u Odgođen. Odgađanje sa 
 
 **Usvojeno i lokalno implementirano.** Urednik vidi ukupan broj predmeta koji čekaju njegovo postupanje pored „Urednički portal“ i „Kontrolna tabla“, uključujući mobilni meni. Indikator je vidljiv samo Uredniku i skriva se kada je zbir nula. Klik na broj otvara pregled kategorija sa direktnim linkovima. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Kategorije sa nulom se ne prikazuju. Klik na naziv stavke zadržava postojeću funkcionalnost.
 
-Zbir obuhvata događaje na odobrenju, manifestacije na odobrenju, podnesene zahtjeve za organizatora, podnesene zahtjeve za moderatora, predloge izmjena na pregledu kod objavljenih događaja i predloge isticanja koji čekaju odluku na nacrtu, događaju na odobrenju ili objavljenom događaju. Isti događaj koji čeka dvije nezavisne odluke računa se dva puta. Kontrolna tabla zadržava postojeće kartice i prikazuje manifestacije na odobrenju i predloge isticanja. Broj kategorije odgovara ukupnom broju zapisa na filtriranoj listi.
+Zbir obuhvata događaje na odobrenju, manifestacije na odobrenju, podnesene zahtjeve za organizatora, podnesene zahtjeve za moderatora, predloge izmjena na pregledu kod objavljenih događaja i predloge isticanja koji čekaju odluku na nacrtu, događaju na odobrenju ili objavljenom događaju. Isti događaj koji čeka dvije nezavisne odluke računa se dva puta. Kontrolna tabla zadržava postojeće kartice i prikazuje manifestacije na odobrenju i predloge isticanja. Broj kategorije odgovara ukupnom broju zapisa na filtriranoj listi. CR-012: predlog isticanja na događaju na odobrenju podobnom za odbijanje ne ulazi u zbir; odbijeni događaj više nije na odobrenju.
 
 **Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 4/4. To nije produkciono prihvatanje i nije formalno zatvaranje.
+
+**Status:** Approved / In Progress
+
+---
+
+#### BR-385 – Odbijanje događaja kojem je isteklo vrijeme održavanja (CR-012)
+
+**Usvojeno i lokalno implementirano.** Urednik može odbiti događaj na odobrenju kada su sva relevantna održavanja istekla ili kada su sva održavanja otkazana. Odgođeno održavanje blokira odbijanje. Najmanje jedno buduće ili tekuće održavanje zadržava postojeće akcije. Događaj bez održavanja može se vratiti na doradu; objava i odbijanje nijesu dozvoljeni.
+
+Istek se računa prema postojećem pravilu isteka održavanja, bez čekanja na automatski proces. Na listi isteklog događaja prikazuje se oznaka „Istekli termini“ i dugme Pregled. Na pregledu, u sekciji „Odlučivanje o događaju“, prikazuju se upozorenje, obavezno izmjenjivo polje razloga i jedno dugme „Odbij događaj“. Za sva otkazana održavanja upozorenje i ponuđeni razlog prate stvarno stanje. Ponuđeni razlog za istek je „Vrijeme održavanja događaja je isteklo.“
+
+Odbijanje je konačno. Nema fizičkog brisanja, ponovnog aktiviranja, automatskog odbijanja ni automatskog arhiviranja. Moderator vidi status i razlog. Odbijeni događaj nije javan, ne ulazi u indikator predmeta i ne mijenja status manifestacije. Predlog isticanja na događaju podobnom za odbijanje ili već odbijenom ne čeka odluku.
+
+Ovo pravilo mijenja raniji BR-044 za opisani slučaj. Pravila za objavljene, otkazane i arhivirane događaje ostaju.
+
+**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 5/5. To nije produkciono prihvatanje i nije formalno zatvaranje.
 
 **Status:** Approved / In Progress
 
@@ -5725,3 +5741,5 @@ Zbir obuhvata događaje na odobrenju, manifestacije na odobrenju, podnesene zaht
 | 2026-12-25 | FS-001 v1.1.11 (PATCH-FS-089): status only. CR-008 lokalno commitovan. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. CR-008 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 2026-12-25 | FS-001 v1.1.12 (PATCH-FS-090): BR-384 indikator predmeta za Urednika. CR-011 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.13 (PATCH-FS-091): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. CR-011 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 2026-12-25 | FS-001 v1.1.14 (PATCH-FS-092): izmijenjen BR-044 i dodat BR-385. CR-012 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.15 (PATCH-FS-093): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. CR-012 lokalno commitovan. RG-001 = KEEP. CR-012 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |

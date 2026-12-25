@@ -395,6 +395,8 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-event-entries.publish');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/return', [CulturalEventEntryController::class, 'returnToDraft'])
             ->name('cultural-event-entries.return');
+        Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/reject', [CulturalEventEntryController::class, 'reject'])
+            ->name('cultural-event-entries.reject');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/cancel', [CulturalEventEntryController::class, 'cancel'])
             ->name('cultural-event-entries.cancel');
         Route::put('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/cancellation-reason', [CulturalEventEntryController::class, 'updateCancellationReason'])

@@ -8,6 +8,7 @@ use App\Models\CulturalManifestation;
 use App\Models\CulturalModeratorRequest;
 use App\Models\CulturalOrganizerCreationRequest;
 use App\Models\User;
+use App\Services\CulturalEventDomain\PendingEventRejectionEligibility;
 
 /**
  * CR-011 — zajednički izvor brojeva predmeta koji čekaju postupanje Urednika.
@@ -250,10 +251,13 @@ final class CulturalEditorPendingInbox
 
     public function countFeaturedProposals(): int
     {
-        return CulturalEventEntry::query()
+        $query = CulturalEventEntry::query()
             ->where('featured_proposal_status', CulturalEventEntry::FEATURED_PROPOSAL_PENDING)
-            ->whereIn('status', self::featuredProposalCountableStatuses())
-            ->count();
+            ->whereIn('status', self::featuredProposalCountableStatuses());
+
+        app(PendingEventRejectionEligibility::class)->excludePendingEventsEligibleForRejection($query);
+
+        return $query->count();
     }
 
     /**
