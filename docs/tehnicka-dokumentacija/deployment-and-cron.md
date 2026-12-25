@@ -1,6 +1,6 @@
 # Deploy, cron i Artisan komande
 
-**Poslednje ažuriranje:** 2026-09-11
+**Poslednje ažuriranje:** 2026-12-25
 **Izvor u kodu:** root PHP skripte, `routes/console.php`, `app/Console/Commands/`, `queue-worker.php`
 
 Detaljni Plesk vodiči: [PLESK_FINAL_INSTRUCTIONS.md](PLESK_FINAL_INSTRUCTIONS.md), [PLESK_DELETE_EXPIRED_CRON.md](PLESK_DELETE_EXPIRED_CRON.md).
@@ -318,6 +318,7 @@ Sažetak (na **produkciji** kroz Laravel Toolkit, nakon Plesk Git deploy-a):
 4. Artisan: `about` (provjera)
 5. Scheduled Tasks / root PHP skripte za cron (v. ispod)
 6. Provjeriti `MEGA_*` i mail u `.env` na serveru (ne u git-u)
+7. **KK-BUG-001:** na produkciji read-only provjeriti da `public/storage` postoji i pokazuje isključivo na `storage/app/public`. Ako link nedostaje, a konfiguracija javnog diska je ispravna, uspostaviti `php artisan storage:link` samo uz odobrenje. Ako postoji neispravan link ili direktorijum, ne brisati ni prepisivati bez odobrenja. Potvrditi HTTP dostupnost stvarne uploadovane naslovne fotografije događaja i manifestacije, sa odgovarajućim Content-Type, i da podrazumijevane fotografije ostaju dostupne. Simbolički link se ne unosi u Git. Lokalni `public/storage` link nije zamjena za ovu produkcijsku provjeru.
 
 ---
 
