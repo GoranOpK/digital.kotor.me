@@ -81,6 +81,14 @@ final class CulturalActivityCatalog
 
     public const EV_21 = 'TS12-EV-21';
 
+    public const EV_22 = 'TS12-EV-22';
+
+    public const EV_23 = 'TS12-EV-23';
+
+    public const EV_24 = 'TS12-EV-24';
+
+    public const EV_25 = 'TS12-EV-25';
+
     public const MF_01 = 'TS12-MF-01';
 
     public const MF_02 = 'TS12-MF-02';
@@ -156,6 +164,10 @@ final class CulturalActivityCatalog
         self::EV_19 => ['source' => CulturalActivitySourceModule::TS_004, 'type' => 'occ.auto_finish', 'target' => 'occurrence'],
         self::EV_20 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.published_direct_edit', 'target' => 'event'],
         self::EV_21 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.unpublished_delete', 'target' => 'event'],
+        self::EV_22 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.submit', 'target' => 'event'],
+        self::EV_23 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.withdraw', 'target' => 'event'],
+        self::EV_24 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.accept', 'target' => 'event'],
+        self::EV_25 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.reject', 'target' => 'event'],
         self::MF_01 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.create', 'target' => 'manifestation'],
         self::MF_02 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.submit', 'target' => 'manifestation'],
         self::MF_03 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.return', 'target' => 'manifestation'],
@@ -217,6 +229,10 @@ final class CulturalActivityCatalog
         'occ.auto_finish' => 'Automatsko završavanje Održavanja',
         'event.published_direct_edit' => 'Direktna izmjena objavljenog (Urednik, bez registrovanog Org)',
         'event.unpublished_delete' => 'Trajno brisanje nikad objavljenog događaja',
+        'event.featured_proposal.submit' => 'Predlaganje isticanja ili uklanjanja isticanja',
+        'event.featured_proposal.withdraw' => 'Povlačenje predloga isticanja',
+        'event.featured_proposal.accept' => 'Prihvatanje predloga isticanja',
+        'event.featured_proposal.reject' => 'Odbijanje predloga isticanja',
         'mf.create' => 'Kreiranje Manifestacije',
         'mf.submit' => 'Slanje na odobrenje',
         'mf.return' => 'Vraćanje na doradu',

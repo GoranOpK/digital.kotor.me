@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.32
-**Datum:** 2026-12-24
+**Verzija:** 1.0.34
+**Datum:** 2026-12-25
 
 ---
 
@@ -54,6 +54,8 @@
 | 1.0.30 | 2026-12-23 | **CR-010 završna lokalna evidencija.** Javni prikaz ostaje: bez novog termina Odgođeno sa prvobitnim terminom; sa novim terminom Planiran i novi datum. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora. To nije kompletna praktična validacija svih scenarija CR-010. Nije produkcija. |
 | 1.0.31 | 2026-12-23 | **CR-009 lokalno.** Poslije „Sačuvaj nacrt“ urednik ide na izmjenu. Poslije „Objavi događaj“ Događaj je javan. Nacrt ostaje nejavan. Nije produkcija. |
 | 1.0.32 | 2026-12-24 | **Status only.** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. KK-BUG-003 i KK-BUG-005 su lokalno commitovani. Nije na `main`. Nije produkcija. |
+| 1.0.33 | 2026-12-24 | **CR-008 lokalno.** Javni istaknuti prikaz i dalje zahtijeva objavu, aktuelnost i najviše tri događaja. Nacrt označen za isticanje nije javan. Prazno stanje ostaje neutralno. Nije produkcija. |
+| 1.0.34 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Javni istaknuti prikaz se ne mijenja. Nije produkcija. Nije formalno zatvoren. |
 
 ---
 

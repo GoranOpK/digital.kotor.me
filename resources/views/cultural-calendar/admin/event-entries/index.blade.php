@@ -56,7 +56,8 @@
                         <th class="px-4 py-3">Organizator</th>
                         <th class="px-4 py-3">Kategorija</th>
                         <th class="px-4 py-3">Održavanja</th>
-                        <th class="px-4 py-3">Featured</th>
+                        <th class="px-4 py-3">Isticanje</th>
+                        <th class="px-4 py-3">Predlog</th>
                         <th class="px-4 py-3">Kreiran</th>
                         <th class="px-4 py-3 text-right">Akcije</th>
                     </tr>
@@ -70,6 +71,7 @@
                             <td class="px-4 py-3 text-gray-700">{{ $entry->category?->naziv ?? '—' }}</td>
                             <td class="px-4 py-3 text-gray-700">{{ $entry->occurrences_count }}</td>
                             <td class="px-4 py-3 text-gray-700">{{ $entry->featured ? 'Da' : 'Ne' }}</td>
+                            <td class="px-4 py-3 text-gray-700">{{ $entry->featuredProposalStatusLabel() }}</td>
                             <td class="px-4 py-3 text-gray-700">{{ $entry->created_at?->format('d.m.Y H:i') }}</td>
                             <td class="px-4 py-3">
                                 <div class="flex justify-end gap-2 flex-wrap items-center">
@@ -128,7 +130,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-4 py-8 text-center text-gray-500">
+                            <td colspan="9" class="px-4 py-8 text-center text-gray-500">
                                 Nema događaja.
                             </td>
                         </tr>
@@ -141,4 +143,6 @@
         </div>
     </div>
 </div>
+@include('cultural-calendar.partials.modal-standard-styles')
+@include('cultural-calendar.partials.featured-limit-modal')
 @endsection

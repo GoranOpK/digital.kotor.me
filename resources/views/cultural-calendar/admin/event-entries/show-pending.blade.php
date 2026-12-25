@@ -60,6 +60,25 @@
                 </dd>
             </div>
         </dl>
+        <div class="mt-4">
+            @include('cultural-calendar.partials.featured-status', ['entry' => $entry])
+            <div class="kk-featured-actions">
+                @if($entry->featured)
+                    <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
+                        @csrf
+                        <input type="hidden" name="featured" value="0">
+                        <button type="submit" class="kk-featured-action-btn kk-featured-action-muted">Ukloni isticanje</button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
+                        @csrf
+                        <input type="hidden" name="featured" value="1">
+                        <button type="submit" class="kk-featured-action-btn kk-featured-action-primary">Istakni događaj</button>
+                    </form>
+                @endif
+            </div>
+            @include('cultural-calendar.admin.event-entries.partials.featured-proposal-decision', ['entry' => $entry])
+        </div>
     </div>
 
     <div class="bg-white rounded-lg border border-gray-200 p-6 max-w-3xl mb-6">
@@ -86,7 +105,7 @@
     </div>
 
     <div class="bg-white rounded-lg border border-gray-200 p-6 max-w-3xl">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">Lifecycle akcije</h2>
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Odlučivanje o događaju</h2>
         <div class="flex flex-wrap gap-3 mb-6">
             <form method="POST" action="{{ route('cultural-event-entries.approve', $entry) }}">
                 @csrf
@@ -108,4 +127,6 @@
         </form>
     </div>
 </div>
+@include('cultural-calendar.partials.modal-standard-styles')
+@include('cultural-calendar.partials.featured-limit-modal', ['entry' => $entry])
 @endsection

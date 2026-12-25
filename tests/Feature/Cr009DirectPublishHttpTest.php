@@ -106,7 +106,7 @@ class Cr009DirectPublishHttpTest extends TestCase
             ->assertSee('event.submitter', false)
             ->assertSee('removeAttribute(\'name\')', false)
             ->assertSee('kk-occ-btn kk-occ-btn-primary', false)
-            ->assertSee('Isticanje događaja biće dostupno nakon objave.', false)
+            ->assertSee('Istakni događaj', false)
             ->getContent();
 
         $cancel = strpos($html, '>Otkaži</a>');

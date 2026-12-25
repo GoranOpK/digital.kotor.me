@@ -78,7 +78,7 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
             ->assertSee('Organizator', false)
             ->assertSee('Opciono — unesite naziv organizatora', false)
             ->assertDontSee('naziv ako nije u katalogu', false)
-            ->assertSee('Isticanje događaja biće dostupno nakon objave.', false)
+            ->assertSee('Istakni događaj', false)
             ->assertDontSee('Featured: nije dostupno u pripremi', false)
             ->assertDontSee('— bez organizatora —', false)
             ->getContent();
@@ -187,7 +187,7 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
             ->get(route('cultural-event-entries.edit', $modDraft))
             ->assertOk()
             ->assertSee('Pošalji na odobrenje', false)
-            ->assertDontSee('Objavi', false);
+            ->assertDontSee('/publish', false);
     }
 
     public function test_save_is_not_public(): void
@@ -252,7 +252,7 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
             ->get(route('cultural-moderator-events.edit', $entry))
             ->assertOk()
             ->assertSee('Pošalji na odobrenje', false)
-            ->assertDontSee('Objavi', false);
+            ->assertDontSee('/publish', false);
     }
 
     public function test_editorial_status_label_helper(): void

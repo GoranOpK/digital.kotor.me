@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\CulturalEventDomainException;
+use App\Exceptions\CulturalFeaturedLimitException;
 use App\Http\Requests\CulturalEventEntryCancelRequest;
 use App\Http\Requests\CulturalEventEntryCancellationReasonRequest;
+use App\Http\Requests\CulturalEventEntryFeaturedDecisionRequest;
 use App\Http\Requests\CulturalEventEntryFeaturedRequest;
 use App\Http\Requests\CulturalEventEntryLinkOrganizerRequest;
+use App\Http\Requests\CulturalEventEntryPublishRequest;
 use App\Http\Requests\CulturalEventEntryReturnRequest;
 use App\Http\Requests\CulturalEventEntryStoreRequest;
 use App\Http\Requests\CulturalOccurrenceGenerateRequest;
@@ -19,6 +22,7 @@ use App\Services\CulturalEventDomain\EditorEventCreateFormGuard;
 use App\Services\CulturalEventDomain\EventCoverBinder;
 use App\Services\CulturalEventDomain\EventLifecycle;
 use App\Services\CulturalEventDomain\EventWriter;
+use App\Services\CulturalEventDomain\FeaturedProposalService;
 use App\Services\CulturalEventDomain\OccurrenceGenerator;
 use App\Services\CulturalEventDomain\OccurrenceWriter;
 use App\Support\CalendarCreateDatum;
@@ -40,6 +44,7 @@ class CulturalEventEntryController extends Controller
         private readonly OccurrenceGenerator $occurrenceGenerator,
         private readonly OccurrenceWriter $occurrenceWriter,
         private readonly EditorEventCreateFormGuard $createFormGuard,
+        private readonly FeaturedProposalService $featuredProposalService,
     ) {}
 
     public function index(\Illuminate\Http\Request $request): View
@@ -121,28 +126,34 @@ class CulturalEventEntryController extends Controller
     {
         $rows = $request->occurrencePayloads();
         $publish = $request->wantsPublish();
+        $publishWithoutFeaturing = $request->wantsPublishWithoutFeaturing();
         $user = $request->user();
 
         try {
             $outcome = $this->createFormGuard->run(
                 $request->createFormToken(),
                 $user,
-                function () use ($request, $rows, $publish, $user) {
+                function () use ($request, $rows, $publish, $publishWithoutFeaturing, $user) {
                     $entry = $this->coverBinder->persistDirectEvent(
                         $request->domainPayload(),
                         $user,
                         $request->file('cover_file'),
                         $request->wantsCoverRemoved(),
                         null,
-                        function (array $payload) use ($user, $rows, $publish) {
-                            return DB::transaction(function () use ($user, $payload, $rows, $publish) {
+                        function (array $payload) use ($user, $rows, $publish, $publishWithoutFeaturing) {
+                            return DB::transaction(function () use ($user, $payload, $rows, $publish, $publishWithoutFeaturing) {
                                 $entry = $this->eventWriter->createDraft($user, $payload, false);
                                 foreach ($rows as $row) {
                                     $this->occurrenceWriter->create($entry, $row);
                                 }
 
                                 if ($publish) {
-                                    $entry = $this->eventLifecycle->publishDirectly($entry->fresh(), $user, false);
+                                    $entry = $this->eventLifecycle->publishDirectly(
+                                        $entry->fresh(),
+                                        $user,
+                                        false,
+                                        $publishWithoutFeaturing
+                                    );
                                 }
 
                                 return $entry->fresh();
@@ -156,6 +167,8 @@ class CulturalEventEntryController extends Controller
                     ];
                 },
             );
+        } catch (CulturalFeaturedLimitException $e) {
+            return $this->storeFailedRedirect($request, $e->getMessage(), true);
         } catch (CulturalEventDomainException $e) {
             return $this->storeFailedRedirect($request, $e->getMessage());
         }
@@ -166,6 +179,9 @@ class CulturalEventEntryController extends Controller
             $this->eventWriter->emitCreated($entry, $user);
             if ($outcome['published']) {
                 $this->eventLifecycle->emitPublished($entry, $user);
+            }
+            if ($entry->featured) {
+                $this->eventWriter->emitFeaturedChange($entry, $user, true, $entry->updated_at ?? now());
             }
         }
 
@@ -185,12 +201,19 @@ class CulturalEventEntryController extends Controller
             ->with('status', 'Događaj je sačuvan.');
     }
 
-    private function storeFailedRedirect(CulturalEventEntryStoreRequest $request, string $message): RedirectResponse
-    {
+    private function storeFailedRedirect(
+        CulturalEventEntryStoreRequest $request,
+        string $message,
+        bool $featuredLimit = false,
+    ): RedirectResponse {
         $redirect = redirect()
             ->back()
             ->withInput()
             ->withErrors(['domain' => $message]);
+
+        if ($featuredLimit) {
+            $redirect->with('featured_limit', true);
+        }
 
         if ($request->hasFile('cover_file')) {
             $redirect->with(
@@ -348,10 +371,23 @@ class CulturalEventEntryController extends Controller
             ->with('status', 'Događaj je poslat na odobrenje.');
     }
 
-    public function approve(CulturalEventEntry $kanonski_dogadjaj): RedirectResponse
-    {
+    public function approve(
+        CulturalEventEntryPublishRequest $request,
+        CulturalEventEntry $kanonski_dogadjaj,
+    ): RedirectResponse {
         try {
-            $this->eventLifecycle->approve($kanonski_dogadjaj, request()->user());
+            $this->eventLifecycle->approve(
+                $kanonski_dogadjaj,
+                $request->user(),
+                $request->wantsPublishWithoutFeaturing()
+            );
+        } catch (CulturalFeaturedLimitException $e) {
+            return redirect()
+                ->back()
+                ->with('featured_limit', true)
+                ->with('featured_limit_entry_id', $kanonski_dogadjaj->id)
+                ->with('featured_limit_action', 'approve')
+                ->withErrors(['domain' => $e->getMessage()]);
         } catch (CulturalEventDomainException $e) {
             return redirect()
                 ->back()
@@ -366,10 +402,24 @@ class CulturalEventEntryController extends Controller
     /**
      * Nacrt bez Organizatora → Objavljen (PO-DG-05 / BR-018). Domen = EventLifecycle::publishDirectly.
      */
-    public function publish(CulturalEventEntry $kanonski_dogadjaj): RedirectResponse
-    {
+    public function publish(
+        CulturalEventEntryPublishRequest $request,
+        CulturalEventEntry $kanonski_dogadjaj,
+    ): RedirectResponse {
         try {
-            $this->eventLifecycle->publishDirectly($kanonski_dogadjaj, request()->user());
+            $this->eventLifecycle->publishDirectly(
+                $kanonski_dogadjaj,
+                $request->user(),
+                true,
+                $request->wantsPublishWithoutFeaturing()
+            );
+        } catch (CulturalFeaturedLimitException $e) {
+            return redirect()
+                ->back()
+                ->with('featured_limit', true)
+                ->with('featured_limit_entry_id', $kanonski_dogadjaj->id)
+                ->with('featured_limit_action', 'publish')
+                ->withErrors(['domain' => $e->getMessage()]);
         } catch (CulturalEventDomainException $e) {
             return redirect()
                 ->back()
@@ -470,6 +520,29 @@ class CulturalEventEntryController extends Controller
         return redirect()
             ->route('cultural-event-entries.edit', $kanonski_dogadjaj)
             ->with('status', $on ? 'Događaj je istaknut.' : 'Isticanje je uklonjeno.');
+    }
+
+    public function decideFeaturedProposal(
+        CulturalEventEntryFeaturedDecisionRequest $request,
+        CulturalEventEntry $kanonski_dogadjaj,
+    ): RedirectResponse {
+        try {
+            if ($request->validated('decision') === 'accept') {
+                $this->featuredProposalService->accept($kanonski_dogadjaj, $request->user());
+                $status = 'Predlog isticanja je prihvaćen.';
+            } else {
+                $this->featuredProposalService->reject($kanonski_dogadjaj, $request->user());
+                $status = 'Predlog isticanja je odbijen.';
+            }
+        } catch (CulturalEventDomainException $e) {
+            return redirect()
+                ->back()
+                ->withErrors(['domain' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('cultural-event-entries.edit', $kanonski_dogadjaj)
+            ->with('status', $status);
     }
 
     /**

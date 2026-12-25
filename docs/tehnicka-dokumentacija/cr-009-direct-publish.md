@@ -20,7 +20,7 @@
 
 Urednička forma kreiranja ima desno poravnata dugmad „Otkaži“, „Sačuvaj nacrt“ i „Objavi događaj“. „Sačuvaj nacrt“ čuva Događaj u statusu U pripremi i otvara izmjenu. „Objavi događaj“ kreira Događaj, upisuje pripremljena Održavanja i objavljuje u jednoj transakciji, zatim otvara objavljeni Događaj. Prethodno čuvanje nacrta nije obavezno. Kasnija objava sačuvanog nacrta sa izmjene ili liste ostaje. Validacija nacrta ostaje labava. Objava prolazi postojeći `publishDirectly` uslov: naslov, aktivna kategorija, najmanje jedno Održavanje, `organizer_id` null i status nacrta.
 
-Neuspješna objava ne ostavlja Događaj, Održavanje ni nerefenciranu fotografiju. Uneseni podaci i pripremljeni termini ostaju. Ako preglednik zahtijeva ponovni izbor fotografije, forma to jasno javlja. EV-01 i EV-06 idu tek poslije uspješnog commita cijele operacije. Moderator ostaje nepromijenjen. CR-008 nije implementiran. Nema nove migracije.
+Neuspješna objava ne ostavlja Događaj, Održavanje ni nerefenciranu fotografiju. Uneseni podaci i pripremljeni termini ostaju. Ako preglednik zahtijeva ponovni izbor fotografije, forma to jasno javlja. EV-01 i EV-06 idu tek poslije uspješnog commita cijele operacije. Moderator ostaje nepromijenjen. CR-008 je kasnije lokalno implementiran na posebnoj grani i ne mijenja CR-009 tok čuvanja i objave. CR-009 nema novu migraciju.
 
 ## Dijagnostikovani uzrok i korekcija (2026-12-23)
 
@@ -58,4 +58,4 @@ Korekcija zahtijeva stvarno pregledničko slanje. HTTP testovi sami nijesu dovol
 
 Vlasnik projekta je 2026-12-24 potvrdio uspješnu praktičnu validaciju „Sačuvaj nacrt“ i „Objavi događaj“ poslije posljednje korekcije `editor_action`. Ta potvrda pokriva te dvije akcije. Nije formalno zatvaranje CR-009 i nije produkciono prihvatanje.
 
-CR-009 ostaje In Progress. Lokalno je implementiran, tehnički validiran, praktično potvrđen u navedenom obuhvatu i lokalno commitovan. Nije na `main`. Nije produkcija. Nije formalno zatvoren. CR-007 i CR-010 ostaju In Progress. CR-010 je lokalno commitovan. CR-008 nije implementiran.
+CR-009 ostaje In Progress. Lokalno je implementiran, tehnički validiran, praktično potvrđen u navedenom obuhvatu i lokalno commitovan. Nije na `main`. Nije produkcija. Nije formalno zatvoren. CR-007 i CR-010 ostaju In Progress. CR-010 je lokalno commitovan. CR-008 je lokalno implementiran i lokalno commitovan na grani `feature/kk-cr-008-featured-proposal`.

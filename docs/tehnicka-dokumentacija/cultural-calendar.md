@@ -1,6 +1,6 @@
 # Kalendar kulturnih događaja
 
-**Poslednje ažuriranje:** 2026-12-24
+**Poslednje ažuriranje:** 2026-12-25
 **Izvor u kodu:** `CulturalCalendarController`, `CulturalPublicEventQuery`, `CulturalEventEntry` / `CulturalOccurrence`; editorial: `CulturalEventEntryController`; Newsletter: `SendCulturalCalendarNewsletter`, `SendCulturalCalendarPriorityNewsletter` (legacy weekly command ostaje na disku, runtime slanje isključeno)
 **Tip dokumenta:** Technical Overview trenutne implementacije
 
@@ -20,7 +20,7 @@
 
 **CR-010 lokalno implementiran, tehnički validiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`, nije produkcija:** zajednički modal odgađanja, isto Održavanje, jedna transakcija i kolona `lifecycle_version`. Završna tehnička kontrola 2026-12-23: 102/102 PASS, 623 asercije; puna kolekcija 4283 testa, 4206 PASS, 54 BASELINE FAIL, 23 preskočena, 49511 asercija. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Detalj: `cr-010-occurrence-postpone.md`.
 
-**CR-008:** poslovno usvojen, nije implementiran, nije produkcija.
+**CR-008 lokalno implementiran, tehnički validiran, praktično potvrđen 13/13 i lokalno commitovan, nije produkcija:** Urednik određuje isticanje prije objave; Moderator predlaže; javni prikaz čeka objavu, aktuelnost i najviše tri istaknuta događaja. Status In Progress. Nije formalno zatvoren. Detalj: `cr-008-featured-proposal.md`.
 
 **CR-009 lokalno implementiran, tehnički validiran, praktično potvrđen u obuhvatu „Sačuvaj nacrt“ i „Objavi događaj“, lokalno commitovan, nije na `main`, nije produkcija:** urednička forma kreiranja ima „Otkaži“, „Sačuvaj nacrt“ i „Objavi događaj“. Poslije nacrta otvara se izmjena. Poslije objave otvara se objavljeni Događaj. Create, pripremljena Održavanja i objava su jedna transakcija. Token forme štiti od ponovljenog zahtjeva. Forma šalje tačno jedan `editor_action`. Moderator ostaje nepromijenjen. Poslije korekcije slanja: HTTP 15/15 PASS, 105 asercija; konkurencija 2/2 PASS, 25 asercija; povezani skup 129/129 PASS, 1011 asercija. Preglednički dokaz poslije korekcije: nacrt ID 17, objava ID 18, neuspješna objava bez djelimičnog zapisa, ponovno slanje ID 20. Vlasnik je 2026-12-24 potvrdio praktičan rad „Sačuvaj nacrt“ i „Objavi događaj“. Puna kolekcija prve tehničke validacije: 4296 testova, 4219 PASS, 54 BASELINE FAIL, 23 preskočena. Detalj: `cr-009-direct-publish.md`.
 

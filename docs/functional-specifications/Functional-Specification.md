@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.8
-**Datum:** 2026-12-24
+**Verzija:** 1.1.11
+**Datum:** 2026-12-25
 
 ---
 
@@ -109,6 +109,9 @@
 | PATCH-FS-084 | 2026-12-23 | **BM PATCH-084.** BR-383 ostaje usvojeno pravilo. Tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije produkcija. Verzija 1.1.6. |
 | PATCH-FS-085 | 2026-12-23 | **BM PATCH-085.** BR-382 lokalno implementiran. Urednička forma kreiranja koristi „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. BR-289 i BR-015 ostaju opis produkcionog ponašanja. Ovlašćenja Moderatora nijesu mijenjana. CR-009 je lokalno implementiran, nije commitovan i nije produkcija. CR-007 i CR-010 ostaju In Progress. CR-010 je lokalno commitovan. CR-008 nije implementiran. Verzija 1.1.7. |
 | PATCH-FS-086 | 2026-12-24 | **BM PATCH-086.** Status only. Poslovna pravila nijesu mijenjana. CR-009 je lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-007 je lokalno commitovan; kompletna praktična validacija nije završena. CR-008 ostaje Planned. Nije produkcija. Verzija 1.1.8. |
+| PATCH-FS-087 | 2026-12-24 | **BM PATCH-087.** BR-381 lokalno implementiran. BR-117 ostaje opis produkcionog ponašanja. Poslovna pravila nijesu proširena van usvojenog CR-008. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. CR-008 ostaje In Progress. Nije produkcija. Verzija 1.1.9. |
+| PATCH-FS-088 | 2026-12-25 | **BM PATCH-088.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. CR-008 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.10. |
+| PATCH-FS-089 | 2026-12-25 | **BM PATCH-089.** Status only. Poslovna pravila nijesu mijenjana. CR-008 je lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. CR-008 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.11. |
 
 Napomena:
 
@@ -5542,13 +5545,15 @@ Kada je završetak broj održavanja, generator proizvodi tačno taj broj pojedin
 
 #### BR-381 – Predlaganje i određivanje isticanja (CR-008)
 
-**Usvojeno, nije implementirano.** Trenutno ponašanje ostaje BR-117.
+**Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BR-117.
 
-Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta može predložiti isticanje ili uklanjanje isticanja i ne može samostalno odrediti isticanje. Urednik vidi predlog, može ga prihvatiti ili odbiti. Odbijanje isticanja nije odbijanje događaja. Događaj može biti odobren i objavljen bez isticanja. Najviše tri istaknuta događaja ostaje.
+Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta ili događaja vraćenog na doradu može predložiti isticanje ili uklanjanje isticanja i ne može samostalno odrediti isticanje. Moderator može povući predlog koji čeka odluku i ponovo podnijeti odbijeni predlog. Na događaju na odobrenju i na objavljenom događaju Moderator vidi stanje isticanja i status predloga. Urednik vidi predlog, može ga prihvatiti ili odbiti, prije ili poslije objave. Odbijanje isticanja nije odbijanje događaja. Razlog odbijanja nije obavezan. Neriješen predlog ne blokira objavu. Vraćanje na doradu samo po sebi ne poništava predlog. Događaj može biti odobren i objavljen bez isticanja. Najviše tri javno objavljena i aktuelna istaknuta događaja ostaje. Nacrt ne zauzima javno mjesto. Ako bi objava sa isticanjem prešla limit, Urednik bira „Objavi bez isticanja“ ili „Odustani“. Sistem ne skida tuđe isticanje automatski.
 
-**Kriterijum prihvatanja:** pravilo važi tek nakon odobrene implementacije. Do tada važi BR-117.
+Status predloga: Nije predloženo; Čeka odluku; Prihvaćeno; Odbijeno. Čuvanje moderatorske izmjene ne poništava postojeću uredničku odluku o isticanju. Moderator ne može direktno promijeniti isticanje, uključujući manipulaciju HTTP zahtjeva. Ista pravila važe za uredničke događaje sa registrovanim Organizatorom i bez njega.
 
-**Status:** Approved / Planned
+**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila CR-008. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Produkcija i dalje slijedi BR-117. CR-008 nije formalno zatvoren.
+
+**Status:** Approved / In Progress
 
 ---
 
@@ -5701,3 +5706,6 @@ Odgađanje bez novog termina prevodi isto održavanje u Odgođen. Odgađanje sa 
 | 2026-12-23 | FS-001 v1.1.6 (PATCH-FS-084): završna lokalna evidencija CR-010. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. CR-010 ostaje In Progress. Nije produkcija. |
 | 2026-12-23 | FS-001 v1.1.7 (PATCH-FS-085): CR-009 lokalno implementiran. BR-382 važi lokalno. Produkcija ostaje BR-289. CR-009 nije commitovan i nije produkcija. CR-007 i CR-010 ostaju In Progress. |
 | 2026-12-24 | FS-001 v1.1.8 (PATCH-FS-086): status only. CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-007 lokalno commitovan; kompletna praktična validacija nije završena. CR-008 ostaje Planned. Nije produkcija. |
+| 2026-12-24 | FS-001 v1.1.9 (PATCH-FS-087): BR-381 lokalno implementiran. BR-117 ostaje produkcioni opis. Tehnička validacija izvršena. Praktična validacija nije izvršena. CR-008 ostaje In Progress. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.10 (PATCH-FS-088): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. CR-008 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 2026-12-25 | FS-001 v1.1.11 (PATCH-FS-089): status only. CR-008 lokalno commitovan. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. CR-008 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |

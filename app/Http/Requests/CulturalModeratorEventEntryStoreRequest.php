@@ -72,7 +72,14 @@ class CulturalModeratorEventEntryStoreRequest extends FormRequest
             'occurrences.*.cjelodnevno' => ['sometimes', 'boolean'],
             'occurrences.*.location_id' => ['nullable', 'integer'],
             'occurrences.*.location_manual_name' => ['nullable', 'string', 'max:255'],
+            'featured' => ['prohibited'],
+            'propose_featured' => ['sometimes', 'boolean'],
         ] + $this->eventCoverUploadRules();
+    }
+
+    public function wantsFeaturedProposal(): bool
+    {
+        return $this->boolean('propose_featured');
     }
 
     public function withValidator(Validator $validator): void
@@ -162,8 +169,7 @@ class CulturalModeratorEventEntryStoreRequest extends FormRequest
      *     organizer_id: int,
      *     organizer_manual_name: null,
      *     category_id: ?int,
-     *     tag_ids: list<int>,
-     *     featured: bool
+     *     tag_ids: list<int>
      * }
      */
     public function domainPayload(): array
@@ -177,7 +183,6 @@ class CulturalModeratorEventEntryStoreRequest extends FormRequest
             'organizer_manual_name' => null,
             'category_id' => $this->input('category_id'),
             'tag_ids' => $this->input('tag_ids', []),
-            'featured' => false,
         ];
     }
 }

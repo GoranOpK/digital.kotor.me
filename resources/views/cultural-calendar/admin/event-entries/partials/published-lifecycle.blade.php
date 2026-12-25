@@ -35,25 +35,29 @@
 @endif
 
 <div class="{{ $cardClass }}">
-    <h2 class="text-lg font-semibold text-gray-900 mb-4">Akcije događaja</h2>
-    <div class="flex flex-wrap gap-3 mb-6">
-        @if($entry->featured)
-            <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
-                @csrf
-                <input type="hidden" name="featured" value="0">
-                <button type="submit" class="px-4 py-2 border border-gray-400 rounded-md text-gray-800 hover:bg-gray-50 font-semibold">
-                    Ukloni isticanje
-                </button>
-            </form>
-        @else
-            <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
-                @csrf
-                <input type="hidden" name="featured" value="1">
-                <button type="submit" class="px-4 py-2 border border-indigo-400 rounded-md text-indigo-900 hover:bg-indigo-50 font-semibold">
-                    Istakni
-                </button>
-            </form>
-        @endif
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Upravljanje događajem</h2>
+    <div class="mb-4">
+        @include('cultural-calendar.partials.featured-status', ['entry' => $entry])
+        <div class="kk-featured-actions">
+            @if($entry->featured)
+                <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
+                    @csrf
+                    <input type="hidden" name="featured" value="0">
+                    <button type="submit" class="kk-featured-action-btn kk-featured-action-muted">
+                        Ukloni isticanje
+                    </button>
+                </form>
+            @else
+                <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
+                    @csrf
+                    <input type="hidden" name="featured" value="1">
+                    <button type="submit" class="kk-featured-action-btn kk-featured-action-primary">
+                        Istakni
+                    </button>
+                </form>
+            @endif
+        </div>
+        @include('cultural-calendar.admin.event-entries.partials.featured-proposal-decision', ['entry' => $entry])
     </div>
 
     <form method="POST" action="{{ route('cultural-event-entries.cancel', $entry) }}" class="space-y-3">

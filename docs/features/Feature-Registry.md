@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-FR-001
 **Status dokumenta:** AKTIVAN
 **Verzija:** 0.2
-**Datum:** 2026-12-24
+**Datum:** 2026-12-25
 **Scope:** modul Kalendar kulture (nije globalni Feature Registry platforme Digital Kotor)
 
 ---
@@ -586,3 +586,6 @@ Istorijski changelog zapisi FT-004 ostaju kao istorija.
 | 2026-12-23 | FT-001 — **CR-010 završna lokalna evidencija:** tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. BM 1.1.6, FS 1.1.6, TS-003 0.1.21, TS-004 0.1.17, TS-009 1.0.30, TS-010 1.0.24. |
 | 2026-12-23 | FT-001 — **CR-009 lokalno:** implementiran na `feature/kk-cr-009-direct-publish`. CR-010 lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`. CR-009 nije commitovan i nije produkcija. CR-007 i CR-010 ostaju In Progress. CR-008 nije implementiran. BM 1.1.7, FS 1.1.7, TS-003 0.1.22, TS-004 0.1.18, TS-009 1.0.31, TS-010 1.0.25. |
 | 2026-12-24 | FT-001 — **status only:** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV, CR-007 i CR-010 usklađeni sa lokalnim commitovima. CR-007 ostaje djelimično praktično validiran. CR-010 ostaje bez kompletne praktične validacije svih scenarija. CR-008 ostaje Planned. Nije na `main`. Nije produkcija. Nije formalno zatvoreno. BM 1.1.8, FS 1.1.8, TS-003 0.1.23, TS-004 0.1.19, TS-009 1.0.32, TS-010 1.0.26. |
+| 2026-12-24 | FT-001 — **CR-008 lokalno:** implementiran i tehnički validiran na `feature/kk-cr-008-featured-proposal`. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. BM 1.1.9, FS 1.1.9, TS-003 0.1.24, TS-004 0.1.20, TS-009 1.0.33, TS-010 1.0.27, TS-012 1.0.10. |
+| 2026-12-25 | FT-001 — **CR-008 status only:** vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Usvojeni korisnički naslovi sekcija događaja. Status In Progress. Nije commitovano. Nije na `main`. Nije produkcija. Nije formalno zatvoren. BM 1.1.10, FS 1.1.10, TS-003 0.1.25, TS-004 0.1.21, TS-009 1.0.34, TS-010 1.0.28, TS-012 1.0.11. |
+| 2026-12-25 | FT-001 — **CR-008 lokalni commit:** lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. Terminološka korekcija preglednički potvrđena. Lokalna migracija uspješna. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. BM 1.1.11, FS 1.1.11. |

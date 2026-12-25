@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\CulturalEventDomainException;
 use App\Http\Requests\CulturalModeratorEventEntryCancelRequest;
 use App\Http\Requests\CulturalModeratorEventEntryStoreRequest;
+use App\Http\Requests\CulturalModeratorFeaturedProposalRequest;
 use App\Http\Requests\CulturalModeratorOccurrenceGenerateRequest;
 use App\Http\Requests\CulturalModeratorEventEntryUpdateRequest;
 use App\Models\CulturalCategory;
@@ -15,6 +16,7 @@ use App\Models\CulturalTag;
 use App\Services\CulturalEventDomain\EventCoverBinder;
 use App\Services\CulturalEventDomain\EventLifecycle;
 use App\Services\CulturalEventDomain\EventWriter;
+use App\Services\CulturalEventDomain\FeaturedProposalService;
 use App\Services\CulturalEventDomain\OccurrenceGenerator;
 use App\Services\CulturalEventDomain\OccurrenceWriter;
 use App\Support\CalendarCreateDatum;
@@ -37,6 +39,7 @@ class CulturalModeratorEventEntryController extends Controller
         private readonly EventCoverBinder $coverBinder,
         private readonly OccurrenceWriter $occurrenceWriter,
         private readonly OccurrenceGenerator $occurrenceGenerator,
+        private readonly FeaturedProposalService $featuredProposalService,
     ) {}
 
     public function index(): View|RedirectResponse
@@ -171,6 +174,10 @@ class CulturalModeratorEventEntryController extends Controller
                     });
                 },
             );
+
+            if ($request->wantsFeaturedProposal()) {
+                $entry = $this->featuredProposalService->propose($entry->fresh(), $request->user(), true);
+            }
         } catch (CulturalEventDomainException $e) {
             return redirect()
                 ->back()
@@ -181,6 +188,46 @@ class CulturalModeratorEventEntryController extends Controller
         return redirect()
             ->route('cultural-moderator-events.edit', $entry)
             ->with('status', 'Nacrt događaja je kreiran.');
+    }
+
+    public function proposeFeatured(
+        CulturalModeratorFeaturedProposalRequest $request,
+        CulturalEventEntry $moderator_dogadjaj,
+    ): RedirectResponse {
+        try {
+            $this->featuredProposalService->propose(
+                $moderator_dogadjaj,
+                $request->user(),
+                $request->desiredFeatured()
+            );
+        } catch (CulturalEventDomainException $e) {
+            return redirect()
+                ->back()
+                ->withErrors(['domain' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('cultural-moderator-events.edit', $moderator_dogadjaj)
+            ->with('status', $request->desiredFeatured()
+                ? 'Predlog isticanja je podnesen.'
+                : 'Predlog uklanjanja isticanja je podnesen.');
+    }
+
+    public function withdrawFeaturedProposal(
+        CulturalModeratorFeaturedProposalRequest $request,
+        CulturalEventEntry $moderator_dogadjaj,
+    ): RedirectResponse {
+        try {
+            $this->featuredProposalService->withdraw($moderator_dogadjaj, $request->user());
+        } catch (CulturalEventDomainException $e) {
+            return redirect()
+                ->back()
+                ->withErrors(['domain' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('cultural-moderator-events.edit', $moderator_dogadjaj)
+            ->with('status', 'Predlog isticanja je povučen.');
     }
 
     public function edit(CulturalEventEntry $moderator_dogadjaj): View|RedirectResponse

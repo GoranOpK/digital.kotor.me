@@ -50,6 +50,10 @@
                 <dd class="text-gray-900">{{ $entry->featured ? 'Da' : 'Ne' }}</dd>
             </div>
             <div>
+                <dt class="text-gray-500">Predlog isticanja</dt>
+                <dd class="text-gray-900">{{ $entry->featuredProposalStatusLabel() }}</dd>
+            </div>
+            <div>
                 <dt class="text-gray-500">Oznake</dt>
                 <dd class="text-gray-900">
                     @if($entry->tags->isEmpty())

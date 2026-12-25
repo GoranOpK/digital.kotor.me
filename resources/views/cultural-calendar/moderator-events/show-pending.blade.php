@@ -33,6 +33,13 @@
                 <dd>{{ $entry->statusLabel() }}</dd>
             </div>
         </dl>
+        <div class="mt-4">
+            @include('cultural-calendar.moderator-events.partials.featured-proposal', [
+                'entry' => $entry,
+                'showActions' => false,
+                'showStatus' => true,
+            ])
+        </div>
     </div>
 
     <div class="bg-white rounded-lg border border-gray-200 p-6 max-w-3xl">

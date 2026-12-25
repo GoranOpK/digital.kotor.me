@@ -73,7 +73,7 @@ class CulturalEventEntryDraftUiTest extends TestCase
             ->assertSee('name="organizer_manual_name"', false)
             ->assertSee('Opciono — unesite naziv organizatora', false)
             ->assertDontSee('naziv ako nije u katalogu', false)
-            ->assertSee('Isticanje događaja biće dostupno nakon objave.', false)
+            ->assertSee('Istakni događaj', false)
             ->assertDontSee('Featured: nije dostupno u pripremi', false)
             ->assertDontSee('name="organizer_id"', false)
             ->assertSee('name="cover_file"', false)

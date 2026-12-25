@@ -142,18 +142,19 @@ class CulturalEventEntryFeaturedLimitTest extends TestCase
         $this->assertSame(3, CulturalEventEntry::currentFeaturedAktuelniCount());
     }
 
-    public function test_draft_cannot_be_featured(): void
+    public function test_draft_can_be_featured_without_occupying_public_slot(): void
     {
         $draft = $this->writer->createDraft($this->editor, [
             'naslov' => 'Nacrt',
             'category_id' => $this->category->id,
+            'featured' => true,
         ]);
 
-        $this->expectException(CulturalEventDomainException::class);
-        $this->writer->updateContent($draft, $this->editor, ['featured' => true]);
+        $this->assertTrue($draft->fresh()->featured);
+        $this->assertSame(0, CulturalEventEntry::currentFeaturedAktuelniCount());
     }
 
-    public function test_pending_cannot_be_featured(): void
+    public function test_pending_can_be_featured_without_occupying_public_slot(): void
     {
         $entry = $this->makeReadyDraft('Pending');
         $entry->organizer_id = $this->organizer->id;
@@ -162,8 +163,10 @@ class CulturalEventEntryFeaturedLimitTest extends TestCase
         $entry->refresh();
         $this->assertSame(CulturalEventEntry::STATUS_PENDING_APPROVAL, $entry->status);
 
-        $this->expectException(CulturalEventDomainException::class);
         $this->writer->updateContent($entry, $this->editor, ['featured' => true]);
+        $this->assertTrue($entry->fresh()->featured);
+        $this->assertSame(CulturalEventEntry::STATUS_PENDING_APPROVAL, $entry->fresh()->status);
+        $this->assertSame(0, CulturalEventEntry::currentFeaturedAktuelniCount());
     }
 
     public function test_cancelled_is_not_featured(): void

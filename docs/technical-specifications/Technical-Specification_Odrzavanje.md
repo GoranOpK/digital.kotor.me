@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Održavanje događaja  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.19
-**Datum:** 2026-12-24
+**Verzija:** 0.1.21
+**Datum:** 2026-12-25
 
 ---
 
@@ -37,6 +37,8 @@
 | 0.1.17 | 2026-12-23 | **CR-010 završna lokalna evidencija.** §13 dopunjen redovima za §15–§18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. §18 ostaje usvojeni i lokalno primijenjeni standard. CR-010 ostaje In Progress. CR-007 ostaje In Progress. Nije produkcija. |
 | 0.1.18 | 2026-12-23 | **CR-009 lokalno.** Uredničko kreiranje koristi istu tabelu termina, uz „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Generator se ne mijenja. CR-010 ostaje In Progress i lokalno je commitovan. Nije produkcija. |
 | 0.1.19 | 2026-12-24 | **Status only.** CR-007 lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`; kompletna praktična validacija nije završena. CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Nije produkcija. |
+| 0.1.20 | 2026-12-24 | **CR-008 lokalno.** Modal limita isticanja koristi zajednički vizuelni standard iz §18. Odgađanje i otkazivanje se ne mijenjaju. Nije produkcija. |
+| 0.1.21 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Odgađanje i otkazivanje se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -1092,7 +1094,7 @@ Kolona `cultural_occurrences.lifecycle_version` je `unsignedBigInteger` sa podra
 
 # 18. Vizuelni standard modalnih prozora
 
-**Stanje:** usvojeno i lokalno primijenjeno 2026-12-23. Nije produkcija. CR-007 ostaje otvoren. CR-008 nije implementiran. CR-009 je lokalno implementiran i ne mijenja modalni standard. Vlasnička praktična potvrda svakog pojedinačnog modala nije evidentirana, osim već potvrđenog prikaza sekcija odgađanja i otkazivanja Održavanja.
+**Stanje:** usvojeno i lokalno primijenjeno 2026-12-23. Nije produkcija. CR-007 ostaje otvoren. CR-008 je lokalno implementiran; modal limita isticanja koristi ovaj standard. CR-009 je lokalno implementiran i ne mijenja modalni standard. Vlasnička praktična potvrda svakog pojedinačnog modala nije evidentirana, osim već potvrđenog prikaza sekcija odgađanja i otkazivanja Održavanja.
 
 Ovaj standard je obavezno pravilo za sve postojeće i buduće modalne prozore Kalendara kulture kod Urednika i Moderatora.
 

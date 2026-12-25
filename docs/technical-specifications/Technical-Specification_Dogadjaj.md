@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.23
-**Datum:** 2026-12-24
+**Verzija:** 0.1.25
+**Datum:** 2026-12-25
 
 ---
 
@@ -41,6 +41,8 @@
 | 0.1.21 | 2026-12-23 | **CR-010 završna lokalna evidencija.** Objavljena urednička stranica koristi zajednički modal i vizuelni standard iz KK-TS-004 §18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. CR-008 i CR-009 nijesu implementirani. Nije produkcija. |
 | 0.1.22 | 2026-12-23 | **CR-009 lokalno.** Uredničko kreiranje koristi „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Create i objava su jedna transakcija. Token forme štiti od ponovljenog zahtjeva. CR-008 nije implementiran. Nije produkcija. |
 | 0.1.23 | 2026-12-24 | **Status only.** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| 0.1.24 | 2026-12-24 | **CR-008 lokalno.** Isticanje može biti označeno prije objave. Moderator predlaže; Urednik odlučuje. `featured` ostaje jedini izvor stvarnog isticanja. Limit od tri javna aktuelna istaknuta događaja ostaje. Nije produkcija. |
+| 0.1.25 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Korisnički naslovi sekcija: „Objavljivanje događaja“, „Odlučivanje o događaju“, „Upravljanje događajem“. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -363,12 +365,14 @@ Dok prijedlog traje:
 
 ## 3.5 Istaknuti događaj
 
-Isticanje je urednička oznaka, ne status (BR-117):
+Isticanje je urednička oznaka, ne status (BR-117 / lokalno BR-381):
 
-* najviše tri istaknuta u jednom trenutku;
-* mora biti javno objavljen;
-* bira Urednik;
-* ne mijenja lifecycle status.
+* najviše tri javno objavljena i aktuelna istaknuta u jednom trenutku;
+* Urednik može označiti nacrt prije objave; nacrt ne zauzima javno mjesto;
+* javni prikaz čeka objavu i aktuelnost;
+* bira Urednik; Moderator može samo predložiti;
+* ne mijenja lifecycle status;
+* produkcija ostaje BR-117: isticanje samo na već objavljenom i aktuelnom događaju.
 
 ---
 
@@ -697,7 +701,7 @@ Logički model (bez middleware / framework detalja).
 | Vratiti Otkazan → Objavljen | Ne | Ne | Ne | Ne |
 | Ručno arhivirati | Ne | Ne | Ne | Ne |
 | Automatsko arhiviranje | — | — | — | Sistem |
-| Istaknuti / ukloniti isticanje | Ne | Da (BR-117) | Ne | Ne |
+| Istaknuti / ukloniti isticanje | Ne; može predložiti na nacrtu (BR-381, lokalno) | Da (BR-117; lokalno BR-381 i prije objave) | Ne | Ne |
 | Naknadno povezati sa Org. | Ne | Da — samo Objavljen + bez Org. (BR-052; PO-DG-08/09) | Ne | Ne |
 | Pristupiti kao Organizator | Ne | Ne | Ne | Ne — entitet nema prijavu |
 
@@ -1204,4 +1208,4 @@ Lokalno, nije produkcija. Moderator i Urednik na kreiranju otvaraju isti modal g
 
 Urednička izmjena nacrta koristi kompaktnu tabelu termina, modal za dodavanje i izmjenu, potvrdu uklanjanja, zajednički generator i jedinstven izbor lokacije sa „Druga lokacija“. Urednička ovlašćenja, statusi i posebne akcije ostaju. Širina stranice je najviše 960 px.
 
-Objavljena urednička stranica, sa organizatorom i bez organizatora, koristi isti kontejner od 960 px, kartice pune širine i postojeće akcije životnog ciklusa. CR-008 nije implementiran. Isticanje ostaje samo na već objavljenom događaju. Uredničko kreiranje lokalno koristi „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Poslije nacrta otvara se izmjena. Poslije uspješne objave otvara se objavljeni Događaj. Create, pripremljena Održavanja i objava su jedna transakcija. Neuspjeh ne ostavlja Događaj, Održavanje ni nerefenciranu fotografiju. EV-01 i EV-06 idu tek poslije uspješnog commita. Jednokratni token forme, database cache i `cache_locks` odbijaju ponovljeni i konkurentni zahtjev iste forme. Dvije forme sa istim sadržajem ostaju dva Događaja. Kasnija objava sačuvanog nacrta ostaje. CR-010 lokalno koristi zajednički modal „Odgodi održavanje“ i „Odredi novi termin“. Modalni prozori koriste zajednički vizuelni standard iz KK-TS-004 §18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Detalj: KK-TS-004 §17 i §18.
+Objavljena urednička stranica, sa organizatorom i bez organizatora, koristi isti kontejner od 960 px, kartice pune širine i postojeće akcije životnog ciklusa. CR-008 je lokalno implementiran: Urednik može označiti isticanje prije objave; Moderator predlaže; javni prikaz čeka objavu. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Korisnički naslovi sekcija su „Objavljivanje događaja“, „Odlučivanje o događaju“ i „Upravljanje događajem“. Produkcija ostaje: isticanje samo na već objavljenom događaju. Uredničko kreiranje lokalno koristi „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Poslije nacrta otvara se izmjena. Poslije uspješne objave otvara se objavljeni Događaj. Create, pripremljena Održavanja i objava su jedna transakcija. Neuspjeh ne ostavlja Događaj, Održavanje ni nerefenciranu fotografiju. EV-01 i EV-06 idu tek poslije uspješnog commita. Jednokratni token forme, database cache i `cache_locks` odbijaju ponovljeni i konkurentni zahtjev iste forme. Dvije forme sa istim sadržajem ostaju dva Događaja. Kasnija objava sačuvanog nacrta ostaje. CR-010 lokalno koristi zajednički modal „Odgodi održavanje“ i „Odredi novi termin“. Modalni prozori koriste zajednički vizuelni standard iz KK-TS-004 §18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Detalj: KK-TS-004 §17 i §18.

@@ -8,8 +8,8 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.26
-**Datum:** 2026-12-24
+**Verzija:** 1.0.28
+**Datum:** 2026-12-25
 
 ---
 
@@ -58,6 +58,8 @@
 | 1.0.24 | 2026-12-23 | **CR-010 završna lokalna evidencija.** Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Vizuelni standard §18 ostaje. Ovlašćenja se ne mijenjaju. Nije produkcija. |
 | 1.0.25 | 2026-12-23 | **CR-009 lokalno.** Urednička forma kreiranja ima „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Ovlašćenja Moderatora se ne mijenjaju. Nije produkcija. |
 | 1.0.26 | 2026-12-24 | **Status only.** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.27 | 2026-12-24 | **CR-008 lokalno.** Urednik ima „Istakni događaj“ prije objave. Moderator predlaže isticanje na nacrtu. Limit modal koristi zajednički vizuelni standard. Ovlašćenja ostaju: Moderator ne određuje isticanje. Nije produkcija. |
+| 1.0.28 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Korisnički naslovi sekcija događaja usklađeni. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
 
 ---
 
@@ -2402,7 +2404,7 @@ Organizatorski kontekst moderatora ostaje aktivan grant. Izbor konteksta pri pov
 
 Zajednička navigacija Kalendara kulture je u jednom redu kada širina dozvoljava. Font se ne smanjuje. Mobilni meni ostaje postojeći. Navigacija drugih modula nije dio ovog poglavlja.
 
-CR-007 lokalno dodaje isti generator na uredničko i moderatorsko kreiranje i izmjenu. Uredničke rute ostaju `role:kk_admin`. Moderatorske rute ostaju u postojećem kontekstu organizatora. Moderatorsko kreiranje prikazuje tabelu održavanja i jedno dugme „Sačuvaj nacrt“. Uredničko kreiranje i izmjena nacrta prikazuju istu tabelu termina. Na kreiranju stoje „Otkaži“, „Sačuvaj nacrt“ i „Objavi događaj“. Poslije nacrta urednik ide na izmjenu. Poslije objave ide na objavljeni Događaj. Objavljene uredničke stranice, sa organizatorom i bez organizatora, koriste kontejner od 960 px. Formulacija vlasništva nacrta ne uvodi novo uredničko ograničenje. Tehnička validacija je izvršena. Praktična validacija CR-007 je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. CR-007 je lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. CR-008 nije implementiran. CR-009 je lokalno implementiran i lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-010 je lokalno implementiran i lokalno commitovan: isti modal za Urednika i Moderatora, postojeća ovlašćenja. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Nije na `main`. Nije produkcija. Detalj: KK-TS-004 §16, §17 i §18.
+CR-007 lokalno dodaje isti generator na uredničko i moderatorsko kreiranje i izmjenu. Uredničke rute ostaju `role:kk_admin`. Moderatorske rute ostaju u postojećem kontekstu organizatora. Moderatorsko kreiranje prikazuje tabelu održavanja i jedno dugme „Sačuvaj nacrt“. Uredničko kreiranje i izmjena nacrta prikazuju istu tabelu termina. Na kreiranju stoje „Otkaži“, „Sačuvaj nacrt“ i „Objavi događaj“. Poslije nacrta urednik ide na izmjenu. Poslije objave ide na objavljeni Događaj. Objavljene uredničke stranice, sa organizatorom i bez organizatora, koriste kontejner od 960 px. Formulacija vlasništva nacrta ne uvodi novo uredničko ograničenje. Tehnička validacija je izvršena. Praktična validacija CR-007 je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. CR-007 je lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. CR-008 je lokalno implementiran i lokalno commitovan; vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. CR-009 je lokalno implementiran i lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-010 je lokalno implementiran i lokalno commitovan: isti modal za Urednika i Moderatora, postojeća ovlašćenja. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Nije na `main`. Nije produkcija. Detalj: KK-TS-004 §16, §17 i §18.
 
 Svi postojeći i budući modalni prozori Kalendara kulture kod Urednika i Moderatora koriste obavezni vizuelni standard iz KK-TS-004 §18. Standard obuhvata centriranje u vidljivom prostoru, lijevi naslov, zatvaranje gore desno, zajedničke razmake i polja, desno poravnate akcije na dnu, unutrašnje skrolovanje i mobilni prikaz. Sadržaj, poslovna logika, ovlašćenja i validacije ostaju.
 

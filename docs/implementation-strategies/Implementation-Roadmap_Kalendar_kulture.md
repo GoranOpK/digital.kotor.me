@@ -7,8 +7,8 @@
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED**.
-**Verzija:** 1.0.35
-**Datum:** 2026-12-24
+**Verzija:** 1.0.38
+**Datum:** 2026-12-25
 
 ---
 
@@ -53,6 +53,9 @@
 | 1.0.33 | 2026-12-23 | **Status only.** CR-010 tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.34 | 2026-12-23 | **Status only.** CR-009 lokalno implementiran. CR-010 lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`. CR-007 i CR-010 ostaju In Progress. CR-008 nije implementiran. CR-009 nije commitovan i nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.35 | 2026-12-24 | **Status only.** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV, CR-007 i CR-010 usklađeni sa lokalnim commitovima. CR-007 ostaje djelimično praktično validiran. CR-010 ostaje bez kompletne praktične validacije svih scenarija. CR-008 ostaje Planned. Nije na `main`. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.36 | 2026-12-24 | **Status only.** CR-008 lokalno implementiran i tehnički validiran. Praktična poslovna validacija nije izvršena. Status In Progress. Nije commitovan. Nije na `main`. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.37 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Status In Progress. Nije commitovan. Nije na `main`. Nije produkcija. Nije formalno zatvoren. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.38 | 2026-12-25 | **Status only.** CR-008 lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 

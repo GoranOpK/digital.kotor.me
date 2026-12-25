@@ -45,6 +45,9 @@ class CulturalEventEntryStoreRequest extends FormRequest
             $merge['editor_action'] = trim((string) $this->input('editor_action'));
         }
 
+        $merge['featured'] = $this->boolean('featured');
+        $merge['publish_without_featuring'] = $this->boolean('publish_without_featuring');
+
         $this->merge($merge);
 
         if ($this->input('naslov') === '') {
@@ -83,6 +86,8 @@ class CulturalEventEntryStoreRequest extends FormRequest
             'occurrences.*.cjelodnevno' => ['sometimes', 'boolean'],
             'occurrences.*.location_id' => ['nullable', 'integer'],
             'occurrences.*.location_manual_name' => ['nullable', 'string', 'max:255'],
+            'featured' => ['sometimes', 'boolean'],
+            'publish_without_featuring' => ['sometimes', 'boolean'],
         ] + $this->eventCoverUploadRules();
     }
 
@@ -233,7 +238,12 @@ class CulturalEventEntryStoreRequest extends FormRequest
             'organizer_manual_name' => $this->input('organizer_manual_name'),
             'category_id' => $this->input('category_id'),
             'tag_ids' => $this->input('tag_ids', []),
-            'featured' => false,
+            'featured' => $this->boolean('publish_without_featuring') ? false : $this->boolean('featured'),
         ];
+    }
+
+    public function wantsPublishWithoutFeaturing(): bool
+    {
+        return $this->boolean('publish_without_featuring');
     }
 }

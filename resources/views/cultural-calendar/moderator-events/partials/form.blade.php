@@ -56,4 +56,12 @@
             @endforelse
         </div>
     </div>
+
+    @if($entry === null)
+        @include('cultural-calendar.moderator-events.partials.featured-proposal', [
+            'entry' => null,
+            'showActions' => true,
+            'showStatus' => false,
+        ])
+    @endif
 </div>

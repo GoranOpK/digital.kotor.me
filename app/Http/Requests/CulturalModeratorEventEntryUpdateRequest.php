@@ -56,6 +56,7 @@ class CulturalModeratorEventEntryUpdateRequest extends FormRequest
             'category_id' => ['nullable', 'integer'],
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['integer'],
+            'featured' => ['prohibited'],
         ] + $this->eventCoverUploadRules();
     }
 
@@ -95,8 +96,7 @@ class CulturalModeratorEventEntryUpdateRequest extends FormRequest
      *     organizer_id: int,
      *     organizer_manual_name: null,
      *     category_id: ?int,
-     *     tag_ids: list<int>,
-     *     featured: bool
+     *     tag_ids: list<int>
      * }
      */
     public function domainPayload(): array
@@ -111,7 +111,6 @@ class CulturalModeratorEventEntryUpdateRequest extends FormRequest
             'organizer_manual_name' => null,
             'category_id' => $this->input('category_id'),
             'tag_ids' => $this->input('tag_ids', []),
-            'featured' => false,
         ];
     }
 }

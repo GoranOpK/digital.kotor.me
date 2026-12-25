@@ -23,6 +23,7 @@ final class EventLifecycle
     public function __construct(
         private readonly NewsletterPriorityChangeRecorder $priorityChangeRecorder,
         private readonly CulturalActivityEmitter $activityEmitter,
+        private readonly FeaturedLimitGuard $featuredLimitGuard,
     ) {}
 
     /**
@@ -65,12 +66,12 @@ final class EventLifecycle
     /**
      * Na odobrenju → Objavljen.
      */
-    public function approve(CulturalEventEntry $entry, User $actor): CulturalEventEntry
+    public function approve(CulturalEventEntry $entry, User $actor, bool $publishWithoutFeaturing = false): CulturalEventEntry
     {
         $this->assertTransition($entry, CulturalEventEntry::STATUS_PUBLISHED);
         $this->assertReadyForPublishGate($entry);
 
-        $updated = $this->apply($entry, CulturalEventEntry::STATUS_PUBLISHED, $actor);
+        $updated = $this->publishLocked($entry, $actor, CulturalEventEntry::STATUS_PENDING_APPROVAL, $publishWithoutFeaturing);
         $this->activityEmitter->emitUser(
             CulturalActivityCatalog::EV_05,
             CulturalActivityEventId::once(CulturalActivityCatalog::EV_05, (int) $updated->id),
@@ -131,8 +132,12 @@ final class EventLifecycle
      * Fail-fast van TX; konačne odluke unutar TX nad zaključanim redom.
      * Ulaz mora biti Nacrt (ne Pending) — Pending → Objavljen ide preko approve.
      */
-    public function publishDirectly(CulturalEventEntry $entry, User $actor, bool $emitActivity = true): CulturalEventEntry
-    {
+    public function publishDirectly(
+        CulturalEventEntry $entry,
+        User $actor,
+        bool $emitActivity = true,
+        bool $publishWithoutFeaturing = false,
+    ): CulturalEventEntry {
         $this->assertIsDraftForDirectPublish($entry);
 
         if ($entry->organizer_id !== null) {
@@ -143,33 +148,7 @@ final class EventLifecycle
 
         $this->assertReadyForPublishGate($entry);
 
-        $published = DB::transaction(function () use ($entry, $actor) {
-            /** @var CulturalEventEntry $locked */
-            $locked = CulturalEventEntry::query()
-                ->whereKey($entry->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $this->assertIsDraftForDirectPublish($locked);
-
-            if ($locked->organizer_id !== null) {
-                throw new CulturalEventDomainException(
-                    'Direktna objava dozvoljena je samo Događaju bez Organizatora.'
-                );
-            }
-
-            $this->assertReadyForPublishGate($locked);
-
-            $locked->status = CulturalEventEntry::STATUS_PUBLISHED;
-            $locked->last_modified_by = $actor->id;
-            if ($locked->first_submitted_at === null) {
-                $locked->first_submitted_at = now();
-            }
-            $this->stampFirstPublishedAt($locked);
-            $locked->save();
-
-            return $locked->fresh();
-        });
+        $published = $this->publishLocked($entry, $actor, CulturalEventEntry::STATUS_DRAFT, $publishWithoutFeaturing);
 
         if ($emitActivity) {
             $this->emitPublished($published, $actor);
@@ -457,6 +436,64 @@ final class EventLifecycle
                 'Za slanje/objavu je potrebno najmanje jedno Održavanje.'
             );
         }
+    }
+
+    private function publishLocked(
+        CulturalEventEntry $entry,
+        User $actor,
+        string $requiredStatus,
+        bool $publishWithoutFeaturing,
+    ): CulturalEventEntry {
+        $needsLimitLock = ! $publishWithoutFeaturing && (bool) $entry->featured;
+
+        $write = function () use ($entry, $actor, $requiredStatus, $publishWithoutFeaturing) {
+            return DB::transaction(function () use ($entry, $actor, $requiredStatus, $publishWithoutFeaturing) {
+                /** @var CulturalEventEntry $locked */
+                $locked = CulturalEventEntry::query()
+                    ->whereKey($entry->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($locked->status !== $requiredStatus) {
+                    throw new CulturalEventDomainException(
+                        'Objava nije dozvoljena iz trenutnog statusa događaja.'
+                    );
+                }
+
+                if ($requiredStatus === CulturalEventEntry::STATUS_DRAFT) {
+                    $this->assertIsDraftForDirectPublish($locked);
+                    if ($locked->organizer_id !== null) {
+                        throw new CulturalEventDomainException(
+                            'Direktna objava dozvoljena je samo Događaju bez Organizatora.'
+                        );
+                    }
+                } else {
+                    $this->assertTransition($locked, CulturalEventEntry::STATUS_PUBLISHED);
+                }
+
+                $this->assertReadyForPublishGate($locked);
+
+                if ($publishWithoutFeaturing) {
+                    $locked->featured = false;
+                } elseif ((bool) $locked->featured) {
+                    $this->featuredLimitGuard->assertPublishWithinLimit($locked);
+                }
+
+                $locked->status = CulturalEventEntry::STATUS_PUBLISHED;
+                $locked->last_modified_by = $actor->id;
+                if ($locked->first_submitted_at === null) {
+                    $locked->first_submitted_at = now();
+                }
+                $this->stampFirstPublishedAt($locked);
+                $locked->save();
+
+                return $locked->fresh();
+            });
+        };
+
+        return $needsLimitLock
+            ? $this->featuredLimitGuard->synchronized($write)
+            : $write();
     }
 
     private function stampFirstPublishedAt(CulturalEventEntry $entry): void

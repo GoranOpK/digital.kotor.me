@@ -47,6 +47,7 @@
     </div>
 </div>
 @include('cultural-calendar.partials.modal-standard-styles')
+@include('cultural-calendar.partials.featured-limit-modal')
 <dialog id="kk-occ-create-dialog" class="kk-modal kk-occ-dialog" aria-labelledby="kk-occ-create-title">
     <div class="kk-modal-panel kk-occ-dialog-panel">
         <div class="kk-modal-head kk-occ-dialog-head">

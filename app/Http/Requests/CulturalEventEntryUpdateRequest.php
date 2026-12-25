@@ -32,6 +32,7 @@ class CulturalEventEntryUpdateRequest extends FormRequest
             'organizer_manual_name' => $manual === '' ? null : $manual,
             'category_id' => $this->filled('category_id') ? (int) $this->input('category_id') : null,
             'tag_ids' => array_values(array_filter(array_map('intval', (array) $this->input('tag_ids', [])))),
+            'featured' => $this->boolean('featured'),
         ]);
 
         if ($this->input('naslov') === '') {
@@ -59,7 +60,7 @@ class CulturalEventEntryUpdateRequest extends FormRequest
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['integer'],
             'status' => ['prohibited'],
-            'featured' => ['prohibited'],
+            'featured' => ['sometimes', 'boolean'],
             'cancellation_reason' => ['prohibited'],
             'return_reason' => ['prohibited'],
             'archived_from_status' => ['prohibited'],
@@ -133,9 +134,8 @@ class CulturalEventEntryUpdateRequest extends FormRequest
             'tag_ids' => $this->input('tag_ids', []),
         ];
 
-        // Draft: featured nije dostupno kroz content formu. Published: isticanje ide zasebnom rutom.
-        if ($entry->isDraft()) {
-            $payload['featured'] = false;
+        if ($entry->isDraft() && $this->exists('featured')) {
+            $payload['featured'] = $this->boolean('featured');
         }
 
         return $payload;

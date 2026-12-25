@@ -30,12 +30,6 @@
     <div class="kk-edit-card bg-white rounded-lg border border-gray-200 p-6 mb-8">
         <div class="flex flex-wrap justify-between gap-3 items-start mb-4">
             <h2 class="text-lg font-semibold text-gray-900 mb-0">Podaci događaja</h2>
-            <form method="POST" action="{{ route('cultural-moderator-events.submit', $entry) }}">
-                @csrf
-                <button type="submit" class="px-3 py-1.5 border border-blue-300 rounded-md text-blue-800 hover:bg-blue-50 font-semibold">
-                    Pošalji na odobrenje
-                </button>
-            </form>
         </div>
         <form method="POST" action="{{ route('cultural-moderator-events.update', $entry) }}" enctype="multipart/form-data">
             @csrf
@@ -46,6 +40,23 @@
                     Sačuvaj izmjene
                 </button>
             </div>
+        </form>
+        <div class="mt-4">
+            @include('cultural-calendar.moderator-events.partials.featured-proposal', [
+                'entry' => $entry,
+                'showActions' => true,
+                'showStatus' => true,
+            ])
+        </div>
+    </div>
+
+    <div class="kk-edit-card bg-white rounded-lg border border-gray-200 p-6 mb-8">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Objavljivanje događaja</h2>
+        <form method="POST" action="{{ route('cultural-moderator-events.submit', $entry) }}">
+            @csrf
+            <button type="submit" class="px-3 py-1.5 border border-blue-300 rounded-md text-blue-800 hover:bg-blue-50 font-semibold">
+                Pošalji na odobrenje
+            </button>
         </form>
     </div>
 

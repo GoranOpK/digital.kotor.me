@@ -40,25 +40,6 @@
     <div class="{{ $publishedDirectEdit ? 'kk-published-card bg-white rounded-lg border border-gray-200 p-6 mb-6' : 'kk-edit-card bg-white rounded-lg border border-gray-200 p-6 mb-8' }}">
         <div class="flex flex-wrap justify-between gap-3 items-start mb-4">
             <h2 class="text-lg font-semibold text-gray-900 mb-0">Podaci događaja</h2>
-            @if(! $publishedDirectEdit)
-                <div class="flex flex-wrap gap-2">
-                    @if($entry->organizer_id === null)
-                        <form method="POST" action="{{ route('cultural-event-entries.publish', $entry) }}">
-                            @csrf
-                            <button type="submit" class="px-3 py-1.5 border border-green-600 rounded-md text-green-800 hover:bg-green-50 font-semibold">
-                                Objavi
-                            </button>
-                        </form>
-                    @else
-                        <form method="POST" action="{{ route('cultural-event-entries.submit', $entry) }}">
-                            @csrf
-                            <button type="submit" class="px-3 py-1.5 border border-blue-300 rounded-md text-blue-800 hover:bg-blue-50 font-semibold">
-                                Pošalji na odobrenje
-                            </button>
-                        </form>
-                    @endif
-                </div>
-            @endif
         </div>
         <form method="POST" action="{{ route('cultural-event-entries.update', $entry) }}" enctype="multipart/form-data">
             @csrf
@@ -70,7 +51,35 @@
                 </button>
             </div>
         </form>
+        @unless($publishedDirectEdit)
+            <div class="mt-4">
+                @include('cultural-calendar.admin.event-entries.partials.featured-proposal-decision', ['entry' => $entry])
+            </div>
+        @endunless
     </div>
+
+    @if(! $publishedDirectEdit)
+        <div class="kk-edit-card bg-white rounded-lg border border-gray-200 p-6 mb-8">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Objavljivanje događaja</h2>
+            <div class="flex flex-wrap gap-2">
+                @if($entry->organizer_id === null)
+                    <form method="POST" action="{{ route('cultural-event-entries.publish', $entry) }}" data-kk-featured-publish-form>
+                        @csrf
+                        <button type="submit" class="px-3 py-1.5 border border-green-600 rounded-md text-green-800 hover:bg-green-50 font-semibold">
+                            Objavi
+                        </button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('cultural-event-entries.submit', $entry) }}">
+                        @csrf
+                        <button type="submit" class="px-3 py-1.5 border border-blue-300 rounded-md text-blue-800 hover:bg-blue-50 font-semibold">
+                            Pošalji na odobrenje
+                        </button>
+                    </form>
+                @endif
+            </div>
+        </div>
+    @endif
 
     @if($publishedDirectEdit)
         @include('cultural-calendar.admin.event-entries.partials.published-lifecycle', [
@@ -387,5 +396,8 @@
         syncLocationFields(form);
     });
 </script>
+@endif
+@if(! $publishedDirectEdit && $entry->isDraft() && $entry->organizer_id === null)
+    @include('cultural-calendar.partials.featured-limit-modal', ['entry' => $entry])
 @endif
 @endsection

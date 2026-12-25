@@ -35,6 +35,18 @@ class CulturalEventEntry extends Model
     /** Maksimum istaknutih objavljenih/aktuelnih događaja (BM-PK-15 / BR-117). */
     public const MAX_FEATURED = 3;
 
+    public const FEATURED_PROPOSAL_PENDING = 'pending';
+
+    public const FEATURED_PROPOSAL_ACCEPTED = 'accepted';
+
+    public const FEATURED_PROPOSAL_REJECTED = 'rejected';
+
+    public const FEATURED_PROPOSAL_STATUS_LABELS = [
+        self::FEATURED_PROPOSAL_PENDING => 'Čeka odluku',
+        self::FEATURED_PROPOSAL_ACCEPTED => 'Prihvaćeno',
+        self::FEATURED_PROPOSAL_REJECTED => 'Odbijeno',
+    ];
+
     public const STATUSES = [
         self::STATUS_DRAFT,
         self::STATUS_PENDING_APPROVAL,
@@ -109,6 +121,12 @@ class CulturalEventEntry extends Model
         'category_id',
         'cover_media_id',
         'featured',
+        'featured_proposal_status',
+        'featured_proposal_desired',
+        'featured_proposed_by',
+        'featured_proposed_at',
+        'featured_decision_by',
+        'featured_decision_at',
         'cancellation_reason',
         'return_reason',
         'created_by',
@@ -118,6 +136,11 @@ class CulturalEventEntry extends Model
 
     protected $casts = [
         'featured' => 'boolean',
+        'featured_proposal_desired' => 'boolean',
+        'featured_proposed_by' => 'integer',
+        'featured_decision_by' => 'integer',
+        'featured_proposed_at' => 'datetime',
+        'featured_decision_at' => 'datetime',
         'organizer_id' => 'integer',
         'manifestation_id' => 'integer',
         'category_id' => 'integer',
@@ -280,6 +303,35 @@ class CulturalEventEntry extends Model
     public function lastModifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'last_modified_by');
+    }
+
+    public function featuredProposer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'featured_proposed_by');
+    }
+
+    public function featuredDecisionMaker(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'featured_decision_by');
+    }
+
+    public function featuredProposalIsPending(): bool
+    {
+        return $this->featured_proposal_status === self::FEATURED_PROPOSAL_PENDING;
+    }
+
+    public function featuredProposalStatusLabel(): string
+    {
+        if ($this->featured_proposal_status === null || $this->featured_proposal_status === '') {
+            return 'Nije predloženo';
+        }
+
+        return self::FEATURED_PROPOSAL_STATUS_LABELS[$this->featured_proposal_status] ?? 'Nije predloženo';
+    }
+
+    public function featuredActualLabel(): string
+    {
+        return $this->featured ? 'Da' : 'Ne';
     }
 
     public function occurrences(): HasMany

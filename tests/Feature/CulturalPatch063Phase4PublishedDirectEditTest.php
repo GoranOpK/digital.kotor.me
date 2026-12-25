@@ -285,7 +285,7 @@ class CulturalPatch063Phase4PublishedDirectEditTest extends TestCase
             ->assertOk()
             ->assertSee('Objavljen događaj', false)
             ->assertSee('Pregled', false)
-            ->assertSee('Akcije događaja', false)
+            ->assertSee('Upravljanje događajem', false)
             ->assertSee('Održavanja', false)
             ->assertSee('Razlog odgađanja (opciono)', false)
             ->assertSee('Razlog otkazivanja (opciono)', false)

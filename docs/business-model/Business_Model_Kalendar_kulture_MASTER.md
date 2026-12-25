@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.8
-**Datum:** 2026-12-24
+**Verzija:** 1.1.11
+**Datum:** 2026-12-25
 
 ---
 
@@ -103,6 +103,9 @@
 | PATCH-084 | 2026-12-23 | **CR-010 završna lokalna evidencija.** Poslovna pravila BM-TR-22 nijesu mijenjana. Tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. |
 | PATCH-085 | 2026-12-23 | **CR-009 lokalna implementacija.** BM-UR-18 postaje lokalno važeće uredničko kreiranje: „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Prethodno čuvanje nacrta nije obavezno za objavu. BM-UR-14 ostaje opis produkcionog ponašanja. Ovlašćenja Moderatora nijesu mijenjana. CR-009 je lokalno implementiran, nije commitovan i nije produkcija. CR-007 i CR-010 ostaju In Progress. CR-010 je lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`. CR-008 nije implementiran. |
 | PATCH-086 | 2026-12-24 | **Status only.** Poslovna pravila nijesu mijenjana. CR-009 je lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“ poslije korekcije `editor_action`. CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV, CR-007 i CR-010 su lokalno commitovani. CR-007 ostaje djelimično praktično validiran. CR-010 ostaje bez evidentirane kompletne praktične validacije svih scenarija. CR-008 ostaje Planned. Nijedan od ovih zahtjeva nije na `main`, nije produkcija i nije formalno zatvoren. |
+| PATCH-087 | 2026-12-24 | **CR-008 lokalna implementacija.** BM-PK-43 postaje lokalno važeće pravilo isticanja. BM-PK-15 ostaje opis produkcionog ponašanja. Poslovna pravila nijesu proširena van usvojenog CR-008 i vlasničkih završnih pravila. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. CR-008 ostaje In Progress. Nije commitovano i nije produkcija. |
+| PATCH-088 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. CR-008 ostaje In Progress. Nije commitovano. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| PATCH-089 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. CR-008 je lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. CR-008 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -1617,15 +1620,17 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 
 ### BM-PK-43 — Predlaganje i određivanje isticanja (CR-008)
 
-> **Usvojeno, nije implementirano.** Trenutno i produkciono ponašanje ostaje BM-PK-15: Urednik ističe samo već objavljen i aktuelan Događaj; Moderator ne predlaže isticanje.
+> **Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BM-PK-15: Urednik ističe samo već objavljen i aktuelan Događaj; Moderator ne predlaže isticanje.
 >
-> Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim Događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta može predložiti isticanje ili uklanjanje isticanja, bez samostalnog određivanja. O predlogu odlučuje Urednik. Odbijanje isticanja nije odbijanje Događaja. Događaj može biti odobren i objavljen bez isticanja. Najviše tri istaknuta Događaja ostaje.
+> Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim Događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta ili događaja vraćenog na doradu može predložiti isticanje ili uklanjanje isticanja, bez samostalnog određivanja. Moderator može povući predlog koji čeka odluku i ponovo podnijeti odbijeni predlog. Na događaju na odobrenju i na objavljenom događaju Moderator vidi stanje isticanja i status predloga, bez izmjene. O predlogu odlučuje Urednik, prije ili poslije objave. Odbijanje isticanja nije odbijanje Događaja. Razlog odbijanja nije obavezan. Neriješen predlog ne blokira objavu. Vraćanje na doradu samo po sebi ne poništava predlog. Događaj može biti odobren i objavljen bez isticanja. Najviše tri javno objavljena i aktuelna istaknuta Događaja ostaje. Nacrt ne zauzima javno mjesto. Ako bi objava sa isticanjem prešla limit, Urednik bira „Objavi bez isticanja“ ili „Odustani“. Sistem ne skida tuđe isticanje automatski.
 >
 > Isticanje događaja ne mijenja njegov osnovni status.
 >
 > Događaj prestaje biti istaknut kada Urednik ukloni isticanje ili kada događaj više ne ispunjava uslove za javni prikaz (nije aktuelan).
 >
 > Ako nema nijednog istaknutog događaja, prikazuje se neutralno prazno stanje. Na javnom portalu ne prikazuju se administrativne poruke.
+>
+> Status predloga: Nije predloženo; Čeka odluku; Prihvaćeno; Odbijeno. Čuvanje moderatorske izmjene ne poništava postojeću uredničku odluku o isticanju. Ista pravila važe za uredničke događaje sa registrovanim Organizatorom i bez njega.
 
 ### BM-PK-16 — Evolutivni razvoj Portala (IA-01)
 

@@ -264,6 +264,10 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-moderator-events.update');
         Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/submit', [CulturalModeratorEventEntryController::class, 'submit'])
             ->name('cultural-moderator-events.submit');
+        Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/featured-proposal', [CulturalModeratorEventEntryController::class, 'proposeFeatured'])
+            ->name('cultural-moderator-events.featured-proposal');
+        Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/featured-proposal/withdraw', [CulturalModeratorEventEntryController::class, 'withdrawFeaturedProposal'])
+            ->name('cultural-moderator-events.featured-proposal.withdraw');
         Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/cancel', [CulturalModeratorEventEntryController::class, 'cancel'])
             ->name('cultural-moderator-events.cancel');
 
@@ -397,6 +401,8 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-event-entries.cancellation-reason');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/featured', [CulturalEventEntryController::class, 'updateFeatured'])
             ->name('cultural-event-entries.featured');
+        Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/featured-proposal/decision', [CulturalEventEntryController::class, 'decideFeaturedProposal'])
+            ->name('cultural-event-entries.featured-proposal.decision');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/link-organizer', [CulturalEventEntryController::class, 'linkOrganizer'])
             ->name('cultural-event-entries.link-organizer');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/odrzavanja', [CulturalEventEntryOccurrenceController::class, 'store'])
