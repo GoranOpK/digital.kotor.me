@@ -517,6 +517,12 @@ final class EventWriter
                     ->lockForUpdate()
                     ->firstOrFail();
 
+                if ($locked->isCancelled()) {
+                    throw new CulturalEventDomainException(
+                        'Isticanje nije dostupno za otkazan događaj.'
+                    );
+                }
+
                 $locked->load('occurrences');
                 if (app(PendingEventRejectionEligibility::class)->blocksFeaturingDecisions($locked)) {
                     throw new CulturalEventDomainException(

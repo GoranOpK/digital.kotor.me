@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.33
+**Verzija:** 0.1.35
 **Datum:** 2026-12-25
 
 ---
@@ -51,6 +51,8 @@
 | 0.1.31 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 0.1.32 | 2026-12-25 | **KK-AUTH-EDITOR-SUBMIT lokalno.** `submitForApproval` zahtijeva Moderatora sa aktivnim ovlašćenjem za Organizatora Događaja. Urednička ruta `cultural-event-entries.submit` odbija izvršenje. Nije commitovano. Nije produkcija. |
 | 0.1.33 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
+| 0.1.34 | 2026-12-25 | **CR-008-NALAZ-OTKAZAN lokalno.** Odluka o predlogu isticanja i uredničko isticanje otkazanog događaja se odbijaju, uključujući ponovnu provjeru nakon zaključavanja. Istorija predloga ostaje. CR-008 13/13 nije ponovo otvoren. Nije commitovano. Nije produkcija. |
+| 0.1.35 | 2026-12-25 | **Status only.** Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere, jer korekcija ne mijenja postojeći korisnički tok. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. CR-008 nije ponovo otvoren. |
 
 Napomena:
 
@@ -555,7 +557,8 @@ draft (UI: U pripremi) → published
 7. Dok je status Otkazan, forma je **read-only**. Nije dozvoljena **naknadna** izmjena naziva, opisa, Organizatora, kategorije, datuma, vremena, lokacije, fotografija niti drugih sadržajnih podataka događaja ili povezanih održavanja (BM-DG-10, BR-064). Automatsko otkazivanje otvorenih Održavanja iz §4.8 korak 6 dio je same operacije otkazivanja.
 8. Jedini izuzetak: **Urednik** smije unijeti ili dopuniti **razlog otkazivanja (napomenu urednika)** — polje `cancellation_reason` je **opcion** (BM-DG-10, BM-UR-11, BR-064). Ako je unesen, **može se javno prikazati** kao napomena uz sistemsko obavještenje (BM-PK-36 / BR-295; KK-TS-009). **PATCH-063 superseduje** raniju V1 zabranu javnog prikaza (KK-TS-003 v0.1.8 / BR-284).
 9. Pokušaj izmjene bilo kog drugog polja dok je status Otkazan mora biti odbijen validacijom.
-10. **Fail-closed:** Otkazan se ne briše; nema republish (Otkazan → Objavljen zabranjen).
+10. **CR-008-NALAZ-OTKAZAN:** prihvatanje i odbijanje predloga isticanja, kao i uredničko isticanje, odbijaju se za otkazan događaj. Provjera se ponavlja nad zaključanim redom unutar transakcije. Istorija predloga ostaje; otkazivanje ne prihvata i ne odbija predlog.
+11. **Fail-closed:** Otkazan se ne briše; nema republish (Otkazan → Objavljen zabranjen).
 
 ## 4.10 Automatsko arhiviranje
 

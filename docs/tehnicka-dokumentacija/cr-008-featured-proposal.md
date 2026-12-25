@@ -38,9 +38,11 @@ Ako bi objava sa isticanjem prešla limit, prikazuje se modal sa tekstom „Tren
 
 CR-009 ostaje: „Sačuvaj nacrt“, „Objavi događaj“, „Otkaži“, `editor_action`, `create_form_token`, transakcija i čišćenje nerefencirane fotografije. Neuspješna objava zbog limita ne ostavlja djelimičan zapis.
 
-Ponašanje otkazanog događaja nije mijenjano.
+Ponašanje otkazanog događaja nije mijenjano u obuhvatu CR-008 13/13.
 
-**Odvojena evidencija, 2026-12-25:** serverska odluka o predlogu isticanja i dalje ne provjerava status otkazanog događaja. CR-011 ovaj nedostatak evidentira i ne mijenja CR-008.
+**Odvojena evidencija, 2026-12-25:** serverska odluka o predlogu isticanja tada nije provjeravala status otkazanog događaja. CR-011 je taj nedostatak evidentirao i nije mijenjao CR-008.
+
+**CR-008-NALAZ-OTKAZAN, 2026-12-25:** vlasnik je odobrio zasebnu lokalnu korekciju. Otkazan događaj je istorijski zapis. Urednička odluka o predlogu isticanja i uredničko isticanje otkazanog događaja se serverski odbijaju, uključujući ponovnu provjeru nakon zaključavanja. Istorija predloga ostaje. Vlasnik je prihvatio tehničku validaciju bez dodatne praktične provjere. Korekcija je lokalno commitovana. CR-008 obuhvat 13/13 nije ponovo otvoren. Detalj: `cr-008-nalaz-otkazan.md`.
 
 Korisnički naslovi sekcija događaja, bez tehničkog termina Lifecycle: nacrt „Objavljivanje događaja“; na odobrenju „Odlučivanje o događaju“; objavljen „Upravljanje događajem“. Interni tehnički nazivi nijesu mijenjani.
 

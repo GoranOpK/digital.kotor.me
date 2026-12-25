@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.19
+**Verzija:** 1.1.21
 **Datum:** 2026-12-25
 
 ---
@@ -120,6 +120,8 @@
 | PATCH-FS-095 | 2026-12-25 | **BM PATCH-095.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija: CR-013 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. CR-013 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.17. |
 | PATCH-FS-096 | 2026-12-25 | **BM PATCH-096 / KK-AUTH-EDITOR-SUBMIT.** Precizirani §5.5.5 i BR-028: moderatorski nacrt na odobrenje šalje isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorski nacrt kroz urednički portal. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. Verzija 1.1.18. |
 | PATCH-FS-097 | 2026-12-25 | **BM PATCH-097.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija: namjenski 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. Verzija 1.1.19. |
+| PATCH-FS-098 | 2026-12-25 | **BM PATCH-098 / CR-008-NALAZ-OTKAZAN.** Poslovna pravila nijesu proširena. Precizirani BR-064 i BR-381: otkazan događaj je istorijski zapis; urednička odluka o predlogu isticanja i uredničko isticanje se ne izvršavaju; istorija predloga ostaje. CR-008 obuhvat 13/13 nije ponovo otvoren. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. Verzija 1.1.20. |
+| PATCH-FS-099 | 2026-12-25 | **BM PATCH-099.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere, jer korekcija ne mijenja postojeći korisnički tok. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. CR-008 nije ponovo otvoren. Verzija 1.1.21. |
 
 Napomena:
 
@@ -1948,7 +1950,7 @@ Ako se isti kulturni program kasnije ponovo organizuje, ne reaktivira se postoje
 
 Promjena termina postojećeg događaja koji nije otkazan vrši se isključivo kroz status **Odgođen** na održavanju, u skladu sa BR-067, BR-130 i BR-131.
 
-Događaj u statusu **Otkazan** tretira se kao istorijski zapis. Nakon završene operacije otkazivanja (uključujući automatsko otkazivanje otvorenih Održavanja iz BR-063) forma događaja je funkcionalno zaključana: nije dozvoljena naknadna izmjena naziva, opisa, Organizatora, kategorije, datuma, vremena, lokacije, fotografija niti drugih sadržajnih podataka događaja ili povezanih održavanja.
+Događaj u statusu **Otkazan** tretira se kao istorijski zapis. Nakon završene operacije otkazivanja (uključujući automatsko otkazivanje otvorenih Održavanja iz BR-063) forma događaja je funkcionalno zaključana: nije dozvoljena naknadna izmjena naziva, opisa, Organizatora, kategorije, datuma, vremena, lokacije, fotografija niti drugih sadržajnih podataka događaja ili povezanih održavanja. Isto važi za odluku o predlogu isticanja i za uredničko određivanje isticanja. Istorija predloga isticanja ostaje sačuvana; otkazivanje samo po sebi ne prihvata i ne odbija predlog.
 
 Jedini izuzetak je razlog otkazivanja (napomena urednika), koji je **opcion** i koji Urednik može unijeti ili dopuniti. Ako je razlog unesen, **može se javno prikazati** kao napomena o otkazivanju, uz standardizovano sistemsko obavještenje (BR-272 / BR-295). **PATCH-FS-063 superseduje** ranije V1 pravilo BR-064 / BR-284 koje je zabranjivalo javni prikaz teksta razloga ili zahtijevalo zasebnu PO odluku. Terminalnost statusa Otkazan ostaje neizmijenjena. Otkazan Događaj se ne briše (BR-290).
 
@@ -5555,7 +5557,7 @@ Kada je završetak broj održavanja, generator proizvodi tačno taj broj pojedin
 
 Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta ili događaja vraćenog na doradu može predložiti isticanje ili uklanjanje isticanja i ne može samostalno odrediti isticanje. Moderator može povući predlog koji čeka odluku i ponovo podnijeti odbijeni predlog. Na događaju na odobrenju i na objavljenom događaju Moderator vidi stanje isticanja i status predloga. Urednik vidi predlog, može ga prihvatiti ili odbiti, prije ili poslije objave. Odbijanje isticanja nije odbijanje događaja. Razlog odbijanja nije obavezan. Neriješen predlog ne blokira objavu. Vraćanje na doradu samo po sebi ne poništava predlog. Događaj može biti odobren i objavljen bez isticanja. Najviše tri javno objavljena i aktuelna istaknuta događaja ostaje. Nacrt ne zauzima javno mjesto. Ako bi objava sa isticanjem prešla limit, Urednik bira „Objavi bez isticanja“ ili „Odustani“. Sistem ne skida tuđe isticanje automatski.
 
-Status predloga: Nije predloženo; Čeka odluku; Prihvaćeno; Odbijeno. Čuvanje moderatorske izmjene ne poništava postojeću uredničku odluku o isticanju. Moderator ne može direktno promijeniti isticanje, uključujući manipulaciju HTTP zahtjeva. Ista pravila važe za uredničke događaje sa registrovanim Organizatorom i bez njega.
+Status predloga: Nije predloženo; Čeka odluku; Prihvaćeno; Odbijeno. Čuvanje moderatorske izmjene ne poništava postojeću uredničku odluku o isticanju. Moderator ne može direktno promijeniti isticanje, uključujući manipulaciju HTTP zahtjeva. Ista pravila važe za uredničke događaje sa registrovanim Organizatorom i bez njega. Otkazan događaj je istorijski zapis. Urednik ne prihvata i ne odbija predlog isticanja otkazanog događaja i ne određuje njegovo isticanje. Istorija predloga ostaje.
 
 **Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila CR-008. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Produkcija i dalje slijedi BR-117. CR-008 nije formalno zatvoren.
 
@@ -5767,3 +5769,5 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-25 | FS-001 v1.1.17 (PATCH-FS-095): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. CR-013 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 2026-12-25 | FS-001 v1.1.18 (PATCH-FS-096): KK-AUTH-EDITOR-SUBMIT. Precizirani §5.5.5 i BR-028. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.19 (PATCH-FS-097): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.20 (PATCH-FS-098): CR-008-NALAZ-OTKAZAN. Precizirani BR-064 i BR-381. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.21 (PATCH-FS-099): status only. Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |

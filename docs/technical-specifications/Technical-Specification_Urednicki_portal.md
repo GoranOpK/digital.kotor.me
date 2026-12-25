@@ -8,7 +8,7 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.36
+**Verzija:** 1.0.38
 **Datum:** 2026-12-25
 
 ---
@@ -68,6 +68,8 @@
 | 1.0.34 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.35 | 2026-12-25 | **KK-AUTH-EDITOR-SUBMIT lokalno.** Urednik ne vidi i ne izvršava „Pošalji na odobrenje“ za Događaj. Slanje ostaje Moderatoru sa aktivnim ovlašćenjem. Urednička odluka i direktna objava ostaju. Nije commitovano. Nije produkcija. |
 | 1.0.36 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
+| 1.0.37 | 2026-12-25 | **CR-008-NALAZ-OTKAZAN lokalno.** Urednik ne vidi i ne izvršava odluku o predlogu isticanja otkazanog događaja. Direktan HTTP zahtjev se odbija. CR-011 zbir i dalje isključuje predloge o kojima se više ne može odlučivati. Nije commitovano. Nije produkcija. |
+| 1.0.38 | 2026-12-25 | **Status only.** Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere, jer korekcija ne mijenja postojeći korisnički tok. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. CR-008 nije ponovo otvoren. |
 
 ---
 
@@ -988,7 +990,7 @@ Ne uvodi se status „Odbijen“, automatsko odbijanje ni automatsko odobrenje p
 |--|--|
 | **Ko vidi** | Urednik (unos/dopuna razloga otkazivanja); Moderator (pregled u kontekstu, bez uređivanja sadržaja). |
 | **Guard** | Status **Otkazan**. Prelaz **Otkazan → Objavljen** nije dozvoljen (BM-DG-09, BM-ST-07, BM-ST-09, BR-064; KK-TS-003 §4.9). Jedini usvojeni statusni izlaz: **Otkazan → Arhiviran** (Sistem; §7.7). |
-| **Rezultat** | Forma događaja je **read-only**. Jedina dozvoljena izmjena: **razlog otkazivanja (napomena urednika)** — samo Urednik (BM-DG-10, BM-UR-11, BR-063, BR-064). Pokušaj izmjene bilo kog drugog polja ili pokušaj Otkazan → Objavljen mora biti serverski odbijen. |
+| **Rezultat** | Forma događaja je **read-only**. Jedina dozvoljena izmjena: **razlog otkazivanja (napomena urednika)** — samo Urednik (BM-DG-10, BM-UR-11, BR-063, BR-064). Pokušaj izmjene bilo kog drugog polja ili pokušaj Otkazan → Objavljen mora biti serverski odbijen. **CR-008-NALAZ-OTKAZAN:** urednička odluka o predlogu isticanja i uredničko isticanje otkazanog događaja se ne prikazuju i serverski se odbijaju, uključujući direktan HTTP zahtjev. Istorija predloga ostaje. |
 | **Naredno stanje** | Ostaje **Otkazan** (do automatskog arhiviranja). |
 
 Moderator **ne može** vratiti otkazani događaj u Objavljen niti uređivati razlog otkazivanja (BM-MOD-16; KK-TS-010.3). Urednik takođe **ne može** vratiti Otkazan → Objavljen.

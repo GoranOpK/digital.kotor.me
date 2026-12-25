@@ -43,7 +43,9 @@ Brojanje se izvršava pri učitavanju stranice, samo za Urednika. Nema novih tab
 
 ## Odvojena evidencija CR-008
 
-Serverska odluka o predlogu isticanja u CR-008 i dalje ne provjerava status otkazanog događaja. CR-011 ne mijenja CR-008. Predlozi isticanja na otkazanim i arhiviranim događajima ne ulaze u zbir CR-011, jer ti ekrani nemaju uredničku odluku o predlogu.
+Predlozi isticanja na otkazanim i arhiviranim događajima ne ulaze u zbir CR-011, jer ti ekrani nemaju uredničku odluku o predlogu. CR-011 nije mijenjao CR-008.
+
+**CR-008-NALAZ-OTKAZAN, 2026-12-25:** serverska odluka o predlogu isticanja otkazanog događaja sada se odbija. CR-011 zbir i filtrirana lista i dalje isključuju predloge o kojima se više ne može odlučivati. Korekcija je lokalno commitovana. Detalj: `cr-008-nalaz-otkazan.md`.
 
 ## Testovi
 

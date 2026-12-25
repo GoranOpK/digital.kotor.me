@@ -112,12 +112,7 @@ final class FeaturedProposalService
                     );
                 }
 
-                $locked->load('occurrences');
-                if (app(PendingEventRejectionEligibility::class)->blocksFeaturingDecisions($locked)) {
-                    throw new CulturalEventDomainException(
-                        'Odluka o predlogu isticanja nije dostupna za događaj podoban za odbijanje ili već odbijen.'
-                    );
-                }
+                $this->assertFeaturedProposalDecisionAllowed($locked);
 
                 $desired = (bool) $locked->featured_proposal_desired;
                 $before = (bool) $locked->featured;
@@ -171,12 +166,7 @@ final class FeaturedProposalService
                 );
             }
 
-            $locked->load('occurrences');
-            if (app(PendingEventRejectionEligibility::class)->blocksFeaturingDecisions($locked)) {
-                throw new CulturalEventDomainException(
-                    'Odluka o predlogu isticanja nije dostupna za događaj podoban za odbijanje ili već odbijen.'
-                );
-            }
+            $this->assertFeaturedProposalDecisionAllowed($locked);
 
             $locked->featured_proposal_status = CulturalEventEntry::FEATURED_PROPOSAL_REJECTED;
             $locked->featured_decision_by = $editor->id;
@@ -198,6 +188,26 @@ final class FeaturedProposalService
         );
 
         return $updated;
+    }
+
+    /**
+     * CR-008-NALAZ-OTKAZAN: otkazan događaj je istorijski zapis.
+     * Provjera ide nad zaključanim redom unutar transakcije.
+     */
+    private function assertFeaturedProposalDecisionAllowed(CulturalEventEntry $locked): void
+    {
+        if ($locked->isCancelled()) {
+            throw new CulturalEventDomainException(
+                'Odluka o predlogu isticanja nije dostupna za otkazan događaj.'
+            );
+        }
+
+        $locked->load('occurrences');
+        if (app(PendingEventRejectionEligibility::class)->blocksFeaturingDecisions($locked)) {
+            throw new CulturalEventDomainException(
+                'Odluka o predlogu isticanja nije dostupna za događaj podoban za odbijanje ili već odbijen.'
+            );
+        }
     }
 
     private function lockDraft(CulturalEventEntry $entry): CulturalEventEntry

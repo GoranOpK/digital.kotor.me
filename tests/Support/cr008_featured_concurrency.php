@@ -52,6 +52,9 @@ try {
     } elseif ($action === 'reject') {
         app(FeaturedProposalService::class)->reject($entry, $actor);
         fwrite(STDOUT, "RESULT:ok:rejected\n");
+    } elseif ($action === 'cancel') {
+        app(EventLifecycle::class)->cancel($entry, $actor, 'Konkurentno otkazivanje');
+        fwrite(STDOUT, "RESULT:ok:cancelled\n");
     } else {
         fwrite(STDOUT, "RESULT:error:unknown-action\n");
         exit(1);

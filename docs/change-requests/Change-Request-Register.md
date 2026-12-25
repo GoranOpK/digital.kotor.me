@@ -369,7 +369,7 @@ Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili
 
 ### Status
 
-**In Progress.** Lokalno implementiran na grani `feature/kk-cr-008-featured-proposal` od `284d113cb56aa14cd94c68a496cece8c780ec20c` i lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Terminološka korekcija preglednički potvrđena. Lokalna migracija uspješna. RG-001 = KEEP. Nije na `main`. Nije produkcija. Nije zatvoren. Produkcija ostaje BM-PK-15 / BR-117.
+**In Progress.** Lokalno implementiran na grani `feature/kk-cr-008-featured-proposal` od `284d113cb56aa14cd94c68a496cece8c780ec20c` i lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Terminološka korekcija preglednički potvrđena. Lokalna migracija uspješna. RG-001 = KEEP. Nije na `main`. Nije produkcija. Nije zatvoren. Produkcija ostaje BM-PK-15 / BR-117. Odvojena korekcija CR-008-NALAZ-OTKAZAN lokalno je implementirana, tehnički prihvaćena i lokalno commitovana; CR-008 obuhvat 13/13 nije ponovo otvoren. Praktična validacija te korekcije nije izvršena i nije evidentirana kao PASS.
 
 ### Kriterijumi prihvatanja (CR-008)
 
