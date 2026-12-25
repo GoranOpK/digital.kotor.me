@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.11
+**Verzija:** 1.1.13
 **Datum:** 2026-12-25
 
 ---
@@ -112,6 +112,8 @@
 | PATCH-FS-087 | 2026-12-24 | **BM PATCH-087.** BR-381 lokalno implementiran. BR-117 ostaje opis produkcionog ponašanja. Poslovna pravila nijesu proširena van usvojenog CR-008. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. CR-008 ostaje In Progress. Nije produkcija. Verzija 1.1.9. |
 | PATCH-FS-088 | 2026-12-25 | **BM PATCH-088.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. CR-008 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.10. |
 | PATCH-FS-089 | 2026-12-25 | **BM PATCH-089.** Status only. Poslovna pravila nijesu mijenjana. CR-008 je lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. CR-008 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.11. |
+| PATCH-FS-090 | 2026-12-25 | **BM PATCH-090.** Dodat BR-384: indikator predmeta za Urednika. CR-011 lokalno implementiran i tehnički validiran. Praktična poslovna validacija nije izvršena. Nije produkcija. Verzija 1.1.12. |
+| PATCH-FS-091 | 2026-12-25 | **BM PATCH-091.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija: CR-011 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. CR-011 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.13. |
 
 Napomena:
 
@@ -5587,6 +5589,18 @@ Odgađanje bez novog termina prevodi isto održavanje u Odgođen. Odgađanje sa 
 
 ---
 
+#### BR-384 – Indikator predmeta za Urednika (CR-011)
+
+**Usvojeno i lokalno implementirano.** Urednik vidi ukupan broj predmeta koji čekaju njegovo postupanje pored „Urednički portal“ i „Kontrolna tabla“, uključujući mobilni meni. Indikator je vidljiv samo Uredniku i skriva se kada je zbir nula. Klik na broj otvara pregled kategorija sa direktnim linkovima. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Kategorije sa nulom se ne prikazuju. Klik na naziv stavke zadržava postojeću funkcionalnost.
+
+Zbir obuhvata događaje na odobrenju, manifestacije na odobrenju, podnesene zahtjeve za organizatora, podnesene zahtjeve za moderatora, predloge izmjena na pregledu kod objavljenih događaja i predloge isticanja koji čekaju odluku na nacrtu, događaju na odobrenju ili objavljenom događaju. Isti događaj koji čeka dvije nezavisne odluke računa se dva puta. Kontrolna tabla zadržava postojeće kartice i prikazuje manifestacije na odobrenju i predloge isticanja. Broj kategorije odgovara ukupnom broju zapisa na filtriranoj listi.
+
+**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 4/4. To nije produkciono prihvatanje i nije formalno zatvaranje.
+
+**Status:** Approved / In Progress
+
+---
+
 ## Change Log
 
 | Datum | Izmjena |
@@ -5709,3 +5723,5 @@ Odgađanje bez novog termina prevodi isto održavanje u Odgođen. Odgađanje sa 
 | 2026-12-24 | FS-001 v1.1.9 (PATCH-FS-087): BR-381 lokalno implementiran. BR-117 ostaje produkcioni opis. Tehnička validacija izvršena. Praktična validacija nije izvršena. CR-008 ostaje In Progress. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.10 (PATCH-FS-088): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. CR-008 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 2026-12-25 | FS-001 v1.1.11 (PATCH-FS-089): status only. CR-008 lokalno commitovan. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. CR-008 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 2026-12-25 | FS-001 v1.1.12 (PATCH-FS-090): BR-384 indikator predmeta za Urednika. CR-011 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.13 (PATCH-FS-091): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. CR-011 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |

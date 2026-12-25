@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.34
+**Verzija:** 1.0.36
 **Datum:** 2026-12-25
 
 ---
@@ -56,6 +56,8 @@
 | 1.0.32 | 2026-12-24 | **Status only.** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. KK-BUG-003 i KK-BUG-005 su lokalno commitovani. Nije na `main`. Nije produkcija. |
 | 1.0.33 | 2026-12-24 | **CR-008 lokalno.** Javni istaknuti prikaz i dalje zahtijeva objavu, aktuelnost i najviše tri događaja. Nacrt označen za isticanje nije javan. Prazno stanje ostaje neutralno. Nije produkcija. |
 | 1.0.34 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Javni istaknuti prikaz se ne mijenja. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.35 | 2026-12-25 | **CR-011 lokalno.** Pored „Urednički portal“ Urednik vidi ukupan broj predmeta koji čekaju postupanje. KK-UX-NAV ostaje. Nije produkcija. |
+| 1.0.36 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Cijeli red kategorije vodi na filtriranu listu. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 
 ---
 
@@ -684,6 +686,8 @@ Urednik, manifestacija: isti datum puni `period_start` i `period_end`. Oba se mo
 ### Navigacija (KK-UX-NAV)
 
 Ispravka je samo u `resources/views/layouts/navigation.blade.php`, unutar `nav[data-kk-nav-context]`. Jedan red, razmak 4 px, bez smanjenja fonta. Naziv organizatora ima najveću širinu i trotačku; pun naziv je u `title` i u mobilnom meniju. Skripta poredi `scrollWidth` i `clientWidth` i uključuje postojeći mobilni meni. Navigacija drugih modula se ne dira.
+
+CR-011 dodaje indikator broja pored „Urednički portal“ i, u uredničkom kontekstu, pored „Kontrolna tabla“. Pregled kategorija je kompaktan i ne širi navigacioni red. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Indikator se prikazuje samo Uredniku i samo kada je zbir veći od nule.
 
 ---
 

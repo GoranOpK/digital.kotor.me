@@ -40,6 +40,8 @@ CR-009 ostaje: „Sačuvaj nacrt“, „Objavi događaj“, „Otkaži“, `edit
 
 Ponašanje otkazanog događaja nije mijenjano.
 
+**Odvojena evidencija, 2026-12-25:** serverska odluka o predlogu isticanja i dalje ne provjerava status otkazanog događaja. CR-011 ovaj nedostatak evidentira i ne mijenja CR-008.
+
 Korisnički naslovi sekcija događaja, bez tehničkog termina Lifecycle: nacrt „Objavljivanje događaja“; na odobrenju „Odlučivanje o događaju“; objavljen „Upravljanje događajem“. Interni tehnički nazivi nijesu mijenjani.
 
 ## Šema

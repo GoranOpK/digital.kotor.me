@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.11
+**Verzija:** 1.1.13
 **Datum:** 2026-12-25
 
 ---
@@ -106,6 +106,8 @@
 | PATCH-087 | 2026-12-24 | **CR-008 lokalna implementacija.** BM-PK-43 postaje lokalno važeće pravilo isticanja. BM-PK-15 ostaje opis produkcionog ponašanja. Poslovna pravila nijesu proširena van usvojenog CR-008 i vlasničkih završnih pravila. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. CR-008 ostaje In Progress. Nije commitovano i nije produkcija. |
 | PATCH-088 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. CR-008 ostaje In Progress. Nije commitovano. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
 | PATCH-089 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. CR-008 je lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. CR-008 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| PATCH-090 | 2026-12-25 | **CR-011 lokalna implementacija.** Dodat BM-PK-44: indikator predmeta koji čekaju postupanje Urednika. CR-011 je lokalno implementiran i tehnički validiran. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. |
+| PATCH-091 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija: CR-011 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 je lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. CR-011 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 
@@ -1631,6 +1633,14 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 > Ako nema nijednog istaknutog događaja, prikazuje se neutralno prazno stanje. Na javnom portalu ne prikazuju se administrativne poruke.
 >
 > Status predloga: Nije predloženo; Čeka odluku; Prihvaćeno; Odbijeno. Čuvanje moderatorske izmjene ne poništava postojeću uredničku odluku o isticanju. Ista pravila važe za uredničke događaje sa registrovanim Organizatorom i bez njega.
+
+### BM-PK-44 — Indikator predmeta za Urednika (CR-011)
+
+> **Usvojeno i lokalno implementirano.** Urednik vidi ukupan broj predmeta koji čekaju njegovo postupanje. Indikator je vidljiv isključivo Uredniku. Kada nema predmeta, indikator se ne prikazuje. Brojevi se ažuriraju pri učitavanju stranice.
+>
+> Indikator obuhvata događaje na odobrenju, manifestacije na odobrenju, zahtjeve za organizatora, zahtjeve za moderatora, predloge izmjena objavljenih događaja i predloge isticanja koji čekaju odluku Urednika. Predlozi isticanja na nacrtu, događaju na odobrenju i objavljenom događaju ulaze u zbir. Isti događaj koji čeka odobrenje i odluku o isticanju računa se kao dva predmeta. Nacrti bez predloga, završeni zahtjevi i predmeti koji ne zahtijevaju postupanje Urednika ne ulaze u zbir.
+>
+> Klik na broj otvara pregled kategorija sa nazivom, brojem i direktnim linkom na filtriranu listu. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Kategorije sa nulom se ne prikazuju. Klik na naziv navigacione stavke zadržava postojeću funkcionalnost. Kontrolna tabla zadržava postojeće kartice i prikazuje i manifestacije na odobrenju i predloge isticanja. Ovlašćenja i tokovi odlučivanja se ne mijenjaju.
 
 ### BM-PK-16 — Evolutivni razvoj Portala (IA-01)
 

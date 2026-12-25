@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.25
+**Verzija:** 0.1.27
 **Datum:** 2026-12-25
 
 ---
@@ -43,6 +43,8 @@
 | 0.1.23 | 2026-12-24 | **Status only.** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
 | 0.1.24 | 2026-12-24 | **CR-008 lokalno.** Isticanje može biti označeno prije objave. Moderator predlaže; Urednik odlučuje. `featured` ostaje jedini izvor stvarnog isticanja. Limit od tri javna aktuelna istaknuta događaja ostaje. Nije produkcija. |
 | 0.1.25 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Korisnički naslovi sekcija: „Objavljivanje događaja“, „Odlučivanje o događaju“, „Upravljanje događajem“. Nije produkcija. Nije formalno zatvoren. |
+| 0.1.26 | 2026-12-25 | **CR-011 lokalno.** Lista događaja prihvata filter `featured_proposal_status=pending` za predloge isticanja koji čekaju odluku Urednika. CR-008 tok se ne mijenja. Nije produkcija. |
+| 0.1.27 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 
 Napomena:
 

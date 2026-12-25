@@ -8,7 +8,7 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.28
+**Verzija:** 1.0.30
 **Datum:** 2026-12-25
 
 ---
@@ -60,6 +60,8 @@
 | 1.0.26 | 2026-12-24 | **Status only.** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.27 | 2026-12-24 | **CR-008 lokalno.** Urednik ima „Istakni događaj“ prije objave. Moderator predlaže isticanje na nacrtu. Limit modal koristi zajednički vizuelni standard. Ovlašćenja ostaju: Moderator ne određuje isticanje. Nije produkcija. |
 | 1.0.28 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Korisnički naslovi sekcija događaja usklađeni. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.29 | 2026-12-25 | **CR-011 lokalno.** Indikator predmeta za Urednika, DU-06 i DU-07, zajednički izvor brojeva. Ovlašćenja se ne mijenjaju. Nije produkcija. |
+| 1.0.30 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. Status In Progress. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
 
 ---
 
@@ -1801,6 +1803,10 @@ Opseg: globalni, prema uredničkim ovlašćenjima.
 | DU-03 | Događaji u pripremi | Status tehnički **draft** (UI: **U pripremi**); ``organizer_id`` null | Aktivni rad Urednika (lokalno Sačuvaj nacrt / Objavi događaj; produkcija Sačuvaj i nastavi / Objavi) | Lista događaja + filter U pripremi / bez Org. |
 | DU-04 | Zahtjevi za Organizatora | Otvoreni zahtjevi za kreiranje Organizatora (KK-TS-001) | Odobrenje / odbijanje zahtjeva | Lista zahtjeva + filter otvoreno |
 | DU-05 | Zahtjevi za Moderatore | Otvoreni zahtjevi za dodjelu / uklanjanje Moderatora (KK-TS-001 / KK-TS-010.3) | Odluka Urednika | Lista zahtjeva Moderatora + filter otvoreno |
+| DU-06 | Manifestacije na odobrenju | Status **Na odobrenju** | Urednička odluka | Lista manifestacija + filter Na odobrenju |
+| DU-07 | Predlozi isticanja | `featured_proposal_status=pending` na nacrtu, događaju na odobrenju ili objavljenom događaju | Odluka Urednika o predlogu isticanja | Lista događaja + filter predloga isticanja |
+
+Navigacioni indikator CR-011 koristi isti izvor brojeva kao DU-01, DU-02, DU-04, DU-05, DU-06 i DU-07. DU-03 ostaje kartica Kontrolne table i nije dio navigacionog zbira. Filter predloga izmjena na pregledu usklađen je sa pravilom da se broje predlozi na objavljenim događajima.
 
 **Nijesu** kategorije Urednika na Dashboardu (bez inventisanja inventara / BI):
 
@@ -2263,7 +2269,7 @@ Scenariji pretpostavljaju, gdje je primjenjivo: Urednik; Administrator; korisnik
 | Test ID | Oblast | Scenario | Preduslov | Akcija | Očekivani rezultat | Tip | Traceability |
 |---------|--------|----------|-----------|--------|-------------------|-----|---------------|
 | TM-DASH-01 | Dashboard | Moderator kategorije | Aktivan kontekst | Pregled Dashboarda | DM-01 Nacrti; DM-02 Na odobrenju; DM-03 Aktivni prijedlozi | Pozitivan | PO-DASH-01–04; KK-TS-010.6 §11.7 |
-| TM-DASH-02 | Dashboard | Urednik kategorije | Urednik | Pregled | DU-01…DU-05 | Pozitivan | PO-DASH; KK-TS-010.6 §11.8 |
+| TM-DASH-02 | Dashboard | Urednik kategorije | Urednik | Pregled | DU-01…DU-07 | Pozitivan | PO-DASH; KK-TS-010.6 §11.8 |
 | TM-DASH-03 | Dashboard | Brojač = filter | Stavke u opsegu | Uporedi brojač i listu | Brojač odgovara filteru | Pozitivan | PO-DASH-04; KK-TS-010.6 §11.6; §11.12 |
 | TM-DASH-04 | Dashboard | Klik → lista | Kategorija | Klik | Otvara postojeću listu sa filterom; nema liste na Dashboardu | Pozitivan | PO-DASH-04 |
 | TM-DASH-05 | Dashboard | Brojač 0 | Nema stavki | Pregled | Kategorija vidljiva; brojač 0 | Granični | PO-DASH-05; KK-TS-010.6 §11.6 |

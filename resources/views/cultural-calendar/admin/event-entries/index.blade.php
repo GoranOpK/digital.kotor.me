@@ -11,7 +11,7 @@
         </a>
     </div>
 
-    @if(!empty($activeFilters['status']) || !empty($activeFilters['organizer']))
+    @if(!empty($activeFilters['status']) || !empty($activeFilters['organizer']) || !empty($activeFilters['featured_proposal_status']))
         <div class="mb-4 rounded-md bg-blue-50 border border-blue-200 text-blue-900 px-4 py-3 text-sm flex flex-wrap gap-3 items-center justify-between">
             <div>
                 Aktivni filter:
@@ -24,6 +24,9 @@
                 @endif
                 @if(!empty($activeFilters['organizer']) && $activeFilters['organizer'] === 'none' && ($activeFilters['status'] ?? null) !== \App\Models\CulturalEventEntry::STATUS_DRAFT)
                     · bez Organizatora
+                @endif
+                @if(!empty($activeFilters['featured_proposal_status']))
+                    predlog isticanja = <strong>Čeka odluku</strong>
                 @endif
             </div>
             <a href="{{ route('cultural-event-entries.index') }}" class="underline">Ukloni filter</a>

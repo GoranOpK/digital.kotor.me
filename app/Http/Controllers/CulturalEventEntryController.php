@@ -26,6 +26,7 @@ use App\Services\CulturalEventDomain\FeaturedProposalService;
 use App\Services\CulturalEventDomain\OccurrenceGenerator;
 use App\Services\CulturalEventDomain\OccurrenceWriter;
 use App\Support\CalendarCreateDatum;
+use App\Support\CulturalEditorPendingInbox;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -62,6 +63,13 @@ class CulturalEventEntryController extends Controller
             $query->whereNull('organizer_id');
         }
 
+        $featuredProposalStatus = $request->query('featured_proposal_status');
+        $featuredProposalPending = $featuredProposalStatus === CulturalEventEntry::FEATURED_PROPOSAL_PENDING;
+        if ($featuredProposalPending) {
+            $query->where('featured_proposal_status', CulturalEventEntry::FEATURED_PROPOSAL_PENDING)
+                ->whereIn('status', CulturalEditorPendingInbox::featuredProposalCountableStatuses());
+        }
+
         $entries = $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
@@ -73,6 +81,9 @@ class CulturalEventEntryController extends Controller
             'activeFilters' => [
                 'status' => is_string($status) && in_array($status, CulturalEventEntry::STATUSES, true) ? $status : null,
                 'organizer' => $request->query('organizer') === 'none' ? 'none' : null,
+                'featured_proposal_status' => $featuredProposalPending
+                    ? CulturalEventEntry::FEATURED_PROPOSAL_PENDING
+                    : null,
             ],
         ]);
     }

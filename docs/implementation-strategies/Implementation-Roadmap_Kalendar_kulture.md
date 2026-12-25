@@ -7,7 +7,7 @@
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED**.
-**Verzija:** 1.0.38
+**Verzija:** 1.0.40
 **Datum:** 2026-12-25
 
 ---
@@ -56,6 +56,8 @@
 | 1.0.36 | 2026-12-24 | **Status only.** CR-008 lokalno implementiran i tehnički validiran. Praktična poslovna validacija nije izvršena. Status In Progress. Nije commitovan. Nije na `main`. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.37 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Status In Progress. Nije commitovan. Nije na `main`. Nije produkcija. Nije formalno zatvoren. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.38 | 2026-12-25 | **Status only.** CR-008 lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.39 | 2026-12-25 | **Status only.** CR-011 lokalno implementiran i tehnički validiran. Praktična poslovna validacija nije izvršena. Status In Progress. Nije commitovan. Nije na `main`. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.40 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 
@@ -84,7 +86,7 @@ Ovaj dokument:
 | Functional Specification — Kalendar kulture (Stable) | Funkcionalni zahtjevi |
 | Feature Registry | FT-001 / FT-003; plan TS |
 | KK-IS-001 | Implementaciona strategija javnog portala (KK-TS-009) |
-| Change Request Register | CR-001…CR-010 |
+| Change Request Register | CR-001…CR-011 |
 | KK-TS-001, KK-TS-003–KK-TS-012 | Usvojene tehničke specifikacije |
 
 ---

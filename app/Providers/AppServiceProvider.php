@@ -49,6 +49,19 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
+        View::composer('layouts.navigation', function ($view) {
+            $inbox = app(\App\Support\CulturalEditorPendingInbox::class);
+            $user = auth()->user();
+
+            if (! $inbox->shouldQueryForCurrentRequest($user)) {
+                $view->with('kkEditorPendingInbox', null);
+
+                return;
+            }
+
+            $view->with('kkEditorPendingInbox', $inbox->snapshot());
+        });
+
         RateLimiter::for('ep-admin-inquiry', function (Request $request) {
             return Limit::perMinute(20)->by(
                 'ep-admin-inquiry:'.(string) ($request->user()?->id ?? $request->ip())

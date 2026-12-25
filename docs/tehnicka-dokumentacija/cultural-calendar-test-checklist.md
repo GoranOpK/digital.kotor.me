@@ -1,6 +1,18 @@
 # Kalendar kulture — testna evidencija i checklista
 
-**Poslednje ažuriranje:** 2026-12-24
+**Poslednje ažuriranje:** 2026-12-25
+
+## 0h. CR-011 indikator predmeta za Urednika (lokalno)
+
+Namjenski testovi: `Cr011EditorPendingInboxTest` 10/10 PASS, 89 asercija nakon navigacione korekcije, isključivo nad `opstinakotor_digital_testing`. Povezana regresija Kontrolne table, navigacije i CR-008: 47/47 PASS, 472 asercije. Preglednička provjera širina 1920, 1440, 1280, 1024, 768 i 390 px izvršena na lokalnoj aplikaciji. Desktop i mobilni prikaz preglednički potvrđeni, uključujući klik na cijeli red kategorije.
+
+Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju **4/4 PASS**:
+- klik na cijeli red kategorije u padajućem meniju otvara odgovarajuću filtriranu listu;
+- dva događaja na odobrenju i jedan predlog isticanja daju ukupan broj 3;
+- odbijanjem predloga isticanja indikator se smanjuje sa 3 na 2;
+- odobravanjem i objavljivanjem događaja indikator se smanjuje sa 2 na 1.
+
+Praktična validacija vlasnika odvojena je od automatskih testova i pregledničkih provjera. Puna kolekcija nije ponovo pokretana. Status In Progress. Nije produkcija. Nije formalno zatvoren. Detalj: `cr-011-editor-pending-inbox.md`.
 
 ## 0g. Vizuelni standard modalnih prozora (obavezno)
 

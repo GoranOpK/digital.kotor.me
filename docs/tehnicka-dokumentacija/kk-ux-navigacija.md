@@ -10,6 +10,8 @@ Dugačak naziv organizatora skraćuje se trotačkom. Pun naziv ostaje u atributu
 
 Kada raspoloživa širina nije dovoljna za desktop red, prikazuje se postojeći mobilni meni. Nijedna stavka se ne uklanja bez iste stavke u tom meniju. Navigacija drugih modula Digital Kotor platforme nije mijenjana.
 
+CR-011 dodaje kompaktan indikator broja pored „Urednički portal“ i „Kontrolna tabla“, uključujući mobilni meni. Pregled kategorija ne širi navigacioni red i ne mijenja pravilo jednog reda. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Desktop i mobilni prikaz preglednički su potvrđeni.
+
 ## Sljedivost validacije
 
 | Dokaz | Obuhvat | Rezultat |
