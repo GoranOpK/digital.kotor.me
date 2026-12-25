@@ -917,11 +917,13 @@
     </section>
 
     <section class="kk-footer-wrap">
+        @auth
         <div class="kk-newsletter">
             <h3>Pratite <span>kalendar kulture</span></h3>
             <p>Upravljajte pretplatom na Newsletter Kalendara kulture.</p>
             <a href="{{ route('newsletter.settings') }}" class="kk-news-btn">Newsletter</a>
         </div>
+        @endauth
 
         <div class="kk-contact">
             <h3 class="kk-contact-title">Sekretarijat za kulturu, sport i društvene djelatnosti</h3>

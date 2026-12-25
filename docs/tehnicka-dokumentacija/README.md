@@ -48,6 +48,7 @@ Centralni folder za svu tehničku dokumentaciju projekta: konvencije, indeks, ar
 | [kk-auth-editor-submit.md](kk-auth-editor-submit.md) | KK-AUTH-EDITOR-SUBMIT, lokalno commitovan, praktično 2/2, nije produkcija |
 | [kk-auth-mf-submit.md](kk-auth-mf-submit.md) | KK-AUTH-MF-SUBMIT, lokalno commitovan, prihvaćen, nije produkcija |
 | [kk-cover-image-presentation.md](kk-cover-image-presentation.md) | KK-COVER-IMAGE-PRESENTATION, lokalno commitovan, prihvaćen, nije produkcija |
+| [cr-015-guest-public-access.md](cr-015-guest-public-access.md) | CR-015, lokalno commitovan, praktično potvrđen, nije produkcija |
 | [cr-008-nalaz-otkazan.md](cr-008-nalaz-otkazan.md) | CR-008-NALAZ-OTKAZAN, lokalno commitovan, tehnički prihvaćen, nije produkcija |
 | [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) | KK-BUG-003, KK-BUG-005 i CR-006 |
 | [kk-ux-navigacija.md](kk-ux-navigacija.md) | KK-UX-NAV |

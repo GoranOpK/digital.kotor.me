@@ -625,6 +625,14 @@
                             Odjava
                         </button>
                     </form>
+                @else
+                    @if($isKkSection)
+                        <a
+                            href="{{ route('login') }}"
+                            data-kk-nav="prijava"
+                            style="{{ $kkLogoutBtn }}"
+                        >Prijava</a>
+                    @endif
                 @endauth
             </div>
 
@@ -859,6 +867,16 @@
                         </button>
                     </form>
                 </div>
+            @else
+                @if($isKkSection)
+                    <div class="mt-3 px-2 space-y-2">
+                        <a
+                            href="{{ route('login') }}"
+                            data-kk-nav="prijava"
+                            style="{{ $kkLogoutBtnMobile }}"
+                        >Prijava</a>
+                    </div>
+                @endif
             @endauth
         </div>
     </div>

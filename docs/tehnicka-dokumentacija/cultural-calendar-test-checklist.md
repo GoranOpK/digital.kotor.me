@@ -2,6 +2,10 @@
 
 **Poslednje ažuriranje:** 2026-12-25
 
+## 0n. CR-015 javni pregled bez prijave (lokalno)
+
+Namjenski testovi: `Cr015GuestPublicAccessTest` 7/7 PASS, 103 asercije, isključivo nad `opstinakotor_digital_testing`. Povezana regresija javnog portala, arhive, navigacije, CR-011, CR-012, CR-005 perioda, CR-014, dana, newsletter zaštite i naslovnih fotografija: 167/167 PASS, 1425 asercija. Nema migracije. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan. Nije produkcija. Detalj: `cr-015-guest-public-access.md`.
+
 ## 0m. KK-COVER-IMAGE-PRESENTATION ujednačeni prikaz naslovnih fotografija (lokalno)
 
 Povezani UI testovi: 53/53 PASS. `CulturalPublicFallbackImageTest` 11/11 PASS, 60 asercija, isključivo nad `opstinakotor_digital_testing`. Vlasnik je 2026-12-25 prihvatio ujednačeni prikaz: okvir detalja 440 × 330 px i odnos 4:3; proporcionalan mobilni prikaz; cijela fotografija bez deformacije i odsijecanja; očuvane dimenzije postojećih kartica. Pregledački su na desktopu i mobilnom prikazu provjerene horizontalne uploadovane fotografije događaja `Utakmica` i manifestacije `Test manifestacija Urednik`, te kvadratna uploadovana fotografija manifestacije `Test manifestacija 02`. Vertikalna uploadovana fotografija nije bila dostupna. Aplikacioni podaci nijesu mijenjani. Nije KK-BUG-001. Produkcijska provjera KK-BUG-001 ostaje otvorena. Lokalno commitovan. Nije produkcija. Detalj: `kk-cover-image-presentation.md`.
@@ -126,8 +130,8 @@ Ne ponavljaju se potvrđeni scenariji iz §0a, §0b, §0d i raniji 20/20 skup CR
 4. Ponovno generisanje.
 5. Desktop i mobilni prikaz generatora u poslovnom toku Moderatora i Urednika.
 6. Vlasnička vizuelna provjera naslovnog kalendara iz §0c.
-7. Prikaz javnog kalendara za gosta.
-8. Pregledački prikaz navigacije za običnog registrovanog korisnika.
+7. Prikaz javnog kalendara za gosta: pregledački potvrđen u CR-015 na desktopu i mobilnom prikazu. Vlasnička praktična provjera: PASS.
+8. Pregledački prikaz navigacije za običnog registrovanog korisnika: praktična prijava nije izvršena. Prava su potvrđena automatskim testovima.
 
 Praktična poslovna validacija: **20/20 PASS** u provjerenom obuhvatu.
 
@@ -157,8 +161,8 @@ Završna tehnička validacija, izolovana baza `opstinakotor_digital_testing`: **
 KK-UX-NAV se u sljedivosti ne sabira u jedan PASS:
 
 - praktično validiran prikaz navigacije: Moderator i Urednik;
-- običan registrovani korisnik: automatizovani testovi u `CulturalCalendarNavigationButtonsTest` i `CulturalModeratorUxNavigationTest`; prikaz u pregledaču nije praktično provjeren i nije označen kao uspješan;
-- prikaz javnog kalendara za gosta: nije potvrđen.
+- običan registrovani korisnik: prava potvrđena automatskim testovima u `CulturalCalendarNavigationButtonsTest`, `CulturalModeratorUxNavigationTest` i `Cr015GuestPublicAccessTest`, bez praktične prijave;
+- prikaz javnog kalendara za gosta: pregledački potvrđen u CR-015. Vlasnička praktična provjera: PASS.
 
 Upozorenje pri čuvanju nacrta bez održavanja zavisi od JavaScripta. Produkcija nije dirana.
 

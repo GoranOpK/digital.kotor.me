@@ -63,6 +63,17 @@ Route::get('/', [HomeController::class, 'index'])->name('home'); // Prikaz poče
 Route::get('/obavjestenja/{notice}/sadrzaj', [PublicNoticeContentController::class, 'show'])
     ->name('notices.public-content');
 
+// CR-015 — javni pregled Kalendara kulture bez prijave. Samo GET pregled.
+// Postojeća javna vidljivost ostaje u CulturalPublic*Query. Kreiranje, izmjene,
+// moderiranje, uredničko odlučivanje i zahtjevi ostaju u auth + verified grupi.
+Route::get('/kalendar-kulture', [CulturalCalendarController::class, 'index'])->name('cultural-calendar.index');
+Route::get('/kalendar-kulture/pregled-dogadjaja', [CulturalCalendarController::class, 'events'])->name('cultural-calendar.events');
+Route::get('/kalendar-kulture/arhiva-dogadjaja', [CulturalCalendarController::class, 'archive'])->name('cultural-calendar.archive');
+Route::get('/kalendar-kulture/manifestacije', [CulturalCalendarController::class, 'manifestations'])->name('cultural-calendar.manifestations');
+Route::get('/kalendar-kulture/manifestacije/{manifestacija}', [CulturalCalendarController::class, 'manifestationShow'])->name('cultural-calendar.manifestation');
+Route::get('/kalendar-kulture/dogadjaj/{event}', [CulturalCalendarController::class, 'show'])->name('cultural-calendar.show');
+Route::get('/kalendar-kulture/dan/{date}', [CulturalCalendarController::class, 'day'])->name('cultural-calendar.day');
+
 // Kanonski MMSP — javni rezultat: samo potpisani primjerak formalne Odluke (KN-SYNC-009)
 Route::get('/pozivi/{competition}/rezultat', [CanonicalPublicResultController::class, 'show'])
     ->name('competitions.canonical-result');
@@ -213,15 +224,6 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
     Route::get('/tenders', [TendersController::class, 'index'])->name('tenders.index'); // Lista tendera
     Route::get('/tenders/{id}', [TendersController::class, 'show'])->name('tenders.show'); // Detalji tendera
     Route::post('/tenders/purchase', [TendersController::class, 'purchase'])->name('tenders.purchase'); // Otkup tenderske dokumentacije
-
-    // Modul za kalendar kulturnih događaja (pregled za sve prijavljene korisnike)
-    Route::get('/kalendar-kulture', [CulturalCalendarController::class, 'index'])->name('cultural-calendar.index');
-    Route::get('/kalendar-kulture/pregled-dogadjaja', [CulturalCalendarController::class, 'events'])->name('cultural-calendar.events');
-    Route::get('/kalendar-kulture/arhiva-dogadjaja', [CulturalCalendarController::class, 'archive'])->name('cultural-calendar.archive');
-    Route::get('/kalendar-kulture/manifestacije', [CulturalCalendarController::class, 'manifestations'])->name('cultural-calendar.manifestations');
-    Route::get('/kalendar-kulture/manifestacije/{manifestacija}', [CulturalCalendarController::class, 'manifestationShow'])->name('cultural-calendar.manifestation');
-    Route::get('/kalendar-kulture/dogadjaj/{event}', [CulturalCalendarController::class, 'show'])->name('cultural-calendar.show');
-    Route::get('/kalendar-kulture/dan/{date}', [CulturalCalendarController::class, 'day'])->name('cultural-calendar.day');
 
     // TS-001 — zahtjev za kreiranje Organizatora (registrovani korisnik; ne kreira entitet)
     Route::get('/kalendar-kulture/zahtjev-organizator', [CulturalOrganizerCreationRequestController::class, 'create'])

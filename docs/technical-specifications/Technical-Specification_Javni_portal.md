@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.43
+**Verzija:** 1.0.45
 **Datum:** 2026-12-25
 
 ---
@@ -65,6 +65,8 @@
 | 1.0.41 | 2026-12-25 | **CR-014 lokalno.** Početna stranica prikazuje najviše tri objavljene manifestacije u toku ili predstojeće, ispod statistika i iznad kalendara i istaknutih. Period koristi CR-005. Praktična validacija nije izvršena. Nije produkcija. |
 | 1.0.42 | 2026-12-25 | **Status only.** Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Prazna sekcija potvrđena automatskim testom. Završni testovi 6/6 PASS, 73 asercije. Povezana regresija 47/47 PASS. CR-014 lokalno commitovan. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.43 | 2026-12-25 | **KK-COVER-IMAGE-PRESENTATION.** Javni frame-ovi koriste `object-fit: contain`. Detalji Događaja i Manifestacije: 440 × 330 px, 4:3, proporcionalan mobilni prikaz. Kartice zadržavaju postojeće dimenzije. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. Fallback test 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan. RG-001 = UPDATE. Nije KK-BUG-001. Nije produkcija. |
+| 1.0.44 | 2026-12-25 | **CR-015.** Sedam javnih GET ruta Kalendara kulture izdvojeno je iz obavezne autentifikacije. Vidljivost ostaje u `CulturalPublicEventQuery` i `CulturalPublicManifestationQuery`. Gost dobija javnu navigaciju i prijavu, bez uredničkih i moderatorskih akcija i bez CR-011 indikatora. Zaštićene rute ostaju u grupi `auth` + `verified`. Nije commitovano. Nije produkcija. |
+| 1.0.45 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. CR-015 lokalno commitovan. RG-001 = UPDATE. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 
 ---
 
@@ -633,7 +635,7 @@ Ruta `cultural-calendar.day` (`GET /kalendar-kulture/dan/{date}`):
 * **nije** dio referentne informacione arhitekture javnog portala;
 * **nije** cilj klika Moderatora ni Urednika na dan u kalendaru (KK-BUG-003; §4.3);
 * za `kk_admin` direktan poziv i dalje preusmjerava na kreiranje događaja i u adresi zadržava datum;
-* gost i običan korisnik i dalje dobijaju stranicu dana;
+* gost i običan korisnik i dalje dobijaju stranicu dana; gost je od CR-015 može otvoriti bez prijave;
 * **ne** tretira se kao poslovna funkcionalnost javnog korisničkog toka.
 
 ## 4.2 Činjenice iz postojeće implementacije (referenca)
@@ -643,7 +645,7 @@ Ruta `cultural-calendar.day` (`GET /kalendar-kulture/dan/{date}`):
 | Definicija | `routes/web.php` — `cultural-calendar.day` |
 | Handler | `CulturalCalendarController@day` |
 | View | `resources/views/cultural-calendar/day.blade.php` |
-| Javni tok | Običan prijavljeni korisnik sa kalendara ide na `cultural-calendar.index?date=…`, ne na dijalog i ne na `.day` kao primarni klik. Gost se sa zaštićenog kalendara preusmjerava na prijavu. |
+| Javni tok | Gost i običan prijavljeni korisnik sa kalendara idu na `cultural-calendar.index?date=…`, ne na dijalog i ne na `.day` kao primarni klik. CR-015 uklanja obaveznu prijavu sa javnih GET ruta. |
 | Admin i Moderator tok | Klik na dan otvara dijalog iz §4.3. Direktan poziv `.day` za `kk_admin` i dalje vodi na `cultural-event-entries.create` uz `datum`. |
 | Canonical read stranice dana | Istorijski Package A read rute `.day` za gosta i običnog korisnika: `CulturalPublicEventQuery::filterByDate` + `CulturalEventEntry::occurrenceOnDate`. Nije ugovor klika Moderatora i Urednika i nije jedini kalendarski prikaz. Taj ugovor je §4.3. |
 | Legacy read (rollback) | **REMOVED** (Phase B1+B2) |
@@ -676,7 +678,7 @@ Broj na datumu naslovnog kalendara predstavlja isključivo broj javno vidljivih 
 
 Moderatorske akcije vode na `cultural-moderator-events.create` i `cultural-moderator-manifestations.create`. Uredničke akcije vode na `cultural-event-entries.create` i `cultural-manifestations.create`.
 
-Gost se preusmjerava na prijavu. Običan korisnik zadržava `index?date=` i ne dobija dijalog.
+Gost i običan korisnik zadržavaju `index?date=` i ne dobijaju dijalog. Javne GET rute ne traže prijavu. Kreiranje, izmjena, moderiranje, uredničko odlučivanje i zahtjevi ostaju u grupi `auth` + `verified`.
 
 Dijalog je centriran horizontalno i vertikalno u vidljivom prostoru preglednika. Naslov je lijevo, zatvaranje gore desno, a akcije kreiranja desno na dnu. Duži sadržaj skroluje unutar dijaloga. Zajednički vizuelni standard svih modalnih prozora Kalendara kulture je KK-TS-004 §18. Sadržaj dijaloga ostaje.
 

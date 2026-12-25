@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.33
+**Verzija:** 1.1.35
 **Datum:** 2026-12-25
 
 ---
@@ -84,7 +84,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-IR** | Implementacioni roadmap Kalendara kulture | Dokumentacioni prefiks IR. Kanonski dokument: **KK-IR-001**. |
 | **KK-RG** | Registar skraćenica i oznaka dokumentacije Kalendara kulture | Ovaj dokument. Kanonski dokument: **KK-RG-001**. |
 | **KK-FR** | Feature Registry dokument Kalendara kulture | Dokumentacioni ID registra funkcionalnosti. Kanonski dokument: **KK-FR-001**. **Nije** Feature ID (`FT-*`) i **nije** Functional Requirement (`FR-*`). |
-| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-014`, uključujući `CR-004A` i `CR-004B`. |
+| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-015`, uključujući `CR-004A` i `CR-004B`. |
 | **BM** | Poslovni model (Business Model) | Tip dokumenta: poslovni model (pravila i koncepti), bez implementacije. Poslovne oznake ostaju `BM-01`…`BM-17`, `BM-ORG-*` itd. (bez KK prefiksa). |
 | **FS** | Funkcionalna specifikacija (Functional Specification) | Tip dokumenta: šta sistem radi za korisnika. |
 | **TS** | Tehnička specifikacija (Technical Specification) | Tip dokumenta: tehnička razrada usvojenog BM/FS. Dokumentacioni ID koristi `KK-TS-*`. |
@@ -113,11 +113,12 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **HF** | Hotfix / hitna korektivna ispravka | Generička oznaka hitnog produkcionog korektiva u paketnim oznakama (npr. **MOD-UX-01-HF1**, **MOD-UX-01-HF2**). Ordinal (`HF1`, `HF2`…) nije zasebna skraćenica. |
 | **PATCH-FS** | Zakrpa FS (Patch — Functional Specification) | Identifikator zakrpe FS dokumenta (npr. PATCH-FS-053, PATCH-FS-001 … PATCH-FS-084). PATCH-FS namespace ostaje nepromijenjen. |
 | **KK-BUG** | Evidencija greške Kalendara kulture | Identifikator nalaza, nije Change Request. Aktivni primjeri: KK-BUG-003, KK-BUG-005. KK-BUG-001 i KK-BUG-004 ostaju van zatvorenog obuhvata. |
-| **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. |
+| **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. Praktično: Moderator, Urednik i gost. Običan registrovani korisnik ima automatske testove, bez praktične prijave. |
 | **KK-PAST-OCC** | Evidencijska oznaka zabrane održavanja u prošlosti | Nije samostalni Change Request. Povezana sa **CR-013**. |
 | **KK-AUTH-EDITOR-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorskog nacrta | Nije samostalni Change Request. |
 | **KK-AUTH-MF-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorske manifestacije na odobrenje | Nije samostalni Change Request. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. |
 | **KK-COVER-IMAGE-PRESENTATION** | Evidencijska oznaka ujednačenog javnog prikaza naslovnih fotografija događaja i manifestacija | Nije samostalni Change Request. Nije KK-BUG-001. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. |
+| **KK-PROVJERA-GOST** | Evidencijska oznaka provjere javnog kalendara bez prijave | Nije samostalni Change Request. Lokalno riješen kroz **CR-015**. |
 | **CR-008-NALAZ-OTKAZAN** | Evidencijska oznaka zaštite isticanja otkazanog događaja | Nije samostalni Change Request. Ne otvara CR-008 ponovo. |
 | **QA** | Osiguranje kvaliteta (Quality Assurance) | Oznaka QA odluke ili korektivnog prolaza (npr. QA-TS0108-01). |
 | **AC** | Acceptance Criteria | Identifikator acceptance kriterijuma u TS (npr. AC-NL-01). |
@@ -412,7 +413,9 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.31 | 2026-12-25 | KK-AUTH-MF-SUBMIT lokalna implementacija i tehnička validacija. Nije Change Request. PATCH-102 i PATCH-FS-102. Bez novih document ID-eva. |
 | 1.1.32 | 2026-12-25 | KK-AUTH-MF-SUBMIT lokalni commit i prihvatanje. Vlasnik je praktično potvrdio urednički prikaz i direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija automatski provjereni. Nije Change Request. PATCH-103 i PATCH-FS-103. Bez novih document ID-eva. |
 | 1.1.33 | 2026-12-25 | KK-COVER-IMAGE-PRESENTATION evidentiran kao evidencijska oznaka. Nije Change Request. Nije KK-BUG-001. Vlasnik je prihvatio ujednačeni prikaz. PATCH-104 i PATCH-FS-104. Bez novih document ID-eva. |
+| 1.1.34 | 2026-12-25 | Dodat CR-015. KK-PROVJERA-GOST evidentiran kao evidencijska oznaka povezana sa CR-015. Nije samostalni Change Request. PATCH-105 i PATCH-FS-105. Bez novih document ID-eva. |
+| 1.1.35 | 2026-12-25 | CR-015 lokalni commit i vlasnička praktična potvrda. KK-PROVJERA-GOST lokalno riješen kroz CR-015. KK-UX-NAV ažuriran prema stvarno izvršenim provjerama. PATCH-106 i PATCH-FS-106. Bez novih document ID-eva. |
 
 ---
 
-**Kraj dokumenta KK-RG-001 v1.1.33 (Stable)**
+**Kraj dokumenta KK-RG-001 v1.1.35 (Stable)**

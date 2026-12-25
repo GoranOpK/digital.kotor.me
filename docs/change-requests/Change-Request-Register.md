@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.37
+**Verzija:** 0.39
 **Datum:** 2026-12-25
 
 ---
@@ -70,6 +70,7 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-012 | Odbijanje događaja kojima je isteklo vrijeme održavanja | KK-BM-001 v1.1.15 BM-ST-12; KK-FS-001 v1.1.15 BR-385. Lokalno implementiran, tehnički validiran, praktično potvrđen 5/5 i lokalno commitovan na `feature/kk-cr-012-reject-expired-events`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend, Database | In Progress |
 | CR-013 | Zabrana održavanja u prošlosti | KK-BM-001 v1.1.17 BM-TR-23, BM-ST-13; KK-FS-001 v1.1.17 BR-386. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-013-occurrence-expiry-guard`. Preostali scenariji su automatski, a ne praktično provjereni. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
 | CR-014 | Naslovni prikaz aktuelnih i najavljenih manifestacija | KK-BM-001 v1.1.23 BM-PK-45; KK-FS-001 v1.1.23 BR-387. Poslovno usvojeno 2026-12-17. Lokalno implementiran, tehnički validiran i lokalno commitovan na `feature/kk-cr-014-homepage-manifestations`. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
+| CR-015 | Javni pregled Kalendara kulture bez prijave | KK-BM-001 v1.1.28 BM-PK-46; KK-FS-001 v1.1.28 BR-388. KK-PROVJERA-GOST je lokalno riješen kroz ovaj zahtjev. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-015-guest-public-access`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend, Permissions | In Progress |
 
 ---
 
@@ -551,6 +552,37 @@ Početna stranica prikazuje najviše tri objavljene manifestacije koje su u toku
 
 ---
 
+# CR-015
+
+### Naziv
+
+Javni pregled Kalendara kulture bez prijave.
+
+### Referenca
+
+KK-BM-001 BM-PK-46; KK-FS-001 BR-388. KK-PROVJERA-GOST je evidencijska oznaka prethodne provjere i lokalno je riješena kroz CR-015.
+
+### Opis
+
+Gost bez registracije i prijave pregleda naslovnu stranu, kalendar i javne događaje po datumu, listu i detalje javno dostupnih događaja, javnu arhivu, te listu, detalje i programe javno dostupnih manifestacija. Postojeća pravila javne vidljivosti ostaju. Nacrti, sadržaj na odobrenju, odbijeni događaji i nejavni podaci ne postaju dostupni. Kreiranje, izmjene, moderiranje, uredničko odlučivanje i podnošenje zahtjeva ostaju zaštićeni.
+
+### Status
+
+**In Progress.** Lokalno implementiran na grani `feature/kk-cr-015-guest-public-access` od `f11cf7f112d5b3fe9eb8f8bd5542289c39c135f1` i lokalno commitovan ovim odobrenim lokalnim commitom. Nema migracije. Javne GET rute izdvojene su iz obavezne autentifikacije. Ostatak grupe `auth` + `verified` ostaje. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. RG-001 = UPDATE. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
+
+### Kriterijumi prihvatanja (CR-015)
+
+1. Gost otvara sve dozvoljene javne stranice bez preusmjeravanja na prijavu.
+2. Direktan URL ne otvara nacrt, sadržaj na odobrenju, odbijeni događaj ni nejavnu manifestaciju.
+3. Uredničke, moderatorske i administrativne rute ostaju zaštićene.
+4. Upis i izmjene bez autentifikacije nijesu mogući.
+5. Gost ne vidi CR-011 indikator ni moderatorske i uredničke akcije.
+6. Prijavljeni običan korisnik, Moderator i Urednik zadržavaju postojeća prava.
+7. CR-005, CR-012, CR-014, javna arhiva i naslovne fotografije ostaju kompatibilni.
+8. Rute drugih modula Digital Kotora ostaju zaštićene.
+
+---
+
 # Sljedivost (Traceability)
 
 Za svaki Change Request treba biti moguće pratiti njegov životni ciklus kroz projektnu dokumentaciju.
@@ -633,3 +665,5 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-25 | KK-AUTH-MF-SUBMIT lokalno implementiran i tehnički validiran na `fix/kk-manifestation-submit-authorization`. Nije Change Request i nije dio CR-014. Namjenski 8/8 PASS, 108 asercija. Povezana regresija 129/129 PASS, 1008 asercija. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-014 ostaje In Progress. KK-BM-001 1.1.24, KK-FS-001 1.1.24. Registar 0.35. |
 | 2026-12-25 | KK-AUTH-MF-SUBMIT: vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. CR-014 ostaje In Progress. KK-BM-001 1.1.25, KK-FS-001 1.1.25. Registar 0.36. |
 | 2026-12-25 | KK-COVER-IMAGE-PRESENTATION: vlasnik je prihvatio ujednačeni prikaz naslovnih fotografija. Nije Change Request. Nije KK-BUG-001. Povezani UI testovi 53/53 PASS. Fallback test 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Produkcijska provjera KK-BUG-001 ostaje otvorena. Nije na `main`. Nije produkcija. KK-BM-001 1.1.26, KK-FS-001 1.1.26. Registar 0.37. |
+| 2026-12-25 | Evidentiran CR-015 (In Progress): javni pregled Kalendara kulture bez prijave. KK-PROVJERA-GOST je povezan sa CR-015. Lokalno implementiran i tehnički validiran na `feature/kk-cr-015-guest-public-access`. Namjenski testovi 7/7 PASS. Povezana regresija 167/167 PASS, 1425 asercija. Pregledački potvrđena navigacija gosta. Nije commitovano. Nije na `main`. Nije produkcija. KK-BM-001 1.1.27, KK-FS-001 1.1.27. Registar 0.38. |
+| 2026-12-25 | CR-015: vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.28, KK-FS-001 1.1.28. Registar 0.39. |

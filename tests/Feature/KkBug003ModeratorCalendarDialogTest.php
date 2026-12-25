@@ -63,7 +63,9 @@ class KkBug003ModeratorCalendarDialogTest extends TestCase
 
     public function test_guest_and_regular_user_keep_existing_day_behavior_and_editor_opens_the_shared_dialog(): void
     {
-        $this->get(route('cultural-calendar.index'))->assertRedirect();
+        $guest = $this->get(route('cultural-calendar.index'))->assertOk()->getContent();
+        $this->assertStringNotContainsString('id="kk-mod-day-dialog"', $guest);
+        $this->assertStringNotContainsString('>Kreiraj događaj<', $guest);
 
         $regular = $this->actingAs($this->guestUser)
             ->get(route('cultural-calendar.index'))

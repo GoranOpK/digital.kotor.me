@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.26
+**Verzija:** 1.1.28
 **Datum:** 2026-12-25
 
 ---
@@ -121,6 +121,8 @@
 | PATCH-102 | 2026-12-25 | **KK-AUTH-MF-SUBMIT.** Preciziran BM-MOD-06 za Manifestaciju: moderatorski nacrt na odobrenje šalje isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorsku Manifestaciju kroz urednički portal. Urednik zadržava direktnu objavu Urednik-kreiranih Manifestacija, odobravanje i vraćanje na doradu. Model pripadnosti Organizatoru nije mijenjan. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
 | PATCH-103 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija: namjenski 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. KK-AUTH-MF-SUBMIT lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
 | PATCH-104 | 2026-12-25 | **KK-COVER-IMAGE-PRESENTATION.** Precizirani BM-MD-29 i BM-PK-12: javni prikaz koristi `object-fit: contain`. Detalji Događaja i Manifestacije: okvir 440 × 330 px, odnos 4:3, proporcionalan mobilni prikaz. Kartice zadržavaju postojeće dimenzije. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. `CulturalPublicFallbackImageTest` 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Nije Change Request. Nije KK-BUG-001. Produkcijska provjera KK-BUG-001 ostaje otvorena. Nije na `main`. Nije produkcija. |
+| PATCH-105 | 2026-12-25 | **CR-015.** Dodat BM-PK-46: gost bez prijave pregleda javni portal. Preciziran BM-PK-41: gost zadržava pregled izabranog dana ispod kalendara, kao običan korisnik. Kreiranje, izmjene, moderiranje, uredničko odlučivanje i podnošenje zahtjeva ostaju za prijavljene ovlašćene korisnike. KK-PROVJERA-GOST je povezan sa CR-015. Lokalno implementirano i tehnički validirano. Nije commitovano. Nije produkcija. |
+| PATCH-106 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
 
 Napomena:
 
@@ -1678,6 +1680,10 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 >
 > Klik na broj otvara pregled kategorija sa nazivom, brojem i direktnim linkom na filtriranu listu. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Kategorije sa nulom se ne prikazuju. Klik na naziv navigacione stavke zadržava postojeću funkcionalnost. Kontrolna tabla zadržava postojeće kartice i prikazuje i manifestacije na odobrenju i predloge isticanja. Ovlašćenja i tokovi odlučivanja se ne mijenjaju.
 
+### BM-PK-46 — Javni pregled bez prijave (CR-015)
+
+> **Lokalno implementirano, tehnički validirano i praktično potvrđeno.** Gost bez registracije i prijave može pregledati naslovnu stranu, kalendar i javne događaje po datumu, listu i detalje javno dostupnih događaja, javnu arhivu, te listu, detalje i programe javno dostupnih manifestacija. Važe postojeća pravila javne vidljivosti. Nacrt, sadržaj na odobrenju, odbijeni događaj i ostali nejavni podaci ne postaju dostupni gostu. Kreiranje, izmjena, moderiranje, uredničko odlučivanje i podnošenje zahtjeva ostaju za prijavljenog korisnika sa odgovarajućim ovlašćenjem. Gost dobija javnu navigaciju i prijavu. Ne vidi moderatorske i uredničke akcije ni indikator predmeta za Urednika. Prijavljeni običan korisnik, Moderator i Urednik zadržavaju postojeća prava. Drugi moduli Digital Kotora ostaju zaštićeni. KK-PROVJERA-GOST je lokalno riješen kroz CR-015. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. To nije produkciono prihvatanje.
+
 ### BM-PK-45 — Naslovni prikaz aktuelnih i najavljenih manifestacija (CR-014)
 
 > **Usvojeno 2026-12-17, lokalno implementirano i lokalno validirano.** Na početnoj stranici Kalendara kulture, neposredno ispod tri statističke kartice i iznad kalendara i istaknutih događaja, prikazuje se sekcija aktuelnih i najavljenih manifestacija. Najviše tri objavljene manifestacije. Prvo one koje su u toku, zatim najbliže predstojeće. Period i istek koriste postojeći efektivni period iz CR-005. Kartica prikazuje naslovnu fotografiju ili postojeću podrazumijevanu fotografiju, naziv, period i organizatora. Klik vodi na javni detalj i program. Link „Sve manifestacije“ vodi na postojeću listu. Ako nema odgovarajućih manifestacija, cijela sekcija je skrivena. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Nema isticanja manifestacija, novih statusa ni izmjene dijaloga dana. BR-105 / BR-265 ostaju javni pregled Manifestacija. To nije produkciono prihvatanje.
@@ -2020,7 +2026,7 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 >
 > Kreiranje događaja i manifestacije iz tog pregleda postoji samo za današnji i budući datum. Prošli datum je samo pregled. Linkovi ne vode na izmjenu postojećeg sadržaja.
 >
-> Ako korisnik ima uredničku ulogu i moderatorsko ovlašćenje, važi urednički tok. Gost se preusmjerava na prijavu. Običan registrovani korisnik zadržava dosadašnji pregled izabranog dana ispod kalendara.
+> Ako korisnik ima uredničku ulogu i moderatorsko ovlašćenje, važi urednički tok. Gost i običan registrovani korisnik zadržavaju pregled izabranog dana ispod kalendara. Akcije kreiranja iz tog pregleda ostaju za Moderatora i Urednika.
 
 ### BM-PK-42 — Navigacija Kalendara kulture (KK-UX-NAV)
 

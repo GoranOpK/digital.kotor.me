@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.26
+**Verzija:** 1.1.28
 **Datum:** 2026-12-25
 
 ---
@@ -127,6 +127,8 @@
 | PATCH-FS-102 | 2026-12-25 | **BM PATCH-102 / KK-AUTH-MF-SUBMIT.** Preciziran BR-323: Manifestaciju organizatora na odobrenje šalje isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje Manifestaciju kroz urednički portal. BR-321 i BR-322 ostaju. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. Verzija 1.1.24. |
 | PATCH-FS-103 | 2026-12-25 | **BM PATCH-103.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija: namjenski 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan. RG-001 = UPDATE. KK-AUTH-MF-SUBMIT lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. Nije produkcija. Verzija 1.1.25. |
 | PATCH-FS-104 | 2026-12-25 | **BM PATCH-104 / KK-COVER-IMAGE-PRESENTATION.** Precizirani BR-361 i BR-113: javni prikaz koristi `object-fit: contain`. Detalji: okvir 440 × 330 px, odnos 4:3, proporcionalan mobilni prikaz. Kartice zadržavaju postojeće dimenzije. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. `CulturalPublicFallbackImageTest` 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan. RG-001 = UPDATE. Nije Change Request. Nije KK-BUG-001. Nije produkcija. Verzija 1.1.26. |
+| PATCH-FS-105 | 2026-12-25 | **BM PATCH-105 / CR-015.** Dodat BR-388: javni pregled bez prijave. Preciziran BR-371: gost zadržava pregled izabranog dana ispod kalendara. KK-PROVJERA-GOST je povezan sa CR-015. Lokalno implementirano i tehnički validirano. Nije commitovano. Nije produkcija. Verzija 1.1.27. |
+| PATCH-FS-106 | 2026-12-25 | **BM PATCH-106.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije produkcija. Verzija 1.1.28. |
 
 Napomena:
 
@@ -3779,6 +3781,20 @@ Ne radi se redizajn portala; uvodi se samo nova funkcionalna cjelina za već usv
 
 ---
 
+#### BR-388 – Javni pregled bez prijave (CR-015)
+
+Gost bez registracije i prijave može otvoriti naslovnu stranu Kalendara kulture, kalendar i javne događaje po datumu, listu i detalje javno dostupnih događaja, javnu arhivu, te listu, detalje i program javno dostupnih manifestacija. Primjenjuju se postojeća pravila javne vidljivosti. Direktan URL ne otvara nacrt, sadržaj na odobrenju, odbijeni događaj ni drugi nejavni zapis.
+
+Gost vidi javnu navigaciju i mogućnost prijave. Ne vidi moderatorske i uredničke akcije ni indikator predmeta za Urednika. Kreiranje, izmjena, moderiranje, uredničko odlučivanje i podnošenje zahtjeva ostaju zaštićeni autentifikacijom i odgovarajućim ovlašćenjima. Prijavljeni običan korisnik, Moderator i Urednik zadržavaju postojeća prava. Rute drugih modula Digital Kotora se ne otvaraju.
+
+KK-PROVJERA-GOST je evidencijska oznaka ove provjere i lokalno je riješena kroz CR-015.
+
+**Kriterijum prihvatanja:** gost otvara dozvoljene javne stranice bez preusmjeravanja na prijavu; nejavni sadržaj i zaštićene radnje ostaju nedostupni; postojeća prava prijavljenih korisnika ostaju.
+
+**Status:** In Progress. Lokalno implementirano, tehnički validirano i lokalno commitovano. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Nije produkcija. Nije formalno zatvoren.
+
+---
+
 #### BR-387 – Naslovni prikaz aktuelnih i najavljenih manifestacija (CR-014)
 
 **Usvojeno 2026-12-17, lokalno implementirano i lokalno validirano.** Početna stranica Kalendara kulture prikazuje sekciju aktuelnih i najavljenih manifestacija neposredno ispod tri statističke kartice, iznad kalendara i istaknutih događaja.
@@ -5486,7 +5502,7 @@ Poglavlje razrađuje BM PATCH-078 i PATCH-079. CR-007 je lokalno implementiran, 
 
 Moderator i Urednik na danu prikazanog mjeseca otvaraju isti pregled. Pregled sadrži objavljene događaje sa aktivnim održavanjem na taj datum i objavljene manifestacije čiji važeći period obuhvata datum, uključivo. Prikazuju se naziv i podaci potrebni za prepoznavanje, uz link ka javnom prikazu. Otkazano i odgođeno održavanje, nacrt i sadržaj na odobrenju ne ulaze. Prazan datum to saopštava.
 
-Kreiranje ne vodi na izmjenu postojećeg zapisa. Ako korisnik ima uredničku ulogu i moderatorsko ovlašćenje, važi urednički tok. Gost ide na prijavu. Običan registrovani korisnik zadržava pregled izabranog dana ispod kalendara.
+Kreiranje ne vodi na izmjenu postojećeg zapisa. Ako korisnik ima uredničku ulogu i moderatorsko ovlašćenje, važi urednički tok. Gost i običan registrovani korisnik zadržavaju pregled izabranog dana ispod kalendara. Akcije kreiranja ostaju za Moderatora i Urednika.
 
 **Kriterijum prihvatanja:** Moderator i Urednik vide isti pregled, sa različitim ciljevima kreiranja; gost i običan korisnik ne dobijaju taj pregled.
 

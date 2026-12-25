@@ -210,7 +210,10 @@ class Cr014HomepageManifestationsTest extends TestCase
         $this->makePublished('CR014 SKRIVENI NACRT', '2026-12-25', '2026-12-26', CulturalManifestation::STATUS_DRAFT);
 
         $guest = $this->get(route('cultural-calendar.index'));
-        $guest->assertRedirect(route('login'));
+        $guest->assertOk();
+        $guest->assertSee('CR014 JAVNA', false);
+        $guest->assertDontSee('CR014 SKRIVENI NACRT', false);
+        $guest->assertDontSee('Upravljanje manifestacijama', false);
 
         $response = $this->actingAs($this->user)->get(route('cultural-calendar.index'));
 
