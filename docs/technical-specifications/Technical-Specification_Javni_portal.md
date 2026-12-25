@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.40
+**Verzija:** 1.0.42
 **Datum:** 2026-12-25
 
 ---
@@ -62,6 +62,8 @@
 | 1.0.38 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Javni prikaz se ne mijenja. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.39 | 2026-12-25 | **CR-013 lokalno.** Javni prikaz se ne mijenja. Zabrana isteklog termina važi na uredničkim ulazima prije objave. Nije produkcija. |
 | 1.0.40 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Javni prikaz se ne mijenja. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.41 | 2026-12-25 | **CR-014 lokalno.** Početna stranica prikazuje najviše tri objavljene manifestacije u toku ili predstojeće, ispod statistika i iznad kalendara i istaknutih. Period koristi CR-005. Praktična validacija nije izvršena. Nije produkcija. |
+| 1.0.42 | 2026-12-25 | **Status only.** Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Prazna sekcija potvrđena automatskim testom. Završni testovi 6/6 PASS, 73 asercije. Povezana regresija 47/47 PASS. CR-014 lokalno commitovan. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 
 ---
 
@@ -699,7 +701,7 @@ CR-011 dodaje indikator broja pored „Urednički portal“ i, u uredničkom kon
 
 Referentni view: `resources/views/cultural-calendar/index.blade.php`  
 Referentni handler: `CulturalCalendarController@index`  
-Raspored sekcija (postojeći, zadržava se): Hero → statistike → (kalendar + lista ispod | istaknuti) → newsletter/kontakt.
+Raspored sekcija: Hero → statistike → aktuelne i najavljene manifestacije (CR-014 / §5.6, samo ako postoji podobna manifestacija) → (kalendar + lista ispod | istaknuti) → newsletter/kontakt.
 
 ## 5.1 PO-TS9-06A — Hero sekcija
 
@@ -865,6 +867,19 @@ Meta zona kartice mora jasno prikazati:
 * PHP merge/sort/take(3) — čitljivo, deterministično, bez miješanja sa Pretragom.
 
 **Performance:** kandidatski set je ograničen published Entry-jima sa open planned/postponed OCC; homepage prikazuje 3. Prefilter po `whereHas`/`whereDoesntHave` je obavezan — **ne** učitavati sve published Entry-je bez OCC filtera.
+
+## 5.6 CR-014 — Aktuelne i najavljene manifestacije na početnoj
+
+| Zahtjev | Vrijednost |
+|---------|------------|
+| Položaj | Neposredno ispod tri statističke kartice, iznad kalendara i istaknutih događaja |
+| Skup | Samo `published`; u toku ili predstojeće prema `ManifestationPeriodCalculator` / CR-005 |
+| Maksimum | 3 |
+| Redoslijed | U toku, zatim najbliži početak; tie naziv pa id |
+| Kartica | Kompaktan horizontalni prikaz: naslovna ili postojeći MF fallback, oznaka U toku / Predstoji, naziv, period, organizator; klik na javni detalj i program |
+| Link | „Sve manifestacije“ → postojeća lista |
+| Prazno | Cijela sekcija skrivena |
+| Van obuhvata | Isticanje manifestacija, novi statusi, izmjena dijaloga dana, kalendara, statistika i navigacije |
 
 Alternativa A (jedan SQL sa computed ranking) dozvoljena ako ostane čitljiva i ne dira search/calendar; nije obavezna.
 

@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.21
+**Verzija:** 1.1.23
 **Datum:** 2026-12-25
 
 ---
@@ -122,6 +122,8 @@
 | PATCH-FS-097 | 2026-12-25 | **BM PATCH-097.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija: namjenski 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. Verzija 1.1.19. |
 | PATCH-FS-098 | 2026-12-25 | **BM PATCH-098 / CR-008-NALAZ-OTKAZAN.** Poslovna pravila nijesu proširena. Precizirani BR-064 i BR-381: otkazan događaj je istorijski zapis; urednička odluka o predlogu isticanja i uredničko isticanje se ne izvršavaju; istorija predloga ostaje. CR-008 obuhvat 13/13 nije ponovo otvoren. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. Verzija 1.1.20. |
 | PATCH-FS-099 | 2026-12-25 | **BM PATCH-099.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere, jer korekcija ne mijenja postojeći korisnički tok. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. CR-008 nije ponovo otvoren. Verzija 1.1.21. |
+| PATCH-FS-100 | 2026-12-25 | **BM PATCH-100 / CR-014.** Dodat BR-387: naslovni prikaz aktuelnih i najavljenih manifestacija. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. Verzija 1.1.22. |
+| PATCH-FS-101 | 2026-12-25 | **BM PATCH-101.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. Završni CR-014 testovi 6/6 PASS, 73 asercije. Prethodna povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. Lokalno commitovan. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Preostaju integracija i produkciono prihvatanje. Nije produkcija. Verzija 1.1.23. |
 
 Napomena:
 
@@ -3772,6 +3774,22 @@ Ne radi se redizajn portala; uvodi se samo nova funkcionalna cjelina za već usv
 
 ---
 
+#### BR-387 – Naslovni prikaz aktuelnih i najavljenih manifestacija (CR-014)
+
+**Usvojeno 2026-12-17, lokalno implementirano i lokalno validirano.** Početna stranica Kalendara kulture prikazuje sekciju aktuelnih i najavljenih manifestacija neposredno ispod tri statističke kartice, iznad kalendara i istaknutih događaja.
+
+U sekciju ulaze samo objavljene manifestacije koje su u toku ili predstoje prema postojećem efektivnom periodu iz CR-005. Najviše tri. Prvo manifestacije u toku, zatim najbliže predstojeće. Istekle, nacrti, otkazane i arhivirane ne ulaze.
+
+Kartica prikazuje naslovnu fotografiju ili postojeću podrazumijevanu fotografiju, naziv, period i organizatora. Klik vodi na javni detalj i program manifestacije. Link „Sve manifestacije“ vodi na postojeću listu.
+
+Ako nema odgovarajućih manifestacija, cijela sekcija je skrivena. Prikaz događaja, kalendar, statistika, navigacija i dijalog dana ostaju. Nema isticanja manifestacija ni novih statusa.
+
+**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno je automatskim testom. To nije produkciono prihvatanje.
+
+**Status:** Approved / In Progress
+
+---
+
 #### BR-266 – Lista Manifestacija (PO-TS9-07B)
 
 Stranica „Manifestacije“ prikazuje listu javno dostupnih Manifestacija koje nijesu Arhivirane.
@@ -5771,3 +5789,5 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-25 | FS-001 v1.1.19 (PATCH-FS-097): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.20 (PATCH-FS-098): CR-008-NALAZ-OTKAZAN. Precizirani BR-064 i BR-381. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.21 (PATCH-FS-099): status only. Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.22 (PATCH-FS-100): dodat BR-387. CR-014 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.23 (PATCH-FS-101): status only. Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Prazna sekcija potvrđena automatskim testom. Završni testovi 6/6 PASS, 73 asercije. Povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. Lokalno commitovan. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Nije produkcija. |

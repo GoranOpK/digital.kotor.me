@@ -2,6 +2,10 @@
 
 **Poslednje ažuriranje:** 2026-12-25
 
+## 0k. CR-014 naslovni prikaz manifestacija (lokalno)
+
+Namjenski testovi: `Cr014HomepageManifestationsTest` 6/6 PASS, 73 asercije, isključivo nad `opstinakotor_digital_testing`. Prethodna povezana regresija 47/47 PASS: CR-005 period 24/24, javni portal manifestacija 14/14, `CalendarHomepageDayMarksTest` 2/2 i `CulturalPublicIndexDataSwitchTest` 7/7. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. KK-BUG-001 lokalno validiran za događaje i manifestacije. Nema migracije. Lokalno commitovan. Nije produkcija. Detalj: `cr-014-homepage-manifestations.md`.
+
 ## 0j. CR-013 zabrana održavanja u prošlosti (lokalno)
 
 Namjenski testovi: `Cr013OccurrenceExpiryGuardTest` i `Cr013OccurrenceExpiryConcurrencyTest` 12/12 PASS, 151 asercija, isključivo nad `opstinakotor_digital_testing`. Povezana regresija CR-012, CR-009, CR-007, CR-010, CR-006, CR-005 perioda, predloga izmjena, nacrta, domena događaja i lifecycle komande: 203/203 PASS, 1471 asercija. Nema migracije. Puna kolekcija nije ponovo pokretana.

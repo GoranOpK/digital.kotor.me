@@ -115,6 +115,8 @@ class CulturalCalendarController extends Controller
             3,
             $cardEager
         );
+        $homepageManifestations = app(CulturalPublicManifestationQuery::class)
+            ->homepageCurrentAndUpcoming(3);
 
         $selectedDate = null;
         $selectedDateEvents = null;
@@ -160,6 +162,7 @@ class CulturalCalendarController extends Controller
             'monthCount',
             'featuredEvents',
             'upcomingEvents',
+            'homepageManifestations',
             'calendarDays',
             'calendarMonthLabel',
             'monthOptions',

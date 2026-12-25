@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.32
+**Verzija:** 0.34
 **Datum:** 2026-12-25
 
 ---
@@ -69,6 +69,7 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-011 | Indikator predmeta za Urednika | KK-BM-001 v1.1.13 BM-PK-44; KK-FS-001 v1.1.13 BR-384. Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-011-editor-pending-inbox`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
 | CR-012 | Odbijanje događaja kojima je isteklo vrijeme održavanja | KK-BM-001 v1.1.15 BM-ST-12; KK-FS-001 v1.1.15 BR-385. Lokalno implementiran, tehnički validiran, praktično potvrđen 5/5 i lokalno commitovan na `feature/kk-cr-012-reject-expired-events`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend, Database | In Progress |
 | CR-013 | Zabrana održavanja u prošlosti | KK-BM-001 v1.1.17 BM-TR-23, BM-ST-13; KK-FS-001 v1.1.17 BR-386. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-013-occurrence-expiry-guard`. Preostali scenariji su automatski, a ne praktično provjereni. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
+| CR-014 | Naslovni prikaz aktuelnih i najavljenih manifestacija | KK-BM-001 v1.1.23 BM-PK-45; KK-FS-001 v1.1.23 BR-387. Poslovno usvojeno 2026-12-17. Lokalno implementiran, tehnički validiran i lokalno commitovan na `feature/kk-cr-014-homepage-manifestations`. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
 
 ---
 
@@ -520,6 +521,36 @@ Urednik i Moderator ne mogu kreirati održavanje kojem je vrijeme isteklo, niti 
 
 ---
 
+# CR-014
+
+### Naziv
+
+Naslovni prikaz aktuelnih i najavljenih manifestacija.
+
+### Referenca
+
+KK-BM-001 BM-PK-45; KK-FS-001 BR-387. KK-PROVJERA-MF-NASLOVNA je evidencijska oznaka prethodne provjere.
+
+### Opis
+
+Početna stranica prikazuje najviše tri objavljene manifestacije koje su u toku ili predstoje, neposredno ispod statistika i iznad kalendara i istaknutih događaja. Period koristi postojeći CR-005 efektivni period. Kartica vodi na javni detalj i program. Prazna sekcija je skrivena.
+
+### Status
+
+**In Progress.** Lokalno implementiran na grani `feature/kk-cr-014-homepage-manifestations` od `6be0e2299d8f15202f8b1c2f622fe3b0489b7b4a` i lokalno commitovan ovim odobrenim lokalnim commitom. Nema migracije. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. Završni CR-014 testovi 6/6 PASS, 73 asercije. Prethodna povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-AUTH-MF-SUBMIT nije dio CR-014.
+
+### Kriterijumi prihvatanja (CR-014)
+
+1. Sekcija stoji ispod statistika i iznad kalendara i istaknutih događaja.
+2. Najviše tri objavljene manifestacije; prvo u toku, zatim najbliže predstojeće.
+3. Period i istek koriste postojeći CR-005 efektivni period.
+4. Kartica prikazuje fotografiju ili fallback, naziv, period i organizatora i vodi na javni detalj.
+5. „Sve manifestacije“ vodi na postojeću listu.
+6. Prazna sekcija je skrivena.
+7. Kalendar, statistika, događaji i navigacija ostaju.
+
+---
+
 # Sljedivost (Traceability)
 
 Za svaki Change Request treba biti moguće pratiti njegov životni ciklus kroz projektnu dokumentaciju.
@@ -597,3 +628,5 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-25 | CR-012: vlasnik je potvrdio praktičnu poslovnu validaciju 5/5. Tehnička validacija 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. Terminološka korekcija pregleda odbijenog događaja. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.15, KK-FS-001 1.1.15. Registar 0.30. |
 | 2026-12-25 | Evidentiran CR-013 (In Progress): zabrana održavanja u prošlosti. Lokalno implementiran i tehnički validiran na `feature/kk-cr-013-occurrence-expiry-guard`. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Praktična poslovna validacija nije izvršena. Nije commitovan. Nije na `main`. Nije produkcija. KK-BM-001 1.1.16, KK-FS-001 1.1.16. Registar 0.31. |
 | 2026-12-25 | CR-013: vlasnik je potvrdio praktičnu poslovnu validaciju 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.17, KK-FS-001 1.1.17. Registar 0.32. |
+| 2026-12-25 | Evidentiran CR-014 (In Progress): naslovni prikaz aktuelnih i najavljenih manifestacija. Lokalno implementiran i tehnički validiran na `feature/kk-cr-014-homepage-manifestations`. Praktična validacija nije izvršena. Nije commitovan. Nije na `main`. Nije produkcija. KK-BM-001 1.1.22, KK-FS-001 1.1.22. Registar 0.33. |
+| 2026-12-25 | CR-014: vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Prazna sekcija potvrđena automatskim testom. Završni testovi 6/6 PASS, 73 asercije. Povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-AUTH-MF-SUBMIT evidentiran kao naredni zadatak, bez implementacije u ovom commitu. KK-BM-001 1.1.23, KK-FS-001 1.1.23. Registar 0.34. |

@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.21
+**Verzija:** 1.1.23
 **Datum:** 2026-12-25
 
 ---
@@ -116,6 +116,8 @@
 | PATCH-097 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija: namjenski 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
 | PATCH-098 | 2026-12-25 | **CR-008-NALAZ-OTKAZAN.** Poslovna pravila nijesu proširena. Precizirani BM-DG-10 i BM-PK-43: otkazan događaj je istorijski zapis; urednička odluka o predlogu isticanja i uredničko isticanje se ne izvršavaju; istorija predloga ostaje. CR-008 obuhvat 13/13 nije ponovo otvoren. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
 | PATCH-099 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere, jer korekcija ne mijenja postojeći korisnički tok. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. CR-008 nije ponovo otvoren. |
+| PATCH-100 | 2026-12-25 | **CR-014.** Dodat BM-PK-45: naslovni prikaz aktuelnih i najavljenih manifestacija. Poslovno usvojeno 2026-12-17. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| PATCH-101 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. Završni CR-014 testovi 6/6 PASS, 73 asercije. Prethodna povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
 
 Napomena:
 
@@ -1672,6 +1674,10 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 > Indikator obuhvata događaje na odobrenju, manifestacije na odobrenju, zahtjeve za organizatora, zahtjeve za moderatora, predloge izmjena objavljenih događaja i predloge isticanja koji čekaju odluku Urednika. Predlozi isticanja na nacrtu, događaju na odobrenju i objavljenom događaju ulaze u zbir. Isti događaj koji čeka odobrenje i odluku o isticanju računa se kao dva predmeta. Nacrti bez predloga, završeni zahtjevi i predmeti koji ne zahtijevaju postupanje Urednika ne ulaze u zbir. CR-012: predlog isticanja na događaju podobnom za odbijanje ili već odbijenom ne čeka odluku i ne ulazi u zbir.
 >
 > Klik na broj otvara pregled kategorija sa nazivom, brojem i direktnim linkom na filtriranu listu. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Kategorije sa nulom se ne prikazuju. Klik na naziv navigacione stavke zadržava postojeću funkcionalnost. Kontrolna tabla zadržava postojeće kartice i prikazuje i manifestacije na odobrenju i predloge isticanja. Ovlašćenja i tokovi odlučivanja se ne mijenjaju.
+
+### BM-PK-45 — Naslovni prikaz aktuelnih i najavljenih manifestacija (CR-014)
+
+> **Usvojeno 2026-12-17, lokalno implementirano i lokalno validirano.** Na početnoj stranici Kalendara kulture, neposredno ispod tri statističke kartice i iznad kalendara i istaknutih događaja, prikazuje se sekcija aktuelnih i najavljenih manifestacija. Najviše tri objavljene manifestacije. Prvo one koje su u toku, zatim najbliže predstojeće. Period i istek koriste postojeći efektivni period iz CR-005. Kartica prikazuje naslovnu fotografiju ili postojeću podrazumijevanu fotografiju, naziv, period i organizatora. Klik vodi na javni detalj i program. Link „Sve manifestacije“ vodi na postojeću listu. Ako nema odgovarajućih manifestacija, cijela sekcija je skrivena. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Nema isticanja manifestacija, novih statusa ni izmjene dijaloga dana. BR-105 / BR-265 ostaju javni pregled Manifestacija. To nije produkciono prihvatanje.
 
 ### BM-PK-16 — Evolutivni razvoj Portala (IA-01)
 

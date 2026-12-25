@@ -61,6 +61,77 @@ final class CulturalPublicManifestationQuery
     }
 
     /**
+     * Naslovna sekcija: najviše tri objavljene manifestacije koje su u toku ili predstoje.
+     * Period i istek dolaze iz ManifestationPeriodCalculator (CR-005). Istekle, bez perioda
+     * i sve koje nijesu objavljene ne ulaze. Redoslijed: u toku, zatim najbliži početak.
+     *
+     * @return Collection<int, CulturalManifestation>
+     */
+    public function homepageCurrentAndUpcoming(int $limit = 3, ?CarbonInterface $now = null): Collection
+    {
+        $now ??= now((string) config('app.timezone'));
+        $manifestations = $this->withDerivedPeriodSelect(
+            CulturalManifestation::query()->where('status', CulturalManifestation::STATUS_PUBLISHED)
+        )->with(['coverMedia', 'organizer'])->get();
+
+        $derivedIds = $manifestations
+            ->filter(fn (CulturalManifestation $manifestation): bool => ! $this->periodCalculator->hasCompleteManualPeriod($manifestation))
+            ->map(fn (CulturalManifestation $manifestation): int => (int) $manifestation->id)
+            ->all();
+        $grouped = $this->periodCalculator->relevantOccurrencesGroupedByManifestation($derivedIds);
+
+        $rows = [];
+        foreach ($manifestations as $manifestation) {
+            $period = $this->periodCalculator->calculateFromPrefetch(
+                $manifestation,
+                $grouped->get((int) $manifestation->id, collect())
+            );
+            if ($period === null || $this->periodCalculator->hasExpiredPeriod($period, $now)) {
+                continue;
+            }
+
+            $start = Carbon::parse($period['start']);
+            $end = Carbon::parse($period['end']);
+            $moment = Carbon::parse($now);
+            $inProgress = $moment->greaterThanOrEqualTo($start) && $moment->lessThanOrEqualTo($end);
+            $upcoming = $start->greaterThan($moment);
+            if (! $inProgress && ! $upcoming) {
+                continue;
+            }
+
+            $manifestation->setAttribute('homepage_period_label', $this->formatPeriodLabel($period));
+            $manifestation->setAttribute('homepage_period_start', $start->toDateTimeString());
+            $manifestation->setAttribute('homepage_in_progress', $inProgress);
+            $rows[] = $manifestation;
+        }
+
+        return collect($rows)
+            ->sort(function (CulturalManifestation $left, CulturalManifestation $right): int {
+                $phase = ((int) $right->getAttribute('homepage_in_progress')) <=> ((int) $left->getAttribute('homepage_in_progress'));
+                if ($phase !== 0) {
+                    return $phase;
+                }
+
+                $start = strcmp(
+                    (string) $left->getAttribute('homepage_period_start'),
+                    (string) $right->getAttribute('homepage_period_start')
+                );
+                if ($start !== 0) {
+                    return $start;
+                }
+
+                $name = strcmp(mb_strtolower((string) $left->naziv), mb_strtolower((string) $right->naziv));
+                if ($name !== 0) {
+                    return $name;
+                }
+
+                return $left->id <=> $right->id;
+            })
+            ->take($limit)
+            ->values();
+    }
+
+    /**
      * Aktivna lista sort: (1) datum početka, (2) naziv, (3) id.
      *
      * derived_period_start / derived_period_end: read-only MIN/MAX(datum) sa

@@ -396,8 +396,107 @@
         color: #fff;
         text-decoration: underline;
     }
+    .kk-mf-home { margin-bottom: 20px; }
+    .kk-mf-home-panel {
+        border: 1px solid var(--kk-border);
+        border-radius: 12px;
+        background: #fff;
+        padding: 14px 16px 16px;
+        min-width: 0;
+    }
+    .kk-mf-home-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .kk-mf-home-head .kk-section-title { margin-bottom: 0; text-align: left; }
+    .kk-mf-home-grid { display: grid; gap: 12px; min-width: 0; }
+    .kk-mf-home-grid[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+    .kk-mf-home-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kk-mf-home-grid[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kk-mf-home-card {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        color: inherit;
+        text-decoration: none;
+        border: 1px solid var(--kk-border);
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fff;
+        min-height: 100px;
+        transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+    }
+    .kk-mf-home-card:hover { border-color: #c4c9d2; box-shadow: 0 1px 4px rgba(17, 24, 39, 0.06); background: #f9fafb; }
+    .kk-mf-home-image {
+        flex: 0 0 110px;
+        width: 110px;
+        height: 100px;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+        background: #f3f4f6;
+    }
+    .kk-mf-home-body {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 8px 6px 8px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+    }
+    .kk-mf-home-badge {
+        display: inline-block;
+        align-self: flex-start;
+        max-width: 100%;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .02em;
+        color: var(--kk-burgundy);
+        background: #fff4f5;
+        border: 1px solid #f3c0c4;
+        border-radius: 999px;
+        padding: 1px 7px;
+        line-height: 1.35;
+    }
+    .kk-mf-home-title {
+        font-size: .95rem;
+        font-weight: 700;
+        line-height: 1.25;
+        margin: 0;
+        color: #111827;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .kk-mf-home-period,
+    .kk-mf-home-organizer {
+        font-size: .8rem;
+        color: var(--kk-muted);
+        margin: 0;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .kk-mf-home-arrow {
+        flex: 0 0 auto;
+        align-self: center;
+        padding: 0 10px 0 2px;
+        color: #9ca3af;
+        font-size: 1.35rem;
+        line-height: 1;
+    }
+    .kk-mf-home-all { color: var(--kk-burgundy); font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .kk-mf-home-all:hover { text-decoration: underline; }
     @media (max-width: 992px) {
         .kk-grid-3, .kk-bottom { grid-template-columns: 1fr; }
+        .kk-mf-home-grid,
+        .kk-mf-home-grid[data-count="1"],
+        .kk-mf-home-grid[data-count="2"],
+        .kk-mf-home-grid[data-count="3"] { grid-template-columns: minmax(0, 1fr); }
+        .kk-mf-home-head { align-items: flex-start; }
     }
 </style>
 
@@ -429,6 +528,38 @@
             <div class="kk-stat-value">{{ $monthCount }} događaja</div>
         </a>
     </section>
+
+    @if($homepageManifestations->isNotEmpty())
+        <section class="kk-mf-home" aria-label="Aktuelne i najavljene manifestacije">
+            <div class="kk-mf-home-panel">
+                <div class="kk-mf-home-head">
+                    <h2 class="kk-section-title">Aktuelne i najavljene manifestacije</h2>
+                    <a class="kk-mf-home-all" href="{{ route('cultural-calendar.manifestations') }}">Sve manifestacije</a>
+                </div>
+                <div class="kk-mf-home-grid" data-count="{{ $homepageManifestations->count() }}">
+                    @foreach($homepageManifestations as $manifestation)
+                        <a
+                            class="kk-mf-home-card"
+                            href="{{ route('cultural-calendar.manifestation', ['manifestacija' => $manifestation, 'back' => request()->getRequestUri()]) }}"
+                        >
+                            <img
+                                class="kk-mf-home-image"
+                                src="{{ $manifestation->imageUrl() }}"
+                                alt="{{ $manifestation->naziv }}"
+                            >
+                            <div class="kk-mf-home-body">
+                                <span class="kk-mf-home-badge">{{ $manifestation->getAttribute('homepage_in_progress') ? 'U toku' : 'Predstoji' }}</span>
+                                <h3 class="kk-mf-home-title">{{ $manifestation->naziv }}</h3>
+                                <div class="kk-mf-home-period">{{ $manifestation->getAttribute('homepage_period_label') }}</div>
+                                <p class="kk-mf-home-organizer">{{ $manifestation->organizer?->naziv }}</p>
+                            </div>
+                            <span class="kk-mf-home-arrow" aria-hidden="true">›</span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
     <section class="kk-bottom">
         <article class="kk-card kk-calendar" id="kalendar-kulture">

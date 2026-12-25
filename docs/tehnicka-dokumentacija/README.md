@@ -44,6 +44,7 @@ Centralni folder za svu tehničku dokumentaciju projekta: konvencije, indeks, ar
 | [cr-005-manifestation-period.md](cr-005-manifestation-period.md) | CR-005, lokalno commitovan |
 | [cr-012-reject-expired-events.md](cr-012-reject-expired-events.md) | CR-012, lokalno commitovan, praktično 5/5, nije produkcija |
 | [cr-013-occurrence-expiry-guard.md](cr-013-occurrence-expiry-guard.md) | CR-013, lokalno commitovan, praktično 3/3, nije produkcija |
+| [cr-014-homepage-manifestations.md](cr-014-homepage-manifestations.md) | CR-014, lokalno commitovan, kompaktan prikaz prihvaćen, nije produkcija |
 | [kk-auth-editor-submit.md](kk-auth-editor-submit.md) | KK-AUTH-EDITOR-SUBMIT, lokalno commitovan, praktično 2/2, nije produkcija |
 | [cr-008-nalaz-otkazan.md](cr-008-nalaz-otkazan.md) | CR-008-NALAZ-OTKAZAN, lokalno commitovan, tehnički prihvaćen, nije produkcija |
 | [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) | KK-BUG-003, KK-BUG-005 i CR-006 |
