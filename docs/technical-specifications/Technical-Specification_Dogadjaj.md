@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.31
+**Verzija:** 0.1.33
 **Datum:** 2026-12-25
 
 ---
@@ -49,6 +49,8 @@
 | 0.1.29 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. Pregled odbijenog događaja prikazuje „Istorijski zapis – samo pregled“. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 0.1.30 | 2026-12-25 | **CR-013 lokalno.** Slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održavanje koje je u toku ili predstoji. CR-012 odluka o događaju već na odobrenju ostaje. Nema migracije. Nije produkcija. |
 | 0.1.31 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 0.1.32 | 2026-12-25 | **KK-AUTH-EDITOR-SUBMIT lokalno.** `submitForApproval` zahtijeva Moderatora sa aktivnim ovlašćenjem za Organizatora Događaja. Urednička ruta `cultural-event-entries.submit` odbija izvršenje. Nije commitovano. Nije produkcija. |
+| 0.1.33 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 
 Napomena:
 
@@ -473,6 +475,8 @@ flowchart TD
 **Zabrana:** događaj sa Organizatorom ne smije biti direktno objavljen umjesto ovog toka (BR-018, BR-028, BM-ST-04).
 
 **Zabrana (PO-EV-WF-01):** Događaj **bez** Organizatora (`organizer_id === null`) **ne** smije ući u ovaj tok. Domain/`submitForApproval` mora odbiti; jedini put je direktna objava (BR-018 / BR-325). Sakrivanje UI akcije nije dovoljno.
+
+**KK-AUTH-EDITOR-SUBMIT:** slanje na odobrenje izvršava isključivo Moderator sa aktivnim ovlašćenjem za Organizatora tog Događaja. Domain/`submitForApproval` provjerava stvarnog aktera, aktivno ovlašćenje i pripadnost Događaja Organizatoru, uključujući ponovnu provjeru unutar transakcije. Urednički portal ne prikazuje akciju „Pošalji na odobrenje“. Urednička ruta `cultural-event-entries.submit` odbija izvršenje, uključujući direktan HTTP zahtjev. Sesijski kontekst nije dovoljan osnov ovlašćenja.
 
 **CR-013 / BR-386:** slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održavanje koje je trenutno u toku ili predstoji. Provjera se ponavlja unutar transakcije nad zaključanim događajem i održavanjima. CR-012 predikat podobnosti za događaj već na odobrenju ostaje.
 

@@ -186,7 +186,7 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $modDraft))
             ->assertOk()
-            ->assertSee('Pošalji na odobrenje', false)
+            ->assertDontSee('Pošalji na odobrenje', false)
             ->assertDontSee('/publish', false);
     }
 

@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.17
+**Verzija:** 1.1.19
 **Datum:** 2026-12-25
 
 ---
@@ -118,6 +118,8 @@
 | PATCH-FS-093 | 2026-12-25 | **BM PATCH-093.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija: CR-012 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. CR-012 lokalno commitovan. RG-001 = KEEP. CR-012 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.15. |
 | PATCH-FS-094 | 2026-12-25 | **BM PATCH-094.** Dodat BR-386: zabrana održavanja u prošlosti i uslov slanja/direktne objave. CR-012 / BR-385 ostaje za događaj već na odobrenju. CR-013 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije produkcija. Verzija 1.1.16. |
 | PATCH-FS-095 | 2026-12-25 | **BM PATCH-095.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija: CR-013 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. CR-013 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. Verzija 1.1.17. |
+| PATCH-FS-096 | 2026-12-25 | **BM PATCH-096 / KK-AUTH-EDITOR-SUBMIT.** Precizirani §5.5.5 i BR-028: moderatorski nacrt na odobrenje šalje isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorski nacrt kroz urednički portal. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. Verzija 1.1.18. |
+| PATCH-FS-097 | 2026-12-25 | **BM PATCH-097.** Status only. Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija: namjenski 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. Verzija 1.1.19. |
 
 Napomena:
 
@@ -1106,7 +1108,7 @@ Ovi podaci služe za audit i nisu ručno izmjenjivi.
 
 Tok procesa:
 
-1. Moderator pokreće akciju **"Pošalji na odobrenje"**.
+1. Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora pokreće akciju **"Pošalji na odobrenje"**. Urednik tu akciju ne izvršava kroz urednički portal.
 2. Sistem automatski provjerava:
 
    * obavezna polja;
@@ -1132,7 +1134,7 @@ Ovo poglavlje opisuje prvi tok odobravanja Događaja. Tok Prijedloga izmjene Obj
 
 ##### BR-028 – Uslovi za slanje na odobrenje
 
-Moderator može poslati događaj na odobrenje samo ako su ispunjeni svi obavezni uslovi.
+Moderator može poslati događaj na odobrenje samo ako su ispunjeni svi obavezni uslovi i ako ima aktivno ovlašćenje za Organizatora tog Događaja. Urednik ne može poslati moderatorski nacrt na odobrenje kroz urednički portal.
 
 Događaj koji je kreirao Moderator u ime registrovanog Organizatora ne može biti direktno objavljen; objavljivanje slijedi nakon postupka odobravanja. **Fail-closed:** Moderator **nema** akciju direktnog **Objavi**.
 
@@ -5763,3 +5765,5 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-25 | FS-001 v1.1.15 (PATCH-FS-093): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. CR-012 lokalno commitovan. RG-001 = KEEP. CR-012 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 2026-12-25 | FS-001 v1.1.16 (PATCH-FS-094): dodat BR-386. CR-013 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.17 (PATCH-FS-095): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. CR-013 ostaje In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 2026-12-25 | FS-001 v1.1.18 (PATCH-FS-096): KK-AUTH-EDITOR-SUBMIT. Precizirani §5.5.5 i BR-028. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
+| 2026-12-25 | FS-001 v1.1.19 (PATCH-FS-097): status only. Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |

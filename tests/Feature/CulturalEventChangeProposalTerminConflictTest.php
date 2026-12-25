@@ -361,7 +361,7 @@ class CulturalEventChangeProposalTerminConflictTest extends TestCase
             'location_id' => $extra['occurrence_location_id'] ?? null,
         ]);
 
-        $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->eventLifecycle->approve($entry->fresh(), $this->editor);
 
         return $entry->fresh(['tags', 'occurrences']);

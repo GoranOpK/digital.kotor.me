@@ -130,7 +130,7 @@ class CulturalEventEntryLinkOrganizerTest extends TestCase
         [$ready] = $this->makeReadyDraftWithoutOrganizer('Pending');
         $ready->organizer_id = $this->organizer->id;
         $ready->save();
-        $pending = $this->lifecycle->submitForApproval($ready->fresh(), $this->editor);
+        $pending = $this->lifecycle->submitForApproval($ready->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($ready->fresh()));
         $this->assertDomainRejects(fn () => $this->writer->linkOrganizer($pending, $this->editor, $this->organizerB->id));
 
         [$published] = $this->makePublishedWithoutOrganizer('Za otkaz');
@@ -443,7 +443,7 @@ class CulturalEventEntryLinkOrganizerTest extends TestCase
             'cjelodnevno' => true,
         ]);
         $published = $this->lifecycle->approve(
-            $this->lifecycle->submitForApproval($entry->fresh(), $this->editor),
+            $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh())),
             $this->editor
         );
 

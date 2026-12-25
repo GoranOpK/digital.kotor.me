@@ -91,13 +91,13 @@ class CulturalActivityEmitterEventTest extends TestCase
             'cjelodnevno' => true,
         ]);
 
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->assertActivity('event.submit', ['target_id' => $entry->id]);
 
         $this->lifecycle->returnToDraft($entry->fresh(), $this->editor, 'Dorada');
         $this->assertActivity('event.return', ['target_id' => $entry->id]);
 
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->assertActivity('event.resubmit', ['target_id' => $entry->id]);
 
         $this->lifecycle->approve($entry->fresh(), $this->editor);

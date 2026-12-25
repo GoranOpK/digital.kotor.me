@@ -324,7 +324,7 @@ class Cr012RejectExpiredPendingEventTest extends TestCase
             'datum' => now()->addDays(3)->toDateString(),
             'cjelodnevno' => true,
         ]);
-        app(EventLifecycle::class)->submitForApproval($entry->fresh(), $this->editor);
+        app(EventLifecycle::class)->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $entry->occurrences()->orderBy('id')->firstOrFail()->update([
             'datum' => now()->subDays(2)->toDateString(),
         ]);
@@ -516,7 +516,7 @@ class Cr012RejectExpiredPendingEventTest extends TestCase
             'organizer_id' => $this->organizer->id,
         ]);
         app(OccurrenceWriter::class)->create($entry, $occurrence);
-        app(EventLifecycle::class)->submitForApproval($entry->fresh(), $this->editor);
+        app(EventLifecycle::class)->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
 
         return $entry->fresh(['occurrences']);
     }

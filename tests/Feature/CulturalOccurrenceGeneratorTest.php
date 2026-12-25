@@ -486,7 +486,7 @@ class CulturalOccurrenceGeneratorTest extends TestCase
     public function test_generator_rejected_for_non_draft_statuses_domain_and_http(): void
     {
         $pending = $this->makeReadyDraft('Pending', $this->organizer);
-        $this->eventLifecycle->submitForApproval($pending, $this->editor);
+        $this->eventLifecycle->submitForApproval($pending, \Tests\Support\CulturalEventSubmitActor::forEntry($pending));
         $pending = $pending->fresh();
 
         $this->assertDomainRejectsNonDraft($pending);
@@ -495,7 +495,7 @@ class CulturalOccurrenceGeneratorTest extends TestCase
             ->assertStatus(422);
 
         $published = $this->makeReadyDraft('Pub', $this->organizer);
-        $this->eventLifecycle->submitForApproval($published, $this->editor);
+        $this->eventLifecycle->submitForApproval($published, \Tests\Support\CulturalEventSubmitActor::forEntry($published));
         $this->eventLifecycle->approve($published->fresh(), $this->editor);
         $published = $published->fresh();
         $this->assertDomainRejectsNonDraft($published);
@@ -504,7 +504,7 @@ class CulturalOccurrenceGeneratorTest extends TestCase
             ->assertStatus(422);
 
         $cancelled = $this->makeReadyDraft('Can', $this->organizer);
-        $this->eventLifecycle->submitForApproval($cancelled, $this->editor);
+        $this->eventLifecycle->submitForApproval($cancelled, \Tests\Support\CulturalEventSubmitActor::forEntry($cancelled));
         $this->eventLifecycle->approve($cancelled->fresh(), $this->editor);
         $this->eventLifecycle->cancel($cancelled->fresh(), $this->editor, 'Otkaz');
         $cancelled = $cancelled->fresh();
@@ -538,7 +538,7 @@ class CulturalOccurrenceGeneratorTest extends TestCase
     public function test_returned_draft_allows_generator(): void
     {
         $entry = $this->makeReadyDraft('Return', $this->organizer);
-        $this->eventLifecycle->submitForApproval($entry, $this->editor);
+        $this->eventLifecycle->submitForApproval($entry, \Tests\Support\CulturalEventSubmitActor::forEntry($entry));
         $this->eventLifecycle->returnToDraft($entry->fresh(), $this->editor, 'Dorada');
         $entry = $entry->fresh();
         $this->assertTrue($entry->isDraft());

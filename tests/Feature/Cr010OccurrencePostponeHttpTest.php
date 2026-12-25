@@ -298,7 +298,7 @@ class Cr010OccurrencePostponeHttpTest extends TestCase
             'datum' => now()->addDays(10)->toDateString(),
             'cjelodnevno' => true,
         ]);
-        app(EventLifecycle::class)->submitForApproval($entry->fresh(), $this->editor);
+        app(EventLifecycle::class)->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         app(EventLifecycle::class)->approve($entry->fresh(), $this->editor);
 
         return [$entry->fresh(['occurrences']), $occurrence->fresh()];

@@ -372,7 +372,7 @@ class CulturalPatch063Phase4PublishedDirectEditTest extends TestCase
             'datum' => now()->addDays(10)->toDateString(),
             'cjelodnevno' => true,
         ]);
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->lifecycle->approve($entry->fresh(), $this->editor);
 
         return $entry->fresh();

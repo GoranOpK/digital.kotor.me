@@ -332,7 +332,7 @@ class CulturalModeratorManifestationUiTest extends TestCase
         if ($organizerId === null) {
             $this->eventLifecycle->publishDirectly($entry->fresh(), $this->editor);
         } else {
-            $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+            $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
             $this->eventLifecycle->approve($entry->fresh(), $this->editor);
         }
 

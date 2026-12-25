@@ -310,7 +310,7 @@ class CulturalOccurrenceDomainTest extends TestCase
             'organizer_id' => $this->makeOrganizer('Org OCC delete')->id,
         ]);
         $this->writer->create($entry, ['datum' => '2026-09-01', 'cjelodnevno' => true]);
-        $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
 
         return $entry->fresh(['occurrences']);
     }

@@ -276,21 +276,21 @@ class CulturalModeratorEventDraftTest extends TestCase
         $this->assertSame('Flow uredjen', $entry->fresh()->naslov);
 
         $this->actingAs($this->modA)->post(route('cultural-moderator-events.occurrences.store', $entry), [
-            'datum' => '2026-10-01',
+            'datum' => '2027-01-10',
             'cjelodnevno' => '1',
         ]);
         $this->actingAs($this->modA)->post(route('cultural-moderator-events.occurrences.store', $entry), [
-            'datum' => '2026-10-02',
+            'datum' => '2027-01-11',
             'vrijeme_od' => '19:00',
         ]);
         $this->assertSame(2, $entry->fresh()->occurrences()->count());
 
         $occ = $entry->occurrences()->first();
         $this->actingAs($this->modA)->put(route('cultural-moderator-events.occurrences.update', [$entry, $occ]), [
-            'datum' => '2026-10-03',
+            'datum' => '2027-01-12',
             'cjelodnevno' => '1',
         ]);
-        $this->assertSame('2026-10-03', $occ->fresh()->datum->toDateString());
+        $this->assertSame('2027-01-12', $occ->fresh()->datum->toDateString());
 
         $this->actingAs($this->modA)
             ->delete(route('cultural-moderator-events.occurrences.destroy', [$entry, $occ]))

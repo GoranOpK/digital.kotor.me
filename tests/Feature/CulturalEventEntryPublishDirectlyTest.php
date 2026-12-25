@@ -115,7 +115,7 @@ class CulturalEventEntryPublishDirectlyTest extends TestCase
         [$entry] = $this->makeReadyDraftWithoutOrganizer('Pending path');
         $entry->organizer_id = $this->organizer->id;
         $entry->save();
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
 
         $this->expectException(CulturalEventDomainException::class);
         $this->lifecycle->publishDirectly($entry->fresh(), $this->editor);
@@ -321,7 +321,7 @@ class CulturalEventEntryPublishDirectlyTest extends TestCase
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $withOrg))
             ->assertOk()
-            ->assertSee('Pošalji na odobrenje', false)
+            ->assertDontSee('Pošalji na odobrenje', false)
             ->assertDontSee(route('cultural-event-entries.publish', $withOrg), false);
     }
 

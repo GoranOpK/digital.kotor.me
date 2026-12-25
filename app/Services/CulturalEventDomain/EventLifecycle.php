@@ -13,6 +13,7 @@ use App\Services\CulturalActivity\CulturalActivityCatalog;
 use App\Services\CulturalActivity\CulturalActivityEmitter;
 use App\Services\CulturalActivity\CulturalActivityEventId;
 use App\Services\Newsletter\NewsletterPriorityChangeRecorder;
+use App\Support\CulturalPortalAccess;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,6 +42,7 @@ final class EventLifecycle
             );
         }
 
+        $this->assertActorMaySubmitForApproval($entry, $actor);
         $this->assertTransition($entry, CulturalEventEntry::STATUS_PENDING_APPROVAL);
         $this->assertReadyForPublishGate($entry);
         $this->expiryGuard->assertHasPublishableOccurrence($entry);
@@ -58,6 +60,7 @@ final class EventLifecycle
             $this->lockOccurrencesOf($locked);
             $locked->load('occurrences');
 
+            $this->assertActorMaySubmitForApproval($locked, $actor);
             $this->assertTransition($locked, CulturalEventEntry::STATUS_PENDING_APPROVAL);
             $this->assertReadyForPublishGate($locked);
             $this->expiryGuard->assertHasPublishableOccurrence($locked);
@@ -495,6 +498,29 @@ final class EventLifecycle
         }
 
         $this->assertTransition($entry, CulturalEventEntry::STATUS_PUBLISHED);
+    }
+
+    /**
+     * KK-AUTH-EDITOR-SUBMIT: slanje na odobrenje smije samo Moderator
+     * sa aktivnim ovlašćenjem za organizatora događaja. Sesijski kontekst se ne koristi.
+     */
+    private function assertActorMaySubmitForApproval(CulturalEventEntry $entry, User $actor): void
+    {
+        if ($entry->organizer_id === null) {
+            throw new CulturalEventDomainException(
+                'Događaj bez Organizatora ne šalje se na odobrenje; koristite direktnu objavu.'
+            );
+        }
+
+        $organizer = $entry->relationLoaded('organizer')
+            ? $entry->organizer
+            : CulturalOrganizer::query()->find($entry->organizer_id);
+
+        if ($organizer === null || ! CulturalPortalAccess::canModerateOrganizer($actor, $organizer)) {
+            throw new CulturalEventDomainException(
+                'Samo Moderator sa aktivnim ovlašćenjem za organizatora može poslati događaj na odobrenje.'
+            );
+        }
     }
 
     /**

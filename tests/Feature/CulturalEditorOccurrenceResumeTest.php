@@ -440,7 +440,7 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
             'organizer_id' => $this->organizer->id,
         ]);
         $occurrence = $this->occurrenceWriter->create($entry, $occurrenceData);
-        $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->eventLifecycle->approve($entry->fresh(), $this->editor);
 
         return [$entry->fresh(['occurrences']), $occurrence->fresh()];

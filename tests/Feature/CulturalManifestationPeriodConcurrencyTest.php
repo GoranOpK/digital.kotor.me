@@ -318,7 +318,7 @@ class CulturalManifestationPeriodConcurrencyTest extends TestCase
             'datum' => '2027-06-15',
             'cjelodnevno' => true,
         ]);
-        app(EventLifecycle::class)->submitForApproval($entry->fresh(), $this->editor);
+        app(EventLifecycle::class)->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         app(EventLifecycle::class)->approve($entry->fresh(), $this->editor);
         $entry = $entry->fresh();
 

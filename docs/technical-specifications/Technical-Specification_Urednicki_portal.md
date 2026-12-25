@@ -8,7 +8,7 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.34
+**Verzija:** 1.0.36
 **Datum:** 2026-12-25
 
 ---
@@ -66,6 +66,8 @@
 | 1.0.32 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Pregled odbijenog događaja prikazuje „Istorijski zapis – samo pregled“. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.33 | 2026-12-25 | **CR-013 lokalno.** Urednik i Moderator ne mogu kreirati, pomjeriti ni ponovo zakazati istekli termin. Slanje i direktna objava zahtijevaju planirano tekuće ili predstojeće održavanje. Ovlašćenja se ne mijenjaju. Nije produkcija. |
 | 1.0.34 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Ovlašćenja se ne mijenjaju. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.35 | 2026-12-25 | **KK-AUTH-EDITOR-SUBMIT lokalno.** Urednik ne vidi i ne izvršava „Pošalji na odobrenje“ za Događaj. Slanje ostaje Moderatoru sa aktivnim ovlašćenjem. Urednička odluka i direktna objava ostaju. Nije commitovano. Nije produkcija. |
+| 1.0.36 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 
 ---
 
@@ -917,8 +919,8 @@ Detalj CRUD polja ostaje u KK-TS-010.5. Ovdje: vidljivost, guard, rezultat, nare
 
 | | |
 |--|--|
-| **Ko vidi** | Aktivni Moderator Organizatora za događaj svog Org (BM-MOD-06; BR-028; KK-TS-010.3). |
-| **Guard** | Status **Nacrt** (ili faza prijedloga izmjene nad Objavljenim — BR-025); validacije FS/KK-TS-003; aktivni kontekst; Org Aktivan. |
+| **Ko vidi** | Aktivni Moderator Organizatora za događaj svog Org (BM-MOD-06; BR-028; KK-TS-010.3). Urednik akciju ne vidi na uredničkoj listi ni izmjeni Događaja. |
+| **Guard** | Status **Nacrt** (ili faza prijedloga izmjene nad Objavljenim — BR-025); validacije FS/KK-TS-003; aktivni kontekst; Org Aktivan. Za Događaj: stvarni akter mora imati aktivno moderatorsko ovlašćenje za Organizatora Događaja. Urednička ruta `cultural-event-entries.submit` odbija izvršenje. |
 | **Rezultat** | **Event (prvi tok):** prelaz u **Na odobrenju**; sadržaj **zaključan** odmah (PO-DG-10 / BM-ST-10; BR-022/023). **Prijedlog izmjene:** prijedlog na uredničkom pregledu; zaključavanje po BR-022–BR-024 kada pregled počne (Proposal tok neizmijenjen). |
 | **Naredno stanje** | **Na odobrenju** (BM-ST-04) — za Event; za Prijedlog: faza Na odobrenju / čeka pregled po postojećim pravilima. |
 
@@ -1462,7 +1464,8 @@ Sve ključne provjere izvršavaju se **serverski**. Vidljivost UI kontrole nije 
 | Primarna kategorija postoji | Da |
 | Organizator postoji (događaj Organizatora) | Da |
 | Organizator je Aktivan | Da |
-| Moderator: aktivno ovlašćenje + kontekst | Da |
+| Moderator: aktivno ovlašćenje za Organizatora Događaja; kontekst na moderatorskoj ruti | Da |
+| Urednik ne izvršava slanje Događaja kroz urednički portal | Da |
 | ≥1 validno Održavanje; sva po KK-TS-004 | Da |
 | CR-013: ≥1 planirano održavanje koje je u toku ili predstoji | Da |
 | Ostale obavezne veze i poslovni gate-ovi | Da |

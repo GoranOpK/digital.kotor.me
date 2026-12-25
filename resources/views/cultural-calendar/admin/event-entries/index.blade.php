@@ -96,13 +96,6 @@
                                                     Obriši
                                                 </button>
                                             </form>
-                                        @else
-                                            <form method="POST" action="{{ route('cultural-event-entries.submit', $entry) }}">
-                                                @csrf
-                                                <button type="submit" class="px-3 py-1.5 border border-blue-300 rounded-md text-blue-800 hover:bg-blue-50">
-                                                    Pošalji na odobrenje
-                                                </button>
-                                            </form>
                                         @endif
                                     @elseif($entry->isPendingApproval())
                                         @php

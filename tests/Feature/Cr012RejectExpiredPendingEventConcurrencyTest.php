@@ -80,9 +80,10 @@ class Cr012RejectExpiredPendingEventConcurrencyTest extends TestCase
         $organizers = CulturalOrganizer::query()->where('id', '>', $this->baseline['organizers'])->get(['id', 'approved_creation_request_id']);
         $organizerIds = $organizers->pluck('id');
         $requestIds = $organizers->pluck('approved_creation_request_id');
+        DB::table('cultural_moderator_authorizations')->whereIn('organizer_id', $organizerIds)->delete();
         CulturalOrganizer::query()->whereIn('id', $organizerIds)->delete();
         DB::table('cultural_organizer_creation_requests')->whereIn('id', $requestIds)->delete();
-        User::query()->whereIn('id', $this->userIds)->delete();
+        User::query()->where('id', '>', $this->baseline['users'])->delete();
         parent::tearDown();
     }
 
@@ -154,7 +155,7 @@ class Cr012RejectExpiredPendingEventConcurrencyTest extends TestCase
             'datum' => now()->addDays(5)->toDateString(),
             'cjelodnevno' => true,
         ]);
-        app(EventLifecycle::class)->submitForApproval($entry->fresh(), $this->editor);
+        app(EventLifecycle::class)->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $entry->occurrences()->firstOrFail()->update([
             'datum' => now()->subDays(2)->toDateString(),
         ]);

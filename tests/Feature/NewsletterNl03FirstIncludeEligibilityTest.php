@@ -99,7 +99,7 @@ class NewsletterNl03FirstIncludeEligibilityTest extends TestCase
         Carbon::setTestNow('2026-08-14 10:00:00');
         $organizer = $this->makeOrganizer('Org Approve');
         $entry = $this->makeDraftWithOrganizer('Na odobrenju', $organizer);
-        $this->eventLifecycle->submitForApproval($entry, $this->editor);
+        $this->eventLifecycle->submitForApproval($entry, \Tests\Support\CulturalEventSubmitActor::forEntry($entry));
         $this->assertNull($entry->fresh()->first_published_at);
 
         Carbon::setTestNow('2026-08-14 11:00:00');
@@ -604,7 +604,7 @@ class NewsletterNl03FirstIncludeEligibilityTest extends TestCase
         $draft = $this->makeDraftWithOrganizer('Nacrt matrix', $orgA);
         $this->assertFalse($this->eligibility->isEligible($draft, $subscription->fresh()));
 
-        $pending = $this->eventLifecycle->submitForApproval($draft->fresh(), $this->editor);
+        $pending = $this->eventLifecycle->submitForApproval($draft->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($draft->fresh()));
         $this->assertFalse($this->eligibility->isEligible($pending, $subscription->fresh()));
 
         $cancelled = $this->eventLifecycle->cancel($afterReactivate->fresh(), $this->editor, 'x');
@@ -717,7 +717,7 @@ class NewsletterNl03FirstIncludeEligibilityTest extends TestCase
     private function publishOrganizerEvent(string $naslov, CulturalOrganizer $organizer): CulturalEventEntry
     {
         $entry = $this->makeDraftWithOrganizer($naslov, $organizer);
-        $submitted = $this->eventLifecycle->submitForApproval($entry, $this->editor);
+        $submitted = $this->eventLifecycle->submitForApproval($entry, \Tests\Support\CulturalEventSubmitActor::forEntry($entry));
 
         return $this->eventLifecycle->approve($submitted, $this->editor);
     }

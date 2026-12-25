@@ -386,17 +386,7 @@ class CulturalEventEntryController extends Controller
 
     public function submit(CulturalEventEntry $kanonski_dogadjaj): RedirectResponse
     {
-        try {
-            $this->eventLifecycle->submitForApproval($kanonski_dogadjaj, request()->user());
-        } catch (CulturalEventDomainException $e) {
-            return redirect()
-                ->back()
-                ->withErrors(['domain' => $e->getMessage()]);
-        }
-
-        return redirect()
-            ->route('cultural-event-entries.index')
-            ->with('status', 'Događaj je poslat na odobrenje.');
+        abort(403);
     }
 
     public function approve(

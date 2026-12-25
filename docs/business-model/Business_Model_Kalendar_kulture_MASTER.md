@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.17
+**Verzija:** 1.1.19
 **Datum:** 2026-12-25
 
 ---
@@ -112,6 +112,8 @@
 | PATCH-093 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija: CR-012 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. Terminološka korekcija pregleda odbijenog događaja: „Istorijski zapis – samo pregled“. CR-012 je lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. CR-012 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
 | PATCH-094 | 2026-12-25 | **CR-013 lokalna implementacija.** Dodati BM-TR-23 i BM-ST-13: zabrana kreiranja, pomjeranja i ponovnog zakazivanja na istekli termin; slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održavanje koje je u toku ili predstoji. CR-012 pravila za događaj već na odobrenju ostaju. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. |
 | PATCH-095 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija: CR-013 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 je lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. CR-013 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| PATCH-096 | 2026-12-25 | **KK-AUTH-EDITOR-SUBMIT.** Preciziran BM-MOD-06: moderatorski nacrt na odobrenje šalje isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorski nacrt. Moderator ne stiče urednička ovlašćenja. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
+| PATCH-097 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija: namjenski 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
 
 Napomena:
 
@@ -412,7 +414,7 @@ Za zahtjeve vezane za Moderatore sistem trajno evidentira: podnosioca; predlože
 | BM-MOD-03 | Podnosilac zahtjeva za kreiranje Organizatora može, ali ne mora, biti predložen kao početni Moderator. Podnosilac i predloženi Moderator mogu biti ista ili različite osobe. |
 | BM-MOD-04 | Kada je Moderator povezan sa više Organizatora, pri svakoj radnji postupa u kontekstu konkretnog Organizatora. Sistem primjenjuje ovlašćenja i pripadnost sadržaja u skladu sa tim aktivnim kontekstom Organizatora. |
 | BM-MOD-05 | Moderator organizatora može obavljati operativne radnje nad sadržajem u ime Organizatora, osim samostalne objave sadržaja. |
-| BM-MOD-06 | Sadržaj koji kreira ili uređuje Moderator organizatora mora biti poslat Uredniku na odobravanje prije objave. |
+| BM-MOD-06 | Sadržaj koji kreira ili uređuje Moderator organizatora mora biti poslat Uredniku na odobravanje prije objave. Slanje izvršava isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorski nacrt na odobrenje. |
 | BM-MOD-07 | Organizator mora imati najmanje jednog aktivnog Moderatora organizatora. |
 | BM-MOD-08 | Moderator organizatora može pokrenuti postupak uklanjanja drugog Moderatora organizatora istog Organizatora. |
 | BM-MOD-09 | Moderator organizatora smatra se uklonjenim tek nakon odobrenja Urednika. |

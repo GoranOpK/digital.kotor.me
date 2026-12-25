@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\CulturalCategory;
 use App\Models\CulturalEventEntry;
+use App\Models\CulturalModeratorAuthorization;
 use App\Models\CulturalOccurrence;
 use App\Models\CulturalOrganizer;
 use App\Models\CulturalOrganizerCreationRequest;
@@ -19,6 +20,8 @@ use Tests\TestCase;
 class Cr013OccurrenceExpiryConcurrencyTest extends TestCase
 {
     private User $editor;
+
+    private User $moderator;
 
     private CulturalCategory $category;
 
@@ -44,7 +47,11 @@ class Cr013OccurrenceExpiryConcurrencyTest extends TestCase
             'role_id' => Role::where('name', 'kk_admin')->firstOrFail()->id,
             'activation_status' => 'active',
         ]);
-        $this->userIds = [$this->editor->id];
+        $this->moderator = User::factory()->create([
+            'role_id' => Role::where('name', 'korisnik')->firstOrFail()->id,
+            'activation_status' => 'active',
+        ]);
+        $this->userIds = [$this->editor->id, $this->moderator->id];
         $this->category = CulturalCategory::create([
             'naziv' => 'CR013 race',
             'status' => CulturalCategory::STATUS_ACTIVE,
@@ -63,6 +70,13 @@ class Cr013OccurrenceExpiryConcurrencyTest extends TestCase
             'status' => CulturalOrganizer::STATUS_ACTIVE,
             'approved_creation_request_id' => $request->id,
         ]);
+        CulturalModeratorAuthorization::query()->create([
+            'user_id' => $this->moderator->id,
+            'organizer_id' => $this->organizer->id,
+            'status' => CulturalModeratorAuthorization::STATUS_ACTIVE,
+            'source' => CulturalModeratorAuthorization::SOURCE_INITIAL,
+            'activated_at' => now(),
+        ]);
 
         $this->assertSame('opstinakotor_digital_testing', DB::connection()->getDatabaseName());
         $this->assertSame('127.0.0.1', config('database.connections.mysql.host'));
@@ -79,6 +93,7 @@ class Cr013OccurrenceExpiryConcurrencyTest extends TestCase
         CulturalEventEntry::query()->whereIn('id', $eventIds)->delete();
         CulturalCategory::query()->where('id', '>', $this->baseline['categories'])->delete();
         $organizers = CulturalOrganizer::query()->where('id', '>', $this->baseline['organizers'])->get(['id', 'approved_creation_request_id']);
+        CulturalModeratorAuthorization::query()->whereIn('organizer_id', $organizers->pluck('id'))->delete();
         CulturalOrganizer::query()->whereIn('id', $organizers->pluck('id'))->delete();
         DB::table('cultural_organizer_creation_requests')->whereIn('id', $organizers->pluck('approved_creation_request_id'))->delete();
         User::query()->whereIn('id', $this->userIds)->delete();
@@ -141,8 +156,8 @@ class Cr013OccurrenceExpiryConcurrencyTest extends TestCase
         ]);
         DB::commit();
 
-        $submitA = $this->startWorker('submit', $submitEntry->id, $this->editor->id);
-        $submitB = $this->startWorker('submit', $submitEntry->id, $this->editor->id);
+        $submitA = $this->startWorker('submit', $submitEntry->id, $this->moderator->id);
+        $submitB = $this->startWorker('submit', $submitEntry->id, $this->moderator->id);
         $this->go($submitA);
         $this->go($submitB);
         $submitResultA = $this->finish($submitA);

@@ -241,7 +241,7 @@ class CulturalEventDomainTest extends TestCase
         $entry->organizer_id = $organizer->id;
         $entry->save();
 
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $entry->refresh();
         $this->assertSame(CulturalEventEntry::STATUS_PENDING_APPROVAL, $entry->status);
         $this->assertNotNull($entry->first_submitted_at);

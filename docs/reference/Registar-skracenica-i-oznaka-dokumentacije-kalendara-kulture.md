@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.26
+**Verzija:** 1.1.27
 **Datum:** 2026-12-25
 
 ---
@@ -115,6 +115,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-BUG** | Evidencija greške Kalendara kulture | Identifikator nalaza, nije Change Request. Aktivni primjeri: KK-BUG-003, KK-BUG-005. KK-BUG-001 i KK-BUG-004 ostaju van zatvorenog obuhvata. |
 | **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. |
 | **KK-PAST-OCC** | Evidencijska oznaka zabrane održavanja u prošlosti | Nije samostalni Change Request. Povezana sa **CR-013**. |
+| **KK-AUTH-EDITOR-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorskog nacrta | Nije samostalni Change Request. |
 | **QA** | Osiguranje kvaliteta (Quality Assurance) | Oznaka QA odluke ili korektivnog prolaza (npr. QA-TS0108-01). |
 | **AC** | Acceptance Criteria | Identifikator acceptance kriterijuma u TS (npr. AC-NL-01). |
 | **GAP** | Gap | Dokumentacioni ili implementacioni jaz; vidi i `G-*`, `G-W*`, `G-NL-*` (§2.4). |
@@ -401,7 +402,8 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.24 | 2026-12-25 | Dodat CR-011, DU-06 i DU-07. PATCH-090 i PATCH-FS-090. Bez novih document ID-eva. |
 | 1.1.25 | 2026-12-25 | Dodat CR-012. PATCH-092 i PATCH-FS-092. Bez novih document ID-eva. TS12-EV-26 ostaje tehnički identifikator kataloga Evidencije. |
 | 1.1.26 | 2026-12-25 | Dodat CR-013. KK-PAST-OCC evidentiran kao evidencijska oznaka povezana sa CR-013. PATCH-094 i PATCH-FS-094. Bez novih document ID-eva. |
+| 1.1.27 | 2026-12-25 | KK-AUTH-EDITOR-SUBMIT evidentiran kao evidencijska oznaka. Nije Change Request. PATCH-096 i PATCH-FS-096. Bez novih document ID-eva. |
 
 ---
 
-**Kraj dokumenta KK-RG-001 v1.1.26 (Stable)**
+**Kraj dokumenta KK-RG-001 v1.1.27 (Stable)**

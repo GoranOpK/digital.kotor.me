@@ -43,6 +43,7 @@ Dozvoljeno: kalendar kulture (`cultural-calendar.*`, `cultural-event-entries.*`,
 Sve ostalo → redirect na `cultural-calendar.index`.
 
 Kalendar: `kk_admin` otvara urednički dijalog dana i uredničke forme. Ako isti nalog ima i moderatorsko ovlašćenje, i dalje važi urednički tok. Moderator je korisnik uloge `korisnik` sa aktivnim grantom organizatora, nije `kk_admin`. Kalendar mu otvara moderatorske forme u aktivnom kontekstu. Običan prijavljeni korisnik zadržava pregled dana bez dijaloga. Gost ide na prijavu.
+Lokalno, KK-AUTH-EDITOR-SUBMIT: Urednik ne šalje moderatorski nacrt Događaja na odobrenje. Slanje izvršava Moderator sa aktivnim ovlašćenjem za tog Organizatora. Urednik zadržava odobravanje, vraćanje, odbijanje i direktnu objavu sopstvenih uredničkih Događaja.
 
 ### `konkurs_admin`
 

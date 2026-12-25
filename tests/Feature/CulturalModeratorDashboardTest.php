@@ -173,7 +173,7 @@ class CulturalModeratorDashboardTest extends TestCase
         CulturalOrganizerContext::set($this->moderator, $this->orgA->id);
 
         $entry = $this->makePublishableDraft('Za povrat', $this->orgA);
-        $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->assertSame(CulturalEventEntry::STATUS_PENDING_APPROVAL, $entry->fresh()->status);
 
         $this->actingAs($this->moderator)
@@ -469,7 +469,7 @@ class CulturalModeratorDashboardTest extends TestCase
     private function makePublished(string $naslov, CulturalOrganizer $organizer): CulturalEventEntry
     {
         $entry = $this->makePublishableDraft($naslov, $organizer);
-        $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->eventLifecycle->approve($entry->fresh(), $this->editor);
 
         return $entry->fresh();

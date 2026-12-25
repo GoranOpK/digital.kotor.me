@@ -320,7 +320,7 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
         ], $occurrencePayload);
 
         $occurrence = $this->occurrenceWriter->create($entry, $payload);
-        $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->eventLifecycle->approve($entry->fresh(), $this->editor);
 
         return [$entry->fresh(['occurrences']), $occurrence->fresh()];

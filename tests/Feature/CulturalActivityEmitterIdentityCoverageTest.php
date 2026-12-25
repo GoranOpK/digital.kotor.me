@@ -256,7 +256,7 @@ class CulturalActivityEmitterIdentityCoverageTest extends TestCase
             'datum' => now()->addDays(6)->toDateString(),
             'cjelodnevno' => true,
         ]);
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->lifecycle->approve($entry->fresh(), $this->editor);
 
         CulturalOrganizerContext::set($this->moderator, $organizer->id);
