@@ -20,6 +20,10 @@ final class CompetitionApplicantType
             return 'fizicko_lice';
         }
 
+        if (UserType::isPrivateInstitution($userType)) {
+            return 'ostalo';
+        }
+
         return 'ostalo';
     }
 }

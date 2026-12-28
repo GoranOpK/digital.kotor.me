@@ -17,8 +17,15 @@
     <div class="box">
         <h1>Rezultat Poziva</h1>
         <p><strong>Poziv:</strong> {{ $result['competition_title'] }} ({{ $result['competition_year'] }})</p>
-        <p><strong>Odluka broj:</strong> {{ $result['decision_number'] }}</p>
-        <p><strong>Datum Odluke:</strong> {{ \Carbon\Carbon::parse($result['decision_date'])->format('d.m.Y') }}</p>
+        @if(!empty($result['decision_title']))
+            <p><strong>Odluka:</strong> {{ $result['decision_title'] }}</p>
+        @endif
+        @if($result['decision_number'] !== null)
+            <p><strong>Odluka broj:</strong> {{ $result['decision_number'] }}</p>
+        @endif
+        @if($result['decision_date'] !== null)
+            <p><strong>Datum Odluke:</strong> {{ \Carbon\Carbon::parse($result['decision_date'])->format('d.m.Y') }}</p>
+        @endif
         <p><strong>Datum objave:</strong> {{ \Carbon\Carbon::parse($result['published_at'])->format('d.m.Y') }}</p>
         <p><a href="{{ $result['signed_copy_url'] }}">Potpisani primjerak Odluke (PDF)</a></p>
         <p><a href="{{ route('home') }}">Nazad na početnu</a></p>

@@ -49,8 +49,8 @@ class CompetitionsUserHubTest extends TestCase
         $response->assertSee('Podrška ženskom preduzetništvu', false);
         $response->assertSee('Podrška preduzetništvu mladih', false);
         $response->assertSee('Podrška mikro, malim i srednjim preduzećima', false);
-        $this->assertSame(2, substr_count($text, 'Aktivan modul'));
-        $this->assertSame(1, substr_count($text, 'U razvoju'));
+        $this->assertSame(3, substr_count($text, 'Aktivan modul'));
+        $this->assertSame(0, substr_count($text, 'U razvoju'));
         $this->assertStringContainsString(
             'href="'.route('competitions.index', ['type' => 'zensko']).'"',
             $html
@@ -78,15 +78,17 @@ class CompetitionsUserHubTest extends TestCase
         $this->assertSame([0, 0], $this->programStatValues($this->linkedProgramCardHtml($html, 'zensko')));
         $this->assertSame([0, 0], $this->programStatValues($this->linkedProgramCardHtml($html, 'omladinsko')));
 
-        $development = $this->developmentCardHtml($html);
-        $this->assertStringContainsString('is-development', $development);
-        $this->assertStringContainsString('U razvoju', $this->visiblePageText($development));
-        $this->assertStringNotContainsString('href', $development);
-        $this->assertStringNotContainsString('admin', $development);
-        $this->assertStringNotContainsString('Prijavi', $development);
-        $this->assertSame([0, 0], $this->programStatValues($development));
+        $canonical = $this->linkedProgramCardHtml($html, CompetitionProfileResolver::TYPE_CANONICAL);
+        $this->assertStringContainsString('Aktivan modul', $this->visiblePageText($canonical));
+        $this->assertStringContainsString(
+            'Konkursi za podršku preduzetnicima, mikro, malim i srednjim preduzećima — prijave, dokumentacija, komisija i evaluacija.',
+            $this->visiblePageText($canonical)
+        );
+        $this->assertStringNotContainsString('is-development', $canonical);
+        $this->assertStringNotContainsString('admin', $canonical);
+        $this->assertSame([0, 0], $this->programStatValues($canonical));
 
-        $this->assertSame(2, $this->programCardLinkCount($html));
+        $this->assertSame(3, $this->programCardLinkCount($html));
     }
 
     public function test_unknown_and_mmsp_type_parameters_stay_on_the_hub(): void
@@ -98,15 +100,22 @@ class CompetitionsUserHubTest extends TestCase
             'published'
         );
 
-        foreach (['ostalo', 'mmsp', CompetitionProfileResolver::TYPE_CANONICAL, 'zensko-extra'] as $type) {
+        foreach (['ostalo', 'mmsp', 'zensko-extra'] as $type) {
             $this->actingAs($user)
                 ->get(route('competitions.index', ['type' => $type]))
                 ->assertOk()
                 ->assertSee('Aktivan modul')
-                ->assertSee('U razvoju')
+                ->assertDontSee('U razvoju')
                 ->assertDontSee($publishedMmsp->title)
                 ->assertDontSee('Nazad na konkurse');
         }
+
+        $this->actingAs($user)
+            ->get(route('competitions.index', ['type' => CompetitionProfileResolver::TYPE_CANONICAL]))
+            ->assertOk()
+            ->assertSee($publishedMmsp->title)
+            ->assertSee('Nazad na konkurse')
+            ->assertDontSee('page-header is-hub', false);
     }
 
     public function test_public_filters_keep_existing_visibility_and_back_link(): void
@@ -162,7 +171,9 @@ class CompetitionsUserHubTest extends TestCase
             ->assertSee($women->title);
         $this->actingAs($user)
             ->get(route('competitions.show', $canonical))
-            ->assertNotFound();
+            ->assertOk()
+            ->assertSee($canonical->title)
+            ->assertDontSee('Prijava nije zvanični zahtjev za subvenciju', false);
         $this->actingAs($user)
             ->get(route('competitions.show', $upcoming))
             ->assertNotFound();
@@ -182,7 +193,7 @@ class CompetitionsUserHubTest extends TestCase
         $this->assertProgramGuideBelowHeader($response->getContent());
     }
 
-    public function test_canonical_test_preview_stays_off_the_hub_and_direct_url_is_hidden_without_a_grant(): void
+    public function test_ordinary_user_sees_only_the_mmsp_test_draft_and_its_warning(): void
     {
         $user = $this->userWithRole('korisnik');
         $preview = $this->competition(
@@ -203,8 +214,14 @@ class CompetitionsUserHubTest extends TestCase
             ->assertDontSee($preview->title);
 
         $this->actingAs($user)
+            ->get(route('competitions.index', ['type' => CompetitionProfileResolver::TYPE_CANONICAL]))
+            ->assertOk()
+            ->assertSee($preview->title);
+
+        $this->actingAs($user)
             ->get(route('competitions.show', $preview))
-            ->assertNotFound();
+            ->assertOk()
+            ->assertSee('Prijava nije zvanični zahtjev za subvenciju', false);
     }
 
     public function test_restricted_roles_keep_their_competition_access_rules(): void
@@ -223,7 +240,8 @@ class CompetitionsUserHubTest extends TestCase
         $html = $this->actingAs($competitionAdmin)
             ->get(route('competitions.index'))
             ->assertOk()
-            ->assertSee('U razvoju')
+            ->assertSee('Aktivan modul')
+            ->assertDontSee('U razvoju')
             ->getContent();
         $this->assertStringNotContainsString(route('admin.competitions.index', absolute: false), $html);
     }
@@ -259,9 +277,10 @@ class CompetitionsUserHubTest extends TestCase
         $this->assertSame(3, $this->programCardCount($userHtml));
         $this->assertSame([1, 2], $this->programStatValues($this->linkedProgramCardHtml($userHtml, 'zensko')));
         $this->assertSame([0, 0], $this->programStatValues($this->linkedProgramCardHtml($userHtml, 'omladinsko')));
-        $development = $this->developmentCardHtml($userHtml);
-        $this->assertSame([0, 0], $this->programStatValues($development));
-        $this->assertStringNotContainsString('href', $development);
+        $this->assertSame(
+            [1, 1],
+            $this->programStatValues($this->linkedProgramCardHtml($userHtml, CompetitionProfileResolver::TYPE_CANONICAL))
+        );
         $this->assertStringNotContainsString('MMSP testni pregled', $userHtml);
         $this->assertStringNotContainsString('program-stat-label">Prijave', $userHtml);
 
@@ -298,9 +317,14 @@ class CompetitionsUserHubTest extends TestCase
         foreach ([null, 'omladinsko', CompetitionProfileResolver::TYPE_CANONICAL] as $type) {
             $response = $this->get(route('competitions.index', $type === null ? [] : ['type' => $type]))
                 ->assertOk()->assertDontSee(route('competitions.guide.pdf'), false);
-            if ($type !== 'omladinsko') {
+            if ($type === null) {
                 $response->assertDontSee('Preuzmi uputstvo (PDF)')
-                    ->assertDontSee(route('competitions.youth-guide.pdf'), false);
+                    ->assertDontSee(route('competitions.youth-guide.pdf'), false)
+                    ->assertDontSee(route('competitions.mmsp-guide.pdf'), false);
+            } elseif ($type === 'omladinsko') {
+                $response->assertDontSee(route('competitions.mmsp-guide.pdf'), false);
+            } else {
+                $this->assertProgramGuideBelowHeader($response->getContent(), 'competitions.mmsp-guide.pdf');
             }
         }
     }
@@ -348,8 +372,11 @@ class CompetitionsUserHubTest extends TestCase
         @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
         $xpath = new \DOMXPath($dom);
         $href = '[@href="'.route($routeName).'"]';
-        $otherRoute = $routeName === 'competitions.guide.pdf' ? 'competitions.youth-guide.pdf' : 'competitions.guide.pdf';
-        $this->assertStringNotContainsString(route($otherRoute), $html);
+        foreach (['competitions.guide.pdf', 'competitions.youth-guide.pdf', 'competitions.mmsp-guide.pdf'] as $name) {
+            if ($name !== $routeName) {
+                $this->assertStringNotContainsString(route($name), $html);
+            }
+        }
         $this->assertSame(1, $xpath->query('//a'.$href)->length, 'Render exactly one existing guide link.');
         $header = '//div[contains(concat(" ",normalize-space(@class)," ")," page-header ")]';
         $this->assertSame(0, $xpath->query($header.'//a'.$href)->length);

@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\Storage;
  * KN-SYNC-009 — one-time publication of the signed formal Odluka copy through the existing
  * Notice channel. The public authoritative artifact is the signed copy only; the preliminary
  * ranking, internal outcome table, Predlog and Commission documents are never published.
- * No correction, replacement, unpublish or republication for canonical Pozivi.
+ * Pre-close canonical publication remains one-time. Closed real MMSP uses the shared
+ * official signed-PDF lifecycle; its public result follows the current public Notice.
  */
 final class CanonicalResultPublicationService
 {
@@ -196,12 +197,16 @@ final class CanonicalResultPublicationService
     /**
      * Public facts only: never scores, votes, ties, complaints, evidence, PIB, remarks or the Predlog.
      *
-     * @return array{competition_title: string, competition_year: mixed, decision_number: string, decision_date: string, published_at: string, signed_copy_url: string}|null
+     * @return array{competition_title: string, competition_year: mixed, decision_number: string|null, decision_date: string|null, published_at: string, signed_copy_url: string, decision_title?: string}|null
      */
     public function publicResult(Competition $competition): ?array
     {
         if (! $this->gate->isCanonical($competition) || $competition->isCanonicalTestMode()) {
             return null;
+        }
+
+        if (CanonicalAdministrativeGate::isClosed($competition)) {
+            return $this->archivedPublicResult($competition);
         }
 
         $decision = $this->decisions->decisionFor($competition);
@@ -221,6 +226,46 @@ final class CanonicalResultPublicationService
             'decision_date' => $decision->decision_date->toDateString(),
             'published_at' => $decision->published_at->toIso8601String(),
             'signed_copy_url' => route('notices.public-content', $notice),
+        ];
+    }
+
+    private function archivedPublicResult(Competition $competition): ?array
+    {
+        $notices = CompetitionOfficialDecisionCopy::activeSignedCopyNotices($competition->id);
+        if ($notices->count() !== 1) {
+            return null;
+        }
+
+        $notice = $notices->first();
+        $copy = CompetitionOfficialDecisionCopy::query()
+            ->where('competition_id', $competition->id)
+            ->whereKey($notice->source_object_id)
+            ->first();
+
+        if ($copy === null || $copy->permanently_deleted_at !== null
+            || $copy->permanent_delete_pending_at !== null
+            || ! is_string($copy->storage_path) || $copy->storage_path === ''
+            || ! Storage::disk('local')->exists($copy->storage_path)) {
+            return null;
+        }
+
+        // The formal decision record remains immutable. Do not use its number/date
+        // for a replacement PDF or for a contest closed using the Word decision.
+        $decision = $this->decisions->decisionFor($competition);
+        $matchesFormal = $decision !== null && (int) $decision->official_decision_copy_id === (int) $copy->id;
+        $publishedOn = $notice->public_display_date ?? $notice->published_at;
+        if ($publishedOn === null) {
+            return null;
+        }
+
+        return [
+            'competition_title' => (string) $competition->title,
+            'competition_year' => $competition->year,
+            'decision_number' => $matchesFormal ? (string) $decision->decision_number : null,
+            'decision_date' => $matchesFormal ? $decision->decision_date->toDateString() : null,
+            'published_at' => $publishedOn->toIso8601String(),
+            'signed_copy_url' => route('notices.public-content', $notice),
+            'decision_title' => (string) $notice->title,
         ];
     }
 

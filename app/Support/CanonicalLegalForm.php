@@ -3,14 +3,17 @@
 namespace App\Support;
 
 /**
- * Canonical MMSP applicant legal form (čl.14 / čl.16): explicitly chosen by the applicant,
- * never inferred from gender, business stage or Women/Youth applicant_type values.
+ * Canonical MMSP applicant legal form (čl.14 / čl.16).
+ * The obrazac follows the registered platform identity. It is not a free choice
+ * and it is not inferred from gender, business stage or Women/Youth applicant_type values.
  */
 final class CanonicalLegalForm
 {
     public const PREDUZETNIK = 'preduzetnik';
 
     public const DRUSTVO = 'drustvo';
+
+    public const USTANOVA = 'pu';
 
     private const DEFINITIONS = [
         self::PREDUZETNIK => [
@@ -22,6 +25,11 @@ final class CanonicalLegalForm
             'label' => 'Društvo (DOO – mikro, malo ili srednje preduzeće)',
             'form' => 'P1b',
             'applicant_type' => 'privredno_drustvo',
+        ],
+        self::USTANOVA => [
+            'label' => PrivateInstitutionDisplay::LEGAL_FORM,
+            'form' => 'P1b',
+            'applicant_type' => 'ostalo',
         ],
     ];
 
@@ -69,14 +77,20 @@ final class CanonicalLegalForm
     }
 
     /**
-     * MMSP prijavni obrazac se određuje iz registrovanog tipa korisnika.
-     * Odluka poznaje podnosioca kao preduzetnika ili društvo; neregistrovano
-     * fizičko lice i ostali tipovi nijesu automatski svrstani u P1a/P1b.
+     * MMSP obrazac iz registrovanog identiteta na platformi.
+     * Fizičko lice i preduzetnik dobijaju P1a. DOO, AD, OD i KD zadržavaju
+     * postojeće svrstavanje u P1b. Ostali tipovi ostaju bez automatskog obrasca.
      */
     public static function forUserType(?string $userType): ?string
     {
-        if (UserType::isEntrepreneur($userType) || $userType === 'Preduzetnica') {
+        if ($userType === UserType::PHYSICAL_PERSON
+            || UserType::isEntrepreneur($userType)
+            || $userType === 'Preduzetnica') {
             return self::PREDUZETNIK;
+        }
+
+        if (UserType::isPrivateInstitution($userType)) {
+            return self::USTANOVA;
         }
 
         if (KnCommercialCompanyForm::fromUserType($userType) !== null) {
@@ -86,10 +100,18 @@ final class CanonicalLegalForm
         return null;
     }
 
+    /**
+     * P1b is the company obrazac. PU uses that obrazac without becoming a privredno društvo.
+     */
+    public static function usesCompanyForm(?string $code): bool
+    {
+        return is_string($code) && self::isValid($code) && self::formCode($code) === 'P1b';
+    }
+
     public static function eligibilityMessage(): string
     {
-        return 'Prema MMSP Odluci prijavu može podnijeti registrovani preduzetnik ili privredno društvo. '
-            .'Tip korisnika na vašem nalogu ne odgovara prihvatljivom podnosiocu za ovaj javni poziv.';
+        return 'Tip korisnika na vašem nalogu ne odgovara podnosiocu za ovaj MMSP javni poziv. '
+            .'Obrazac P1a je dostupan fizičkom licu i preduzetniku, a Obrazac P1b društvu sa ograničenom odgovornošću i ostalim privrednim društvima koja su već prihvatljiva.';
     }
 
     /**

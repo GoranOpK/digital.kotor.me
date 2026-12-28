@@ -304,6 +304,7 @@ final class EpCanonicalCatalog
             ['user_type' => UserType::JOINT_STOCK_COMPANY, 'residential_status' => null],
             ['user_type' => UserType::GENERAL_PARTNERSHIP, 'residential_status' => null],
             ['user_type' => UserType::LIMITED_PARTNERSHIP, 'residential_status' => null],
+            ['user_type' => UserType::PRIVATE_INSTITUTION, 'residential_status' => null],
         ];
     }
 

@@ -5,7 +5,7 @@
 **Oznaka dokumenta:** EP-FS-001
 **Modul:** e-Plaćanje
 **Status dokumenta:** U IZRADI
-**Verzija:** 1.1.2
+**Verzija:** 1.1.3
 
 ---
 
@@ -29,6 +29,7 @@
 | EP-PATCH-FS-011 | 2026-08-20 | Usklađivanje FR sa zatvorenim Korakom 6 / EP-BM-001 v1.0.0. SUPERSEDE Kreirana/U toku i preuzimanja obaveze. Bez UI pixel-level. Bez application implementation-a. |
 | EP-PATCH-FS-012 | 2026-08-20 | Usklađivanje §4 sa kanonskim platform V1 user modelom (8 kategorija). Identity vs eligibility granica. Bez availability mapping-a. Bez application implementation-a. |
 | EP-PATCH-FS-013 | 2026-08-22 | F11: `FINAL 17/41 USER CATEGORY MAPPING = USVOJENO`. Filter mehanizam ostaje FR; konkretna matrica = EP-KF-001. Purpose/model/šifra/poziv ostaju OPEN. |
+| EP-PATCH-FS-014 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1. Privatna ustanova je deveta kanonska kategorija i vidi iste stavke kao DOO, AD, OD i KD. Finansijska pravila i gateway se ne mijenjaju. Nevladina fondacija ostaje van ovog proširenja. |
 
 ---
 
@@ -124,7 +125,7 @@ Sistem **ne**:
 
 **Status:** USVOJENO (FR); `PLATFORM USER MODEL CORRECTIVE = COMPLETE`; production data cleanup OPEN
 
-EP **ne** definiše sopstvene user types. Koristi kanonski platformski `user_type` (8 kategorija). SSOT: EP-BM-001 / 8.
+EP **ne** definiše sopstvene user types. Koristi kanonski platformski `user_type` (9 kategorija, uključujući Privatnu ustanovu). SSOT: EP-BM-001 / EP-PATCH-BM-014.
 
 Osnovna kategorija korisnika određuje identitet/oblik korisnika.
 

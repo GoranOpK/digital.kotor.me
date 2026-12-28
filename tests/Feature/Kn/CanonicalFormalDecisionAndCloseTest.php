@@ -5,6 +5,7 @@ namespace Tests\Feature\Kn;
 use App\Models\Application;
 use App\Models\ApplicationCompletenessAssessment;
 use App\Models\CanonicalAdministrativeEvent;
+use App\Models\CanonicalFinalRanking;
 use App\Models\CanonicalFormalDecision;
 use App\Models\CanonicalInvestmentPlan;
 use App\Models\CanonicalOutcome;
@@ -93,7 +94,7 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
 
         $this->assertSame(CanonicalPredlogService::NOT_CONFIRMED_MESSAGE, $predlogs->finalize($competition, $chair)->error);
         $this->draftAll($competition, $members, $apps);
-        $this->assertSame(CanonicalPredlogService::NOT_CONFIRMED_MESSAGE, $predlogs->finalize($competition, $chair)->error);
+        $this->assertSame(CanonicalPredlogService::NOT_SIGNED_MESSAGE, $predlogs->finalize($competition, $chair)->error);
         $this->ok(app(CanonicalOutcomeService::class)->confirm($competition, $chair));
         $this->assertSame(CanonicalPredlogService::NOT_SIGNED_MESSAGE, $predlogs->finalize($competition, $chair)->error);
 
@@ -426,6 +427,19 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
         $this->assertSame('completed', $competition->fresh()->status);
         $this->assertSame(0, Notice::query()->count());
         $this->assertNull($publication->publicResult($competition->fresh()));
+
+        // The new post-close lifecycle is never enabled for any MMSP TEST.
+        $this->actingAs($admin)->post(route('admin.competitions.official-decision.store', $competition), [
+            'official_decision_copy' => $this->pdf(), 'business_title' => 'TEST PDF',
+        ])->assertForbidden();
+        foreach (['publish', 'correct', 'unpublish', 'republish', 'permanent-delete', 'update-metadata'] as $action) {
+            $this->post(route('admin.competitions.official-decision.'.$action, [$competition, $copy]), [
+                'business_title' => 'TEST', 'business_published_on' => '2026-09-10',
+            ])->assertForbidden();
+        }
+        $this->get(route('admin.competitions.show', $competition))
+            ->assertOk()->assertDontSee('Učitaj Odluku');
+        $this->assertSame(0, Notice::query()->count());
     }
 
     public function test_e_generic_official_decision_actions_are_closed_for_canonical(): void
@@ -447,6 +461,52 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
         $this->assertSame(1, Notice::query()->where('publicly_available', true)->count());
         $this->assertSame(1, CompetitionOfficialDecisionCopy::query()->count());
         Storage::disk('local')->assertExists($copy->fresh()->storage_path);
+    }
+
+    public function test_closed_canonical_formal_pdf_lifecycle_follows_current_notice_without_rewriting_formal_record(): void
+    {
+        $ctx = $this->flow('closed');
+        $competition = $ctx['competition']->fresh();
+        $admin = $this->secretariat();
+        $formal = CanonicalFormalDecision::query()->firstOrFail();
+        $formalBefore = $formal->getAttributes();
+        $oldCopy = CompetitionOfficialDecisionCopy::query()->firstOrFail();
+        $oldNotice = Notice::query()->firstOrFail();
+
+        $this->actingAs($admin)->get(route('admin.competitions.show', $competition))
+            ->assertOk()->assertSee('Upravljaj objavom')->assertSee('Trajno obriši');
+        $this->get(route('competitions.canonical-result', $competition))
+            ->assertOk()->assertSee('01-123/26');
+
+        $this->post(route('admin.competitions.official-decision.unpublish', [$competition, $oldCopy]))
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->get(route('notices.public-content', $oldNotice))->assertNotFound();
+        $this->get(route('competitions.canonical-result', $competition))->assertNotFound();
+
+        $this->post(route('admin.competitions.official-decision.republish', [$competition, $oldCopy]), [
+            'business_title' => 'Ponovna objava', 'business_published_on' => '2026-09-10',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $republished = Notice::query()->where('publicly_available', true)->sole();
+        $this->assertNotSame($republished->id, $oldNotice->id);
+        $this->get(route('competitions.canonical-result', $competition))
+            ->assertOk()->assertSee(route('notices.public-content', $republished))->assertSee('01-123/26');
+
+        $this->post(route('admin.competitions.official-decision.store', $competition), [
+            'official_decision_copy' => $this->pdf(), 'business_title' => 'Zamjenska odluka',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $replacement = CompetitionOfficialDecisionCopy::query()->where('competition_id', $competition->id)->orderByDesc('id')->firstOrFail();
+        $this->post(route('admin.competitions.official-decision.correct', [$competition, $replacement]), [
+            'business_published_on' => '2026-09-10',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $current = Notice::query()->where('publicly_available', true)->sole();
+        $this->get(route('notices.public-content', $republished))->assertNotFound();
+        $this->get(route('competitions.canonical-result', $competition))
+            ->assertOk()->assertSee(route('notices.public-content', $current))
+            ->assertSee('Zamjenska odluka')->assertDontSee('01-123/26');
+
+        $this->assertSame($formalBefore, $formal->fresh()->getAttributes());
+        $this->assertSame('completed', $competition->fresh()->status);
     }
 
     // F — public privacy
@@ -607,7 +667,10 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
         }
 
         $this->assertFalse($this->draft($competition, $members, $third, 'support', '100')->succeeded);
-        $this->assertFalse(app(CanonicalOutcomeService::class)->confirm($competition, $chair)->succeeded);
+        $closedSnapshot = $this->closedWriteSnapshot($competition);
+        $confirm = app(CanonicalOutcomeService::class)->confirm($competition, $chair);
+        $this->assertTrue($confirm->succeeded, (string) $confirm->error);
+        $this->assertSame($closedSnapshot, $this->closedWriteSnapshot($competition));
         $this->assertFalse(app(CanonicalTieResolutionService::class)->propose($competition, $chair, 1, [$first->id, $second->id], [$first->id])->succeeded);
 
         $this->assertThrows(fn () => $first->forceFill(['ranking_position' => 3])->save(), LogicException::class);
@@ -622,7 +685,7 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
         $this->actingAs($admin)->delete(route('admin.competitions.destroy', $competition))->assertForbidden();
         $this->actingAs($admin)->post(route('admin.competitions.official-decision.republish', [$competition, CompetitionOfficialDecisionCopy::query()->firstOrFail()]), [
             'business_title' => 'Ponovo', 'business_published_on' => '2026-09-10',
-        ])->assertForbidden();
+        ])->assertRedirect()->assertSessionHasErrors('error');
 
         $this->assertSame('completed', $competition->fresh()->status);
         $this->assertSame(1, Notice::query()->count());
@@ -752,7 +815,9 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
     {
         $this->ok($this->draft($competition, $members, $apps[0], 'support', '800'));
         $this->ok($this->draft($competition, $members, $apps[1], 'support', '1500'));
-        $this->ok($this->draft($competition, $members, $apps[2], 'reject', null, CanonicalOutcome::REASON_BELOW_30));
+        $automatic = CanonicalOutcome::query()->where('application_id', $apps[2]->id)->first();
+        $this->assertNotNull($automatic);
+        $this->assertSame(CanonicalOutcome::REASON_BELOW_30, $automatic->rejection_reason);
     }
 
     /**
@@ -940,6 +1005,38 @@ class CanonicalFormalDecisionAndCloseTest extends TestCase
         $this->ok($service->confirm($session, $members[G::ROLE_PREDSJEDNIK]->user), $purpose);
 
         return $session->fresh();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function closedWriteSnapshot(Competition $competition): array
+    {
+        return [
+            'applications' => Application::query()->where('competition_id', $competition->id)->orderBy('id')->get()->map(fn (Application $application) => [
+                $application->status,
+                (string) $application->approved_amount,
+                (string) $application->rejection_reason,
+                (string) $application->final_score,
+                (string) $application->final_score_calc,
+                (string) $application->ranking_position,
+            ])->all(),
+            'outcomes' => CanonicalOutcome::query()->where('competition_id', $competition->id)->orderBy('id')->get()->map(fn (CanonicalOutcome $outcome) => [
+                $outcome->decision,
+                (string) $outcome->approved_amount,
+                (string) $outcome->rejection_reason,
+                (string) $outcome->confirmed_at,
+            ])->all(),
+            'ranking' => CanonicalFinalRanking::query()->where('competition_id', $competition->id)->orderBy('id')->get()->map(fn (CanonicalFinalRanking $ranking) => [
+                (string) $ranking->total_approved,
+                (string) $ranking->budget,
+            ])->all(),
+            'predlog' => CanonicalPredlog::query()->where('competition_id', $competition->id)->orderBy('id')->get()->map(fn (CanonicalPredlog $predlog) => [
+                (string) $predlog->finalized_at,
+                $predlog->payload,
+            ])->all(),
+            'decisions' => CanonicalFormalDecision::query()->where('competition_id', $competition->id)->orderBy('id')->pluck('decision_number')->all(),
+        ];
     }
 
     /**

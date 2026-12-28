@@ -9,6 +9,7 @@ use App\Identity\IdentitySnapshot;
 use App\Identity\LegalEntitySnapshot;
 use App\Identity\PersonInRoleSnapshot;
 use App\Identity\PhysicalPersonSnapshot;
+use App\Models\LegalEntityIdentity;
 use App\Models\PhysicalPersonIdentity;
 use App\Models\PlatformIdentity;
 use App\Models\User;
@@ -110,7 +111,9 @@ final class ProfileIdentityMapper
             }
             if ($request->exists('crps_number')) {
                 $incomingCrps = $request->input('crps_number');
-                $crpsNumber = is_string($incomingCrps) && $incomingCrps !== '' ? $incomingCrps : $fl->crpsNumber;
+                if (is_string($incomingCrps) && trim($incomingCrps) !== '') {
+                    $crpsNumber = trim($incomingCrps);
+                }
             }
         }
 
@@ -151,6 +154,21 @@ final class ProfileIdentityMapper
         }
 
         $person = $pl->authorizedPerson;
+        $jmb = $person->jmb;
+        $crpsNumber = $pl->crpsNumber;
+        $legalForm = $this->registrationMapper->legalForm($incomingType);
+        if ($this->domesticCompanyForm($legalForm) || $legalForm === LegalEntityIdentity::FORM_PRIVATE_INSTITUTION) {
+            if ($person->idDocumentType !== PhysicalPersonIdentity::DOCUMENT_PASSPORT) {
+                $postedJmb = trim((string) $request->input('jmb', ''));
+                if ($postedJmb !== '') {
+                    $jmb = $postedJmb;
+                }
+            }
+            $postedCrps = trim((string) $request->input('crps_number', ''));
+            if ($postedCrps !== '') {
+                $crpsNumber = $postedCrps;
+            }
+        }
 
         return new IdentitySnapshot(
             userId: (int) $user->id,
@@ -160,7 +178,7 @@ final class ProfileIdentityMapper
             streetAndNumber: (string) $request->input('address'),
             city: (string) $request->input('city'),
             legalEntity: new LegalEntitySnapshot(
-                legalForm: $this->registrationMapper->legalForm($incomingType),
+                legalForm: $legalForm,
                 legalName: $request->filled('company_name')
                     ? trim((string) $request->input('company_name'))
                     : $pl->legalName,
@@ -170,14 +188,24 @@ final class ProfileIdentityMapper
                     firstName: (string) $request->input('first_name'),
                     lastName: (string) $request->input('last_name'),
                     idDocumentType: $person->idDocumentType,
-                    jmb: $person->jmb,
+                    jmb: $jmb,
                     passportNumber: $person->passportNumber,
                     passportIssuingCountryCode: $person->passportIssuingCountryCode,
                 ),
-                pib: $request->has('pib') ? ($request->input('pib') ?: null) : $pl->pib,
-                crpsNumber: $pl->crpsNumber,
+                    pib: $request->has('pib') ? ($request->input('pib') ?: null) : $pl->pib,
+                    crpsNumber: $crpsNumber,
             ),
         );
+    }
+
+    private function domesticCompanyForm(?string $legalForm): bool
+    {
+        return in_array($legalForm, [
+            LegalEntityIdentity::FORM_DOO,
+            LegalEntityIdentity::FORM_AD,
+            LegalEntityIdentity::FORM_OD,
+            LegalEntityIdentity::FORM_KD,
+        ], true);
     }
 
     public function snapshotForAdminContact(User $user, string $firstName, string $lastName, ?string $phone): IdentitySnapshot

@@ -93,6 +93,47 @@ class CanonicalIdentityWriterTest extends TestCase
         $this->assertSame(0, ForeignBranchIdentity::query()->count());
     }
 
+    public function test_create_stores_the_complete_crps_text_and_rejects_an_invalid_number(): void
+    {
+        $user = $this->makeKorisnik(['user_type' => UserType::ENTREPRENEUR, 'email' => 'complete.crps@example.test']);
+        $this->writer->createForUser($user, $this->flSnapshot($user, [
+            'person' => [
+                'isEntrepreneur' => true,
+                'entrepreneurBusinessName' => 'Radnja Ana',
+                'pib' => '12345672',
+                'crpsNumber' => '1 - 0006453 / 006',
+            ],
+        ]));
+        $this->assertSame('1 - 0006453 / 006', PhysicalPersonIdentity::query()->whereHas(
+            'platformIdentity',
+            fn ($query) => $query->where('user_id', $user->id)
+        )->value('crps_number'));
+
+        $invalid = $this->makeKorisnik([
+            'user_type' => UserType::ENTREPRENEUR,
+            'email' => 'invalid.crps@example.test',
+            'jmb' => $this->validJmb(88),
+        ]);
+        $snapshot = $this->flSnapshot($invalid, [
+            'person' => [
+                'isEntrepreneur' => true,
+                'entrepreneurBusinessName' => 'Radnja Ana',
+                'pib' => '12345672',
+                'crpsNumber' => '1-0000000',
+            ],
+        ]);
+
+        try {
+            $this->writer->createForUser($invalid, $snapshot);
+            $this->fail('An invalid CRPS number must not be stored.');
+        } catch (CanonicalIdentityWriteException $e) {
+            $this->assertSame('Invalid CRPS number.', $e->getMessage());
+        }
+
+        $this->assertSame(0, PlatformIdentity::query()->where('user_id', $invalid->id)->count());
+        $this->assertSame(1, PhysicalPersonIdentity::query()->count());
+    }
+
     public function test_creates_nonresident_physical_person_with_residence_country(): void
     {
         $user = $this->makeKorisnik(['residential_status' => 'non-resident']);

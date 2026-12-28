@@ -20,12 +20,38 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .page-header > h1,
+    .page-header > .page-header-text {
+        flex: 1 1 16rem;
+        min-width: 0;
+    }
+    .page-header > div:not(.page-header-text) {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        flex: 0 0 auto;
+        gap: 12px;
+        margin-left: auto;
+        max-width: 100%;
     }
     .page-header h1 {
         color: #fff;
         font-size: 28px;
         font-weight: 700;
         margin: 0;
+    }
+    .page-header .btn {
+        display: inline-flex;
+        align-items: center;
+        box-sizing: border-box;
+        margin-left: 0;
+        border: 0;
+        line-height: 1.2;
+        white-space: nowrap;
     }
     .btn {
         padding: 10px 20px;
@@ -166,6 +192,8 @@
                     @if(isset($showRankingLink) && $showRankingLink)
                         @if($competition->isOmladinskoProfile())
                             <a href="{{ route('evaluation.youth-ranking', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
+                        @elseif($competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL)
+                            <a href="{{ route('evaluation.mmsp-ranking', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
                         @else
                             <a href="{{ route('admin.competitions.ranking', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
                         @endif
@@ -180,7 +208,7 @@
             <h1>{{ $competition->title }}</h1>
             <div>
                 @if(isset($isAdmin) && $isAdmin)
-                    @if($competition->status === 'draft')
+                    @if($competition->status === 'draft' && ! $competition->isCanonicalTestPreview())
                         <form method="POST" action="{{ route('admin.competitions.publish', $competition) }}" style="display: inline;">
                             @csrf
                             <button type="submit" class="btn btn-success">Objavi konkurs</button>
@@ -194,18 +222,34 @@
                     <a href="{{ route('admin.competitions.show', $omladinskoSecondCall) }}" class="btn" style="background: #1d4ed8; color: #fff;">Otvori drugi Poziv</a>
                 @endif
                 @if(isset($showRankingLink) && $showRankingLink)
-                    <a href="{{ route('admin.competitions.ranking', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
+                    @if(in_array($competition->status, ['closed', 'completed']) && $competition->isOmladinskoProfile())
+                        <a href="{{ route('admin.competitions.youth-ranking-archive', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
+                    @elseif(in_array($competition->status, ['closed', 'completed']) && $competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL)
+                        <a href="{{ route('admin.competitions.mmsp-ranking-archive', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
+                    @else
+                        <a href="{{ route('admin.competitions.ranking', $competition) }}" class="btn" style="background: #8b5cf6; color: #fff;">Rang lista</a>
+                    @endif
                 @endif
-                @if(! $competition->isOmladinskoProfile() && in_array($competition->status, ['closed', 'completed']) && ((isset($isCompetitionAdmin) && $isCompetitionAdmin) || (isset($isCommissionMember) && $isCommissionMember) || (isset($isChairman) && $isChairman) || (isset($isSuperAdmin) && $isSuperAdmin)))
+                @if($competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL && in_array($competition->status, ['closed', 'completed'], true) && (!empty($isCompetitionAdmin) || !empty($isSuperAdmin)))
+                    <a href="{{ route('admin.competitions.mmsp-decision-archive', $competition) }}" class="btn" style="background: #0b3d91; color: #fff;">Pregled odluke</a>
+                @elseif(! $competition->isOmladinskoProfile() && in_array($competition->status, ['closed', 'completed']) && ((isset($isCompetitionAdmin) && $isCompetitionAdmin) || (isset($isCommissionMember) && $isCommissionMember) || (isset($isChairman) && $isChairman) || (isset($isSuperAdmin) && $isSuperAdmin)))
                     <a href="{{ route('admin.competitions.decision', $competition) }}" class="btn" style="background: #0b3d91; color: #fff;">Pregled odluke</a>
                 @endif
                 @if(isset($isAdmin) && $isAdmin && !in_array($competition->status, ['closed', 'completed']))
                     <a href="{{ route('admin.competitions.edit', $competition) }}" class="btn btn-primary">Izmijeni</a>
+                    @if($competition->isCanonicalTestPreview())
+                        <form action="{{ route('admin.competitions.mmsp-test-preview.remove', $competition) }}" method="POST" style="display: inline-flex; gap: 8px; align-items: center;">
+                            @csrf
+                            <input name="confirmation" placeholder="UKLONI TEST {{ $competition->id }}" aria-label="Potvrda uklanjanja testnog MMSP konkursa" style="padding: 8px;">
+                            <button type="submit" class="btn btn-danger">Ukloni testni konkurs</button>
+                        </form>
+                    @else
                     <form action="{{ route('admin.competitions.destroy', $competition) }}" method="POST" style="display: inline;" onsubmit="return confirm('Da li ste sigurni da želite da obrišete ovaj konkurs?');">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-danger">Obriši</button>
                     </form>
+                    @endif
                 @else
                     {{-- Članovi komisije mogu da vide i pristupaju, ali ne mogu da edituju i brišu --}}
                 @endif
@@ -344,7 +388,7 @@
                     @endif
                     @if($competition->commission)
                         <p><strong>Komisija:</strong> 
-                            <a href="{{ $competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL ? route('admin.competitions.canonical-commission.show', $competition) : route('admin.commissions.show', $competition->commission) }}" style="color: var(--primary); text-decoration: underline;">
+                            <a href="{{ route('admin.commissions.show', $competition->commission) }}" style="color: var(--primary); text-decoration: underline;">
                                 {{ $competition->commission->name }} ({{ $competition->commission->year }})
                             </a>
                         </p>
@@ -434,7 +478,9 @@
         @endif
 
         @if($competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL)
-            @if(auth()->user()?->role?->name === \App\Services\Competitions\Decision\CanonicalAdministrativeGate::SECRETARIAT_ROLE)
+            @if(in_array($competition->status, ['closed', 'completed'], true) && ! $competition->isCanonicalTestMode() && in_array(auth()->user()?->role?->name, ['admin', 'superadmin', 'konkurs_admin'], true))
+                @include('admin.competitions.partials.official-decision')
+            @elseif(auth()->user()?->role?->name === \App\Services\Competitions\Decision\CanonicalAdministrativeGate::SECRETARIAT_ROLE)
                 <div class="info-card">
                     <h2 style="font-size: 20px; margin-bottom: 16px;">Zvanična Odluka</h2>
                     <a href="{{ route('admin.competitions.canonical-decision.show', $competition) }}" style="color: var(--primary); text-decoration: underline;">Pregled odluke i objave</a>
@@ -500,25 +546,14 @@
                 <h2 style="font-size: 20px; margin-bottom: 16px;">Prijave</h2>
                 <div style="overflow-x: auto;">
                     @if($competition->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL)
-                    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
-                        @if($isCommissionMember && ! $isAdmin)
-                            <a href="{{ route('evaluation.canonical-sessions.show', $competition) }}" class="btn" style="background:#6b7280; color:#fff; padding:6px 12px; font-size:12px; text-decoration:none;">
-                                Sjednice Komisije
-                            </a>
-                            <a href="{{ route('evaluation.canonical-review.index', $competition) }}" class="btn" style="background:var(--primary); color:#fff; padding:6px 12px; font-size:12px; text-decoration:none;">
-                                Provjera potpunosti i prigovori
-                            </a>
-                        @endif
-                    </div>
-                    <table style="width: 100%; border-collapse: collapse; min-width: 980px;">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 800px;">
                         <thead>
                             <tr style="border-bottom: 2px solid #e5e7eb;">
-                                <th style="padding: 12px; text-align: left;">Prijava</th>
+                                <th style="padding: 12px; text-align: left;">Vrsta subvencije</th>
                                 <th style="padding: 12px; text-align: left;">Podnosilac</th>
-                                <th style="padding: 12px; text-align: left;">Status</th>
-                                <th style="padding: 12px; text-align: left;">Obrazac P1</th>
-                                <th style="padding: 12px; text-align: left;">Plan ulaganja P2</th>
-                                <th style="padding: 12px; text-align: left;">Dokumentacija</th>
+                                <th style="padding: 12px; text-align: left;">Status prijave</th>
+                                <th style="padding: 12px; text-align: left;">Obrazac</th>
+                                <th style="padding: 12px; text-align: left;">Plan ulaganja</th>
                                 <th style="padding: 12px; text-align: left;">Datum podnošenja</th>
                                 <th style="padding: 12px; text-align: left;">Akcije</th>
                             </tr>
@@ -529,69 +564,92 @@
                                     $canonicalForm = $app->canonicalApplicantForm;
                                     $canonicalPlan = $app->canonicalInvestmentPlan;
                                     $formCode = $canonicalForm?->formCode() ?? 'P1';
-                                    $requiredDocs = $app->getStrictlyRequiredDocuments();
-                                    $missingDocs = $app->getMissingRequiredDocumentTypes();
-                                    $attachedRequired = max(0, count($requiredDocs) - count($missingDocs));
-                                    $canonicalStatusLabels = [
+                                    $subsidyLabel = \App\Support\MmspP3Form::subsidyLabel($app);
+                                    $statusLabels = [
                                         'draft' => 'Nacrt',
-                                        'submitted' => 'Podnesena',
+                                        'submitted' => 'U obradi',
                                         'evaluated' => 'Ocijenjena',
                                         'approved' => 'Odobrena',
                                         'rejected' => 'Odbijena',
                                     ];
+                                    $statusClass = 'status-'.$app->status;
+                                    $p1Url = route('applications.canonical-p1.edit', $app);
+                                    $p2Url = route('applications.canonical-p2.edit', $app);
                                 @endphp
                                 <tr style="border-bottom: 1px solid #e5e7eb;">
-                                    <td style="padding: 12px; vertical-align: top;">
-                                        <strong>#{{ $app->redni_broj ?? $app->id }}</strong>
-                                    </td>
+                                    <td style="padding: 12px; vertical-align: top;">{{ $subsidyLabel }}</td>
                                     <td style="padding: 12px; vertical-align: top;">{{ $app->user->name ?? 'N/A' }}</td>
                                     <td style="padding: 12px; vertical-align: top;">
-                                        <span class="status-badge status-{{ $app->status }}" style="font-size:11px; padding:3px 10px;">
-                                            {{ $canonicalStatusLabels[$app->status] ?? $app->status }}
+                                        <span class="status-badge {{ $statusClass }}" style="font-size: 11px; padding: 3px 10px;">
+                                            {{ $statusLabels[$app->status] ?? $app->status }}
                                         </span>
                                     </td>
                                     <td style="padding: 12px; vertical-align: top;">
                                         @if($canonicalForm)
-                                            <span class="status-badge status-evaluated" style="font-size:11px; padding:3px 10px;">
-                                                {{ $formCode }} popunjen{{ $canonicalForm->isFrozen() ? ' · zamrznut' : '' }}
-                                            </span>
+                                            <a href="{{ $p1Url }}" class="status-badge status-evaluated" style="font-size: 11px; padding: 3px 10px; text-decoration: none; cursor: pointer; display: inline-block;" @if(!empty($isKomisijaView)) target="_blank" rel="noopener noreferrer" @endif>
+                                                {{ $formCode }} popunjen
+                                            </a>
                                         @else
-                                            <span class="status-badge status-draft" style="font-size:11px; padding:3px 10px;">Nedostaje</span>
+                                            <span class="status-badge status-draft" style="font-size: 11px; padding: 3px 10px;">Nije popunjen</span>
                                         @endif
                                     </td>
                                     <td style="padding: 12px; vertical-align: top;">
                                         @if($canonicalPlan)
-                                            <span class="status-badge status-evaluated" style="font-size:11px; padding:3px 10px;">
-                                                P2 popunjen{{ $canonicalPlan->isFrozen() ? ' · zamrznut' : '' }}
-                                            </span>
+                                            <a href="{{ $p2Url }}" class="status-badge status-evaluated" style="font-size: 11px; padding: 3px 10px; text-decoration: none; cursor: pointer; display: inline-block;" @if(!empty($isKomisijaView)) target="_blank" rel="noopener noreferrer" @endif>
+                                                P2 popunjen
+                                            </a>
                                         @else
-                                            <span class="status-badge status-draft" style="font-size:11px; padding:3px 10px;">Nedostaje</span>
+                                            <span class="status-badge status-draft" style="font-size: 11px; padding: 3px 10px;">Nije dostupan</span>
                                         @endif
                                     </td>
-                                    <td style="padding: 12px; vertical-align: top;">
-                                        <span class="status-badge {{ count($missingDocs) === 0 ? 'status-evaluated' : 'status-draft' }}" style="font-size:11px; padding:3px 10px;">
-                                            {{ $attachedRequired }}/{{ count($requiredDocs) }} obaveznih
-                                        </span>
-                                    </td>
-                                    <td style="padding: 12px; vertical-align: top; font-size:12px;">
+                                    <td style="padding: 12px; vertical-align: top; font-size: 12px;">
                                         {{ $app->submitted_at ? $app->submitted_at->format('d.m.Y H:i') : '-' }}
                                     </td>
                                     <td style="padding: 12px; vertical-align: top;">
-                                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                            <a href="{{ route('admin.applications.show', $app) }}" class="btn" style="background:#6b7280; color:#fff; padding:4px 12px; font-size:12px; text-decoration:none;">
-                                                Pregled prijave
-                                            </a>
-                                            @if($isCommissionMember && ! $isAdmin)
-                                                <a href="{{ route('evaluation.canonical-review.show', $app) }}" class="btn" style="background:var(--primary); color:#fff; padding:4px 12px; font-size:12px; text-decoration:none;">
-                                                    Provjera potpunosti
-                                                </a>
+                                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                            <a href="{{ route('admin.applications.show', $app) }}" class="btn" style="background: #6b7280; color: #fff; padding: 4px 12px; font-size: 12px; text-decoration: none;">Pregled prijave</a>
+                                            @php
+                                                $userRole = auth()->user()->role ? auth()->user()->role->name : null;
+                                                $isKomisija = $userRole === 'komisija';
+                                                $buttonText = 'Ocijeni';
+
+                                                if ($isKomisija && $competition->commission) {
+                                                    $commission = $competition->commission;
+                                                    $currentMember = $commission->activeMembers()->where('user_id', auth()->id())->first();
+                                                    $currentMemberHasEvaluated = $currentMember && \App\Models\EvaluationScore::where('application_id', $app->id)
+                                                        ->where('commission_member_id', $currentMember->id)
+                                                        ->whereNotNull('criterion_1')
+                                                        ->exists();
+
+                                                    if ($currentMemberHasEvaluated || $app->status === 'rejected') {
+                                                        $buttonText = 'Ocjene';
+                                                    } else {
+                                                        $totalMembers = $commission->activeMembers()->count();
+                                                        $evaluatedCount = \App\Models\EvaluationScore::where('application_id', $app->id)
+                                                            ->whereIn('commission_member_id', $commission->activeMembers()->pluck('id'))
+                                                            ->whereNotNull('criterion_1')
+                                                            ->pluck('commission_member_id')
+                                                            ->unique()
+                                                            ->count();
+                                                        if ($evaluatedCount >= $totalMembers) {
+                                                            $buttonText = 'Ocjene';
+                                                        }
+                                                    }
+                                                }
+                                            @endphp
+                                            @if($isKomisija)
+                                                @if($competition->isCanonicalTestPreview() || $competition->isApplicationDeadlinePassed() || in_array($competition->status, ['closed', 'completed']))
+                                                    <a href="{{ route('evaluation.create', $app) }}" class="btn" style="background: var(--primary); color: #fff; padding: 4px 12px; font-size: 12px; text-decoration: none;">{{ $buttonText }}</a>
+                                                @else
+                                                    <span style="font-size: 11px; color: #6b7280;">Ocjenjivanje nakon roka za prijave</span>
+                                                @endif
                                             @endif
                                         </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" style="padding:40px; text-align:center; color:#6b7280;">
+                                    <td colspan="7" style="padding: 40px; text-align: center; color: #6b7280;">
                                         @if($isCommissionMember && !$isAdmin && !$competition->isCanonicalTestPreview() && !$competition->isApplicationDeadlinePassed() && !in_array($competition->status, ['closed', 'completed']))
                                             Prijave će biti prikazane nakon isteka roka za prijavljivanje na konkurs.
                                         @else

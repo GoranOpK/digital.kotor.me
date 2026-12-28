@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Commission;
+use App\Models\CommissionMember;
 use App\Models\Competition;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
 
@@ -58,7 +59,39 @@ final class CommissionProfileConfig
 
     public const YOUTH_MEMBER_TYPE_REJECTED_MESSAGE = 'Komisija mladih ne koristi kategorije članova ženskog profila.';
 
+    public const PM_FUNCTION_INCOMPLETE_MESSAGE = 'Komisija mladih mora imati tačno jednog predsjednika, jednog sekretara i jednog člana.';
+
+    public const PM_FUNCTION_INVALID_MESSAGE = 'Funkcija člana Komisije mladih nije ispravna.';
+
+    public const PM_DUPLICATE_FUNCTION_MESSAGE = 'Ta funkcija je već dodijeljena u ovoj Komisiji.';
+
+    public const PM_MUNICIPAL_AFFILIATION = 'Opština Kotor';
+
+    public const PM_ASSOCIATION_AFFILIATION = 'Udruženje mladih preduzetnika Crne Gore, strukovna udruženja, biznis ili akademska zajednica';
+
     public const CANONICAL_MEMBER_TYPE_REJECTED_MESSAGE = 'Komisija za podršku mikro, malim i srednjim preduzećima ne koristi kategorije članova ženskog profila.';
+
+    public const MMSP_FUNCTION_INCOMPLETE_MESSAGE = 'Komisija za podršku mikro, malim i srednjim preduzećima mora imati tačno jednog predsjednika, jednog sekretara i jednog člana.';
+
+    public const MMSP_FUNCTION_INVALID_MESSAGE = 'Funkcija člana MMSP Komisije nije ispravna.';
+
+    public const MMSP_ORGANIZATION_REQUIRED_MESSAGE = 'Organizacija člana Komisije je obavezna.';
+
+    public const MMSP_MUNICIPAL_AFFILIATION = 'Opština Kotor';
+
+    public const MMSP_ASSOCIATION_AFFILIATION = 'Udruženje hotelijera Kotor';
+
+    public const MMSP_COMMISSION_DELETE_BLOCKED_MESSAGE = 'Komisija se ne može obrisati jer postoji dodijeljen konkurs, sjednica, ocjena, zamjena, sukob, rang-lista, potpis ili odluka. Podaci nijesu promijenjeni.';
+
+    public const MMSP_SUBSTITUTE_REMOVAL_BLOCKED_MESSAGE = 'Zamjenski član se ne može ukloniti jer postoje ocjene, sjednice, prisustvo, prigovori, rang-lista ili potpisi. Podaci nijesu promijenjeni.';
+
+    public const MMSP_HOLE_AMBIGUOUS_MESSAGE = 'Upražnjeno mjesto nema jednoznačno sačuvanu funkciju. Članovi nijesu pomjerani.';
+
+    public const MMSP_EMAIL_OTHER_ACCOUNT_MESSAGE = 'E-mail pripada drugom korisničkom nalogu. Veza sa postojećim nalogom je sačuvana i identitet naloga nije promijenjen. Ime i organizacija ovog člana su sačuvani.';
+
+    public const MMSP_EMAIL_SHARED_ACCOUNT_MESSAGE = 'Ovaj nalog je povezan i sa drugim članstvom. E-mail nije promijenjen da se ne promijeni identitet naloga. Ime i organizacija ovog člana su sačuvani.';
+
+    public const MMSP_EMAIL_NO_ACCOUNT_MESSAGE = 'Član nema povezan korisnički nalog. E-mail nije promijenjen. Ime i organizacija ovog člana su sačuvani.';
 
     public const OMLADINSKO_INCOMPLETE_PUBLISH_WARNING = 'Komisija još nije formalno kompletirana. Administrativna provjera (M3) ne može početi dok sva tri mjesta nijesu popunjena.';
 
@@ -171,6 +204,80 @@ final class CommissionProfileConfig
         return $type === self::PROFILE_CANONICAL
             ? self::INVALID_CANONICAL_SEAT_MESSAGE
             : self::INVALID_YOUTH_SEAT_MESSAGE;
+    }
+
+    /**
+     * PM natpis slijedi sačuvani position i member_type, ne redni broj mjesta.
+     * position = predsjednik ostaje jedini izvor predsjedničkih ovlašćenja.
+     * Sekretar je position = clan i member_type = opstina. Treći član je position = clan i member_type = udruzenje.
+     * clan bez member_type ostaje „Član Komisije“ i ne dobija funkciju sekretara.
+     */
+    public static function pmFunctionLabel(?string $position, ?string $memberType): string
+    {
+        if ($position === null || $position === '') {
+            return 'Nepopunjeno';
+        }
+
+        if ($position === 'predsjednik') {
+            return 'Predsjednik Komisije';
+        }
+
+        if ($memberType === 'opstina') {
+            return 'Sekretar Komisije';
+        }
+
+        return 'Član Komisije';
+    }
+
+    public static function pmFunctionDetail(?string $position, ?string $memberType, ?string $organization = null): ?string
+    {
+        if ($position === null || $position === '') {
+            return null;
+        }
+
+        if ($position === 'predsjednik' || $memberType === 'opstina') {
+            return self::PM_MUNICIPAL_AFFILIATION;
+        }
+
+        if ($memberType === 'udruzenje') {
+            $organization = trim((string) $organization);
+
+            return $organization !== '' ? $organization : self::PM_ASSOCIATION_AFFILIATION;
+        }
+
+        return null;
+    }
+
+    /**
+     * MMSP natpis slijedi sačuvani canonical_seat. Prazno mjesto se ne popunjava ulogom.
+     */
+    public static function mmspFunctionLabel(?CommissionMember $member): string
+    {
+        if ($member === null) {
+            return 'Nepopunjeno';
+        }
+
+        return match ($member->canonical_seat) {
+            'predsjednik' => 'Predsjednik Komisije',
+            'sekretar' => 'Sekretar Komisije',
+            'spoljasnji' => 'Član Komisije',
+            default => 'Funkcija nije evidentirana',
+        };
+    }
+
+    public static function mmspFunctionDetail(?CommissionMember $member): ?string
+    {
+        if ($member === null) {
+            return null;
+        }
+
+        $organization = trim((string) $member->organization);
+
+        return match ($member->canonical_seat) {
+            'predsjednik', 'sekretar' => $organization !== '' ? $organization : self::MMSP_MUNICIPAL_AFFILIATION,
+            'spoljasnji' => $organization !== '' ? $organization : null,
+            default => null,
+        };
     }
 
     public static function memberTypeRejectedMessage(string $type): string

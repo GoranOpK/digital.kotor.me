@@ -22,33 +22,7 @@
                 ->get()
             : collect();
     }
-    $youthApplicantTypeLabel = static function ($application): string {
-        $commercialForm = null;
-        foreach ([
-            $application->company_legal_form ?? null,
-            \App\Support\KnCommercialCompanyForm::fromRegistrationForm($application->registration_form ?? null),
-            \App\Support\KnCommercialCompanyForm::fromUserType($application->registration_form ?? null),
-            is_string($application->registration_form ?? null) ? strtolower((string) $application->registration_form) : null,
-        ] as $candidate) {
-            if (! is_string($candidate) || $candidate === '') {
-                continue;
-            }
-            $label = \App\Support\KnCommercialCompanyForm::headingCode(strtolower($candidate));
-            if ($label !== null) {
-                $commercialForm = $label;
-                break;
-            }
-        }
-
-        return match ((string) ($application->applicant_type ?? '')) {
-            'preduzetnik' => 'Preduzetnik',
-            'fizicko_lice' => 'Fizičko lice',
-            'doo' => 'DOO',
-            'privredno_drustvo' => $commercialForm ?? 'Privredno društvo',
-            'ostalo' => $commercialForm ?? 'Ostalo',
-            default => 'Ostalo',
-        };
-    };
+    $youthApplicantTypeLabel = static fn ($application): string => \App\Support\PrivateInstitutionDisplay::youthApplicantTypeLabel($application);
     $youthParticipantName = static fn ($application): string => app(\App\Services\Competitions\YouthDecisionApplicantIdentity::class)->display($application);
     $youthDecisionAuthorLine = static function ($application): ?string {
         $name = trim((string) ($application->commission_decision_author_name ?? ''));

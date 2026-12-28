@@ -5,7 +5,7 @@
 **Oznaka dokumenta:** EP-BM-001
 **Modul:** e-Plaćanje
 **Status dokumenta:** USVOJENO
-**Verzija:** 1.0.2
+**Verzija:** 1.0.3
 **Datum usvajanja poslovnog modela V1:** 2026-08-20 (Korak 6 — CLOSED)
 
 ---
@@ -30,6 +30,7 @@
 | EP-PATCH-BM-011 | 2026-08-20 | Usklađivanje sa zatvorenim Korakom 6 (V1 poslovni model CLOSED). SUPERSEDE: ontologija 17 kategorija + 41 vrsta uplate; statusi Kreirana/U toku; preuzimanje obaveze/iznosa iz izvornog sistema; zapis transakcije prije gateway-a. KEEP: P-01–P-08 u suštini granica; UR-01; BP-04. Bez application implementation-a. |
 | EP-PATCH-BM-012 | 2026-08-20 | Usklađivanje EP korisničkog modela sa kanonskim platform V1 user modelom (8 kategorija). Identity vs eligibility granica. Platform application corrective COMPLETE; production data cleanup OPEN. Bez application implementation-a. |
 | EP-PATCH-BM-013 | 2026-08-22 | F11: `FINAL 17/41 USER CATEGORY MAPPING = USVOJENO`. Konkretna matrica = EP-KF-001. Purpose/model/šifra/poziv ostaju OPEN. Bez izmjene poslovnih pravila filtera. |
+| EP-PATCH-BM-014 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1. Privatna ustanova ulazi u kanonski skup i dobija iste stavke dostupnosti kao DOO, AD, OD i KD. Iznosi, računi, šifre, modeli, pozivi na broj i gateway se ne mijenjaju. Nevladina fondacija ostaje van ovog proširenja. |
 
 Napomena:
 
@@ -301,7 +302,7 @@ Svojstva potrebna za pravo učešća na konkretnom konkursu predstavljaju zaseba
 
 Nisu `user_type`: Poljoprivrednik; Registrovani poljoprivredni proizvođač; Ribar; Marikulturista; Mladi preduzetnik; Mikro / Malo / Srednje preduzeće; Individualni sportista.
 
-`CANONICAL USER TYPES = 8`
+`CANONICAL USER TYPES = 9`
 
 | Canonical type | Legal nature | Storage value |
 |---|---|---|
@@ -313,10 +314,11 @@ Nisu `user_type`: Poljoprivrednik; Registrovani poljoprivredni proizvođač; Rib
 | KD | pravno lice | `Komanditno društvo` |
 | Nevladino udruženje | pravno lice | `Nevladino udruženje` |
 | Sportska organizacija | pravno lice | `Sportska organizacija` |
+| PU | pravno lice | `Privatna ustanova` |
 
-`STORAGE VALUE = full legal name`. `DOO` / `AD` / `OD` / `KD` su kanonske labele/kodovi, ne drugi user model.
+`STORAGE VALUE = full legal name`. `DOO` / `AD` / `OD` / `KD` / `PU` su kanonske labele/kodovi, ne drugi user model. PU ima iste stavke e-Plaćanja kao DOO, AD, OD i KD i ne klasifikuje se kao jedno od ta četiri društva.
 
-Lista se ne proširuje bez PO odluke. Nisu aktivni V1 user types: Nevladina fondacija; Javna ustanova; Privatna ustanova; Dio stranog privrednog društva; Politička partija; Vjerska zajednica; Komora; Sindikat; Druge organizacije; generičko `Ostalo`.
+Lista se ne proširuje bez PO odluke. Nisu aktivni V1 user types: Nevladina fondacija; Javna ustanova; Dio stranog privrednog društva; Politička partija; Vjerska zajednica; Komora; Sindikat; Druge organizacije; generičko `Ostalo`. Odluka od 2026-08-20 koja je Privatnu ustanovu držala van aktivnog skupa zamijenjena je EP-PATCH-BM-014.
 
 Legacy ENUM vrijednosti mogu privremeno ostati u storage-u radi production safety. To je `LEGACY / COMPATIBILITY ONLY — NOT AVAILABLE FOR NEW REGISTRATION`. Nisu kanonske V1 kategorije i ne nabrajaju se u aktivnoj listi.
 

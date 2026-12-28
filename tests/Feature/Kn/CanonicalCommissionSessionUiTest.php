@@ -93,7 +93,7 @@ class CanonicalCommissionSessionUiTest extends TestCase
         $this->actingAs($this->userWithRole('konkurs_admin'))
             ->get(route('admin.competitions.show', $call))
             ->assertOk()
-            ->assertSee(route('admin.competitions.canonical-sessions.show', $call), false);
+            ->assertDontSee(route('admin.competitions.canonical-sessions.show', $call), false);
     }
 
     public function test_wrong_role_profile_foreign_member_and_admin_cannot_act(): void
@@ -431,23 +431,13 @@ class CanonicalCommissionSessionUiTest extends TestCase
 
         $this->actingAs($chair)
             ->get(route('evaluation.canonical-outcome.show', $call))
-            ->assertOk()
-            ->assertSee(G::FINAL_DECISION_SESSION_REQUIRED_MESSAGE, false);
+            ->assertRedirect(route('evaluation.mmsp-ranking', $call));
         $this->actingAs($chair)
-            ->post(route('evaluation.canonical-outcome.confirm', $call))
-            ->assertSessionHasErrors(['canonical_outcome' => G::FINAL_DECISION_SESSION_REQUIRED_MESSAGE]);
-
-        $this->record($chair, $call, $members, G::PURPOSE_FINAL_DECISION)->assertSessionHasNoErrors();
-        $this->actingAs($chair)
-            ->post(route('evaluation.canonical-sessions.confirm', [$call, $this->sessionFor($call, G::PURPOSE_FINAL_DECISION)]))
-            ->assertSessionHasNoErrors();
-
-        $this->actingAs($chair)
-            ->get(route('evaluation.canonical-outcome.show', $call))
-            ->assertOk()
-            ->assertDontSee(G::FINAL_DECISION_SESSION_REQUIRED_MESSAGE, false);
-        $this->actingAs($chair)
-            ->post(route('evaluation.canonical-outcome.draft', [$call, $application]), ['decision' => 'support', 'amount' => '1000'])
+            ->post(route('evaluation.canonical-outcome.draft', [$call, $application]), [
+                'decision' => 'support',
+                'amount' => '1000',
+                'justification' => 'Djelimična podrška je obrazložena.',
+            ])
             ->assertSessionHasNoErrors();
         $this->actingAs($members[G::ROLE_SEKRETAR]->user)
             ->post(route('evaluation.canonical-outcome.confirm', $call))
@@ -524,9 +514,9 @@ class CanonicalCommissionSessionUiTest extends TestCase
         $conflictMembers[G::ROLE_SPOLJASNJI]->update(['represented_company_pib' => '12345678']);
         $this->finalApplication($conflictCall, $conflictMembers[G::ROLE_PREDSJEDNIK]->user, '12345678', assessCompleteness: false);
         $this->record($conflictMembers[G::ROLE_PREDSJEDNIK]->user, $conflictCall, $conflictMembers, G::PURPOSE_INTERVIEW)
-            ->assertSessionHasErrors(['canonical_session' => G::PIB_CONFLICT_MESSAGE]);
+            ->assertSessionHasNoErrors();
 
-        $this->assertSame(0, CommissionSession::query()->count());
+        $this->assertSame(1, CommissionSession::query()->count());
     }
 
     // ---------------------------------------------------------------- H. Profile safety

@@ -20,6 +20,7 @@ final class CanonicalRankedRow
         public readonly ?string $subsidyType,
         public readonly ?string $totalInvestment,
         public readonly ?string $legalMaximum,
+        public readonly ?string $requestedSubsidy,
     ) {
     }
 

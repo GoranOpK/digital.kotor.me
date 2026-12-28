@@ -6,12 +6,12 @@
 **Naziv:** Tehnička specifikacija registracije i korisničkog identiteta Platforme Digital Kotor
 **Namespace / vlasništvo:** DK-* (platformski sloj Digital Kotora)
 **Status dokumenta:** USVOJENO
-**Verzija:** 1.0.10
-**Datum:** 2026-10-14
+**Verzija:** 1.0.12
+**Datum:** 2026-12-04
 
 Povezani dokumenti:
 
-* Poslovni model (SSOT): **DK-BM-002** v1.0.7 USVOJENO — `docs/business-model/Business_Model_Registracija_korisnickog_identiteta.md`
+* Poslovni model (SSOT): **DK-BM-002** v1.0.9 USVOJENO — `docs/business-model/Business_Model_Registracija_korisnickog_identiteta.md`
 * Funkcionalna specifikacija (SSOT): **DK-FS-002** v1.0.7 USVOJENO — `docs/functional-specifications/Functional_Specification_Registracija_korisnickog_identiteta.md`
 * Registar oznaka: **DK-RG-001** — `docs/reference/Registar-skracenica-i-oznaka-dokumentacije-Digital-Kotor.md`
 * Dokumentacioni standard: **DK-DS-001** — `docs/reference/Digital-Kotor-Documentation-Standard.md`
@@ -69,6 +69,8 @@ Dokument kao cjelina ima status **USVOJENO**. Usvajanje specifikacije v1.0.0 **n
 | 1.0.8 | 2026-09-08 | Implementacija PO-usvojenog profile lifecycle Fizičko lice ⇄ Preduzetnik (`DK-BM-002` v1.0.5 §11.4; `DK-FS-002` v1.0.5 §16.4). Isti `updateLiveGraph` put; `is_entrepreneur` writable; entrepreneur polja se upisuju kada je rezultujuće stanje Preduzetnik i zadržavaju se kada nije; bez subject-type prelaza; bez migracije/šeme; registracija/KN/EP/Obrazac 3 netaknuti. D1–D15 nijesu reotvorene. Step 10 **nije** pokrenut. DK-RG-001 KEEP. |
 | 1.0.9 | 2026-10-14 | PO-usvojeno pravilo validacije PIB-a (Faza 3B): PIB se prihvata ako ima tačno 8 cifara; kontrolna cifra (ISO 7064 Modul 11,10 ili alternativni MOD 11) se **ne** provjerava. Isto pravilo za Preduzetnika, Pravno lice i DSPD, za registraciju, dopunu identiteta, profil, kanonski pisac i census klasifikaciju. Obaveznost PIB-a neizmijenjena. Jedinstvenost PIB-a (`DK-BM-002` v1.0.7 §10 tač. 17): postojeći mehanizam `CanonicalIdentifierUniqueness::pibTaken` primijenjen i na profil Pravnog lica (umjesto provjere ograničene na `users`) i na dopunu identiteta DOO / Preduzetnika (FormRequest i servis neposredno prije upisa); pravila za JMB, pasoš i CRPS neizmijenjena. Provjera postojanja u zvaničnom registru **nije** uvedena. Poglavlja 6.22, 6.24, 7.7 i 13 (odluka 7). Reference na `DK-BM-002` / `DK-FS-002` u zaglavlju i Svrsi dokumenta usklađene na v1.0.7. Bez migracije/šeme; EP netaknut. Usklađeno sa `DK-BM-002` v1.0.7 i `DK-FS-002` v1.0.7. |
 | 1.0.10 | 2026-10-14 | Nenormativna implementaciona evidencija (Faza 3C): usklađenje registracije sa već usvojenim pravilima o neaktivnoj grani i izabranom identifikacionom dokumentu (Poglavlje 6.24, odluka 9; `DK-FS-002` §6.2 i §10). Provjera kontrolne cifre JMB-a pri registraciji izvršava se samo za aktivno JMB polje (Fizičko lice / Preduzetnik prema rezidentnosti i izabranoj vrsti dokumenta; ovlašćeno lice i zastupnik kada je izabran JMB). Neaktivni JMB ne utiče na validaciju, jedinstvenost ni kanonski upis; provjera jedinstvenosti pasoša Fizičkog lica samo kada je pasoš izabran. Nerezident sa pasošem dobija kanonski identitet sa vrstom dokumenta `passport` i bez JMB-a. Poruka JMB Rule adaptera usklađena sa katalogom: „JMB nije ispravan.“ (registracija i dopuna identiteta). Algoritam kontrolne cifre JMB-a neizmijenjen. Kanonski pisac neizmijenjen. Bez migracije/šeme; PIB, CRPS i EP netaknuti. BM/FS KEEP. |
+| 1.0.11 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01. Novi pravni oblik Privatna ustanova: `user_type` `Privatna ustanova`, `legal_form` `private_institution`, prikaz `PU`, u meniju neposredno nakon KD. PIB i CRPS obavezni; očekivani prefiks 8. Nema `institution_kind`. Aditivni ENUM `users.user_type`; postojeće vrijednosti i njihov redoslijed ostaju. Centralni CRPS šifarnik 1–13: aktivne 1–12, 13 strukturno prepoznata i neaktivna. Osnova je 8 cifara za prefiks 1–9 i 9 cifara za prefiks 10–13. Originalni unos se i dalje čuva; osnova je samo za validaciju. Kanonski pisac PU odbija CRPS čiji prefiks nije 8. Legacy `Ustanova (državne i privatne)` se ne mapira. ŽP ne dodjeljuje PU kategoriju `ostalo` ni Obrazac 1b. PM, MMSP i katalog e-Plaćanja se ne proširuju. Poglavlje 6.23. Usklađeno sa `DK-BM-002` v1.0.8. |
+| 1.0.12 | 2026-12-04 | DK-IDENTITY-INSTITUTIONS-01-R1. Zamjenjuje ograničenje pristupa iz v1.0.11. ŽP koristi kategoriju `ostalo` i Obrazac 1b. PM koristi Obrazac M1b preko postojeće tehničke oznake obrasca, bez upisa `company_legal_form` i bez mapiranja `private_institution` u DOO, AD, OD ili KD. MMSP koristi Obrazac P1b kroz `CanonicalLegalForm` `pu`, odvojen od `drustvo`. e-Plaćanje prepoznaje PU u kanonskom skupu i dodjeljuje iste stavke kao DOO, AD, OD i KD. Profil i dalje ne dozvoljava samostalnu promjenu pravnog oblika. ENUM redoslijed, CRPS i legacy pravila iz v1.0.11 ostaju. Usklađeno sa `DK-BM-002` v1.0.9. |
 
 Napomena:
 
@@ -364,8 +366,13 @@ Kanonski Pravni oblici su **tačno**:
 5. Nevladino udruženje
 6. Nevladina fondacija
 7. Sportska organizacija
+8. Privatna ustanova (PU)
 
-Ne uvode se: generičko NVO; Ustanova; Ostalo; Dio stranog privrednog društva kao Pravni oblik.
+U registracionom meniju PU stoji neposredno nakon KD. `users.user_type` je `Privatna ustanova`. Kanonski `legal_form` je `private_institution`. Prikaz je `PU — Privatna ustanova`. PIB i CRPS su obavezni. Očekivani CRPS prefiks je 8. Nema kolone ni polja vrste ustanove.
+
+Od v1.0.12 PU je u kanonskom skupu `users.user_type` i ima iste stavke e-Plaćanja kao DOO, AD, OD i KD. Samostalna promjena pravnog oblika kroz profil ostaje zabranjena i drugim pravnim licima se PU ne nudi kao cilj te izmjene. ŽP prijava je kategorija `ostalo` i Obrazac 1b. PM prijava je Obrazac M1b, a MMSP prijava je Obrazac P1b sa konkursnom oznakom `pu`. Te oznake ne mijenjaju `legal_form`. Kalendar kulture ne provjerava pravni oblik i ne dodjeljuje ulogu Organizator pri registraciji. Ograničenje pristupa iz v1.0.11 je zamijenjeno.
+
+Ne uvode se: generičko NVO; dodatna klasifikacija ustanove; Ostalo; Dio stranog privrednog društva kao Pravni oblik. Legacy `Ustanova (državne i privatne)` ostaje bez ciljnog mapiranja i ne postaje PU.
 
 Ovlašćeno lice ima sopstveni lični identifikacioni kontekst prema usvojenom `DK-FS-002`. **Nije** platformski korisnik niti drugi platformski identitet. Fizički je zaseban 1:1 povezani zapis u kontekstu Pravnog lica (Poglavlje 6.15). Konačan naziv tabele **nije** usvojen.
 
@@ -1021,7 +1028,7 @@ Istorijska tipografska varijanta `Druge organizacije (Političke partije, Verske
 
 **NVO bundle.** `Udruženje (nvo, fondacije, sportske organizacije)` mapira se na Pravno lice. Pravni oblik **nije** determinističan. Automatski se **ne** dodjeljuje Nevladino udruženje, Nevladina fondacija ni Sportska organizacija. Izjašnjenje / dopuna Pravnog oblika usvojena je odlukom 10 (Poglavlje 6.25).
 
-**Ustanova.** `Ustanova (državne i privatne)` **nema** ciljni Pravni oblik. **Ne** mapira se na postojeći oblik. **Ne** uvodi se novi oblik. Klasifikacija: **legacy izuzetak bez ciljnog mapiranja**. Odluka 10 **ne** izmišlja V1 mapiranje; funkcionalnost koja zahtijeva podržani registrovani identitet ostaje fail-closed (Poglavlje 6.25). Fizička migracija usvojena je odlukom 14 (Poglavlje 6.29).
+**Ustanova.** `Ustanova (državne i privatne)` ostaje legacy izuzetak bez ciljnog mapiranja. Privatna ustanova iz v1.0.11 **nije** cilj tog mapiranja i ne nastaje backfill-om. Odluka 10 **ne** izmišlja V1 mapiranje; funkcionalnost koja zahtijeva podržani registrovani identitet ostaje fail-closed (Poglavlje 6.25). Fizička migracija usvojena je odlukom 14 (Poglavlje 6.29).
 
 **Druge organizacije.** `Druge organizacije (Političke partije, Vjerske zajednice, Komore, Sindikati)` **nema** ciljni Pravni oblik. **Ne** mapira se na Nevladino udruženje, Nevladinu fondaciju, Ostalo ni bilo koji drugi postojeći oblik. **Ne** uvodi se Ustanova, politička partija, vjerska zajednica, komora, sindikat, Ostalo ni generički catch-all. Klasifikacija: **legacy izuzetak bez ciljnog mapiranja**. Odluka 10 **ne** izmišlja V1 mapiranje; funkcionalnost koja zahtijeva podržani registrovani identitet ostaje fail-closed (Poglavlje 6.25). Fizička migracija usvojena je odlukom 14 (Poglavlje 6.29).
 
@@ -1699,6 +1706,7 @@ CRPS je obavezan identitetski podatak za:
 * Komanditno društvo (KD);
 * Akcionarsko društvo (AD);
 * Društvo sa ograničenom odgovornošću (DOO);
+* Privatnu ustanovu (PU);
 * Dio stranog privrednog društva.
 
 CRPS se u V1 **ne prikuplja** za:
@@ -1712,37 +1720,44 @@ CRPS **nije** DSPD-only identifikator. CRPS **nije** obavezan samo zato što je 
 
 ### Kanonska V1 struktura
 
-Za sve V1 subjekte kod kojih je CRPS obavezan, kanonska vrijednost ima **tačno 8 numeričkih cifara**:
+Od v1.0.11 validaciona osnova zavisi od prefiksa:
 
-* pozicija 1: identifikaciona oznaka;
-* pozicije 2–8: sedmocifreni redni broj.
+* jednocifreni prefiks 1–9 i sedmocifreni serijski broj daju osmicifrenu osnovu;
+* dvocifreni prefiks 10–13 i sedmocifreni serijski broj daju devetocifrenu osnovu.
 
-Kanonski zapis je **samo cifre**. U kanonsku vrijednost **ne** ulaze: crtica, kosa crta, razmaci, prefiks „CRPS“, broj promjene ni drugi prezentacioni metapodaci.
+Osnova se izvodi samo u memoriji radi validacije. U `crps_number` se čuva originalni unos, uz trim okolnih razmaka. Crtica, razmaci oko crtice i broj promjene iza jedne kose crte ostaju dozvoljeni. Maksimalna dužina unosa ostaje 30 karaktera. Širina broja promjene se ne uvodi. Širina kolone `crps_number` se ne mijenja. Jedinstvenost CRPS broja se ne uvodi.
 
-Historijski/prezentacioni oblik `5-0764790` **nije** kanonski target zapis. Odgovarajuća kanonska vrijednost komponenti registracionog broja je `50764790`. Ova odluka **ne** migrira postojeće podatke. Tumačenje i migracija historijskih zapisa pripadaju odluci 14.
+Postojeći sačuvani unosi se ne prepisuju.
 
-CRPS ima **tekstualnu** identifier semantiku. Leading zeros u sedmocifrenom rednom broju **moraju** ostati. CRPS se **ne** tretira kao aritmetički integer. Ova odluka **ne** definiše ni mijenja database šemu.
+CRPS ima **tekstualnu** identifier semantiku. Leading zeros u sedmocifrenom rednom broju **moraju** ostati. CRPS se **ne** tretira kao aritmetički integer.
 
 ### Identifikaciona oznaka
 
-Prva cifra **mora** odgovarati aktivnom kanonskom subjektu / Pravnom obliku:
+Centralni šifarnik:
 
-| Aktivni kontekst | Oznaka |
-|------------------|--------|
-| Preduzetnik | 1 |
-| Ortačko društvo (OD) | 2 |
-| Komanditno društvo (KD) | 3 |
-| Akcionarsko društvo (AD) | 4 |
-| Društvo sa ograničenom odgovornošću (DOO) | 5 |
-| Dio stranog privrednog društva | 6 |
+| Oznaka | Značenje | Status |
+|--------|----------|--------|
+| 1 | Preduzetnik | aktivna |
+| 2 | Ortačko društvo | aktivna |
+| 3 | Komanditno društvo | aktivna |
+| 4 | Akcionarsko društvo | aktivna |
+| 5 | Društvo sa ograničenom odgovornošću | aktivna |
+| 6 | Dio stranog privrednog društva | aktivna |
+| 7 | Nevladina organizacija | aktivna u šifarniku; registracija je i dalje ne prikuplja za NVO, fondaciju i sport |
+| 8 | Ustanova | aktivna; za PU obavezna |
+| 9 | Zadruga i kooperativa | aktivna u šifarniku; nije pravni oblik registracije |
+| 10 | Ostali oblici obavljanja privrednih djelatnosti | aktivna u šifarniku; nije pravni oblik registracije |
+| 11 | Investicioni fond | aktivna u šifarniku; nije pravni oblik registracije |
+| 12 | Stečajna masa | aktivna u šifarniku; nije pravni oblik registracije |
+| 13 | Evropsko ekonomsko interesno udruženje | strukturno prepoznata, neaktivna |
 
-Strukturno ispravan CRPS čija oznaka ne odgovara aktivnom kontekstu **nije** validan. Primjer: Preduzetnik + CRPS koji počinje cifrom 2 = invalid. OD + CRPS koji počinje cifrom 1 = invalid.
+Oznaka mora odgovarati izabranom pravnom obliku kada taj oblik ima očekivani prefiks. Kanonski upis PU odbija svaki CRPS čiji prefiks nije 8, uključujući upis koji zaobiđe registracionu formu. Oznaka 13 daje posebno odbijanje kao neaktivna, a ne kao neprepoznata struktura.
 
-Ovo pravilo **ne** generalizuje 8-cifreni zapis na CRPS subjekte van V1 required-subject scope (oznake 7–13).
+Podrška šifarnika ne uvodi pravne oblike 7, 9, 10, 11, 12 i 13 u registraciju korisnika.
 
 ### Redni broj
 
-Pozicije 2–8 su tačno sedam cifara. Dozvoljeni opseg: **0000001–9999999**.
+Serijski broj ima tačno sedam cifara. Dozvoljeni opseg: **0000001–9999999**.
 
 * `0000000` = invalid;
 * `0000001` = donja granica, uz ispravnu oznaku;
@@ -3634,13 +3649,14 @@ CRPS registracioni broj je obavezan i različit od PIB-a u aktivnim V1 konteksti
 * Komanditno društvo (KD);
 * Akcionarsko društvo (AD);
 * Društvo sa ograničenom odgovornošću (DOO);
+* Privatna ustanova (PU), prefiks 8;
 * Dio stranog privrednog društva.
 
 CRPS se u V1 **ne prikuplja** za Fizičko lice koje nije Preduzetnik, Nevladino udruženje, Nevladinu fondaciju i Sportsku organizaciju.
 
-CRPS **nije** DSPD-only identifikator. CRPS **nije** obavezan samo zato što je Vrsta subjekta Pravno lice. Requiredness dolazi iz BM/FS. Identifier validity usvojena je odlukom 8 (Poglavlje 6.23).
+CRPS **nije** DSPD-only identifikator. CRPS **nije** obavezan samo zato što je Vrsta subjekta Pravno lice. Requiredness dolazi iz BM/FS. Identifier validity usvojena je odlukom 8 i dopunjena je u v1.0.11 (Poglavlje 6.23).
 
-Kanonska V1 vrijednost ima tačno 8 numeričkih cifara: identifikaciona oznaka (pozicija 1) + sedmocifreni redni broj (pozicije 2–8). Oznaka mora odgovarati aktivnom subjektu / Pravnom obliku: 1 Preduzetnik, 2 OD, 3 KD, 4 AD, 5 DOO, 6 DSPD. Redni broj: 0000001–9999999. Checksum se **ne** primjenjuje. Kanonski zapis je samo cifre.
+Validaciona osnova je osam cifara za jednocifreni prefiks i devet cifara za dvocifreni prefiks 10–13. Aktivne oznake su 1–12. Oznaka 13 je prepoznata i neaktivna. Serijski broj je 0000001–9999999. Checksum se **ne** primjenjuje. U bazi se čuva originalni unos.
 
 Pure CRPS validator provjerava samo identifier validity. **Ne** odlučuje requiredness, uniqueness ni konačnu korisničku poruku. Server je autoritativan. Registracija i profil koriste iste kanonske semantike. Legacy / pre-2026 tretman usvojen je odlukom 14 (Poglavlje 6.29). Konačne validacione poruke usvojene su odlukom 9 (Poglavlje 6.24).
 
@@ -3944,7 +3960,7 @@ Ukupno tehničkih odluka: **15**. Zatvorena: **15**. Otvoreno: **0**.
 
 7. Arhitektura tehničke implementacije već usvojenih pravila validnosti JMB-a i PIB-a. **PO USVOJENO.** Jedan kanonski JMB validator i jedan kanonski PIB validator. Obrazac: PURE IDENTIFIER VALIDATOR + LARAVEL VALIDATION RULE ADAPTER. Pure validator provjerava samo format i, gdje je propisana, kontrolnu cifru; requiredness, uniqueness i UI poruka ostaju izvan njega. JMB: 13 cifara + kontrolna cifra, bez semantičke validacije datuma / godine / regiona. PIB: tačno 8 cifara, bez provjere kontrolne cifre, za Preduzetnika, Pravno lice i DSPD (izmjena v1.0.9; do v1.0.8: 8 cifara + ISO 7064 Modul 11,10). Server je autoritativan; kanonski checksum **nije** JavaScript SSOT. Registracija i profil koriste isti identifier-validity validator. KN koristi isti algoritamski validator, a snapshot **nije** identity SSOT. EP-specifični validator se **ne** uvodi. Uniqueness ostaje AS-IS compatibility; za PIB se postojeći mehanizam od v1.0.9 primjenjuje u registraciji, profilu i dopuni (`DK-BM-002` v1.0.7 §10 tač. 17); poruke usvojene odlukom 9 (Poglavlje 6.24); migracija / census usvojena odlukom 14 (Poglavlje 6.29). Razrada: Poglavlje 6.22. Tehnička validacija CRPS-a usvojena je odlukom 8. Rollout / cutover / rollback usvojeni su odlukom 15 (Poglavlje 6.30). Ova odluka sama **ne** izvršava D15 i **ne** propisuje finalna imena PHP klasa.
 
-8. Tehnička validacija CRPS registracionog broja. **PO USVOJENO.** CRPS je obavezan za Preduzetnika, OD, KD, AD, DOO i DSPD. U V1 se **ne prikuplja** za Fizičko lice koje nije Preduzetnik, Nevladino udruženje, Nevladinu fondaciju i Sportsku organizaciju. Kanonska vrijednost: tačno 8 cifara; oznaka 1–6 prema aktivnom subjektu/Pravnom obliku; redni broj 0000001–9999999; bez checksum-a; digits-only. Obrazac: PURE IDENTIFIER VALIDATOR + LARAVEL RULE ADAPTER. Caller određuje očekivanu oznaku. Requiredness = BM/FS. Server je autoritativan. Registracija i profil koriste iste semantike. KN snapshot nije identity SSOT. Uniqueness se **ne** uvodi. Legacy / pre-2026 usvojeno odlukom 14 (Poglavlje 6.29). Poruke usvojene odlukom 9 (Poglavlje 6.24). Konceptualna lokacija CRPS-a usklađena je odlukom 1 (Poglavlje 6.15); validaciona semantika odluke 8 **nije** izmijenjena. Razrada: Poglavlje 6.23. Rollout / cutover / rollback usvojeni su odlukom 15 (Poglavlje 6.30). Ova odluka sama **ne** izvršava D15 i **ne** uvodi šemu ni migraciju.
+8. Tehnička validacija CRPS registracionog broja. **PO USVOJENO.** CRPS je obavezan za Preduzetnika, OD, KD, AD, DOO, PU i DSPD. U V1 se **ne prikuplja** za Fizičko lice koje nije Preduzetnik, Nevladino udruženje, Nevladinu fondaciju i Sportsku organizaciju. Od v1.0.11 osnova ima osam cifara za prefiks 1–9 i devet za prefiks 10–13; aktivne oznake su 1–12; oznaka 13 je prepoznata i neaktivna; redni broj 0000001–9999999; bez checksum-a; originalni unos se čuva, a osnova služi validaciji. Obrazac: PURE IDENTIFIER VALIDATOR + LARAVEL RULE ADAPTER. Caller određuje očekivanu oznaku. Requiredness = BM/FS. Server je autoritativan. Registracija i profil koriste iste semantike. KN snapshot nije identity SSOT. Uniqueness se **ne** uvodi. Legacy / pre-2026 usvojeno odlukom 14 (Poglavlje 6.29). Poruke usvojene odlukom 9 (Poglavlje 6.24). Konceptualna lokacija CRPS-a usklađena je odlukom 1 (Poglavlje 6.15). Razrada: Poglavlje 6.23. Rollout / cutover / rollback usvojeni su odlukom 15 (Poglavlje 6.30). Ova odluka sama **ne** izvršava D15 i **ne** uvodi šemu ni migraciju.
 
 9. Kanonski katalog korisničkih validacionih poruka registracije i korisničkog identiteta. **PO USVOJENO / CLOSED.** Sve kanonske korisničke poruke su na crnogorskom jeziku. Server je autoritativan. Isto polje + isto pravilo + isti uslov koriste istu poruku u registraciji, profilu i drugim kanonskim identitetskim tokovima. Korisniku se **ne** prikazuju podrazumijevane framework poruke na engleskom jeziku. Tačno sačuvano: „E-mail adrese se ne podudaraju.“ Pravila jačine lozinke nijesu dio ciljne validacije ovog paketa; postojeće platformsko ponašanje ostaje AS-IS. Nova jedinstvenost JMB/PIB/CRPS/pasoša se **ne** uvodi (izuzetak od v1.0.9: PIB, `DK-BM-002` v1.0.7 §10 tač. 17). Dopuna postojećih korisnika usvojena odlukom 10. Korisnički sadržaj verification e-maila usvojen odlukom 11 i **nije** dio ovog kataloga. Legacy / migracija usvojena odlukom 14 (Poglavlje 6.29). Razrada: Poglavlje 6.24. Rollout / cutover / rollback usvojeni su odlukom 15 (Poglavlje 6.30). Ova odluka sama **ne** izvršava D15 i **ne** propisuje finalna imena PHP klasa.
 

@@ -279,12 +279,31 @@
                                 <option value="">-- Izaberite --</option>
                                 @php
                                     $isOmladinskoCommission = $isOmladinskoCommission ?? false;
+                                    $isPmYouthCommission = $isPmYouthCommission ?? false;
                                     $regularMembers = $commission->members
                                         ->reject(fn($m) => !empty($m->is_substitute))
                                         ->filter(fn($m) => $m->status === 'active')
                                         ->values();
                                 @endphp
-                                @if(!empty($isOmladinskoCommission))
+                                @if(!empty($isPmYouthCommission))
+                                    @foreach($regularMembers as $regular)
+                                        @php $seat = $regular->canonicalSeatNumber(); @endphp
+                                        @if($seat)
+                                            <option value="{{ $seat }}" {{ old('replaces_member_number') == $seat ? 'selected' : '' }}>
+                                                {{ \App\Support\CommissionProfileConfig::pmFunctionLabel($regular->position, $regular->member_type) }} - {{ $regular->name }}
+                                            </option>
+                                        @endif
+                                    @endforeach
+                                @elseif($commission->isCanonicalProfile())
+                                    @foreach($regularMembers as $regular)
+                                        @php $seat = (int) $regular->canonical_seat_no; @endphp
+                                        @if($seat && in_array($regular->canonical_seat, ['predsjednik', 'sekretar', 'spoljasnji'], true))
+                                            <option value="{{ $seat }}" {{ (string) old('replaces_member_number') === (string) $seat ? 'selected' : '' }}>
+                                                {{ \App\Support\CommissionProfileConfig::mmspFunctionLabel($regular) }} - {{ $regular->name }}
+                                            </option>
+                                        @endif
+                                    @endforeach
+                                @elseif(!empty($isOmladinskoCommission))
                                     @foreach($regularMembers as $regular)
                                         @php $seat = $regular->canonicalSeatNumber(); @endphp
                                         @if($seat)

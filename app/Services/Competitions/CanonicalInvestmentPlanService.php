@@ -16,7 +16,10 @@ use Illuminate\Validation\ValidationException;
  *
  * Decimal-safe (bcmath, scale 2). The explicit P2 total is the only required-funds
  * basis: no fallback to BusinessPlan required/requested amounts, expense projections
- * or applications.total_budget_needed. No čl.19 cap is enforced on the applicant side.
+ * or applications.total_budget_needed. Own contribution and the expected subsidy are
+ * the fixed CanonicalSubsidyType shares of that total. The subsidy is floored to the
+ * cent so it never exceeds the type percentage, and own contribution is the remainder.
+ * The commission's čl.19 approval cap is not applied or changed here.
  */
 final class CanonicalInvestmentPlanService
 {
@@ -42,7 +45,63 @@ final class CanonicalInvestmentPlanService
     }
 
     /**
-     * Draft save. Presence is only required at FINAL; values that are present must be consistent.
+     * Shares of the investment total fixed by CanonicalSubsidyType.
+     * The subsidy is truncated to the cent, same as the čl.19 investment cap, so it
+     * never exceeds that percentage. Own contribution is the remainder.
+     *
+     * @return array{total_investment: string, own_contribution: string, expected_subsidy: string, subsidy_percentage: int, own_percentage: int}
+     */
+    public static function subsidySplit(string $total, string $subsidyType): array
+    {
+        $percent = CanonicalSubsidyType::capPercentage($subsidyType);
+        $normalized = bcadd($total, '0', self::SCALE);
+        $subsidy = bcdiv(bcmul($normalized, (string) $percent, self::SCALE + 2), '100', self::SCALE);
+
+        return [
+            'total_investment' => $normalized,
+            'own_contribution' => bcsub($normalized, $subsidy, self::SCALE),
+            'expected_subsidy' => $subsidy,
+            'subsidy_percentage' => $percent,
+            'own_percentage' => 100 - $percent,
+        ];
+    }
+
+    /**
+     * @param  list<mixed>  $lines
+     * @return array{total_investment: string, own_contribution: string, expected_subsidy: string, subsidy_percentage: int, own_percentage: int}|null
+     */
+    public static function investmentAmountsForLines(array $lines, string $subsidyType): ?array
+    {
+        if (! CanonicalSubsidyType::isValid($subsidyType)) {
+            return null;
+        }
+
+        $sum = '0.00';
+        foreach ($lines as $line) {
+            if (! is_array($line)) {
+                return null;
+            }
+            $costType = trim((string) ($line['cost_type'] ?? ''));
+            $description = trim((string) ($line['description'] ?? ''));
+            $raw = trim((string) ($line['amount'] ?? ''));
+            if ($costType === '' && $description === '' && $raw === '') {
+                continue;
+            }
+            if (preg_match(self::AMOUNT_PATTERN, $raw) !== 1) {
+                return null;
+            }
+            $sum = bcadd($sum, bcadd(str_replace(',', '.', $raw), '0', self::SCALE), self::SCALE);
+        }
+
+        return self::subsidySplit($sum, $subsidyType);
+    }
+
+    /**
+     * Draft save. Empty amounts, a zero total and a zero expected subsidy are accepted
+     * while no expense line has been entered. When the subsidy type is known and the
+     * frame is not that blank draft, the total, own contribution and expected subsidy
+     * must be the fixed percentage split of the expense sum. Another share is rejected.
+     * Completeness is enforced only by finalBlockReason().
      *
      * @param  array<string, mixed>  $input
      *
@@ -65,16 +124,6 @@ final class CanonicalInvestmentPlanService
 
         [$values, $errors] = $this->normalize($input);
         $errors += $this->consistencyErrors($values, false);
-
-        if ($errors === [] && $values['subsidy_type'] !== null) {
-            $p1Type = CanonicalApplicantForm::query()->where('application_id', $application->id)->value('subsidy_type');
-            if ($p1Type !== null && $p1Type !== $values['subsidy_type']) {
-                $errors['subsidy_type'] = CanonicalApplicantFormService::SUBSIDY_MISMATCH_MESSAGE;
-            } elseif ($this->beneficiaries->subsidyTypeAlreadyTaken($application, $values['subsidy_type'])) {
-                $errors['subsidy_type'] = CanonicalBeneficiaryApplications::DUPLICATE_TYPE_MESSAGE;
-            }
-        }
-
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
@@ -83,6 +132,32 @@ final class CanonicalInvestmentPlanService
             $locked = Application::query()->whereKey($application->id)->lockForUpdate()->first();
             if (! $locked || $locked->isApplicantContentWriteLocked()) {
                 return ProcessWriteResult::failed('Prijava je zaključana i plan ulaganja više nije moguće mijenjati.');
+            }
+
+            // Same lock order as CanonicalApplicantFormService: application, P1, then P2.
+            // The subsidy type is read only after the application lock, so a concurrent
+            // P1 save cannot commit a newer type that this request then overwrites.
+            $form = CanonicalApplicantForm::query()
+                ->where('application_id', $locked->id)
+                ->lockForUpdate()
+                ->first();
+            $p1Type = is_string($form?->subsidy_type) && $form->subsidy_type !== '' ? $form->subsidy_type : null;
+            if ($values['subsidy_type'] !== null && $values['subsidy_type'] !== $p1Type) {
+                throw ValidationException::withMessages([
+                    'subsidy_type' => CanonicalApplicantFormService::SUBSIDY_MISMATCH_MESSAGE,
+                ]);
+            }
+            $values['subsidy_type'] = $p1Type;
+            // The type just read from P1 fixes the percentage. Reject amounts that
+            // still belong to another share instead of storing them.
+            $adoptedSplitErrors = $this->consistencyErrors($values, false);
+            if ($adoptedSplitErrors !== []) {
+                throw ValidationException::withMessages($adoptedSplitErrors);
+            }
+            if ($p1Type !== null && $this->beneficiaries->subsidyTypeAlreadyTaken($locked, $p1Type)) {
+                throw ValidationException::withMessages([
+                    'subsidy_type' => CanonicalBeneficiaryApplications::DUPLICATE_TYPE_MESSAGE,
+                ]);
             }
 
             $plan = CanonicalInvestmentPlan::query()
@@ -224,6 +299,9 @@ final class CanonicalInvestmentPlanService
         $own = $values['own_contribution'];
         $expected = $values['expected_subsidy'];
         $lines = $values['expense_lines'];
+        $zeroTotalDraft = ! $requireComplete
+            && $lines === []
+            && ($total === null || bccomp($total, '0', self::SCALE) === 0);
 
         if ($values['subsidy_type'] === null) {
             if ($requireComplete) {
@@ -237,13 +315,13 @@ final class CanonicalInvestmentPlanService
             if ($requireComplete) {
                 $errors['total_investment'] = 'Ukupna vrijednost ulaganja je obavezna.';
             }
-        } elseif (bccomp($total, '0', self::SCALE) <= 0) {
+        } elseif (bccomp($total, '0', self::SCALE) < 0 || (bccomp($total, '0', self::SCALE) === 0 && ! $zeroTotalDraft)) {
             $errors['total_investment'] = 'Ukupna vrijednost ulaganja mora biti veća od 0.';
         }
 
         if ($own === null) {
             if ($requireComplete) {
-                $errors['own_contribution'] = 'Sopstveno učešće je obavezno (unesite 0 ako ga nema).';
+                $errors['own_contribution'] = 'Sopstveno učešće je obavezno i slijedi fiksni procenat vrste subvencije.';
             }
         } elseif (bccomp($own, '0', self::SCALE) < 0) {
             $errors['own_contribution'] = 'Sopstveno učešće ne može biti negativno.';
@@ -255,7 +333,7 @@ final class CanonicalInvestmentPlanService
             if ($requireComplete) {
                 $errors['expected_subsidy'] = 'Očekivani iznos subvencije je obavezan.';
             }
-        } elseif (bccomp($expected, '0', self::SCALE) <= 0) {
+        } elseif (bccomp($expected, '0', self::SCALE) < 0 || (bccomp($expected, '0', self::SCALE) === 0 && ! $zeroTotalDraft)) {
             $errors['expected_subsidy'] = 'Očekivani iznos subvencije mora biti veći od 0.';
         } elseif ($total !== null && bccomp($expected, $total, self::SCALE) > 0) {
             $errors['expected_subsidy'] = 'Očekivani iznos subvencije ne može biti veći od ukupne vrijednosti ulaganja.';
@@ -287,6 +365,25 @@ final class CanonicalInvestmentPlanService
 
         if ($total !== null && ! isset($errors['total_investment']) && bccomp($sum, $total, self::SCALE) !== 0) {
             $errors['expense_lines'] = 'Zbir stavki troškova ('.$sum.' EUR) mora biti jednak ukupnoj vrijednosti ulaganja ('.$total.' EUR).';
+        }
+
+        $subsidyType = $values['subsidy_type'];
+        $blankDraft = ! $requireComplete
+            && $lines === []
+            && $total === null
+            && $own === null
+            && $expected === null;
+        if (is_string($subsidyType) && CanonicalSubsidyType::isValid($subsidyType) && ! isset($errors['expense_lines']) && ! $blankDraft) {
+            $split = self::subsidySplit($sum, $subsidyType);
+            if (! isset($errors['total_investment']) && ($total === null || bccomp($total, $split['total_investment'], self::SCALE) !== 0)) {
+                $errors['total_investment'] = 'Ukupna vrijednost ulaganja mora iznositi '.$split['total_investment'].' EUR, koliki je zbir stavki troškova.';
+            }
+            if ($own === null || bccomp($own, $split['own_contribution'], self::SCALE) !== 0) {
+                $errors['own_contribution'] = 'Sopstveno učešće mora iznositi '.$split['own_contribution'].' EUR ('.$split['own_percentage'].'% ukupne vrijednosti ulaganja).';
+            }
+            if ($expected === null || bccomp($expected, $split['expected_subsidy'], self::SCALE) !== 0) {
+                $errors['expected_subsidy'] = 'Očekivani iznos subvencije mora iznositi '.$split['expected_subsidy'].' EUR ('.$split['subsidy_percentage'].'% ukupne vrijednosti ulaganja, zaokruženo naniže na dvije decimale).';
+            }
         }
 
         if ($requireComplete) {

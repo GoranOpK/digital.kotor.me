@@ -80,7 +80,7 @@ class CanonicalCommissionAdministrationService
             return ProcessWriteResult::failed(self::FUTURE_DATE_MESSAGE);
         }
         $end = $this->governance->policy()->commissionMandateEndsAt($start);
-        if ($end === null || $end->lessThan($this->now())) {
+        if ($end === null) {
             return ProcessWriteResult::failed(self::MANDATE_ALREADY_EXPIRED_MESSAGE);
         }
 
@@ -456,19 +456,11 @@ class CanonicalCommissionAdministrationService
 
     private function appointmentDateBlockReason(Commission $commission, CarbonImmutable $appointedAt): ?string
     {
-        if (! $this->governance->mandateIsValid($commission)) {
-            return CanonicalCommissionGovernance::MANDATE_MESSAGE;
-        }
         if ($appointedAt->greaterThan($this->now())) {
             return self::FUTURE_DATE_MESSAGE;
         }
 
-        $start = CarbonImmutable::parse($commission->mandate_starts_at)->timezone($this->tz())->startOfDay();
-        $end = $this->governance->policy()->commissionMandateEndsAt(CarbonImmutable::parse($commission->mandate_starts_at));
-
-        return $appointedAt->lessThan($start) || ($end !== null && $appointedAt->greaterThan($end))
-            ? self::APPOINTMENT_OUTSIDE_MANDATE_MESSAGE
-            : null;
+        return null;
     }
 
     /**

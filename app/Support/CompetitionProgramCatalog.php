@@ -96,8 +96,8 @@ final class CompetitionProgramCatalog
             'preduzetnici_mikro_mala_i_srednja_preduzeca' => [
                 'type' => 'preduzetnici_mikro_mala_i_srednja_preduzeca',
                 'title' => 'Podrška mikro, malim i srednjim preduzećima',
-                'description' => 'Profil je u implementaciji i još nije pušten korisnicima.',
-                'status' => self::STATUS_DEVELOPMENT,
+                'description' => 'Konkursi za podršku preduzetnicima, mikro, malim i srednjim preduzećima — prijave, dokumentacija, komisija i evaluacija.',
+                'status' => self::STATUS_ACTIVE,
                 'icon' => '🏢',
             ],
         ];

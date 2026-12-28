@@ -27,6 +27,10 @@ class YouthDecisionApplicantIdentity
             return $this->savedNaturalPersonName($application, $application->preduzetnik_name);
         }
 
+        if (\App\Support\PrivateInstitutionDisplay::isRegistration($application->registration_form)) {
+            return $this->privateInstitutionDecisionLine($application);
+        }
+
         if (! in_array($application->applicant_type, ['doo', 'ostalo', 'privredno_drustvo'], true)) {
             return null;
         }
@@ -162,6 +166,27 @@ class YouthDecisionApplicantIdentity
         }
 
         return $name;
+    }
+
+    private function privateInstitutionDecisionLine(Application $application): ?string
+    {
+        $institution = $this->clean($application->doo_name);
+        $founder = $this->acceptablePersonName($application->founder_name, $application);
+        $director = $this->acceptablePersonName($application->director_name, $application);
+        $authorized = null;
+        if ($founder !== null && $director !== null && mb_strtolower($founder) === mb_strtolower($director)) {
+            $authorized = $founder;
+        } elseif ($founder !== null && $director === null) {
+            $authorized = $founder;
+        } elseif ($director !== null && $founder === null) {
+            $authorized = $director;
+        }
+
+        if ($institution === null || $authorized === null) {
+            return null;
+        }
+
+        return \App\Support\PrivateInstitutionDisplay::decisionLine($institution, $authorized);
     }
 
     private function loadLegalIdentity(Application $application): void

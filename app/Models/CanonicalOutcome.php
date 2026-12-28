@@ -8,7 +8,8 @@ use LogicException;
 
 /**
  * KN-SYNC-008 — canonical MMSP third-session outcome for one ranked application.
- * Draft until the complete outcome set is confirmed; confirmed rows are immutable.
+ * The first successful chair save sets confirmed_at and locks the decision, amount,
+ * justification and remarks. Linking the row to the final ranking is the only later write.
  */
 class CanonicalOutcome extends Model
 {
@@ -56,7 +57,15 @@ class CanonicalOutcome extends Model
     protected static function booted(): void
     {
         static::updating(function (self $outcome) {
-            if ($outcome->getOriginal('confirmed_at') !== null) {
+            if ($outcome->getOriginal('confirmed_at') === null) {
+                return;
+            }
+
+            $dirty = array_keys($outcome->getDirty());
+            if (array_diff($dirty, ['final_ranking_id', 'updated_at']) !== []) {
+                throw new LogicException(self::CONFIRMED_MESSAGE);
+            }
+            if ($outcome->isDirty('final_ranking_id') && $outcome->getOriginal('final_ranking_id') !== null) {
                 throw new LogicException(self::CONFIRMED_MESSAGE);
             }
         });
@@ -79,6 +88,16 @@ class CanonicalOutcome extends Model
     public function isSupport(): bool
     {
         return $this->decision === self::SUPPORT;
+    }
+
+    public function isIndividuallyLocked(): bool
+    {
+        return $this->confirmed_at !== null;
+    }
+
+    public function recordedBy(): BelongsTo
+    {
+        return $this->belongsTo(CommissionMember::class, 'recorded_by_member_id');
     }
 
     public function application(): BelongsTo

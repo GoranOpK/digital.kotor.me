@@ -19,12 +19,27 @@ class CompetitionsController extends Controller
 {
     /**
      * Prikaz programskog huba ili filtrirane liste javno dostupnih konkursa.
-     * Tip je dodatni uslov postojećeg javnog upita. Nepoznat tip i MMSP vraćaju hub.
+     * Tip je dodatni uslov postojećeg javnog upita. Nepoznat tip i MMSP bez
+     * testne dozvole vraćaju hub. Ovlašćeni MMSP test ostaje development lista nacrta.
      */
     public function index(Request $request): View
     {
         $requestedType = $request->query('type');
         $requestedType = is_string($requestedType) ? $requestedType : null;
+
+        if ($requestedType === CompetitionProfileResolver::TYPE_CANONICAL
+            && ! $this->isPublicCompetitionListType($requestedType)
+            && $this->viewerMayListMmspTestPreviews()) {
+            return view('competitions.index', [
+                'showHub' => false,
+                'programs' => [],
+                'competitions' => $this->canonicalTestPreviewCompetitions(),
+                'showZenskoGuidePdf' => false,
+                'showOmladinskoGuidePdf' => false,
+                'showMmspGuidePdf' => true,
+                'selectedProgramTitle' => CompetitionProgramCatalog::definitions()[$requestedType]['title'] ?? null,
+            ]);
+        }
 
         if (! $this->isPublicCompetitionListType($requestedType)) {
             return view('competitions.index', [
@@ -33,6 +48,7 @@ class CompetitionsController extends Controller
                 'competitions' => collect(),
                 'showZenskoGuidePdf' => false,
                 'showOmladinskoGuidePdf' => false,
+                'showMmspGuidePdf' => false,
                 'selectedProgramTitle' => null,
             ]);
         }
@@ -47,6 +63,7 @@ class CompetitionsController extends Controller
             'competitions' => $competitions,
             'showZenskoGuidePdf' => $showZenskoGuidePdf,
             'showOmladinskoGuidePdf' => $requestedType === 'omladinsko',
+            'showMmspGuidePdf' => $requestedType === CompetitionProfileResolver::TYPE_CANONICAL,
             'selectedProgramTitle' => $selectedProgramTitle,
         ]);
     }
@@ -58,13 +75,15 @@ class CompetitionsController extends Controller
     }
 
     /**
-     * Javni brojevi po programu. Program u razvoju ostaje na nuli, bez upita.
+     * Javni brojevi po programu. Program u razvoju ostaje na nuli, bez upita,
+     * osim ovlašćenog MMSP testnog pregleda.
      *
      * @return array<string, array<string, mixed>>
      */
     private function programsWithPublicStats(): array
     {
         $programs = [];
+        $mayListMmspTests = $this->viewerMayListMmspTestPreviews();
 
         foreach (CompetitionProgramCatalog::definitions() as $type => $definition) {
             $programType = is_string($definition['type'] ?? null) ? $definition['type'] : null;
@@ -82,10 +101,71 @@ class CompetitionsController extends Controller
                 $definition['total_competitions'] = 0;
             }
 
+            $definition['test_preview_list'] = false;
+            if (! $isPublic
+                && $programType === CompetitionProfileResolver::TYPE_CANONICAL
+                && $mayListMmspTests) {
+                $previews = $this->canonicalTestPreviewCompetitions();
+                $definition['active_competitions'] = $previews
+                    ->filter(fn (Competition $competition) => (bool) $competition->is_open)
+                    ->count();
+                $definition['total_competitions'] = $previews->count();
+                $definition['test_preview_list'] = true;
+                $definition['public_badge'] = 'Aktivan modul';
+                $definition['description'] = 'Zvanični MMSP modul. Testni nacrti su posebno označeni, a prijava na njih nije zvanični zahtjev za subvenciju.';
+            }
+
             $programs[$type] = $definition;
         }
 
         return $programs;
+    }
+
+    /**
+     * Svaki prijavljeni korisnik koji može da otvori početnu stranicu konkursa
+     * vidi MMSP testne nacrte. Komisija i kulturne uloge ostaju na middleware pravilu.
+     */
+    private function viewerMayListMmspTestPreviews(): bool
+    {
+        return auth()->check();
+    }
+
+    /**
+     * Samo kanonski MMSP nacrti sa testnim pregledom. Datumski uslov je isti
+     * kao na javnoj listi: početak je nastupio, nije upisan, ili je testna
+     * prijavna faza već zatvorena.
+     */
+    private function canonicalTestPreviewCompetitions()
+    {
+        $now = now();
+
+        return Competition::query()
+            ->where('type', CompetitionProfileResolver::TYPE_CANONICAL)
+            ->where('status', 'draft')
+            ->where('is_test_preview', true)
+            ->where(function ($query) use ($now) {
+                $query->where('start_date', '<=', $now->toDateString())
+                    ->orWhereNull('start_date')
+                    ->orWhereNotNull('canonical_test_applications_closed_at');
+            })
+            ->orderBy('start_date', 'asc')
+            ->get()
+            ->map(function ($competition) {
+                $competition->is_open = $competition->is_open;
+
+                if ($competition->is_open) {
+                    $diff = now()->diff($competition->deadline);
+                    $competition->days_remaining = $diff->days;
+                    $competition->hours_remaining = $diff->h;
+                    $competition->minutes_remaining = $diff->i;
+                } else {
+                    $competition->days_remaining = 0;
+                    $competition->hours_remaining = 0;
+                    $competition->minutes_remaining = 0;
+                }
+
+                return $competition;
+            });
     }
 
     /**
@@ -206,14 +286,17 @@ class CompetitionsController extends Controller
 
             if ($competition->type === CompetitionProfileResolver::TYPE_CANONICAL) {
                 $storedCanonicalForm = $userApplication?->canonicalApplicantForm?->legal_form;
+                $identityForm = CanonicalLegalForm::forUserType(is_string($userType) ? $userType : null);
                 $canonicalLegalForm = CanonicalLegalForm::isValid($storedCanonicalForm)
                     ? $storedCanonicalForm
-                    : null;
+                    : $identityForm;
 
                 if ($canonicalLegalForm === CanonicalLegalForm::PREDUZETNIK) {
                     $canonicalApplicantTypeLabel = 'Preduzetnik — Obrazac P1a';
                 } elseif ($canonicalLegalForm === CanonicalLegalForm::DRUSTVO) {
                     $canonicalApplicantTypeLabel = 'Privredno društvo (DOO) — Obrazac P1b';
+                } elseif ($canonicalLegalForm === CanonicalLegalForm::USTANOVA) {
+                    $canonicalApplicantTypeLabel = \App\Support\PrivateInstitutionDisplay::MMSP_FORM_HEADING;
                 }
             }
         }
@@ -248,7 +331,10 @@ class CompetitionsController extends Controller
             $omladinskoPackage = KnOmladinskoDocumentPackage::resolve(
                 $previewApplicantType,
                 KnApplicationClassification::STAGE_ZAPOCINJANJE,
-                $knIsRegisteredBusiness
+                $knIsRegisteredBusiness,
+                \App\Support\UserType::isPrivateInstitution(is_string($userType) ? $userType : null)
+                    ? \App\Support\UserType::PRIVATE_INSTITUTION
+                    : null,
             );
             $defaultDocuments = $omladinskoPackage->displayedDocumentTypes();
         } elseif ($previewApplicantType === 'preduzetnica' || $previewApplicantType === 'fizicko_lice' || $previewApplicantType === 'doo' || $previewApplicantType === 'ostalo') {
@@ -363,7 +449,9 @@ class CompetitionsController extends Controller
             array_unshift($requiredDocuments, 'Popunjenu formu za biznis plan (obrazac 2)');
             array_unshift($requiredDocuments, $competition->type === 'omladinsko'
                 ? 'Prijavu na konkurs za podsticaj preduzetništva mladih (obrazac 1b)'
-                : 'Obrazac 1b – privredno društvo');
+                : (\App\Support\UserType::isPrivateInstitution(is_string($userType) ? $userType : null)
+                    ? 'Obrazac 1b'
+                    : 'Obrazac 1b – privredno društvo'));
         } else {
             array_unshift($requiredDocuments, 'Popunjena forma za biznis plan (Obrazac 2)');
             array_unshift($requiredDocuments, 'Prijava na konkurs (Obrazac 1a ili 1b)');
@@ -379,7 +467,14 @@ class CompetitionsController extends Controller
                 ['privredno_drustvo', KnApplicationClassification::STAGE_ZAPOCINJANJE],
                 ['privredno_drustvo', KnApplicationClassification::STAGE_RAZVOJ],
             ] as [$type, $stage]) {
-                $package = KnOmladinskoDocumentPackage::resolve($type, $stage, $knIsRegisteredBusiness);
+                $package = KnOmladinskoDocumentPackage::resolve(
+                    $type,
+                    $stage,
+                    $knIsRegisteredBusiness,
+                    $type === 'privredno_drustvo' && \App\Support\UserType::isPrivateInstitution(is_string($userType) ? $userType : null)
+                        ? \App\Support\UserType::PRIVATE_INSTITUTION
+                        : null,
+                );
                 $omladinskoPreviewMaps[$type][$stage] = [
                     'items' => $package->previewItems(),
                 ];

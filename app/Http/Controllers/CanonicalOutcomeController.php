@@ -31,31 +31,20 @@ class CanonicalOutcomeController extends Controller
     ) {
     }
 
-    public function show(Competition $competition): View
+    public function show(Competition $competition): RedirectResponse
     {
-        $member = $this->memberOrAbort($competition);
-
-        $rankingFormed = $this->governance->canonicalRankingFormed($competition);
-        $rows = $rankingFormed ? $this->outcomes->rankedRows($competition) : [];
-        $session = CommissionSession::query()
+        $this->memberOrAbort($competition);
+        $application = Application::query()
             ->where('competition_id', $competition->id)
-            ->where('session_type', CommissionSession::TYPE_THIRD)
-            ->where('canonical_purpose', CanonicalCommissionGovernance::PURPOSE_FINAL_DECISION)
+            ->where('status', '!=', 'draft')
+            ->whereHas('finalClaim')
+            ->orderByRaw('ranking_position is null')
+            ->orderBy('ranking_position')
+            ->orderBy('id')
             ->first();
+        abort_if($application === null, 404);
 
-        return view('evaluation.canonical-outcome', [
-            'competition' => $competition,
-            'member' => $member,
-            'rankingFormed' => $rankingFormed,
-            'sessionBlockReason' => $this->governance->finalDecisionSessionBlockReason($competition),
-            'session' => $session,
-            'rows' => $rows,
-            'outcomes' => $this->outcomes->outcomesFor($competition),
-            'resolutions' => CanonicalTieResolution::query()->where('competition_id', $competition->id)->with('votes')->orderBy('id')->get(),
-            'finalRanking' => $this->outcomes->finalRankingFor($competition),
-            'predlogBlockReason' => $this->predlog->readinessBlockReason($competition),
-            'predlog' => $this->predlog->predlogFor($competition),
-        ]);
+        return redirect()->route('evaluation.mmsp-ranking', $competition);
     }
 
     public function storeDraft(Request $request, Competition $competition, Application $application): RedirectResponse
@@ -69,21 +58,26 @@ class CanonicalOutcomeController extends Controller
             'remarks' => 'nullable|string|max:5000',
         ]);
 
-        return $this->respond($this->outcomes->recordDraft($competition, Auth::user(), (int) $application->id, $validated), 'Nacrt ishoda je sačuvan.');
+        $result = $this->outcomes->recordDraft($competition, Auth::user(), (int) $application->id, $validated);
+        $message = $result->succeeded && $this->outcomes->finalRankingFor($competition) !== null
+            ? 'Ishod je evidentiran. Konačna rang-lista je formirana.'
+            : 'Ishod je evidentiran.';
+
+        return $this->respond($competition, $result, $message);
     }
 
     public function confirm(Competition $competition): RedirectResponse
     {
         $this->memberOrAbort($competition);
 
-        return $this->respond($this->outcomes->confirm($competition, Auth::user()), 'Ishod je konačno potvrđen. Potrebni su potpisi sva 3 člana Komisije.');
+        return $this->respond($competition, $this->outcomes->confirm($competition, Auth::user()), 'Ishod je konačno potvrđen. Potrebni su potpisi sva 3 člana Komisije.');
     }
 
     public function sign(Competition $competition): RedirectResponse
     {
         $this->memberOrAbort($competition);
 
-        return $this->respond($this->outcomes->sign($competition, Auth::user()), 'Konačna rang lista je potpisana.');
+        return $this->respond($competition, $this->outcomes->sign($competition, Auth::user()), 'Konačna rang lista je potpisana.');
     }
 
     public function proposeTie(Request $request, Competition $competition): RedirectResponse
@@ -97,7 +91,7 @@ class CanonicalOutcomeController extends Controller
             'selected_application_ids.*' => 'integer',
         ]);
 
-        return $this->respond($this->ties->propose(
+        return $this->respond($competition, $this->ties->propose(
             $competition,
             Auth::user(),
             (int) $validated['shared_rank'],
@@ -112,7 +106,7 @@ class CanonicalOutcomeController extends Controller
         abort_unless((int) $resolution->competition_id === (int) $competition->id, 404);
         $validated = $request->validate(['in_favour' => 'required|boolean']);
 
-        return $this->respond($this->ties->vote($resolution, Auth::user(), (bool) $validated['in_favour']), 'Glas je evidentiran.');
+        return $this->respond($competition, $this->ties->vote($resolution, Auth::user(), (bool) $validated['in_favour']), 'Glas je evidentiran.');
     }
 
     private function memberOrAbort(Competition $competition): CommissionMember
@@ -124,9 +118,9 @@ class CanonicalOutcomeController extends Controller
         return $member;
     }
 
-    private function respond(ProcessWriteResult $result, string $success): RedirectResponse
+    private function respond(Competition $competition, ProcessWriteResult $result, string $success): RedirectResponse
     {
-        $redirect = back();
+        $redirect = redirect()->route('evaluation.mmsp-ranking', $competition);
         if (! $result->succeeded) {
             return $redirect->withErrors(['canonical_outcome' => $result->error]);
         }

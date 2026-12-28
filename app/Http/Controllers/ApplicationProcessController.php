@@ -9,6 +9,7 @@ use App\Models\Competition;
 use App\Services\Competitions\Commission\CanonicalCommissionGovernance;
 use App\Services\Competitions\ComplaintService;
 use App\Services\Competitions\CompletenessAssessmentService;
+use App\Support\MmspP3Form;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -36,12 +37,44 @@ class ApplicationProcessController extends Controller
             abort(403, $blockReason);
         }
 
-        $validated = $request->validate([
-            'outcome' => 'required|in:'.ApplicationCompletenessAssessment::COMPLETE.','.ApplicationCompletenessAssessment::INCOMPLETE,
-            'notes' => 'nullable|string|max:5000',
-        ]);
+        if ($request->exists('criterion_documentation')) {
+            $rules = ['notes' => 'nullable|string|max:5000'];
+            foreach (MmspP3Form::CRITERIA as $criterion) {
+                $rules[$criterion['field']] = 'required|in:da,ne';
+            }
+            $criteria = $request->validate($rules);
+            $failed = [];
+            $answers = [];
+            foreach (MmspP3Form::CRITERIA as $key => $criterion) {
+                $value = $criteria[$criterion['field']];
+                $answers[$key] = $value;
+                if ($value === 'ne') {
+                    $failed[] = $criterion['fail_phrase'];
+                }
+            }
+            $notes = trim((string) ($criteria['notes'] ?? ''));
+            if ($failed !== [] && $notes === '') {
+                return back()->withInput()->withErrors([
+                    'notes' => CompletenessAssessmentService::REASON_REQUIRED_MESSAGE,
+                ]);
+            }
+            $outcome = $failed === []
+                ? ApplicationCompletenessAssessment::COMPLETE
+                : ApplicationCompletenessAssessment::INCOMPLETE;
+            if ($failed !== []) {
+                $notes = 'Nije ispunjeno: '.implode('; ', $failed).($notes !== '' ? "\n".$notes : '');
+            }
+        } else {
+            $validated = $request->validate([
+                'outcome' => 'required|in:'.ApplicationCompletenessAssessment::COMPLETE.','.ApplicationCompletenessAssessment::INCOMPLETE,
+                'notes' => 'nullable|string|max:5000',
+            ]);
+            $outcome = $validated['outcome'];
+            $notes = $validated['notes'] ?? null;
+            $answers = null;
+        }
 
-        $result = $this->assessments->record($application, $user, $validated['outcome'], $validated['notes'] ?? null);
+        $result = $this->assessments->record($application, $user, $outcome, $notes, $answers);
         if (! $result->succeeded) {
             return back()->withInput()->withErrors(['error' => $result->error]);
         }

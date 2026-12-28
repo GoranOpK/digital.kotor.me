@@ -332,14 +332,17 @@ class CanonicalCallLifecycleLockTest extends TestCase
 
         $this->actingAs($owner)
             ->put(route('applications.canonical-p2.update', $application), array_replace($this->p2Payload(CanonicalSubsidyType::AUTHENTIC_LOCAL), [
-                'expected_subsidy' => '450.00',
+                'expense_lines' => [
+                    ['cost_type' => 'Oprema', 'description' => 'Dorađena mašina', 'amount' => '1000.00'],
+                ],
                 'narrative_sections' => array_fill_keys(
                     array_keys(\App\Services\Competitions\CanonicalInvestmentPlanService::NARRATIVE_FIELDS),
                     'Testni opis plana ulaganja.'
                 ),
             ]))
             ->assertSessionHasNoErrors();
-        $this->assertSame('450.00', $application->canonicalInvestmentPlan()->value('expected_subsidy'));
+        $this->assertSame('Dorađena mašina', $application->canonicalInvestmentPlan()->firstOrFail()->expenseLines()[0]['description']);
+        $this->assertSame('800.00', $application->canonicalInvestmentPlan()->value('expected_subsidy'));
 
         $this->actingAs($owner)
             ->post(route('applications.business-plan.store', $application), [
@@ -441,21 +444,27 @@ class CanonicalCallLifecycleLockTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.commissions.members.sign', $member))
-            ->assertForbidden();
+            ->assertOk()
+            ->assertSee('Unesite tekst izjave o tajnosti', false);
 
         $this->actingAs($admin)
             ->post(route('admin.commissions.members.store-declarations', $member), [
-                'confidentiality_declaration' => '1',
-                'conflict_of_interest_declaration' => '1',
-                'confidentiality_accepted' => '1',
-                'conflict_accepted' => '1',
+                'confidentiality_declaration' => 'Prva tajnost',
+                'conflict_of_interest_declaration' => 'Prvi sukob',
             ])
-            ->assertForbidden();
+            ->assertRedirect(route('admin.commissions.show', $member->commission))
+            ->assertSessionHas('success', 'Izjave su uspješno potpisane.');
+        $this->assertSame('Prva tajnost', $member->fresh()->confidentiality_declaration);
 
-        $fresh = $member->fresh();
-        $this->assertNull($fresh->declarations_signed_at);
-        $this->assertNull($fresh->confidentiality_declaration);
-        $this->assertNull($fresh->conflict_of_interest_declaration);
+        $this->actingAs($admin)
+            ->post(route('admin.commissions.members.store-declarations', $member), [
+                'confidentiality_declaration' => 'Izmjena tajnosti',
+                'conflict_of_interest_declaration' => 'Izmjena sukoba',
+            ])
+            ->assertSessionHas('success', 'Izjave su uspješno potpisane.');
+        $this->assertSame('Izmjena tajnosti', $member->fresh()->confidentiality_declaration);
+        $this->assertSame('Izmjena sukoba', $member->fresh()->conflict_of_interest_declaration);
+        $this->assertNotNull($member->fresh()->declarations_signed_at);
     }
 
     public function test_legacy_session_and_oral_routes_are_forbidden_on_canonical(): void
@@ -692,11 +701,13 @@ class CanonicalCallLifecycleLockTest extends TestCase
      */
     private function p2Payload(string $subsidyType): array
     {
+        $split = \App\Services\Competitions\CanonicalInvestmentPlanService::subsidySplit('1000.00', $subsidyType);
+
         return [
             'subsidy_type' => $subsidyType,
             'total_investment' => '1000.00',
-            'own_contribution' => '200.00',
-            'expected_subsidy' => '500.00',
+            'own_contribution' => $split['own_contribution'],
+            'expected_subsidy' => $split['expected_subsidy'],
             'expense_lines' => [
                 ['cost_type' => 'Oprema', 'description' => 'Mašina za preradu', 'amount' => '1000.00'],
             ],

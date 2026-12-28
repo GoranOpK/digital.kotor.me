@@ -96,6 +96,7 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
     // Profil korisnika
     Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/crps', [\App\Http\Controllers\ProfileController::class, 'updateForeignBranchCrps'])->name('profile.crps.update');
     Route::put('/profile/password', [\App\Http\Controllers\ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
     // NL-02 — kanonska Newsletter pretplata (User-bound; bez e-mail SSOT)
@@ -183,6 +184,25 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
 
         abort(404, 'PDF uputstvo nije pronađeno.');
     })->name('competitions.youth-guide.pdf');
+    Route::get('/competitions/mmsp/guide/pdf', function () {
+        $filename = 'uputstvo-mmsp-preduzetnistvo.pdf';
+        $candidatePaths = [
+            public_path('pdf/'.$filename),
+            storage_path('app/public/pdf/'.$filename),
+            storage_path('app/public/documents/'.$filename),
+        ];
+
+        foreach ($candidatePaths as $path) {
+            if (is_file($path)) {
+                return response()->file($path, [
+                    'Content-Type' => 'application/pdf',
+                    'Content-Disposition' => 'inline; filename="'.$filename.'"',
+                ]);
+            }
+        }
+
+        abort(404, 'PDF uputstvo nije pronađeno.');
+    })->name('competitions.mmsp-guide.pdf');
     // Arhiva konkursa (mora biti pre rute sa parametrom)
     Route::middleware('role:admin,konkurs_admin,komisija')->group(function () {
         Route::get('/competitions/archive', [AdminController::class, 'competitionsArchive'])->name('competitions.archive');
@@ -478,6 +498,7 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
     Route::post('/competitions/{competition}/apply', [ApplicationController::class, 'store'])->name('applications.store'); // Snimi prijavu
     Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show'); // Prikaz detalja prijave
     Route::get('/competitions/{competition}/youth-final-ranking', [EvaluationController::class, 'youthFinalRankingForApplicant'])->name('applications.youth-final-ranking');
+    Route::get('/competitions/{competition}/mmsp-final-ranking', [EvaluationController::class, 'mmspFinalRankingForApplicant'])->name('applications.mmsp-final-ranking');
     Route::post('/applications/{application}/prigovor', [ApplicationPrigovorController::class, 'store'])->name('applications.prigovor.store');
     Route::post('/applications/{application}/complaint', [ApplicationProcessController::class, 'submitComplaint'])->name('applications.complaint');
     // Kanonski MMSP — status provjere potpunosti i prigovor podnosioca (KN-SYNC-014)
@@ -527,6 +548,7 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             Route::post('/competitions/{competition}/youth-equal-score-rounds/{round}/lock', [EvaluationController::class, 'lockYouthEqualScoreRound'])->name('youth-equal-score-round.lock');
             Route::post('/competitions/{competition}/youth-allocation-list', [EvaluationController::class, 'confirmYouthAllocationList'])->name('youth-allocation-list');
             Route::get('/youth/{competition}/ranking', [EvaluationController::class, 'youthRanking'])->name('youth-ranking');
+            Route::get('/mmsp/{competition}/ranking', [EvaluationController::class, 'mmspRanking'])->name('mmsp-ranking');
             Route::get('/youth/{competition}/decision', [EvaluationController::class, 'youthDecision'])->name('youth-decision');
             Route::post('/youth/{competition}/decision', [EvaluationController::class, 'generateYouthDecision'])->name('youth-decision.generate');
             Route::get('/youth/{competition}/decision/download', [EvaluationController::class, 'downloadYouthDecision'])->name('youth-decision.download');
@@ -543,6 +565,10 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             Route::post('/competitions/{competition}/canonical-outcome/sign', [CanonicalOutcomeController::class, 'sign'])->name('canonical-outcome.sign');
             Route::post('/competitions/{competition}/canonical-outcome/ties', [CanonicalOutcomeController::class, 'proposeTie'])->name('canonical-outcome.tie.propose');
             Route::post('/competitions/{competition}/canonical-outcome/ties/{resolution}/vote', [CanonicalOutcomeController::class, 'voteTie'])->name('canonical-outcome.tie.vote');
+            Route::get('/competitions/{competition}/mmsp-decision', [\App\Http\Controllers\MmspDecisionController::class, 'show'])->name('mmsp-decision');
+            Route::post('/competitions/{competition}/mmsp-decision', [\App\Http\Controllers\MmspDecisionController::class, 'generate'])->name('mmsp-decision.generate');
+            Route::get('/competitions/{competition}/mmsp-decision/download', [\App\Http\Controllers\MmspDecisionController::class, 'download'])->name('mmsp-decision.download');
+            Route::post('/competitions/{competition}/mmsp-decision/close', [\App\Http\Controllers\MmspDecisionController::class, 'close'])->name('mmsp-decision.close');
             // Kanonski MMSP — finalizacija Predloga, predaja Sekretarijatu, zatvaranje (KN-SYNC-009)
             Route::get('/competitions/{competition}/canonical-administrative', [CanonicalAdministrativeController::class, 'commission'])->name('canonical-administrative.show');
             Route::post('/competitions/{competition}/canonical-administrative/predlog/finalize', [CanonicalAdministrativeController::class, 'finalizePredlog'])->name('canonical-administrative.predlog.finalize');
@@ -692,6 +718,8 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             Route::get('/competitions/{competition}/edit', [AdminController::class, 'editCompetition'])->name('competitions.edit');
             Route::put('/competitions/{competition}', [AdminController::class, 'updateCompetition'])->name('competitions.update');
             Route::post('/competitions/{competition}/publish', [AdminController::class, 'publishCompetition'])->name('competitions.publish');
+            Route::post('/competitions/{competition}/mmsp-test-preview/remove', [\App\Http\Controllers\Admin\MmspTestPreviewRemovalController::class, 'destroy'])
+                ->name('competitions.mmsp-test-preview.remove');
             Route::get('/competitions/{competition}/second-call/create', [AdminController::class, 'createSecondCall'])->name('competitions.second-call.create');
             Route::post('/competitions/{competition}/second-call', [AdminController::class, 'storeSecondCall'])->name('competitions.second-call.store');
             Route::get('/notices/create', [StandaloneNoticeController::class, 'create'])->name('notices.create');
@@ -733,6 +761,10 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
 
             // Rang lista
             Route::get('/competitions/{competition}/ranking', [AdminController::class, 'rankingList'])->name('competitions.ranking');
+            Route::get('/competitions/{competition}/youth-ranking-archive', [\App\Http\Controllers\Admin\ArchivedCompetitionRankingController::class, 'youth'])->name('competitions.youth-ranking-archive');
+            Route::get('/competitions/{competition}/mmsp-ranking-archive', [\App\Http\Controllers\Admin\ArchivedCompetitionRankingController::class, 'mmsp'])->name('competitions.mmsp-ranking-archive');
+            Route::get('/competitions/{competition}/mmsp-decision-archive', [\App\Http\Controllers\Admin\ArchivedMmspDecisionController::class, 'show'])->name('competitions.mmsp-decision-archive');
+            Route::get('/competitions/{competition}/mmsp-decision-archive/download', [\App\Http\Controllers\Admin\ArchivedMmspDecisionController::class, 'download'])->name('competitions.mmsp-decision-archive.download');
             Route::post('/competitions/{competition}/winners', [AdminController::class, 'selectWinners'])->name('competitions.select-winners');
             Route::get('/competitions/{competition}/decision', [AdminController::class, 'generateDecision'])->name('competitions.decision');
         });
@@ -752,6 +784,7 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             Route::get('/commissions/members/{member}/sign', [AdminController::class, 'signDeclarations'])->name('commissions.members.sign');
             Route::post('/commissions/members/{member}/sign', [AdminController::class, 'storeDeclarations'])->name('commissions.members.store-declarations');
             Route::post('/commissions/members/{member}/status', [AdminController::class, 'updateMemberStatus'])->name('commissions.members.update-status');
+            Route::post('/commissions/members/{member}/details', [AdminController::class, 'updateCanonicalMemberDetails'])->name('commissions.members.update-details');
             Route::delete('/commissions/members/{member}', [AdminController::class, 'deleteMember'])->name('commissions.members.delete');
 
             // Kanonska MMSP Komisija — evidencija imenovanja, izjava, upražnjenosti i zamjena (KN-SYNC-012)

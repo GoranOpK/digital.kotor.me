@@ -7,7 +7,6 @@ use App\Models\CanonicalFinalRanking;
 use App\Models\CanonicalFinalRankingSignature;
 use App\Models\CanonicalInvestmentPlan;
 use App\Models\CanonicalOutcome;
-use App\Models\CanonicalTieResolution;
 use App\Models\CommissionMember;
 use App\Models\CommissionSession;
 use App\Models\Competition;
@@ -25,11 +24,12 @@ use Illuminate\Support\Facades\DB;
 /**
  * Canonical MMSP third-session outcome (KN-SYNC-008).
  *
- * DRAFT: the chair records support/reject, amount, reason, justification and remarks per ranked
- * application. Drafts never change application status.
+ * DRAFT: the chair records support or rejection, the approved amount, justification and remarks.
+ * Rejection codes are derived from established facts. The first successful save locks that
+ * conclusion and, in that same transaction, the applicant status and amount.
  * FINAL CONFIRMATION: one atomic transaction over the complete outcome set.
- *   Lock order: competition → applications (id) → P2 → outcomes → tie resolutions → Commission members.
- *   Re-checks ranking, score/rank integrity, below-30, caps, budget, one-support, ties, Commission, session.
+ *   Lock order: competition → applications (id) → P2 → outcomes → Commission members.
+ *   Re-checks ranking, score/rank integrity, below-30, caps, budget, one-support, tie justification and Commission.
  *   Then supported → approved, unsupported → rejected; everything becomes immutable.
  * SIGNATURES: 3/3 valid seats finalize the ranking and prepare the private Predlog snapshot.
  */
@@ -37,11 +37,17 @@ final class CanonicalOutcomeService
 {
     public const CHAIR_ONLY_MESSAGE = 'Ishod na trećoj sjednici evidentira i potvrđuje predsjednik kanonske Komisije.';
 
+    public const BELOW_THRESHOLD_AUTOMATIC_MESSAGE = 'Prijava ispod praga od 30 bodova je automatski odbijena. Predsjednik ne unosi zaključak za nju.';
+
     public const RANKING_REQUIRED_MESSAGE = 'Ishod se utvrđuje tek nakon formirane i zaključane preliminarne rang-liste.';
 
     public const NOT_RANKED_MESSAGE = 'Prijava nije na preliminarnoj rang-listi ovog Poziva.';
 
     public const ALREADY_CONFIRMED_MESSAGE = 'Ishod je konačno potvrđen. Izmjene nijesu dozvoljene.';
+
+    public const DECISION_LOCKED_MESSAGE = 'Odluka je konačna i ne može se mijenjati.';
+
+    public const DECISION_LOCK_NOTICE = 'Nakon čuvanja odluka je konačna i ne može se mijenjati.';
 
     public const RANKING_CHANGED_MESSAGE = 'Preliminarna rang-lista ili konačne ocjene ne odgovaraju zaključanim ocjenama. Potvrda je zaustavljena.';
 
@@ -62,7 +68,6 @@ final class CanonicalOutcomeService
         private readonly CanonicalIndividualScoringService $scoring,
         private readonly CanonicalAmountCapPolicy $caps,
         private readonly CanonicalAllocationPolicy $allocation,
-        private readonly CanonicalTieResolutionService $ties,
         private readonly CanonicalPredlogService $predlog,
     ) {
     }
@@ -100,6 +105,9 @@ final class CanonicalOutcomeService
                     subsidyType: $subsidyType,
                     totalInvestment: $total,
                     legalMaximum: $this->caps->legalMaximum($budget, $subsidyType, $total),
+                    requestedSubsidy: $frozen && $plan->expected_subsidy !== null && bccomp((string) $plan->expected_subsidy, '0', CanonicalAmountCapPolicy::SCALE) > 0
+                        ? bcadd((string) $plan->expected_subsidy, '0', CanonicalAmountCapPolicy::SCALE)
+                        : null,
                 );
             })
             ->values()
@@ -107,7 +115,7 @@ final class CanonicalOutcomeService
     }
 
     /**
-     * @param  array<string, mixed>  $input  decision, amount, reason, justification, remarks
+     * @param  array<string, mixed>  $input  decision, amount, justification, remarks. A posted rejection code is ignored.
      */
     public function recordDraft(Competition $competition, User $actor, int $applicationId, array $input): ProcessWriteResult
     {
@@ -125,11 +133,14 @@ final class CanonicalOutcomeService
             return ProcessWriteResult::failed(self::TEXT_TOO_LONG_MESSAGE);
         }
 
-        return DB::transaction(function () use ($competition, $chair, $applicationId, $outcome) {
+        try {
+            return DB::transaction(function () use ($competition, $actor, $chair, $applicationId, $outcome) {
             $locked = Competition::query()->whereKey($competition->id)->lockForUpdate()->firstOrFail();
             if (CanonicalFinalRanking::query()->where('competition_id', $locked->id)->exists()) {
                 return ProcessWriteResult::failed(self::ALREADY_CONFIRMED_MESSAGE);
             }
+
+            $this->ensureMissingBelowThresholdOutcomes($locked);
 
             $application = Application::query()
                 ->where('competition_id', $locked->id)
@@ -140,36 +151,93 @@ final class CanonicalOutcomeService
                 return ProcessWriteResult::failed(self::NOT_RANKED_MESSAGE);
             }
 
+            Application::query()
+                ->where('competition_id', $locked->id)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
             $drafts = CanonicalOutcome::query()->where('competition_id', $locked->id)->orderBy('id')->lockForUpdate()->get();
-            $otherSupported = '0.00';
-            foreach ($drafts as $draft) {
-                if ((int) $draft->application_id !== (int) $application->id && $draft->isSupport()) {
-                    $otherSupported = bcadd($otherSupported, (string) $draft->approved_amount, CanonicalAmountCapPolicy::SCALE);
+            $rows = $this->rankedRows($locked);
+            $row = null;
+            foreach ($rows as $ranked) {
+                if ($ranked->id() === (int) $application->id) {
+                    $row = $ranked;
+                    break;
                 }
             }
-            $remaining = bcsub($this->budget($locked), $otherSupported, CanonicalAmountCapPolicy::SCALE);
+            if ($row === null) {
+                return ProcessWriteResult::failed(self::NOT_RANKED_MESSAGE);
+            }
+            if ($row->belowThreshold()) {
+                return ProcessWriteResult::failed(self::BELOW_THRESHOLD_AUTOMATIC_MESSAGE);
+            }
+            $existing = $drafts->first(fn (CanonicalOutcome $draft) => (int) $draft->application_id === (int) $application->id);
+            if ($existing?->isIndividuallyLocked()) {
+                return ProcessWriteResult::failed(self::DECISION_LOCKED_MESSAGE);
+            }
 
-            $row = $this->rankedRows($locked, collect([$application]))[0];
+            $recorded = $this->outcomeMap($drafts);
+            $budget = $this->budget($locked);
+            if ($outcome['decision'] === CanonicalOutcome::SUPPORT) {
+                $blocked = $this->allocation->betterUnresolvedSamePibBlockReason($row, $rows, $recorded)
+                    ?? $this->allocation->duplicateSupportBlockReason($row, $rows, $recorded);
+                if ($blocked !== null) {
+                    return ProcessWriteResult::failed($blocked);
+                }
+                $room = $this->allocation->supportRoomFor($budget, $rows, $recorded, $row);
+                if ($room['block'] !== null) {
+                    return ProcessWriteResult::failed($room['block']);
+                }
+                $remaining = $room['room'];
+            } else {
+                $outcome['reason'] = $this->allocation->automaticRejectionReason($row, $rows, $recorded, $budget);
+                $remaining = null;
+            }
+
             $reason = $this->allocation->rowBlockReason($row, $outcome, $remaining);
             if ($reason !== null) {
                 return ProcessWriteResult::failed($reason);
             }
 
-            $record = CanonicalOutcome::query()->updateOrCreate(
-                ['application_id' => $application->id],
-                [
-                    'competition_id' => $locked->id,
-                    'decision' => $outcome['decision'],
-                    'approved_amount' => $outcome['decision'] === CanonicalOutcome::SUPPORT ? $outcome['amount'] : null,
-                    'rejection_reason' => $outcome['decision'] === CanonicalOutcome::SUPPORT ? null : $outcome['reason'],
-                    'justification' => $outcome['justification'],
-                    'remarks' => $outcome['remarks'],
-                    'recorded_by_member_id' => $chair->id,
-                ],
-            );
+            $record = $existing ?? new CanonicalOutcome();
+            $record->forceFill([
+                'competition_id' => $locked->id,
+                'application_id' => $application->id,
+                'decision' => $outcome['decision'],
+                'approved_amount' => $outcome['decision'] === CanonicalOutcome::SUPPORT ? $outcome['amount'] : null,
+                'rejection_reason' => $outcome['decision'] === CanonicalOutcome::SUPPORT ? null : $outcome['reason'],
+                'justification' => $outcome['justification'],
+                'remarks' => $outcome['remarks'],
+                'recorded_by_member_id' => $chair->id,
+                'confirmed_at' => $record->confirmed_at ?? now(),
+            ])->save();
+            $this->applyLockedOutcomeToApplication($application, $record);
+            $drafts = CanonicalOutcome::query()->where('competition_id', $locked->id)->orderBy('id')->get();
+            $this->alignAutomaticRejectionReasons($locked, $rows, $drafts);
+
+            $rankedIds = Application::query()
+                ->where('competition_id', $locked->id)
+                ->whereNotNull('ranking_position')
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id);
+            $recordedIds = CanonicalOutcome::query()
+                ->where('competition_id', $locked->id)
+                ->pluck('application_id')
+                ->map(fn ($id) => (int) $id);
+            if ($rankedIds->isNotEmpty() && $rankedIds->diff($recordedIds)->isEmpty()) {
+                $confirmed = $this->confirm($locked, $actor);
+                if (! $confirmed->succeeded) {
+                    throw new CanonicalOutcomeCompletionHalt((string) $confirmed->error);
+                }
+
+                return ProcessWriteResult::ok($record->id, $confirmed->warning);
+            }
 
             return ProcessWriteResult::ok($record->id);
-        });
+            });
+        } catch (CanonicalOutcomeCompletionHalt $halt) {
+            return ProcessWriteResult::failed($halt->getMessage());
+        }
     }
 
     public function confirm(Competition $competition, User $actor): ProcessWriteResult
@@ -188,15 +256,12 @@ final class CanonicalOutcomeService
             if ($locked->canonical_ranking_formed_at === null) {
                 return ProcessWriteResult::failed(self::RANKING_REQUIRED_MESSAGE);
             }
-            if (CanonicalFinalRanking::query()->where('competition_id', $locked->id)->exists()) {
-                return ProcessWriteResult::failed(self::ALREADY_CONFIRMED_MESSAGE);
-            }
+            $existing = CanonicalFinalRanking::query()->where('competition_id', $locked->id)->first();
 
             $applications = Application::query()->where('competition_id', $locked->id)->orderBy('id')->lockForUpdate()->get();
             $ranked = $applications->filter(fn (Application $application) => $application->ranking_position !== null)->values();
             CanonicalInvestmentPlan::query()->whereIn('application_id', $ranked->pluck('id'))->orderBy('id')->lockForUpdate()->get();
             $outcomes = CanonicalOutcome::query()->where('competition_id', $locked->id)->orderBy('id')->lockForUpdate()->get();
-            $resolutions = CanonicalTieResolution::query()->where('competition_id', $locked->id)->orderBy('id')->lockForUpdate()->get();
             CommissionMember::query()->where('commission_id', $locked->commission_id)->orderBy('id')->lockForUpdate()->get();
 
             $gate = $this->stageBlockReason($locked);
@@ -217,22 +282,29 @@ final class CanonicalOutcomeService
             }
 
             $rows = $this->rankedRows($locked, $ranked);
+            if ($existing === null) {
+                $this->alignAutomaticRejectionReasons($locked, $rows, $outcomes);
+            }
             $inputs = $outcomes->mapWithKeys(fn (CanonicalOutcome $outcome) => [(int) $outcome->application_id => $this->outcomeInput($outcome)])->all();
-            $adopted = $resolutions
-                ->filter(fn (CanonicalTieResolution $resolution) => $this->ties->adoptedResolutionBlockReason($resolution, $locked) === null)
-                ->values();
-
             $budget = $this->budget($locked);
-            $reason = $this->allocation->setBlockReason($budget, $rows, $inputs, $adopted);
+            $reason = $this->allocation->setBlockReason($budget, $rows, $inputs);
             if ($reason !== null) {
                 return ProcessWriteResult::failed($reason);
             }
+            if ($existing !== null) {
+                return ProcessWriteResult::ok($existing->id);
+            }
 
-            $session = $this->finalDecisionSession($locked);
+            $session = CommissionSession::query()
+                ->where('competition_id', $locked->id)
+                ->where('session_type', CommissionSession::TYPE_THIRD)
+                ->where('canonical_purpose', CanonicalCommissionGovernance::PURPOSE_FINAL_DECISION)
+                ->whereNotNull('completed_at')
+                ->first();
             $ranking = CanonicalFinalRanking::query()->create([
                 'competition_id' => $locked->id,
                 'commission_id' => $locked->commission_id,
-                'final_decision_session_id' => $session->id,
+                'final_decision_session_id' => $session?->id,
                 'confirmed_by_member_id' => $chair->id,
                 'budget' => $budget,
                 'total_approved' => $this->allocation->totalSupported($rows, $inputs),
@@ -249,14 +321,21 @@ final class CanonicalOutcomeService
             }
 
             foreach ($outcomes as $outcome) {
-                $outcome->forceFill(['final_ranking_id' => $ranking->id, 'confirmed_at' => now()])->save();
+                if ($outcome->isIndividuallyLocked()) {
+                    if ($outcome->final_ranking_id === null) {
+                        $outcome->forceFill(['final_ranking_id' => $ranking->id])->save();
+                    }
+
+                    continue;
+                }
+
+                $outcome->forceFill([
+                    'final_ranking_id' => $ranking->id,
+                    'confirmed_at' => now(),
+                ])->save();
             }
 
-            foreach ($adopted as $resolution) {
-                $resolution->forceFill(['locked_at' => now()])->save();
-            }
-
-            return ProcessWriteResult::ok($ranking->id, $session->compliance_warning);
+            return ProcessWriteResult::ok($ranking->id, $session?->compliance_warning);
         });
     }
 
@@ -320,12 +399,179 @@ final class CanonicalOutcomeService
     }
 
     /**
-     * @return Collection<int, CanonicalOutcome> application id => outcome
+     * Budget position used when a draft is validated.
+     * Available amount is the support room: other recorded supports and the protected
+     * claim of unresolved better ranks are already subtracted. The application's own
+     * recorded support is excluded so a later correction is not counted twice.
+     *
+     * @return array{budget: string, supported: string, remaining: string, available: array<int, string>}
      */
+    public function fundingPosition(Competition $competition): array
+    {
+        $budget = $this->budget($competition);
+        $outcomes = CanonicalOutcome::query()->where('competition_id', $competition->id)->get();
+        $supported = $this->sumSupported($outcomes);
+        $rows = $this->rankedRows($competition);
+        $recorded = $this->outcomeMap($outcomes);
+        $available = [];
+        foreach ($rows as $row) {
+            $available[$row->id()] = $this->allocation->supportRoomFor($budget, $rows, $recorded, $row)['room'];
+        }
+
+        return [
+            'budget' => $budget,
+            'supported' => $supported,
+            'remaining' => bcsub($budget, $supported, CanonicalAmountCapPolicy::SCALE),
+            'available' => $available,
+        ];
+    }
+
+    /**
+     * Records missing čl.22 rejections for a formed, still unconfirmed ranking.
+     * Existing outcome rows, scores, ranks and the formation timestamp are not changed.
+     * Closed and completed competitions and an already confirmed final ranking are left untouched.
+     * When every ranked application is below 30, or the missing rejections were the last gap,
+     * the final ranking is confirmed. A later call does not insert another row.
+     */
+    public function recordAutomaticBelowThresholdRejections(Competition $competition, bool $requireConfirmedFinalRanking = true): void
+    {
+        if ($this->finalRankingExists($competition) || ! $this->automaticRejectionAllowed($competition)) {
+            return;
+        }
+
+        $created = $this->ensureMissingBelowThresholdOutcomes($competition);
+        if ($this->finalRankingExists($competition) || ! $this->automaticRejectionAllowed($competition)) {
+            return;
+        }
+
+        $rows = $this->rankedRows($competition);
+        $above = false;
+        foreach ($rows as $row) {
+            if (! $row->belowThreshold()) {
+                $above = true;
+            }
+            if (! CanonicalOutcome::query()->where('application_id', $row->id())->exists()) {
+                return;
+            }
+        }
+        if ($rows === [] || ($created === 0 && $above)) {
+            return;
+        }
+
+        $chair = $this->activeChair($competition);
+        if ($chair?->user === null) {
+            if ($requireConfirmedFinalRanking) {
+                throw new \RuntimeException('Automatsko odbijanje ispod 30 bodova traži aktivnog predsjednika Komisije.');
+            }
+
+            return;
+        }
+
+        $confirmed = $this->confirm($competition, $chair->user);
+        if (! $confirmed->succeeded && $requireConfirmedFinalRanking) {
+            throw new \RuntimeException((string) $confirmed->error);
+        }
+    }
+
+    /**
+     * Inserts only missing below-30 outcomes. An existing row is not updated.
+     */
+    private function ensureMissingBelowThresholdOutcomes(Competition $competition): int
+    {
+        if ($this->finalRankingExists($competition) || ! $this->automaticRejectionAllowed($competition)) {
+            return 0;
+        }
+
+        Application::query()
+            ->where('competition_id', $competition->id)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+        CanonicalOutcome::query()
+            ->where('competition_id', $competition->id)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+
+        $missing = array_values(array_filter(
+            $this->rankedRows($competition),
+            fn (CanonicalRankedRow $row) => $row->belowThreshold(),
+        ));
+        if ($missing === []) {
+            return 0;
+        }
+
+        $chair = null;
+        $created = 0;
+        foreach ($missing as $row) {
+            if (CanonicalOutcome::query()->where('application_id', $row->id())->exists()) {
+                continue;
+            }
+            if ($chair === null) {
+                $chair = $this->activeChair($competition);
+                if ($chair?->user === null) {
+                    throw new \RuntimeException('Automatsko odbijanje ispod 30 bodova traži aktivnog predsjednika Komisije.');
+                }
+            }
+
+            try {
+                CanonicalOutcome::query()->create([
+                    'competition_id' => $competition->id,
+                    'application_id' => $row->id(),
+                    'decision' => CanonicalOutcome::REJECT,
+                    'approved_amount' => null,
+                    'rejection_reason' => CanonicalOutcome::REASON_BELOW_30,
+                    'justification' => null,
+                    'remarks' => null,
+                    'recorded_by_member_id' => $chair->id,
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                continue;
+            }
+
+            $created++;
+            $application = $row->application;
+            if (in_array($application->status, ['submitted', 'evaluated'], true)) {
+                $application->forceFill([
+                    'status' => 'rejected',
+                    'rejection_reason' => CanonicalOutcome::REASON_LABELS[CanonicalOutcome::REASON_BELOW_30],
+                ])->save();
+            }
+        }
+
+        return $created;
+    }
+
+    private function automaticRejectionAllowed(Competition $competition): bool
+    {
+        return $competition->canonical_ranking_formed_at !== null
+            && ! in_array($competition->status, ['closed', 'completed'], true);
+    }
+
+    private function finalRankingExists(Competition $competition): bool
+    {
+        return CanonicalFinalRanking::query()->where('competition_id', $competition->id)->exists();
+    }
+
+    private function activeChair(Competition $competition): ?CommissionMember
+    {
+        $chair = CommissionMember::query()
+            ->where('commission_id', $competition->commission_id)
+            ->where('canonical_seat', CanonicalCommissionGovernance::ROLE_PREDSJEDNIK)
+            ->where('status', 'active')
+            ->whereNull('replaced_at')
+            ->orderBy('id')
+            ->first();
+        $chair?->loadMissing('user');
+
+        return $chair;
+    }
+
     public function outcomesFor(Competition $competition): Collection
     {
         return CanonicalOutcome::query()
             ->where('competition_id', $competition->id)
+            ->with('recordedBy')
             ->get()
             ->keyBy(fn (CanonicalOutcome $outcome) => (int) $outcome->application_id);
     }
@@ -333,6 +579,78 @@ final class CanonicalOutcomeService
     public function finalRankingFor(Competition $competition): ?CanonicalFinalRanking
     {
         return CanonicalFinalRanking::query()->where('competition_id', $competition->id)->with('signatures')->first();
+    }
+
+    /**
+     * @param  iterable<CanonicalOutcome>  $outcomes
+     * @return array<int, array{decision: string, amount: ?string, amount_raw: null, reason: ?string, justification: ?string}>
+     */
+    private function outcomeMap(iterable $outcomes): array
+    {
+        $mapped = [];
+        foreach ($outcomes as $outcome) {
+            $mapped[(int) $outcome->application_id] = $this->outcomeInput($outcome);
+        }
+
+        return $mapped;
+    }
+
+    /**
+     * Rewrites only the derived rejection code of an unconfirmed conclusion when the facts changed.
+     * A saved Commission rejection stays a Commission rejection when later awards make the
+     * remaining funds look scarce. Scores, ranks, amounts, justifications and below-30 rows stay as they are.
+     *
+     * @param  list<CanonicalRankedRow>  $rows
+     * @param  Collection<int, CanonicalOutcome>  $outcomes
+     */
+    private function alignAutomaticRejectionReasons(Competition $competition, array $rows, Collection $outcomes): void
+    {
+        $inputs = $this->outcomeMap($outcomes);
+        $budget = $this->budget($competition);
+        foreach ($rows as $row) {
+            if ($row->belowThreshold()) {
+                continue;
+            }
+            $current = $outcomes->first(fn (CanonicalOutcome $outcome) => (int) $outcome->application_id === $row->id());
+            if ($current === null || $current->isSupport() || $current->confirmed_at !== null) {
+                continue;
+            }
+            $derived = $this->allocation->automaticRejectionReason($row, $rows, $inputs, $budget);
+            if ($current->rejection_reason === $derived) {
+                continue;
+            }
+            if (
+                $current->rejection_reason === CanonicalOutcome::REASON_COMMISSION_REJECTED
+                && in_array($derived, [
+                    CanonicalOutcome::REASON_INSUFFICIENT_FUNDS,
+                    CanonicalOutcome::REASON_TIE_BOUNDARY_NOT_SELECTED,
+                ], true)
+            ) {
+                continue;
+            }
+            $current->forceFill(['rejection_reason' => $derived])->save();
+            $inputs[$row->id()]['reason'] = $derived;
+        }
+    }
+
+    /**
+     * Applicant-visible status is written in the same transaction as the locked conclusion.
+     * The amount lives on the application for display. Budget checks keep using the outcome row.
+     */
+    private function applyLockedOutcomeToApplication(Application $application, CanonicalOutcome $outcome): void
+    {
+        $application->forceFill($outcome->isSupport()
+            ? [
+                'status' => 'approved',
+                'approved_amount' => (string) $outcome->approved_amount,
+                'rejection_reason' => null,
+            ]
+            : [
+                'status' => 'rejected',
+                'approved_amount' => null,
+                'rejection_reason' => CanonicalOutcome::REASON_LABELS[$outcome->rejection_reason],
+            ]
+        )->save();
     }
 
     /**
@@ -389,7 +707,7 @@ final class CanonicalOutcomeService
             return self::RANKING_REQUIRED_MESSAGE;
         }
 
-        return $this->governance->finalDecisionSessionBlockReason($competition);
+        return null;
     }
 
     /**
@@ -421,4 +739,27 @@ final class CanonicalOutcomeService
     {
         return bcadd((string) ($competition->budget ?? '0'), '0', CanonicalAmountCapPolicy::SCALE);
     }
+
+    /**
+     * @param  iterable<CanonicalOutcome>  $outcomes
+     */
+    private function sumSupported(iterable $outcomes, ?int $exceptApplicationId = null): string
+    {
+        $total = '0.00';
+        foreach ($outcomes as $outcome) {
+            if (! $outcome->isSupport()) {
+                continue;
+            }
+            if ($exceptApplicationId !== null && (int) $outcome->application_id === $exceptApplicationId) {
+                continue;
+            }
+            $total = bcadd($total, (string) $outcome->approved_amount, CanonicalAmountCapPolicy::SCALE);
+        }
+
+        return $total;
+    }
+}
+
+final class CanonicalOutcomeCompletionHalt extends \RuntimeException
+{
 }

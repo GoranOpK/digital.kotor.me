@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\NormalizesCrpsRegistrationNumber;
 use App\Identity\CountryCatalog;
 use App\Identity\PhoneCallingCodeCatalog;
 use App\Identity\Runtime\CanonicalIdentifierUniqueness;
@@ -11,8 +12,10 @@ use App\Identity\Runtime\ExistingSubjectIdentityStoredJmb;
 use App\Security\JmbEncryptedReadException;
 use App\Security\JmbLookupException;
 use App\Identity\Validation\CrpsIdentifierValidator;
+use App\Identity\Validation\CrpsRegistrationNumberNormalizer;
 use App\Identity\Validation\JmbIdentifierValidator;
 use App\Models\PhysicalPersonIdentity;
+use App\Rules\AcceptsCrpsRegistrationNumber;
 use App\Rules\ValidCrps;
 use App\Rules\ValidJmb;
 use App\Rules\ValidPib;
@@ -23,7 +26,14 @@ use Illuminate\Validation\Rule;
 
 class CompleteExistingSubjectIdentityRequest extends FormRequest
 {
+    use NormalizesCrpsRegistrationNumber;
+
     private ?ExistingSubjectIdentityEligibilityResult $eligibilityResult = null;
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeCrpsRegistrationNumber();
+    }
 
     public function authorize(): bool
     {
@@ -95,7 +105,7 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
             'pib.required' => 'Unesite PIB.',
             'pib.regex' => 'PIB mora imati tačno 8 cifara.',
             'crps_number.required' => 'Unesite CRPS registracioni broj.',
-            'crps_number.regex' => 'CRPS registracioni broj mora imati tačno 8 cifara.',
+            'crps_number.regex' => CrpsRegistrationNumberNormalizer::MESSAGE_EXACT_LENGTH,
             'street_and_number.required' => 'Unesite ulicu i broj.',
             'city.required' => 'Unesite grad.',
             'phone_calling_code.required' => 'Izaberite pozivni broj.',
@@ -176,7 +186,13 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
         $rules = [
             'legal_name' => ['required', 'string', 'max:255'],
             'pib' => ['bail', 'required', 'string', 'regex:/^[0-9]{8}$/', new ValidPib],
-            'crps_number' => ['required', 'string', 'regex:/^[0-9]{8}$/', new ValidCrps(CrpsIdentifierValidator::MARK_DOO)],
+            'crps_number' => [
+                'bail',
+                'required',
+                'string',
+                new AcceptsCrpsRegistrationNumber,
+                new ValidCrps(CrpsIdentifierValidator::MARK_DOO, 'CRPS registracioni broj ne odgovara izabranom pravnom obliku.'),
+            ],
             'authorized_first_name' => ['required', 'string', 'max:255'],
             'authorized_last_name' => ['required', 'string', 'max:255'],
             'authorized_id_document_type' => ['required', 'string', Rule::in([
@@ -209,7 +225,13 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
             'residential_status' => ['required', 'string', Rule::in(['resident', 'non-resident'])],
             'entrepreneur_business_name' => ['required', 'string', 'max:255'],
             'pib' => ['bail', 'required', 'string', 'regex:/^[0-9]{8}$/', new ValidPib],
-            'crps_number' => ['required', 'string', 'regex:/^[0-9]{8}$/', new ValidCrps(CrpsIdentifierValidator::MARK_ENTREPRENEUR)],
+            'crps_number' => [
+            'bail',
+            'required',
+            'string',
+            new AcceptsCrpsRegistrationNumber,
+            new ValidCrps(CrpsIdentifierValidator::MARK_ENTREPRENEUR, 'CRPS registracioni broj ne odgovara preduzetniku.'),
+        ],
         ];
 
         if ($residential === 'resident') {
@@ -298,13 +320,13 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
         }
 
         $crps = $this->input('crps_number');
+        $base = is_string($crps) ? (new CrpsRegistrationNumberNormalizer)->acceptedBase($crps) : null;
         if (
             ! in_array($result->branch, [
                 ExistingSubjectIdentityEligibilityResult::BRANCH_DOO,
                 ExistingSubjectIdentityEligibilityResult::BRANCH_PREDUZETNIK,
             ], true)
-            || ! is_string($crps)
-            || ! preg_match('/^[0-9]{8}$/', $crps)
+            || $base === null
         ) {
             return;
         }
@@ -312,21 +334,18 @@ class CompleteExistingSubjectIdentityRequest extends FormRequest
         $mark = $result->branch === ExistingSubjectIdentityEligibilityResult::BRANCH_DOO
             ? CrpsIdentifierValidator::MARK_DOO
             : CrpsIdentifierValidator::MARK_ENTREPRENEUR;
-        $crpsValidator = new CrpsIdentifierValidator;
-        if ($crpsValidator->isValid($crps, $mark)) {
+        $message = (new CrpsIdentifierValidator)->diagnosticMessage(
+            $base,
+            $mark,
+            $result->branch === ExistingSubjectIdentityEligibilityResult::BRANCH_PREDUZETNIK
+                ? 'CRPS registracioni broj ne odgovara preduzetniku.'
+                : 'CRPS registracioni broj ne odgovara izabranom pravnom obliku.'
+        );
+        if ($message === null) {
             return;
         }
 
         $validator->errors()->forget('crps_number');
-        if (! $crpsValidator->isValid($crps)) {
-            $validator->errors()->add('crps_number', 'CRPS registracioni broj nije ispravan.');
-
-            return;
-        }
-
-        $message = $result->branch === ExistingSubjectIdentityEligibilityResult::BRANCH_PREDUZETNIK
-            ? 'CRPS registracioni broj ne odgovara preduzetniku.'
-            : 'CRPS registracioni broj ne odgovara izabranom pravnom obliku.';
         $validator->errors()->add('crps_number', $message);
     }
 

@@ -163,6 +163,37 @@
                                 </span>
                             </div>
                             @endif
+                            @if($application->isCanonicalProfile())
+                                @php
+                                    $mmspForm = $application->canonicalApplicantForm;
+                                    $mmspPlan = $application->canonicalInvestmentPlan;
+                                    $mmspFormCode = $mmspForm?->formCode() ?? 'P1a/P1b';
+                                @endphp
+                                <div class="info-item" style="margin-bottom: 16px;">
+                                    <span class="info-label">Obrazac {{ $mmspFormCode }}</span>
+                                    <span class="info-value">
+                                        @if($mmspForm)
+                                            <a href="{{ route('applications.canonical-p1.edit', $application) }}" class="status-badge status-evaluated" style="font-size: 12px; padding: 4px 12px; text-decoration: none; cursor: pointer;" @if($isCommissionMember) target="_blank" rel="noopener noreferrer" @endif>
+                                                {{ $mmspFormCode }} popunjen
+                                            </a>
+                                        @else
+                                            <span class="status-badge status-draft" style="font-size: 12px; padding: 4px 12px;">Nije popunjen</span>
+                                        @endif
+                                    </span>
+                                </div>
+                                <div class="info-item" style="margin-bottom: 16px;">
+                                    <span class="info-label">Obrazac P2</span>
+                                    <span class="info-value">
+                                        @if($mmspPlan)
+                                            <a href="{{ route('applications.canonical-p2.edit', $application) }}" class="status-badge status-evaluated" style="font-size: 12px; padding: 4px 12px; text-decoration: none; cursor: pointer;" @if($isCommissionMember) target="_blank" rel="noopener noreferrer" @endif>
+                                                P2 popunjen
+                                            </a>
+                                        @else
+                                            <span class="status-badge status-draft" style="font-size: 12px; padding: 4px 12px;">Nije dostupan</span>
+                                        @endif
+                                    </span>
+                                </div>
+                            @else
                             <div class="info-item" style="margin-bottom: 16px;">
                                 @php
                                     $isObrazacComplete = $application->isObrazacComplete();
@@ -221,6 +252,7 @@
                                     @endif
                                 </span>
                             </div>
+                            @endif
                             <div class="info-item">
                                 <span class="info-label">Datum podnošenja</span>
                                 <span class="info-value" style="font-size: 13px;">
@@ -302,7 +334,9 @@
                         <div class="info-item">
                             <span class="info-label">Tip podnosioca</span>
                             <span class="info-value">
-                                @if($application->applicant_type === 'preduzetnica')
+                                @if(\App\Support\PrivateInstitutionDisplay::isRegistration($application->registration_form))
+                                    {{ \App\Support\PrivateInstitutionDisplay::LEGAL_FORM }}
+                                @elseif($application->applicant_type === 'preduzetnica')
                                     Preduzetnica
                                 @elseif($application->applicant_type === 'fizicko_lice')
                                     Fizičko lice (rezident) / nema registrovanu djelatnost
@@ -325,6 +359,36 @@
                             <span class="info-label">Oblast biznisa</span>
                             <span class="info-value">{{ $application->business_area }}</span>
                         </div>
+                        @if($application->isCanonicalProfile())
+                            @php
+                                $mmspPlan = $application->canonicalInvestmentPlan;
+                                $mmspSubsidy = \App\Support\MmspP3Form::subsidyLabel($application);
+                            @endphp
+                            <div class="info-item">
+                                <span class="info-label">Vrsta subvencije</span>
+                                <span class="info-value">{{ $mmspSubsidy }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Ukupna vrijednost ulaganja</span>
+                                <span class="info-value">
+                                    @if($mmspPlan?->total_investment !== null)
+                                        {{ number_format((float) $mmspPlan->total_investment, 2, ',', '.') }} €
+                                    @else
+                                        —
+                                    @endif
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Traženi iznos subvencije</span>
+                                <span class="info-value">
+                                    @if($mmspPlan?->expected_subsidy !== null)
+                                        {{ number_format((float) $mmspPlan->expected_subsidy, 2, ',', '.') }} €
+                                    @else
+                                        —
+                                    @endif
+                                </span>
+                            </div>
+                        @else
                         <div class="info-item">
                             <span class="info-label">Traženi iznos</span>
                             <span class="info-value">
@@ -345,6 +409,7 @@
                                 @endif
                             </span>
                         </div>
+                        @endif
                         <div class="info-item">
                             <span class="info-label">Ukupan budžet</span>
                             <span class="info-value">
@@ -422,6 +487,46 @@
                             </tr>
                         </thead>
                         <tbody>
+                            @if($application->isCanonicalProfile())
+                                @php
+                                    $mmspChecklist = app(\App\Services\Competitions\CanonicalDocumentService::class)->checklist($application, now());
+                                @endphp
+                                @foreach($mmspChecklist as $mmspRow)
+                                    @continue($mmspRow['source'] !== \App\Support\CanonicalDocumentCatalog::SOURCE_UPLOAD)
+                                    @php $document = $mmspRow['document']; @endphp
+                                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                                        <td style="padding: 12px; color: #111827;">
+                                            {{ $mmspRow['label'] }}
+                                        </td>
+                                        <td style="padding: 12px; text-align: center;">
+                                            @if($document)
+                                                <span style="display: inline-block; padding: 4px 12px; background: #d1fae5; color: #065f46; border-radius: 9999px; font-size: 12px; font-weight: 600;">
+                                                    Priloženo
+                                                </span>
+                                            @elseif($mmspRow['required_now'])
+                                                <span style="display: inline-block; padding: 4px 12px; background: #fee2e2; color: #991b1b; border-radius: 9999px; font-size: 12px; font-weight: 600;">
+                                                    Nedostaje
+                                                </span>
+                                            @else
+                                                <span style="display: inline-block; padding: 4px 12px; background: #fef3c7; color: #92400e; border-radius: 9999px; font-size: 12px; font-weight: 600;">
+                                                    Nije obavezno
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td style="padding: 12px; text-align: center;">
+                                            @if($document)
+                                                <a href="{{ route('applications.document.view', ['application' => $application, 'document' => $document]) }}"
+                                                   target="_blank"
+                                                   style="color: var(--primary); text-decoration: none; font-size: 12px; font-weight: 600;">
+                                                    Pogledaj
+                                                </a>
+                                            @else
+                                                <span style="color: #9ca3af; font-size: 12px;">—</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @else
                             @foreach($requiredDocs as $docType)
                                 @php
                                     $isUploaded = in_array($docType, $uploadedDocs);
@@ -460,6 +565,7 @@
                                     </td>
                                 </tr>
                             @endforeach
+                            @endif
                         </tbody>
                     </table>
                 </div>

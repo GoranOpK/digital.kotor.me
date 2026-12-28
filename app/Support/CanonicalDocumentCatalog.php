@@ -90,11 +90,45 @@ final class CanonicalDocumentCatalog
      */
     public function items(): array
     {
-        return match ($this->legalForm) {
+        $items = match ($this->legalForm) {
             CanonicalLegalForm::PREDUZETNIK => $this->entrepreneurItems(),
-            CanonicalLegalForm::DRUSTVO => $this->companyItems(),
+            CanonicalLegalForm::DRUSTVO, CanonicalLegalForm::USTANOVA => $this->companyItems(),
             default => [],
         };
+
+        if ($this->legalForm !== CanonicalLegalForm::USTANOVA) {
+            return $items;
+        }
+
+        return array_map(function (array $item): array {
+            $item['label'] = $this->institutionCopy($item['label']);
+            if (is_string($item['condition'] ?? null)) {
+                $item['condition'] = $this->institutionCopy($item['condition']);
+            }
+            if (is_array($item['variants'] ?? null)) {
+                $item['variants'] = array_map(
+                    fn (string $label): string => $this->institutionCopy($label),
+                    $item['variants'],
+                );
+            }
+            if (is_array($item['supplement'] ?? null)) {
+                $item['supplement']['label'] = $this->institutionCopy($item['supplement']['label']);
+                $item['supplement']['condition'] = $this->institutionCopy($item['supplement']['condition']);
+            }
+
+            return $item;
+        }, $items);
+    }
+
+    private function institutionCopy(string $text): string
+    {
+        $text = strtr($text, [
+            'društva' => 'ustanove',
+            'Društvo' => 'Ustanova',
+            'društvo' => 'ustanova',
+        ]);
+
+        return str_replace('ustanova registrovano', 'ustanova registrovana', $text);
     }
 
     /**
@@ -208,7 +242,7 @@ final class CanonicalDocumentCatalog
      */
     public function foundedInCurrentYear(?CanonicalApplicantForm $form): bool
     {
-        return $this->legalForm === CanonicalLegalForm::DRUSTVO
+        return CanonicalLegalForm::usesCompanyForm($this->legalForm)
             && $this->callYear !== null
             && $form?->registration_date !== null
             && (int) $form->registration_date->format('Y') === $this->callYear;

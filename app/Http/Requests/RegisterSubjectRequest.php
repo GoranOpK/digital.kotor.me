@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\NormalizesCrpsRegistrationNumber;
 use App\Identity\CountryCatalog;
 use App\Identity\PhoneCallingCodeCatalog;
 use App\Identity\Runtime\CanonicalIdentifierUniqueness;
 use App\Identity\Validation\CrpsIdentifierValidator;
+use App\Identity\Validation\CrpsRegistrationNumberNormalizer;
 use App\Identity\Validation\JmbIdentifierValidator;
 use App\Models\PhysicalPersonIdentity;
+use App\Rules\AcceptsCrpsRegistrationNumber;
 use App\Rules\ValidCrps;
 use App\Rules\ValidJmb;
 use App\Rules\ValidPib;
@@ -19,9 +22,16 @@ use Illuminate\Validation\Rules\Password;
 
 class RegisterSubjectRequest extends FormRequest
 {
+    use NormalizesCrpsRegistrationNumber;
+
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizeCrpsRegistrationNumber();
     }
 
     /**
@@ -53,12 +63,23 @@ class RegisterSubjectRequest extends FormRequest
 
         $userType = $this->input('user_type');
 
+        if ($userType === UserType::PHYSICAL_PERSON) {
+            $rules['registers_as_entrepreneur'] = [
+                'required',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($this->entrepreneurChoice($value) === null) {
+                        $fail('Izaberite da li se registrujete kao preduzetnik.');
+                    }
+                },
+            ];
+        }
+
         if ($userType === UserType::PHYSICAL_PERSON || $this->isEntrepreneur()) {
             $rules = array_merge($rules, $this->naturalPersonRules($countryCodes));
         }
 
         if ($userType === UserType::REGISTRATION_GROUP_LEGAL_ENTITY) {
-            $rules['business_type'] = ['required', 'in:'.implode(',', UserType::canonicalLegalEntityStorageValues())];
+            $rules['business_type'] = ['required', 'in:'.implode(',', UserType::registrationLegalEntityStorageValues())];
         }
 
         if ($userType === UserType::REGISTRATION_GROUP_BUSINESS) {
@@ -68,7 +89,7 @@ class RegisterSubjectRequest extends FormRequest
         if ($this->isEntrepreneur()) {
             $rules['entrepreneur_business_name'] = ['required', 'string', 'max:255'];
             $rules['pib'] = ['bail', 'required', 'string', 'regex:/^[0-9]{8}$/', new ValidPib];
-            $rules['crps_number'] = ['required', 'string', 'regex:/^[0-9]{8}$/', new ValidCrps(CrpsIdentifierValidator::MARK_ENTREPRENEUR)];
+            $rules['crps_number'] = $this->crpsRules(CrpsIdentifierValidator::MARK_ENTREPRENEUR);
         }
 
         if ($this->isLegalEntityBranch()) {
@@ -129,11 +150,12 @@ class RegisterSubjectRequest extends FormRequest
             'passport_number.required' => 'Unesite broj pasoša.',
             'residence_country_code.required' => 'Izaberite državu prebivališta.',
             'residence_country_code.in' => 'Izaberite državu prebivališta iz liste.',
+            'registers_as_entrepreneur.required' => 'Izaberite da li se registrujete kao preduzetnik.',
             'entrepreneur_business_name.required' => 'Unesite naziv preduzetnika.',
             'pib.required' => 'Unesite PIB.',
             'pib.regex' => 'PIB mora imati tačno 8 cifara.',
             'crps_number.required' => 'Unesite CRPS registracioni broj.',
-            'crps_number.regex' => 'CRPS registracioni broj mora imati tačno 8 cifara.',
+            'crps_number.regex' => CrpsRegistrationNumberNormalizer::MESSAGE_EXACT_LENGTH,
             'legal_name.required' => 'Unesite puni naziv pravnog lica.',
             'authorized_first_name.required' => 'Unesite ime ovlašćenog lica.',
             'authorized_last_name.required' => 'Unesite prezime ovlašćenog lica.',
@@ -260,7 +282,7 @@ class RegisterSubjectRequest extends FormRequest
 
         if (UserType::requiresCrps($stored)) {
             $mark = $this->crpsMarkFor($stored);
-            $rules['crps_number'] = ['required', 'string', 'regex:/^[0-9]{8}$/', new ValidCrps($mark)];
+            $rules['crps_number'] = $this->crpsRules($mark);
         }
 
         if ($documentType === PhysicalPersonIdentity::DOCUMENT_JMB) {
@@ -285,7 +307,7 @@ class RegisterSubjectRequest extends FormRequest
             'foreign_company_name' => ['required', 'string', 'max:255'],
             'branch_name_in_montenegro' => ['required', 'string', 'max:255'],
             'pib' => ['bail', 'required', 'string', 'regex:/^[0-9]{8}$/', new ValidPib],
-            'crps_number' => ['required', 'string', 'regex:/^[0-9]{8}$/', new ValidCrps(CrpsIdentifierValidator::MARK_FOREIGN_BRANCH)],
+            'crps_number' => $this->crpsRules(CrpsIdentifierValidator::MARK_FOREIGN_BRANCH),
             'representative_first_name' => ['required', 'string', 'max:255'],
             'representative_last_name' => ['required', 'string', 'max:255'],
             'representative_id_document_type' => ['required', 'in:'.PhysicalPersonIdentity::DOCUMENT_JMB.','.PhysicalPersonIdentity::DOCUMENT_PASSPORT],
@@ -324,7 +346,8 @@ class RegisterSubjectRequest extends FormRequest
         }
 
         $crps = $this->input('crps_number');
-        if (! is_string($crps) || ! preg_match('/^[0-9]{8}$/', $crps)) {
+        $base = is_string($crps) ? (new CrpsRegistrationNumberNormalizer)->acceptedBase($crps) : null;
+        if ($base === null) {
             return;
         }
 
@@ -333,19 +356,17 @@ class RegisterSubjectRequest extends FormRequest
             return;
         }
 
-        $validatorInstance = new CrpsIdentifierValidator;
-        if ($validatorInstance->isValid($crps, $mark)) {
+        $message = (new CrpsIdentifierValidator)->diagnosticMessage(
+            $base,
+            $mark,
+            $this->crpsMarkMessage($this->storedUserType())
+        );
+        if ($message === null) {
             return;
         }
 
         $validator->errors()->forget('crps_number');
-        if (! $validatorInstance->isValid($crps)) {
-            $validator->errors()->add('crps_number', 'CRPS registracioni broj nije ispravan.');
-
-            return;
-        }
-
-        $validator->errors()->add('crps_number', $this->crpsMarkMessage($this->storedUserType()));
+        $validator->errors()->add('crps_number', $message);
     }
 
     private function refineUniqueness(Validator $validator): void
@@ -404,11 +425,27 @@ class RegisterSubjectRequest extends FormRequest
     private function isEntrepreneur(): bool
     {
         if ($this->input('user_type') === UserType::PHYSICAL_PERSON) {
-            return $this->affirmativeEntrepreneurChoice($this->input('registers_as_entrepreneur'));
+            return $this->entrepreneurChoice($this->input('registers_as_entrepreneur')) === true;
         }
 
         return $this->input('user_type') === UserType::REGISTRATION_GROUP_BUSINESS
             && $this->input('business_type') === UserType::ENTREPRENEUR;
+    }
+
+    /**
+     * True for yes, false for no, null for every other type or representation.
+     */
+    private function entrepreneurChoice(mixed $value): ?bool
+    {
+        if ($value === 1 || $value === '1') {
+            return true;
+        }
+
+        if ($value === 0 || $value === '0') {
+            return false;
+        }
+
+        return null;
     }
 
     private function isLegalEntityBranch(): bool
@@ -429,23 +466,6 @@ class RegisterSubjectRequest extends FormRequest
             && $businessType !== UserType::ENTREPRENEUR;
     }
 
-    private function affirmativeEntrepreneurChoice(mixed $value): bool
-    {
-        if (is_bool($value)) {
-            return $value;
-        }
-
-        if (is_int($value)) {
-            return $value === 1;
-        }
-
-        if (! is_string($value)) {
-            return false;
-        }
-
-        return in_array(strtolower(trim($value)), ['1', 'da', 'yes', 'true'], true);
-    }
-
     private function isNaturalPersonBranch(): bool
     {
         return $this->input('user_type') === UserType::PHYSICAL_PERSON || $this->isEntrepreneur();
@@ -458,6 +478,20 @@ class RegisterSubjectRequest extends FormRequest
             || $this->input('user_type') === UserType::FOREIGN_BRANCH;
     }
 
+    /**
+     * @return list<mixed>
+     */
+    private function crpsRules(int $mark): array
+    {
+        return [
+            'bail',
+            'required',
+            'string',
+            new AcceptsCrpsRegistrationNumber,
+            new ValidCrps($mark, $this->crpsMarkMessage($this->storedUserType())),
+        ];
+    }
+
     private function crpsMarkFor(string $type): ?int
     {
         return match ($type) {
@@ -466,6 +500,7 @@ class RegisterSubjectRequest extends FormRequest
             UserType::LIMITED_PARTNERSHIP => CrpsIdentifierValidator::MARK_KD,
             UserType::JOINT_STOCK_COMPANY => CrpsIdentifierValidator::MARK_AD,
             UserType::LIMITED_LIABILITY_COMPANY => CrpsIdentifierValidator::MARK_DOO,
+            UserType::PRIVATE_INSTITUTION => CrpsIdentifierValidator::MARK_INSTITUTION,
             UserType::FOREIGN_BRANCH => CrpsIdentifierValidator::MARK_FOREIGN_BRANCH,
             default => null,
         };

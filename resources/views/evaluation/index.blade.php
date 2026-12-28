@@ -149,6 +149,25 @@
         @endif
 
         @php
+            $mmspRankingCompetitions = collect($competitions ?? [])
+                ->filter(fn ($comp) => $comp->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL)
+                ->values();
+            if (request()->filled('competition_id')) {
+                $requestedCompetitionId = (int) request('competition_id');
+                $mmspRankingCompetitions = $mmspRankingCompetitions
+                    ->filter(fn ($comp) => (int) $comp->id === $requestedCompetitionId)
+                    ->values();
+            }
+        @endphp
+        @if($mmspRankingCompetitions->isNotEmpty())
+            <div style="margin-bottom: 24px; display: flex; gap: 12px; flex-wrap: wrap;">
+                @foreach($mmspRankingCompetitions as $mmspCompetition)
+                    <a href="{{ route('evaluation.mmsp-ranking', ['competition' => $mmspCompetition]) }}">{{ \App\Models\CanonicalFinalRanking::query()->where('competition_id', $mmspCompetition->id)->exists() ? 'Konačna rang-lista' : 'Preliminarna rang-lista' }} — MMSP — {{ $mmspCompetition->title }}</a>
+                @endforeach
+            </div>
+        @endif
+
+        @php
             // Defaultni konkurs u filteru: posljednji (najnoviji) iz kolekcije
             $lastCompetitionId = isset($competitions) && $competitions->isNotEmpty()
                 ? $competitions->last()->id
@@ -236,11 +255,22 @@
             @endforeach
         @endif
 
+        @php
+            $listedCompetitions = collect($competitions ?? []);
+            $canonicalType = \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL;
+            if (request()->filled('competition_id')) {
+                $subsidyHeaderCompetition = $listedCompetitions->first(fn ($comp) => (int) $comp->id === (int) request('competition_id'));
+                $showSubsidyHeader = $subsidyHeaderCompetition && $subsidyHeaderCompetition->type === $canonicalType;
+            } else {
+                $showSubsidyHeader = $listedCompetitions->isNotEmpty()
+                    && $listedCompetitions->every(fn ($comp) => $comp->type === $canonicalType);
+            }
+        @endphp
         <div class="table-card">
             <table>
                 <thead>
                     <tr>
-                        <th>Naziv biznis plana</th>
+                        <th>{{ $showSubsidyHeader ? 'Vrsta subvencije' : 'Naziv biznis plana' }}</th>
                         <th>Podnosilac</th>
                         <th>Konkurs</th>
                         <th>Status</th>
@@ -264,14 +294,26 @@
                                 ? $canViewFinalScoresByCompetition[$application->competition_id]
                                 : false;
                             $isYouthApplication = $application->competition?->isOmladinskoProfile();
+                            $isCanonicalApplication = $application->competition?->type === \App\Services\Competitions\Profile\CompetitionProfileResolver::TYPE_CANONICAL;
+                            $canonicalList = $isCanonicalApplication
+                                ? \App\Services\Competitions\CanonicalReviewState::commissionListPresentation($application)
+                                : null;
                             $youthRankingReady = $isYouthApplication
                                 && isset($youthPreliminaryByCompetition[$application->competition_id])
                                 && ($youthPreliminaryByCompetition[$application->competition_id]['ranking_ready'] ?? false);
                             $hasCanonicalSeats = $isYouthApplication
                                 ? app(\App\Services\CanonicalIndividualScoringService::class)->applicationHasYouthCanonicalSeats($application)
-                                : app(\App\Services\CanonicalIndividualScoringService::class)->applicationHasFiveCanonicalSeats($application);
+                                : ($isCanonicalApplication
+                                    ? app(\App\Services\CanonicalIndividualScoringService::class)->applicationHasCanonicalCommissionSeats($application)
+                                    : app(\App\Services\CanonicalIndividualScoringService::class)->applicationHasFiveCanonicalSeats($application));
 
-                            if ($application->status === 'rejected') {
+                            if ($isCanonicalApplication && $application->status === 'approved') {
+                                $displayStatus = 'Odobrena prijava';
+                                $statusClass = 'status-evaluated';
+                            } elseif ($canonicalList !== null) {
+                                $displayStatus = $canonicalList['label'];
+                                $statusClass = $canonicalList['eliminated'] ? 'status-rejected' : 'status-submitted';
+                            } elseif ($application->status === 'rejected') {
                                 $displayStatus = 'Odbijena prijava';
                                 $statusClass = 'status-rejected';
                             } elseif ($canViewFinalScores && $hasCanonicalSeats) {
@@ -286,11 +328,25 @@
                             }
                         @endphp
                         <tr>
-                            <td>{{ $application->business_plan_name }}</td>
-                            <td>{{ $application->isOmladinskoProfile() ? app(\App\Services\Competitions\YouthDecisionApplicantIdentity::class)->display($application) : ($application->user->name ?? 'N/A') }}</td>
+                            <td>
+                                @if($isCanonicalApplication)
+                                    {{ \App\Support\MmspP3Form::subsidyLabel($application) }}
+                                @else
+                                    {{ $application->business_plan_name }}
+                                @endif
+                            </td>
+                            <td>
+                                @if($isYouthApplication)
+                                    {{ app(\App\Services\Competitions\YouthDecisionApplicantIdentity::class)->display($application) }}
+                                @elseif($isCanonicalApplication)
+                                    {{ \App\Support\MmspP3Form::subjectName($application) }}
+                                @else
+                                    {{ $application->user->name ?? 'N/A' }}
+                                @endif
+                            </td>
                             <td>{{ $application->competition->title ?? 'N/A' }}</td>
                             <td>
-                                @if($application->status === 'rejected')
+                                @if($application->status === 'rejected' || ($canonicalList['eliminated'] ?? false))
                                     <a href="{{ route('evaluation.create', $application) }}" class="status-badge {{ $statusClass }}" style="text-decoration: none; cursor: pointer; display: inline-block;">
                                         {{ $displayStatus }}
                                     </a>
@@ -301,12 +357,16 @@
                                 @endif
                             </td>
                             <td>
-                                @if($application->status === 'rejected' && $application->isEliminatedFromScoring())
+                                @if($isCanonicalApplication && $application->status === 'approved' && $application->final_score !== null)
+                                    {{ number_format((float) $application->final_score, 2) }} / 50
+                                @elseif($canonicalList !== null)
+                                    —
+                                @elseif($application->status === 'rejected' && $application->isEliminatedFromScoring())
                                     {{ number_format($application->getDisplayScore(), 2) }} / {{ $isYouthApplication ? '56' : '58' }}
                                 @elseif($isYouthApplication && $youthRankingReady && $application->final_score)
                                     {{ number_format($application->final_score, 2) }} / 56
                                 @elseif(! $isYouthApplication && $canViewFinalScores && $application->final_score)
-                                    {{ number_format($application->final_score, 2) }} / 58
+                                    {{ number_format($application->final_score, 2) }} / {{ $isCanonicalApplication ? '50' : '58' }}
                                 @else
                                     Ocjenjivanje u toku
                                 @endif
@@ -318,10 +378,18 @@
                                 @endphp
                                 
                                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                    @if($application->status === 'rejected')
+                                    @if($application->status === 'rejected' || ($canonicalList['eliminated'] ?? false))
                                         {{-- Odbijene prijave - svi članovi mogu pristupiti (read-only) --}}
                                         <a href="{{ route('evaluation.create', $application) }}" class="btn-sm" style="background: #dc2626; color: #fff;">
                                             Pregledaj
+                                        </a>
+                                    @elseif($isCanonicalApplication && $application->status === 'approved')
+                                        <a href="{{ route('evaluation.create', $application) }}" class="btn-sm evaluated" style="background: #10b981; color: #fff;">
+                                            Ocijenjena prijava
+                                        </a>
+                                    @elseif($isCanonicalApplication && $canonicalList !== null && ! ($canonicalList['eliminated'] ?? false))
+                                        <a href="{{ route('evaluation.create', $application) }}" class="btn-sm">
+                                            Obrazac P3
                                         </a>
                                     @elseif($canViewFinalScores)
                                         {{-- Rang lista je formirana — svi članovi vide ocijenjenu prijavu --}}
@@ -331,7 +399,7 @@
                                     @else
                                         {{-- Dok nisu svi ocjenili, normalni flow --}}
                                         <a href="{{ route('evaluation.create', $application) }}" class="btn-sm {{ $isEvaluated ? 'evaluated' : '' }}">
-                                            {{ $isYouthApplication ? 'Obrazac M3' : ($isEvaluated ? 'Pregledaj ocjenu' : 'Ocjeni') }}
+                                            {{ $isYouthApplication ? 'Obrazac M3' : ($isCanonicalApplication ? 'Obrazac P3' : ($isEvaluated ? 'Pregledaj ocjenu' : 'Ocjeni')) }}
                                         </a>
                                     @endif
                                 </div>

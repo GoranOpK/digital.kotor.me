@@ -60,6 +60,14 @@ class KnCommercialCompanyFormTest extends TestCase
             KnCommercialCompanyForm::obrazacRegistracijaHeading(null, 'privredno_drustvo')
         );
         $this->assertSame(
+            '(za oblik registracije PU)',
+            KnCommercialCompanyForm::obrazacRegistracijaHeading(null, 'privredno_drustvo', UserType::PRIVATE_INSTITUTION)
+        );
+        $this->assertSame(
+            '(za oblik registracije DOO)',
+            KnCommercialCompanyForm::obrazacRegistracijaHeading('doo', 'privredno_drustvo', UserType::PRIVATE_INSTITUTION)
+        );
+        $this->assertSame(
             '(za oblik registracije AD)',
             KnCommercialCompanyForm::obrazacRegistracijaHeading('ad', 'privredno_drustvo')
         );

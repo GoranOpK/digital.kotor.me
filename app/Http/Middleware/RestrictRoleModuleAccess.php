@@ -133,6 +133,8 @@ class RestrictRoleModuleAccess
                 'admin.competitions.official-decision.permanent-delete',
                 'applications.create',
                 'applications.business-plan.create',
+                'applications.canonical-p1.edit',
+                'applications.canonical-p2.edit',
                 'applications.document.view',
                 'admin.commissions.index',
                 'admin.commissions.create',
@@ -145,6 +147,7 @@ class RestrictRoleModuleAccess
                 'admin.commissions.members.sign',
                 'admin.commissions.members.store-declarations',
                 'admin.commissions.members.update-status',
+                'admin.commissions.members.update-details',
                 'admin.commissions.members.delete',
             ];
 
@@ -179,6 +182,8 @@ class RestrictRoleModuleAccess
                 'admin.competitions.decision',
                 'applications.create',
                 'applications.business-plan.create',
+                'applications.canonical-p1.edit',
+                'applications.canonical-p2.edit',
                 'applications.document.view',
                 'applications.document.download',
                 'commission-sessions.first.edit',

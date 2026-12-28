@@ -1,0 +1,120 @@
+@php
+    $assessment = \App\Models\ApplicationCompletenessAssessment::query()
+        ->where('application_id', $application->id)
+        ->latest('id')
+        ->first();
+    $isChair = ($commissionMember->canonical_seat ?? null) === \App\Services\Competitions\Commission\CanonicalCommissionGovernance::ROLE_PREDSJEDNIK
+        && ($commissionMember->position ?? null) === 'predsjednik'
+        && ($commissionMember->status ?? null) === 'active';
+    $canRecord = $isChair
+        && $assessment === null
+        && app(\App\Services\Competitions\CompletenessAssessmentService::class)->recordBlockReason($application, auth()->user()) === null;
+    $presentation = $p3Administrative ?? \App\Support\MmspP3Form::administrativePresentation($application);
+    $criteria = \App\Support\MmspP3Form::CRITERIA;
+    $article20HeadingShown = false;
+    $selected = function (string $field) {
+        $old = old($field);
+
+        return $old === null || $old === 'da';
+    };
+@endphp
+<div class="form-section form-section-compact" data-testid="mmsp-administrative-review">
+    <div class="no-print" style="margin-bottom: 16px;">
+        <div class="form-label form-label-large" style="margin-bottom: 6px;">Administrativna provjera</div>
+        <p style="margin: 0; font-size: 13px; color: #4b5563; line-height: 1.5;">Predsjednik Komisije označava da li prijava ispunjava eliminatorne uslove.</p>
+    </div>
+
+    @if($canRecord)
+        <form method="POST" action="{{ route('evaluation.completeness', $application) }}" id="mmspAdministrativeForm">
+            @csrf
+            @foreach($criteria as $key => $criterion)
+                @if(! empty($criterion['article20']) && ! $article20HeadingShown)
+                    <div class="mmsp-p3-article20-heading">{{ \App\Support\MmspP3Form::ARTICLE20_HEADING }}</div>
+                    @php $article20HeadingShown = true; @endphp
+                @endif
+                <label class="form-label form-label-large" @if(! $loop->first) style="margin-top: 16px;" @endif>
+                    @if(empty($criterion['article20'])) 3. @endif{{ $criterion['statement'] }}
+                </label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="{{ $criterion['field'] }}" value="da" {{ $selected($criterion['field']) ? 'checked' : '' }} required>
+                        <span>Da</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="{{ $criterion['field'] }}" value="ne" {{ old($criterion['field']) === 'ne' ? 'checked' : '' }} required>
+                        <span>Ne*</span>
+                    </label>
+                </div>
+                @error($criterion['field'])
+                    <div class="error-message">{{ $message }}</div>
+                @enderror
+            @endforeach
+
+            <p style="margin-top: 12px; font-size: 13px; color: #4b5563; line-height: 1.5;">{{ \App\Support\MmspP3Form::NE_STAR_FOOTNOTE }}</p>
+
+            <label class="form-label" style="margin-top: 16px;">Napomena</label>
+            <textarea name="notes" class="form-control" rows="4" placeholder="Napomena Obrasca P3">{{ old('notes') }}</textarea>
+            @error('notes')
+                <div class="error-message">{{ $message }}</div>
+            @enderror
+
+            <div class="no-print" style="margin-top: 16px;">
+                <button type="submit" class="btn-primary" onclick="return acknowledgeMmspAdministrativeConfirm(this.form);">Potvrdi administrativnu provjeru</button>
+                <p style="margin: 8px 0 0; font-size: 13px; color: #4b5563; line-height: 1.5;">Zaključava provjeru. Ocjena se nakon potvrde ne može mijenjati.</p>
+            </div>
+        </form>
+    @else
+        @if($assessment === null)
+            <p style="margin: 0 0 12px;">{{ \App\Services\Competitions\Commission\CanonicalCommissionGovernance::CHAIR_COMPLETENESS_REQUIRED_MESSAGE }}</p>
+        @endif
+        <div class="mmsp-p3-admin-card" style="padding: 16px; background: #f9fafb; border-radius: 8px; margin-top: 12px; border: 1px solid #e5e7eb;">
+            @if($presentation['complaint_accepted'])
+                <div style="margin-bottom: 12px; font-weight: 600;">Prvobitni eliminatorni odgovori</div>
+            @endif
+            @php $article20HeadingShown = false; @endphp
+            @foreach($criteria as $key => $criterion)
+                @if(! empty($criterion['article20']) && ! $article20HeadingShown)
+                    <div class="mmsp-p3-article20-heading">{{ \App\Support\MmspP3Form::ARTICLE20_HEADING }}</div>
+                    @php $article20HeadingShown = true; @endphp
+                @endif
+                @if(empty($criterion['article20']))
+                    <label class="form-label form-label-large">3. {{ $criterion['statement'] }}</label>
+                    <div style="margin-bottom: 12px; margin-top: 12px;">
+                        <strong>{{ $presentation['answers'][$key] }}</strong>
+                    </div>
+                @else
+                    <div style="margin-bottom: 8px; font-weight: 600;">{{ $criterion['statement'] }}</div>
+                    <div style="margin-bottom: 12px;">
+                        <strong>{{ $presentation['answers'][$key] }}</strong>
+                    </div>
+                @endif
+            @endforeach
+            <p style="margin-bottom: 12px; font-size: 13px; color: #4b5563; line-height: 1.5;">{{ \App\Support\MmspP3Form::NE_STAR_FOOTNOTE }}</p>
+            @if($presentation['recorded'] && ! $presentation['answers_recorded'])
+                <p style="margin-bottom: 12px;">Pojedinačni odgovori nisu evidentirani u zapisu.</p>
+            @endif
+            <div style="margin-bottom: 8px; font-weight: 600;">Napomena</div>
+            <div style="white-space: pre-wrap; margin-bottom: 12px;">{{ $presentation['explanation'] !== '' ? $presentation['explanation'] : '—' }}</div>
+            @if($presentation['complaint_accepted'])
+                <div style="margin-bottom: 8px;">
+                    <strong>Prvobitni rezultat:</strong>
+                    {{ $presentation['original_result'] }}
+                </div>
+                <div style="margin-bottom: 8px;">
+                    <strong>Konačni rezultat nakon prigovora:</strong>
+                    {{ $presentation['final_result'] }}
+                </div>
+                @if($presentation['final_note'] !== '')
+                    <div style="margin-bottom: 8px; font-weight: 600;">Napomena uz konačni rezultat</div>
+                    <div style="white-space: pre-wrap;">{{ $presentation['final_note'] }}</div>
+                @endif
+            @else
+                <div>
+                    <strong>Rezultat:</strong>
+                    {{ $presentation['result'] }}
+                </div>
+            @endif
+        </div>
+    @endif
+    <div class="no-print" style="margin-top: 24px; border-top: 2px solid #d1d5db;"></div>
+</div>

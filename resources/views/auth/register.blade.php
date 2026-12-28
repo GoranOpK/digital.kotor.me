@@ -107,7 +107,7 @@
                         <option value="0" @selected((string) old('registers_as_entrepreneur') === '0')>Ne</option>
                         <option value="1" @selected((string) old('registers_as_entrepreneur') === '1')>Da</option>
                     </select>
-                    <div class="form-error" id="registers_as_entrepreneur_error"></div>
+                    <div class="form-error{{ $errors->has('registers_as_entrepreneur') ? ' show' : '' }}" id="registers_as_entrepreneur_error">{{ $errors->first('registers_as_entrepreneur') }}</div>
                     <label for="business_type" class="form-label" id="business_type_label">Pravni oblik <span class="required">*</span></label>
                     <select name="business_type" id="business_type" class="form-control">
                         <option value="">Izaberite pravni oblik</option>
@@ -206,8 +206,9 @@
 
                 <div class="form-group conditional-field" id="crps_group">
                     <label for="crps_number" class="form-label">CRPS registracioni broj <span class="required">*</span></label>
-                    <input type="text" name="crps_number" id="crps_number" class="form-control" maxlength="8" inputmode="numeric" placeholder="8 cifara" value="{{ old('crps_number') }}">
-                    <div class="form-error" id="crps_number_error"></div>
+                    <input type="text" name="crps_number" id="crps_number" class="form-control{{ $errors->has('crps_number') ? ' error' : '' }}" value="{{ old('crps_number') }}" placeholder="npr. 5-0006453">
+                    <div class="form-note">{{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::INPUT_HINT }}</div>
+                    <div class="form-error{{ $errors->has('crps_number') ? ' show' : '' }}" id="crps_number_error">{{ $errors->first('crps_number') }}</div>
                 </div>
 
                 <div class="identity-block conditional-field" id="authorized_person_group">
@@ -445,6 +446,16 @@
                 toggleDisplay('entrepreneur_choice_label', isPhysical());
                 toggleDisplay('registers_as_entrepreneur', isPhysical());
                 toggleDisplay('registers_as_entrepreneur_error', isPhysical());
+                if (registersAsEntrepreneur) {
+                    registersAsEntrepreneur.required = isPhysical();
+                    if (registersAsEntrepreneur.value === '0' || registersAsEntrepreneur.value === '1') {
+                        const choiceError = document.getElementById('registers_as_entrepreneur_error');
+                        if (choiceError) {
+                            choiceError.textContent = '';
+                            choiceError.classList.remove('show');
+                        }
+                    }
+                }
                 toggleDisplay('business_type_label', isLegalEntityGroup());
                 toggleDisplay('business_type', isLegalEntityGroup());
                 toggleDisplay('business_type_error', isLegalEntityGroup());
@@ -494,12 +505,26 @@
                 return k === parseInt(value[12], 10);
             }
 
+            if (registersAsEntrepreneur) {
+                registersAsEntrepreneur.addEventListener('invalid', function (event) {
+                    if (!isPhysical()) {
+                        return;
+                    }
+                    event.preventDefault();
+                    const errorEl = document.getElementById('registers_as_entrepreneur_error');
+                    if (errorEl) {
+                        errorEl.textContent = 'Izaberite da li se registrujete kao preduzetnik.';
+                        errorEl.classList.add('show');
+                    }
+                });
+            }
+
             ['user_type', 'registers_as_entrepreneur', 'business_type', 'residential_status', 'id_document_type', 'authorized_id_document_type', 'representative_id_document_type'].forEach(function (id) {
                 const el = document.getElementById(id);
                 if (el) el.addEventListener('change', updateVisibility);
             });
 
-            ['jmb', 'authorized_jmb', 'representative_jmb', 'pib', 'crps_number'].forEach(function (id) {
+            ['jmb', 'authorized_jmb', 'representative_jmb', 'pib'].forEach(function (id) {
                 const el = document.getElementById(id);
                 if (!el) return;
                 el.addEventListener('input', function () {
@@ -605,6 +630,10 @@
                         errorEl.classList.add('show');
                     }
                     valid = false;
+                }
+
+                if (isPhysical() && (!registersAsEntrepreneur || (registersAsEntrepreneur.value !== '0' && registersAsEntrepreneur.value !== '1'))) {
+                    fail('registers_as_entrepreneur_error', 'Izaberite da li se registrujete kao preduzetnik.');
                 }
 
                 if (isNatural() && residentialStatus.value === 'resident') {

@@ -14,9 +14,9 @@ use App\Models\Competition;
 use App\Services\ApplicationPrigovorService;
 use App\Models\Notice;
 use App\Models\User;
+use App\Services\Competitions\CanonicalReviewState;
 use App\Services\Competitions\Profile\CompetitionProfileResolver;
 use App\Services\Competitions\ZenskoPreDeadlineContentGate;
-use App\Services\MmspTestAccessService;
 use App\Support\UserType;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
@@ -29,7 +29,6 @@ class HomeController extends Controller
     {
         $activeNotices = Notice::query()
             ->where('visible_in_active_panel', true)
-            ->with(['sourceObject.competition'])
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->get();
@@ -170,6 +169,7 @@ class HomeController extends Controller
                 UserType::LIMITED_PARTNERSHIP,
                 UserType::JOINT_STOCK_COMPANY,
                 UserType::LIMITED_LIABILITY_COMPANY,
+                UserType::PRIVATE_INSTITUTION,
             ],
         ]);
     }
@@ -323,6 +323,7 @@ class HomeController extends Controller
                     ->whereIn('status', ['submitted', 'evaluated'])
                     ->whereEliminatoryScoringNotBlocked()
                     ->with(['competition', 'user', 'businessPlan', 'eliminatoryCheck', 'prigovor']);
+                CanonicalReviewState::excludeFinallyEliminated($applicationsQuery);
 
                 if (! empty($evaluatedApplicationIds)) {
                     $applicationsQuery->whereNotIn('id', $evaluatedApplicationIds);
@@ -389,16 +390,10 @@ class HomeController extends Controller
         }
 
         // Za običnog korisnika
-        $applicationsQuery = Application::where('user_id', $user->id)
+        $applications = Application::where('user_id', $user->id)
             ->with('competition', 'businessPlan')
-            ->latest();
-        if (! app(MmspTestAccessService::class)->allows($user)) {
-            $applicationsQuery->whereDoesntHave('competition', function ($competition) {
-                $competition->where('type', CompetitionProfileResolver::TYPE_CANONICAL)
-                    ->where('is_test_preview', true);
-            });
-        }
-        $applications = $applicationsQuery->get();
+            ->latest()
+            ->get();
 
         // Podaci za skladište dokumenata
         $maxStorageMB = 20;

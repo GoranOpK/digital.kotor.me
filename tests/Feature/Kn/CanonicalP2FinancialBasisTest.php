@@ -4,6 +4,7 @@ namespace Tests\Feature\Kn;
 
 use App\Models\Application;
 use App\Models\BusinessPlan;
+use App\Models\CanonicalApplicantForm;
 use App\Models\CanonicalInvestmentPlan;
 use App\Models\Competition;
 use App\Models\FinalApplicationClaim;
@@ -49,11 +50,15 @@ class CanonicalP2FinancialBasisTest extends TestCase
             ->assertSee('OSNOVNI PODACI')
             ->assertSee('PLAN ULAGANJA')
             ->assertSee('FINANSIJSKI OKVIR ULAGANJA')
+            ->assertSee('Unesite planirane troškove. Ukupna vrijednost ulaganja, sopstveno učešće i očekivani iznos subvencije računaju se automatski prema izabranoj vrsti subvencije. Iznosi se unose u EUR, sa najviše dvije decimale.')
+            ->assertDontSee('Unesite planirane troškove i sopstveno učešće.')
             ->assertSee('AUTENTIČNOST / INOVATIVNOST / DIGITALIZACIJA')
             ->assertSee('OČEKIVANI REZULTATI')
             ->assertSee('UTICAJ NA LOKALNU EKONOMIJU')
             ->assertSee('ODRŽIVOST I DUGOROČNI EFEKTI')
-            ->assertSee('value="'.CanonicalSubsidyType::INNOVATIVE.'" selected', false);
+            ->assertSee('Subvencije za razvoj inovativnih proizvoda/usluga', false)
+            ->assertSee('name="subsidy_type" value="'.CanonicalSubsidyType::INNOVATIVE.'"', false)
+            ->assertDontSee('<select id="subsidy_type"', false);
     }
 
     public function test_article17_narratives_save_as_draft_but_are_required_for_final(): void
@@ -114,13 +119,15 @@ class CanonicalP2FinancialBasisTest extends TestCase
     public function test_all_three_subsidy_types_accepted_on_canonical_p2(): void
     {
         $owner = $this->makeOwner();
-        $application = $this->draft($owner, $this->openCompetition(CompetitionProfileResolver::TYPE_CANONICAL), p1Typed: false);
+        $application = $this->draft($owner, $this->openCompetition(CompetitionProfileResolver::TYPE_CANONICAL), withP2: false, p1Typed: false);
 
         foreach (CanonicalSubsidyType::codes() as $code) {
+            CanonicalApplicantForm::query()->where('application_id', $application->id)->update(['subsidy_type' => $code]);
             $this->actingAs($owner)
                 ->put(route('applications.canonical-p2.update', $application), $this->p2Payload($code))
                 ->assertSessionHasNoErrors()
-                ->assertRedirect(route('applications.canonical-p2.edit', $application));
+                ->assertRedirect(route('applications.show', $application))
+                ->assertSessionHas('success', 'Plan ulaganja (Obrazac P2) je sačuvan.');
 
             $this->assertSame($code, $application->canonicalInvestmentPlan()->value('subsidy_type'));
         }
@@ -146,15 +153,16 @@ class CanonicalP2FinancialBasisTest extends TestCase
     public function test_subsidy_type_required_before_final(): void
     {
         $owner = $this->makeOwner();
-        $application = $this->draft($owner, $this->openCompetition(CompetitionProfileResolver::TYPE_CANONICAL));
+        $application = $this->draft($owner, $this->openCompetition(CompetitionProfileResolver::TYPE_CANONICAL), p1Typed: false);
         $this->actingAs($owner)
             ->put(route('applications.canonical-p2.update', $application), array_merge($this->p2Payload(), ['subsidy_type' => '']))
             ->assertSessionHasNoErrors();
+        $this->assertNull($application->canonicalInvestmentPlan()->value('subsidy_type'));
 
         $this->actingAs($owner)
             ->from(route('applications.show', $application))
             ->post(route('applications.final-submit', $application))
-            ->assertSessionHasErrors(['error' => 'Plan ulaganja (Obrazac P2) nije kompletan: Vrsta subvencije je obavezna.']);
+            ->assertSessionHasErrors(['error' => 'Obrazac P1a nije kompletan. Nedostaje: vrsta subvencije.']);
 
         $this->assertSame('draft', $application->fresh()->status);
         $this->assertSame(0, FinalApplicationClaim::query()->count());
@@ -193,13 +201,13 @@ class CanonicalP2FinancialBasisTest extends TestCase
     public function test_p2_financial_frame_persisted_decimal_safe(): void
     {
         $owner = $this->makeOwner();
-        $application = $this->draft($owner, $this->openCompetition(CompetitionProfileResolver::TYPE_CANONICAL), p1Typed: false);
+        $application = $this->draft($owner, $this->openCompetition(CompetitionProfileResolver::TYPE_CANONICAL), subsidyType: CanonicalSubsidyType::DIGITALIZATION);
 
         $this->actingAs($owner)
             ->put(route('applications.canonical-p2.update', $application), [
                 'subsidy_type' => CanonicalSubsidyType::DIGITALIZATION,
                 'total_investment' => '10000,10',
-                'own_contribution' => '0',
+                'own_contribution' => '5000.05',
                 'expected_subsidy' => '5000.05',
                 'expense_lines' => [
                     ['cost_type' => 'Softver', 'description' => 'ERP licenca', 'amount' => '3333,33'],
@@ -212,7 +220,7 @@ class CanonicalP2FinancialBasisTest extends TestCase
         $plan = $application->canonicalInvestmentPlan()->firstOrFail();
         $this->assertSame(CanonicalSubsidyType::DIGITALIZATION, $plan->subsidy_type);
         $this->assertSame('10000.10', $plan->total_investment);
-        $this->assertSame('0.00', $plan->own_contribution);
+        $this->assertSame('5000.05', $plan->own_contribution);
         $this->assertSame('5000.05', $plan->expected_subsidy);
         $this->assertSame([
             ['cost_type' => 'Softver', 'description' => 'ERP licenca', 'amount' => '3333.33'],
@@ -349,10 +357,11 @@ class CanonicalP2FinancialBasisTest extends TestCase
     public function test_draft_p2_is_editable(): void
     {
         $owner = $this->makeOwner();
-        $application = $this->draft($owner, $this->openCompetition(CompetitionProfileResolver::TYPE_CANONICAL), 'EDIT', withP2: false, p1Typed: false);
+        $application = $this->draft($owner, $this->openCompetition(CompetitionProfileResolver::TYPE_CANONICAL), 'EDIT', withP2: false);
         $route = route('applications.canonical-p2.update', $application);
 
         $this->actingAs($owner)->put($route, $this->p2Payload(CanonicalSubsidyType::INNOVATIVE))->assertSessionHasNoErrors();
+        CanonicalApplicantForm::query()->where('application_id', $application->id)->update(['subsidy_type' => CanonicalSubsidyType::DIGITALIZATION]);
         $this->actingAs($owner)->put($route, $this->p2Payload(CanonicalSubsidyType::DIGITALIZATION, '2000.00'))->assertSessionHasNoErrors();
 
         $plan = $application->canonicalInvestmentPlan()->firstOrFail();
@@ -363,7 +372,8 @@ class CanonicalP2FinancialBasisTest extends TestCase
             ->assertOk()
             ->assertSee('FORMA ZA PLAN ULAGANJA')
             ->assertSee('Obrazac P2')
-            ->assertSee('Subvencije za razvoj autentičnih lokalnih proizvoda/usluga')
+            ->assertSee('Subvencije za digitalizaciju')
+            ->assertDontSee('<select id="subsidy_type"', false)
             ->assertDontSee('biznis ideja');
     }
 
@@ -414,7 +424,7 @@ class CanonicalP2FinancialBasisTest extends TestCase
         $this->assertSame($frozen, $plan->fresh()->basis());
         $this->assertSame(CanonicalSubsidyType::INNOVATIVE, $frozen['subsidy_type']);
         $this->assertSame('1000.00', $frozen['total_investment']);
-        $this->assertSame('200.00', $frozen['own_contribution']);
+        $this->assertSame('500.00', $frozen['own_contribution']);
         $this->assertSame('500.00', $frozen['expected_subsidy']);
         $this->assertSame([['cost_type' => 'Oprema', 'description' => 'Mašina za preradu', 'amount' => '1000.00']], $frozen['expense_lines']);
 
@@ -437,7 +447,7 @@ class CanonicalP2FinancialBasisTest extends TestCase
         $frozen = $basis->frozenP2($application);
         $this->assertSame(CanonicalSubsidyType::DIGITALIZATION, $frozen['subsidy_type']);
         $this->assertSame('1000.00', $frozen['total_investment']);
-        $this->assertSame('200.00', $frozen['own_contribution']);
+        $this->assertSame('500.00', $frozen['own_contribution']);
         $this->assertSame('500.00', $frozen['expected_subsidy']);
         $this->assertCount(1, $frozen['expense_lines']);
         $this->assertNotNull($frozen['frozen_at']);
@@ -503,11 +513,13 @@ class CanonicalP2FinancialBasisTest extends TestCase
         $second = $this->draft($owner, $competition, 'SECOND', withP2: false, p1Typed: false);
         $this->assertSame($second->id, app(CanonicalBeneficiaryApplications::class)->userApplicationForCompetition($competition, $owner->id)?->id);
 
+        CanonicalApplicantForm::query()->where('application_id', $second->id)->update(['subsidy_type' => CanonicalSubsidyType::AUTHENTIC_LOCAL]);
         $this->actingAs($owner)
             ->from(route('applications.canonical-p2.edit', $second))
             ->put(route('applications.canonical-p2.update', $second), $this->p2Payload(CanonicalSubsidyType::AUTHENTIC_LOCAL))
             ->assertSessionHasErrors(['subsidy_type' => CanonicalBeneficiaryApplications::DUPLICATE_TYPE_MESSAGE]);
 
+        CanonicalApplicantForm::query()->where('application_id', $second->id)->update(['subsidy_type' => CanonicalSubsidyType::DIGITALIZATION]);
         $this->actingAs($owner)
             ->put(route('applications.canonical-p2.update', $second), $this->p2Payload(CanonicalSubsidyType::DIGITALIZATION, '2500.00'))
             ->assertSessionHasNoErrors();
@@ -748,8 +760,8 @@ class CanonicalP2FinancialBasisTest extends TestCase
         return [
             'subsidy_type' => $subsidyType,
             'total_investment' => $total,
-            'own_contribution' => '200.00',
-            'expected_subsidy' => '500.00',
+            'own_contribution' => \App\Services\Competitions\CanonicalInvestmentPlanService::subsidySplit($total, CanonicalSubsidyType::isValid($subsidyType) ? $subsidyType : CanonicalSubsidyType::INNOVATIVE)['own_contribution'],
+            'expected_subsidy' => \App\Services\Competitions\CanonicalInvestmentPlanService::subsidySplit($total, CanonicalSubsidyType::isValid($subsidyType) ? $subsidyType : CanonicalSubsidyType::INNOVATIVE)['expected_subsidy'],
             'expense_lines' => [
                 ['cost_type' => 'Oprema', 'description' => 'Mašina za preradu', 'amount' => $total],
             ],

@@ -227,7 +227,21 @@
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
-        align-items: center;
+        align-items: flex-start;
+    }
+    .mmsp-member-edit {
+        display: inline-block;
+    }
+    .mmsp-member-edit > summary {
+        cursor: pointer;
+        list-style: none;
+        display: inline-block;
+    }
+    .mmsp-member-edit > summary::-webkit-details-marker {
+        display: none;
+    }
+    .mmsp-member-edit > form {
+        margin-top: 12px;
     }
 </style>
 
@@ -245,13 +259,11 @@
                 @if($hasStoredProfile)
                     <a href="{{ route('admin.commissions.edit', $commission) }}" class="btn btn-primary">Izmijeni</a>
                 @endif
-                @if(!$commission->isCanonicalProfile())
                 <form action="{{ route('admin.commissions.destroy', $commission) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Da li ste sigurni da želite da obrišete ovu komisiju? Ova akcija je nepovratna.');">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-danger">Obriši</button>
                 </form>
-                @endif
             </div>
         </div>
 
@@ -368,6 +380,9 @@
                             {{ $activeSubstitute->name }}
                             <span style="color: #92400e; font-size: 12px; font-weight: 700;">(Zamjenski član)</span>
                         </div>
+                        @if(!empty($compositionSlot['detail']))
+                            <div class="composition-slot-meta">{{ $compositionSlot['detail'] }}</div>
+                        @endif
                         <div class="composition-slot-meta">
                             Aktivno mijenja:
                             @if($regularMember)
@@ -391,6 +406,9 @@
                         </div>
                     @elseif($regularMember)
                         <div class="composition-slot-name">{{ $regularMember->name }}</div>
+                        @if(!empty($compositionSlot['detail']))
+                            <div class="composition-slot-meta">{{ $compositionSlot['detail'] }}</div>
+                        @endif
                         <div class="composition-slot-meta">
                             Status:
                             <span style="color: {{ $regularMember->status === 'active' ? '#10b981' : '#ef4444' }}; font-weight: 600;">
@@ -403,7 +421,7 @@
                                 <br>E-mail: {{ $regularMember->user->email }}
                             @endif
                         </div>
-                        @if($allowsSharedMembershipMutation)
+                        @if($allowsSharedMembershipMutation || $commission->isCanonicalProfile())
                         <div class="composition-slot-actions">
                             <form method="POST" action="{{ route('admin.commissions.members.delete', $regularMember) }}" style="display: inline;" onsubmit="return confirm('Da li ste sigurni da želite da obrišete ovog člana?');">
                                 @csrf
@@ -423,8 +441,71 @@
             @php
                 $regularMembersCount = $commission->members->reject(fn($m) => !empty($m->is_substitute))->count();
                 $hasActiveSubstituteMember = $commission->members->contains(fn($m) => !empty($m->is_substitute) && $m->status === 'active');
+                $mmspOpenHoles = $mmspOpenHoles ?? [];
+                $mmspHolesAmbiguous = !empty($mmspHolesAmbiguous);
             @endphp
-            @if($allowsSharedMembershipMutation && $regularMembersCount < $commissionSeatCount)
+            @if($commission->isCanonicalProfile() && count($mmspOpenHoles) >= 1)
+            <div class="form-card">
+                <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Dodaj novog člana</h3>
+                <form method="POST" action="{{ route('admin.commissions.members.add', $commission) }}">
+                    @csrf
+                    @if(count($mmspOpenHoles) === 1)
+                        <input type="hidden" name="canonical_seat_no" value="{{ $mmspOpenHoles[0]['seat_no'] }}">
+                    @else
+                        <div class="form-group">
+                            <label class="form-label">Mjesto *</label>
+                            <select name="canonical_seat_no" class="form-control" required>
+                                @foreach($mmspOpenHoles as $hole)
+                                    <option value="{{ $hole['seat_no'] }}">
+                                        @if($hole['role'] === 'predsjednik') Predsjednik Komisije
+                                        @elseif($hole['role'] === 'sekretar') Sekretar Komisije
+                                        @else Član Komisije
+                                        @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+                    <div class="form-group">
+                        <label class="form-label">Korisnik iz sistema</label>
+                        <select name="user_id" id="member_user_id" class="form-control" onchange="toggleMemberFields()">
+                            <option value="">Izaberi korisnika...</option>
+                            @foreach($users as $user)
+                                <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</option>
+                            @endforeach
+                        </select>
+                        <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">
+                            Ako član već postoji u sistemu, izaberi ga. Inače unesi podatke ispod.
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ime i prezime *</label>
+                        <input type="text" name="name" id="member_name" class="form-control" value="{{ old('name', '') }}" autocomplete="off" required>
+                    </div>
+                    <div class="form-group" id="member_email_group">
+                        <label class="form-label">E-mail *</label>
+                        <input type="email" name="email" id="member_email" class="form-control" value="{{ old('email') }}">
+                    </div>
+                    <div class="form-group" id="member_password_group">
+                        <label class="form-label">Password *</label>
+                        <input type="password" name="password" id="member_password" class="form-control" value="" minlength="8" autocomplete="new-password">
+                        <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">
+                            Minimum 8 karaktera. Obavezno ako član ne postoji u sistemu.
+                        </div>
+                    </div>
+                    @php
+                        $externalHole = collect($mmspOpenHoles)->first(fn ($hole) => ($hole['role'] ?? null) === \App\Services\Competitions\Commission\CanonicalCommissionGovernance::ROLE_SPOLJASNJI);
+                    @endphp
+                    @if($externalHole)
+                        <div class="form-group">
+                            <label class="form-label">Organizacija</label>
+                            <input type="text" name="organization" class="form-control" value="{{ old('organization', $externalHole['organization']) }}" maxlength="255">
+                        </div>
+                    @endif
+                    <button type="submit" class="btn-sm btn-success">Dodaj člana</button>
+                </form>
+            </div>
+            @elseif($allowsSharedMembershipMutation && $regularMembersCount < $commissionSeatCount)
             <div class="form-card">
                 <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Dodaj novog člana</h3>
                 <form method="POST" action="{{ route('admin.commissions.members.add', $commission) }}">
@@ -475,6 +556,15 @@
 
                     <div class="form-row">
                         <div class="form-group">
+                            @if(!empty($isPmYouthCommission))
+                                <label class="form-label">Funkcija *</label>
+                                <select name="pm_function" class="form-control" required>
+                                    <option value="">Izaberite funkciju</option>
+                                    <option value="predsjednik">Predsjednik Komisije</option>
+                                    <option value="sekretar">Sekretar Komisije</option>
+                                    <option value="clan">Član Komisije</option>
+                                </select>
+                            @else
                             <label class="form-label">Pozicija *</label>
                             <select name="position" class="form-control" required>
                                 @php
@@ -485,6 +575,7 @@
                                 @endif
                                 <option value="clan">Član</option>
                             </select>
+                            @endif
                         </div>
 
                         <div class="form-group">
@@ -492,7 +583,7 @@
                                 <label class="form-label">Kanonsko mjesto *</label>
                                 <select name="canonical_seat_no" class="form-control" required>
                                     @foreach([1,2,3] as $seat)
-                                        <option value="{{ $seat }}">Mjesto {{ $seat }}</option>
+                                        <option value="{{ $seat }}">{{ !empty($isPmYouthCommission) ? $seat : 'Mjesto '.$seat }}</option>
                                     @endforeach
                                 </select>
                             @else

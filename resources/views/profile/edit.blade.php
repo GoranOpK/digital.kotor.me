@@ -144,10 +144,33 @@
                 @csrf
                 @method('PUT')
 
+                @php
+                    $legalEntityProfile = \App\Http\Controllers\ProfileController::domesticCompanyProfile($subjectIdentity->userType);
+                    $privateInstitutionProfile = \App\Support\UserType::isPrivateInstitution($subjectIdentity->userType);
+                    $profileFirstName = app(\App\Identity\Runtime\UserNameService::class)->isAccountOnly($user)
+                        ? $user->first_name
+                        : $subjectIdentity->firstName;
+                    $profileLastName = app(\App\Identity\Runtime\UserNameService::class)->isAccountOnly($user)
+                        ? $user->last_name
+                        : $subjectIdentity->lastName;
+                    $domesticIdentifiersEditable = ($legalEntityProfile || $privateInstitutionProfile)
+                        && (bool) config('identity.canonical_read')
+                        && (bool) config('identity.canonical_write');
+                    $authorizedUsesPassport = false;
+                    if ($domesticIdentifiersEditable) {
+                        $authorizedUsesPassport = app(\App\Identity\CanonicalIdentityReader::class)
+                            ->forUser($user)
+                            ->legalEntity?->authorizedPerson?->idDocumentType === \App\Models\PhysicalPersonIdentity::DOCUMENT_PASSPORT;
+                    }
+                @endphp
+                @if($legalEntityProfile)
+                    <input type="hidden" name="first_name" value="{{ $profileFirstName }}">
+                    <input type="hidden" name="last_name" value="{{ $profileLastName }}">
+                @else
                 <div class="form-group">
                     <label for="first_name" class="form-label">{{ \App\Support\UserType::isLegalEntity($subjectIdentity->userType) ? 'Ime ovlašćenog lica' : 'Ime' }} <span class="required">*</span></label>
                     <input type="text" name="first_name" id="first_name" class="form-control" 
-                           value="{{ old('first_name', app(\App\Identity\Runtime\UserNameService::class)->isAccountOnly($user) ? $user->first_name : $subjectIdentity->firstName) }}" required>
+                           value="{{ old('first_name', $profileFirstName) }}" required>
                     @error('first_name')
                         <div class="form-error">{{ $message }}</div>
                     @enderror
@@ -156,11 +179,12 @@
                 <div class="form-group">
                     <label for="last_name" class="form-label">{{ \App\Support\UserType::isLegalEntity($subjectIdentity->userType) ? 'Prezime ovlašćenog lica' : 'Prezime' }} <span class="required">*</span></label>
                     <input type="text" name="last_name" id="last_name" class="form-control" 
-                           value="{{ old('last_name', app(\App\Identity\Runtime\UserNameService::class)->isAccountOnly($user) ? $user->last_name : $subjectIdentity->lastName) }}" required>
+                           value="{{ old('last_name', $profileLastName) }}" required>
                     @error('last_name')
                         <div class="form-error">{{ $message }}</div>
                     @enderror
                 </div>
+                @endif
 
                 <div class="form-group">
                     <label for="email" class="form-label">Email adresa <span class="required">*</span></label>
@@ -279,6 +303,7 @@
                     @enderror
                 </div>
 
+                @if(! $legalEntityProfile)
                 <div id="physicalPersonFields" class="{{ $isNaturalPerson ? '' : 'conditional-field' }}" style="{{ $isNaturalPerson ? '' : 'display: none;' }}">
                     <div class="form-group">
                         <label for="jmb" class="form-label">JMB @if(old('residential_status', $subjectIdentity->residentialStatus) === 'resident')<span class="required">*</span>@endif</label>
@@ -300,6 +325,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
 
                 @if($isNaturalPersonIdentity)
                 <div id="entrepreneurFields" class="{{ $isEntrepreneur ? '' : 'conditional-field' }}" style="{{ $isEntrepreneur ? '' : 'display: none;' }}">
@@ -333,11 +359,11 @@
                         <label for="crps_number" class="form-label">Broj registracije u CRPS <span class="required">*</span></label>
                         <input type="text" name="crps_number" id="crps_number" class="form-control"
                                value="{{ old('crps_number', $subjectIdentity->crpsNumber) }}"
-                               maxlength="8"
-                               inputmode="numeric"
-                               pattern="[0-9]{8}"
-                               placeholder="8 cifara"
+                               placeholder="npr. 5-0006453"
                                @if($isEntrepreneur) required @endif>
+                        <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">
+                            {{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::INPUT_HINT }}
+                        </div>
                         @error('crps_number')
                             <div class="form-error">{{ $message }}</div>
                         @enderror
@@ -348,7 +374,7 @@
                 @if($isLegalEntityIdentity)
                 <div id="companyNameFields" class="{{ $isLegalEntity ? '' : 'conditional-field' }}" style="{{ $isLegalEntity ? '' : 'display: none;' }}">
                     <div class="form-group">
-                        <label for="company_name" class="form-label" id="companyNameLabel">Naziv privrednog subjekta <span class="required">*</span></label>
+                        <label for="company_name" class="form-label" id="companyNameLabel">{{ $privateInstitutionProfile ? 'Puni naziv pravnog lica' : 'Naziv privrednog subjekta' }} <span class="required">*</span></label>
                         <input type="text" name="company_name" id="company_name" class="form-control"
                                value="{{ old('company_name', $subjectIdentity->companyName) }}"
                                maxlength="255"
@@ -375,9 +401,62 @@
                             Poreski identifikacioni broj (8 cifara)
                         </div>
                     </div>
+                    @if($legalEntityProfile || $privateInstitutionProfile)
+                    <div class="form-group">
+                        <label for="authorized_person_jmb" class="form-label">JMB ovlašćenog lica</label>
+                        @if($domesticIdentifiersEditable && ! $authorizedUsesPassport)
+                        <input type="text" name="jmb" id="authorized_person_jmb" class="form-control"
+                               value="{{ old('jmb', $subjectIdentity->jmb) }}"
+                               maxlength="13"
+                               inputmode="numeric"
+                               pattern="[0-9]{13}"
+                               placeholder="13 cifara">
+                        @else
+                        <input type="text" id="authorized_person_jmb" class="form-control"
+                               value="{{ $subjectIdentity->jmb }}"
+                               readonly disabled>
+                        @endif
+                        @error('jmb')
+                            <div class="form-error">{{ $message }}</div>
+                        @enderror
+                        <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">
+                            @if($authorizedUsesPassport)
+                                Za pasoš se JMB ne unosi na ovoj stranici.
+                            @elseif($domesticIdentifiersEditable)
+                                Koristi se pri kreiranju novih prijava.
+                            @else
+                                JMB ovlašćenog lica se ne može mijenjati na ovoj stranici.
+                            @endif
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="authorized_entity_crps" class="form-label">Broj registracije u CRPS</label>
+                        @if($domesticIdentifiersEditable)
+                        <input type="text" name="crps_number" id="authorized_entity_crps" class="form-control"
+                               value="{{ old('crps_number', $subjectIdentity->crpsNumber) }}"
+                               placeholder="npr. 5-0006453">
+                        @else
+                        <input type="text" id="authorized_entity_crps" class="form-control"
+                               value="{{ $subjectIdentity->crpsNumber }}"
+                               readonly disabled>
+                        @endif
+                        @error('crps_number')
+                            <div class="form-error">{{ $message }}</div>
+                        @enderror
+                        <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">
+                            @if($domesticIdentifiersEditable)
+                                {{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::INPUT_HINT }}
+                                Koristi se pri kreiranju novih prijava.
+                            @else
+                                CRPS se ne može mijenjati na ovoj stranici.
+                            @endif
+                        </div>
+                    </div>
+                    @endif
                 </div>
                 @endif
 
+                @if(! $legalEntityProfile)
                 <!-- Polje za passport (opciono za nerezidente fizička lica / preduzetnike) -->
                 <div id="passportFields" class="{{ ($isNaturalPerson && old('residential_status', $subjectIdentity->residentialStatus) !== 'resident') ? '' : 'conditional-field' }}" style="{{ ($isNaturalPerson && old('residential_status', $subjectIdentity->residentialStatus) !== 'resident') ? '' : 'display: none;' }}">
                     <div class="form-group">
@@ -394,6 +473,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
                     @endif
 
                 <div style="display: flex; gap: 12px; margin-top: 24px;">
@@ -402,6 +482,30 @@
                 </div>
             </form>
         </div>
+
+        @if(\App\Http\Controllers\ProfileController::foreignBranchCrpsEditable($user, $subjectIdentity->userType))
+        <div class="profile-card">
+            <h2>Broj registracije u CRPS</h2>
+            <form method="POST" action="{{ route('profile.crps.update') }}">
+                @csrf
+                @method('PUT')
+                <div class="form-group">
+                    <label for="foreign_branch_crps" class="form-label">Broj registracije u CRPS <span class="required">*</span></label>
+                    <input type="text" id="foreign_branch_crps" name="crps_number" class="form-control"
+                           value="{{ old('crps_number', $subjectIdentity->crpsNumber) }}"
+                           placeholder="npr. 6-0006453">
+                    <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">
+                        {{ \App\Identity\Validation\CrpsRegistrationNumberNormalizer::INPUT_HINT }}
+                        Koristi se pri kreiranju novih prijava.
+                    </div>
+                    @error('crps_number')
+                        <div class="form-error">{{ $message }}</div>
+                    @enderror
+                </div>
+                <button type="submit" class="btn btn-primary">Sačuvaj CRPS broj</button>
+            </form>
+        </div>
+        @endif
 
         <div class="profile-card">
             <h2>Newsletter</h2>

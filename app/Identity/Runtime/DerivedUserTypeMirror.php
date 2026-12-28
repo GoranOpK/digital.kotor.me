@@ -28,6 +28,7 @@ final class DerivedUserTypeMirror
                 LegalEntityIdentity::FORM_AD => UserType::JOINT_STOCK_COMPANY,
                 LegalEntityIdentity::FORM_OD => UserType::GENERAL_PARTNERSHIP,
                 LegalEntityIdentity::FORM_KD => UserType::LIMITED_PARTNERSHIP,
+                LegalEntityIdentity::FORM_PRIVATE_INSTITUTION => UserType::PRIVATE_INSTITUTION,
                 LegalEntityIdentity::FORM_NVO_ASSOCIATION => UserType::NGO_ASSOCIATION,
                 LegalEntityIdentity::FORM_SPORTS_ORGANIZATION => UserType::SPORTS_ORGANIZATION,
                 default => null,

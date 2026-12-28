@@ -407,7 +407,9 @@
                     <div class="info-item">
                         <span class="info-label">{{ ($application->competition?->type === 'omladinsko') ? 'Tip podnosioca' : 'Tip podnositeljke prijave' }}</span>
                         <span class="info-value">
-                            @if($application->applicant_type === 'preduzetnica')
+                            @if(\App\Support\PrivateInstitutionDisplay::isRegistration($application->registration_form))
+                                {{ \App\Support\PrivateInstitutionDisplay::LEGAL_FORM }}
+                            @elseif($application->applicant_type === 'preduzetnica')
                                 Preduzetnica
                             @elseif($application->applicant_type === 'fizicko_lice')
                                 Fizičko lice (rezident) / nema registrovanu djelatnost

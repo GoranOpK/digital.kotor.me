@@ -8,8 +8,11 @@ use App\Identity\Runtime\ExistingSubjectIdentityReturnTo;
 use App\Identity\Runtime\IdentityUseGateException;
 use App\Models\Application;
 use App\Models\CanonicalApplicantForm;
+use App\Models\CommissionMember;
 use App\Models\Competition;
+use App\Models\User;
 use App\Models\UserDocument;
+use App\Security\JmbEncryptedReadException;
 use App\Services\Competitions\CanonicalApplicantFormService;
 use App\Services\Competitions\CanonicalBeneficiaryApplications;
 use App\Services\Competitions\CanonicalDocumentService;
@@ -39,7 +42,6 @@ class CanonicalApplicantController extends Controller
             return $redirect;
         }
 
-        // Izbor P1a/P1b se radi na stranici MMSP konkursa.
         return redirect()->route('competitions.show', $competition);
     }
 
@@ -49,15 +51,7 @@ class CanonicalApplicantController extends Controller
             return $redirect;
         }
 
-        $legalForm = $request->input('legal_form');
-        if (! CanonicalLegalForm::isValid($legalForm)) {
-            return redirect()->route('competitions.show', $competition)
-                ->withErrors(['legal_form' => CanonicalApplicantFormService::LEGAL_FORM_REQUIRED_MESSAGE]);
-        }
-
-        // Za MMSP korisnik bira da li podnosi prijavu kao preduzetnik (P1a)
-        // ili privredno društvo (P1b), nezavisno od tipa naloga na Digitalu.
-        $result = $this->forms->start($competition, $request->user(), $legalForm);
+        $result = $this->forms->start($competition, $request->user(), $request->input('legal_form'));
         if (! $result->succeeded) {
             return redirect()->route('competitions.show', $competition)
                 ->withErrors(['error' => $result->error]);
@@ -67,25 +61,73 @@ class CanonicalApplicantController extends Controller
             ->with('success', 'Prijava je započeta. Popunite Obrazac P1.');
     }
 
-    public function editP1(Request $request, Application $application): View
+    public function editP1(Request $request, Application $application): View|RedirectResponse
     {
-        $this->authorizeOwnerOnCanonical($request, $application);
+        $readOnlyVisitor = $this->authorizeCanonicalFormRead($request, $application);
 
         $form = CanonicalApplicantForm::query()->where('application_id', $application->id)->first();
         abort_unless($form && CanonicalLegalForm::isValid($form->legal_form), 404);
+        $readOnly = $readOnlyVisitor || $form->isFrozen() || $application->isApplicantContentWriteLocked();
+        if (! $readOnly) {
+            abort_unless($this->forms->legalFormForUser($request->user()) === $form->legal_form, 403);
+        }
+
+        $jmbgForForm = null;
+        $verifiedJmbg = null;
+        $snapshotJmbg = null;
+        $jmbgBlocked = false;
+        $jmbgMustMatchPrefill = false;
+        $jmbgEmptyOk = true;
+        if ($form->isEntrepreneur() && ! $readOnlyVisitor) {
+            try {
+                $accountJmb = app(CurrentIdentityResolver::class)->viewFor($request->user())->jmb;
+                if (is_string($accountJmb) && preg_match('/^[0-9]{13}$/', trim($accountJmb)) === 1) {
+                    $verifiedJmbg = trim($accountJmb);
+                }
+                if ($application->hasApplicantJmbgSnapshot()) {
+                    $snapshotJmbg = $application->applicantJmbgForRead();
+                    $jmbgForForm = $snapshotJmbg;
+                } else {
+                    $jmbgForForm = $accountJmb;
+                }
+                $displayedJmbg = old('applicant_jmbg', $jmbgForForm);
+                $displayedJmbg = is_scalar($displayedJmbg) ? trim((string) $displayedJmbg) : '';
+                $snapshotUnusable = is_string($snapshotJmbg) && preg_match('/^[0-9]{13}$/', $snapshotJmbg) !== 1;
+                $snapshotMismatch = is_string($verifiedJmbg) && is_string($snapshotJmbg) && $snapshotJmbg !== $verifiedJmbg;
+                $displayedMatchesVerified = is_string($verifiedJmbg) && $displayedJmbg === $verifiedJmbg;
+                $jmbgBlocked = $snapshotUnusable || $snapshotMismatch || (is_string($verifiedJmbg) && ! $displayedMatchesVerified);
+                $jmbgMustMatchPrefill = $displayedMatchesVerified && ! $snapshotUnusable && ! $snapshotMismatch;
+                $jmbgEmptyOk = ! $snapshotUnusable && ! $snapshotMismatch;
+            } catch (JmbEncryptedReadException) {
+                return redirect()->route('applications.show', $application)
+                    ->withErrors(['error' => JmbEncryptedReadException::USER_MESSAGE]);
+            }
+        } elseif ($form->isEntrepreneur() && $application->hasApplicantJmbgSnapshot()) {
+            $jmbgForForm = $application->applicantJmbgForRead();
+        }
 
         return view('applications.canonical-p1', [
             'application' => $application,
             'form' => $form,
             'subsidyTypes' => CanonicalSubsidyType::labels(),
             'accuracyStatement' => CanonicalApplicantFormService::accuracyStatement($form->legal_form),
-            'readOnly' => $form->isFrozen() || $application->isApplicantContentWriteLocked(),
+            'readOnly' => $readOnly,
+            'jmbgForForm' => $jmbgForForm,
+            'jmbgBlocked' => $jmbgBlocked,
+            'jmbgMustMatchPrefill' => $jmbgMustMatchPrefill,
+            'jmbgEmptyOk' => $jmbgEmptyOk,
+            'p2SubsidyType' => $application->canonicalInvestmentPlan?->subsidy_type,
+            'p1ReadyForPlan' => $this->forms->finalBlockReason($application) === null,
+            'p1RequiredFields' => array_keys($this->forms->requiredFields($form->legal_form)),
         ]);
     }
 
     public function updateP1(Request $request, Application $application): RedirectResponse
     {
         $this->authorizeOwnerOnCanonical($request, $application);
+
+        $form = CanonicalApplicantForm::query()->where('application_id', $application->id)->first();
+        abort_unless($form && $this->forms->legalFormForUser($request->user()) === $form->legal_form, 403);
 
         $result = $this->forms->save($application, $request->user(), $request->only([
             'subsidy_type',
@@ -101,10 +143,26 @@ class CanonicalApplicantController extends Controller
             'website',
             'registration_date',
             'accuracy_confirmed',
+            'applicant_jmbg',
         ]));
 
         if (! $result->succeeded) {
             return back()->withErrors(['error' => $result->error])->withInput();
+        }
+
+        $saved = $application->fresh();
+        $savedForm = CanonicalApplicantForm::query()->where('application_id', $saved->id)->first();
+        if ($savedForm && $request->boolean('continue_to_plan')) {
+            $block = $this->forms->finalBlockReason($saved);
+            if ($block !== null) {
+                return redirect()
+                    ->route('applications.canonical-p1.edit', $saved)
+                    ->withErrors(['error' => $block]);
+            }
+
+            return redirect()
+                ->route('applications.canonical-p2.edit', $saved)
+                ->with('success', 'Obrazac '.$savedForm->formCode().' je sačuvan. Nastavite sa Planom ulaganja (Obrazac P2).');
         }
 
         return redirect()->route('dashboard')
@@ -176,5 +234,53 @@ class CanonicalApplicantController extends Controller
         if (! $application->isCanonicalProfile()) {
             abort(404);
         }
+    }
+
+    /**
+     * Owner keeps the existing write path. A commission member or administrator may open
+     * the saved MMSP form read-only after the application is finally submitted.
+     */
+    private function authorizeCanonicalFormRead(Request $request, Application $application): bool
+    {
+        $application->loadMissing(['competition', 'finalClaim']);
+        if (! $application->isCanonicalProfile()) {
+            abort(404);
+        }
+
+        $user = $request->user();
+        if ($user instanceof User && (int) $application->user_id === (int) $user->id) {
+            return false;
+        }
+
+        if ($user instanceof User && $this->commissionOrAdminMayView($application, $user)) {
+            return true;
+        }
+
+        abort(403, 'Nemate pristup ovoj prijavi.');
+    }
+
+    private function commissionOrAdminMayView(Application $application, User $user): bool
+    {
+        $competition = $application->competition;
+        if ($competition === null || $application->status === 'draft') {
+            return false;
+        }
+
+        if (! $competition->isCanonicalTestPreview()
+            && ! $competition->isApplicationDeadlinePassed()
+            && ! in_array($competition->status, ['closed', 'completed'], true)) {
+            return false;
+        }
+
+        $role = $user->role?->name;
+        if (in_array($role, ['admin', 'superadmin', 'konkurs_admin', 'kk_admin'], true)) {
+            return true;
+        }
+
+        if (! $competition->commission_id) {
+            return false;
+        }
+
+        return CommissionMember::activeForCommission((int) $user->id, (int) $competition->commission_id) !== null;
     }
 }

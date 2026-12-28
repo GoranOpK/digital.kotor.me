@@ -166,7 +166,8 @@
                             <td>{{ $application->user->name ?? 'N/A' }}</td>
                             <td>{{ $application->competition->title ?? 'N/A' }}</td>
                             <td>
-                                @if($application->applicant_type === 'preduzetnica') Preduzetnica
+                                @if(\App\Support\PrivateInstitutionDisplay::isRegistration($application->registration_form)) {{ \App\Support\PrivateInstitutionDisplay::LEGAL_FORM }}
+                                @elseif($application->applicant_type === 'preduzetnica') Preduzetnica
                                 @elseif($application->applicant_type === 'fizicko_lice') Fizičko lice (rezident)
                                 @elseif($application->applicant_type === 'doo') DOO
                                 @elseif($application->applicant_type === 'ostalo') Ostalo

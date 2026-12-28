@@ -95,14 +95,16 @@
         @php
             $isAvailable = ($program['status'] ?? '') === \App\Support\CompetitionProgramCatalog::STATUS_ACTIVE
                 && \App\Support\CompetitionProgramCatalog::isPubliclyAvailable($program['type'] ?? null);
-            $badgeClass = ($program['status'] ?? '') === \App\Support\CompetitionProgramCatalog::STATUS_ACTIVE
+            $isTestPreviewList = (bool) ($program['test_preview_list'] ?? false);
+            $badgeLabel = $program['public_badge']
+                ?? ((($program['status'] ?? '') === \App\Support\CompetitionProgramCatalog::STATUS_ACTIVE)
+                    ? 'Aktivan modul'
+                    : 'U razvoju');
+            $badgeClass = $badgeLabel === 'Aktivan modul'
                 ? 'program-badge-active'
                 : 'program-badge-development';
-            $badgeLabel = ($program['status'] ?? '') === \App\Support\CompetitionProgramCatalog::STATUS_ACTIVE
-                ? 'Aktivan modul'
-                : 'U razvoju';
         @endphp
-        @if($isAvailable)
+        @if($isAvailable || $isTestPreviewList)
             <a href="{{ route('competitions.index', ['type' => $program['type']]) }}" class="program-card">
         @else
             <div class="program-card is-development">
@@ -127,7 +129,7 @@
                         <span class="program-stat-value">{{ $program['total_competitions'] ?? 0 }}</span>
                     </div>
                 </div>
-        @if($isAvailable)
+        @if($isAvailable || $isTestPreviewList)
             </a>
         @else
             </div>

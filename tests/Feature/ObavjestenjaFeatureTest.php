@@ -123,9 +123,9 @@ class ObavjestenjaFeatureTest extends TestCase
             ->assertSee('Naslov odluke o dodjeli', false);
     }
 
-    public function test_optional_short_description_is_displayed_when_present(): void
+    public function test_optional_short_description_is_stored_but_not_shown_on_home_panel(): void
     {
-        Notice::factory()->create([
+        $notice = Notice::factory()->create([
             'title' => 'Sa opisom',
             'short_description' => 'Kratki javni opis',
             'source_type' => 'other_source',
@@ -135,14 +135,15 @@ class ObavjestenjaFeatureTest extends TestCase
 
         $item = $this->homePanelItemHtml('Sa opisom');
 
-        $this->assertStringContainsString('Kratki javni opis', $item);
+        $this->assertSame('Kratki javni opis', $notice->short_description);
+        $this->assertStringNotContainsString('Kratki javni opis', $item);
         $this->assertStringNotContainsString('target="_blank"', $item);
         $this->assertStringNotContainsString('Pogledaj zvanični sadržaj', $item);
     }
 
-    public function test_legacy_html_notice_still_renders_short_description(): void
+    public function test_legacy_html_notice_keeps_short_description_off_the_home_panel(): void
     {
-        Notice::factory()->create([
+        $notice = Notice::factory()->create([
             'title' => 'Legacy HTML Odluka sa opisom',
             'short_description' => 'HTML opis ostaje vidljiv',
             'source_type' => 'competition_decision',
@@ -153,7 +154,8 @@ class ObavjestenjaFeatureTest extends TestCase
 
         $item = $this->homePanelItemHtml('Legacy HTML Odluka sa opisom');
 
-        $this->assertStringContainsString('HTML opis ostaje vidljiv', $item);
+        $this->assertSame('HTML opis ostaje vidljiv', $notice->short_description);
+        $this->assertStringNotContainsString('HTML opis ostaje vidljiv', $item);
         $this->assertStringNotContainsString('target="_blank"', $item);
         $this->assertStringNotContainsString('rel="noopener noreferrer"', $item);
         $this->assertStringNotContainsString('Pogledaj zvanični sadržaj', $item);
@@ -258,7 +260,7 @@ class ObavjestenjaFeatureTest extends TestCase
         $this->assertStringNotContainsString('rel="noopener noreferrer"', $legacyItem);
     }
 
-    public function test_signed_copy_panel_shows_related_competition_title_above_decision_link(): void
+    public function test_signed_copy_panel_shows_only_date_and_decision_link(): void
     {
         Storage::fake('local');
         $competition = $this->createCompletedCompetition('Kanonski naziv Konkursa za panel Odluke');
@@ -281,20 +283,17 @@ class ObavjestenjaFeatureTest extends TestCase
         $decisionTitle = preg_quote($notice->title, '/');
 
         $this->assertSame('Snapshot koji nije Competition.title', $notice->short_description);
-        $this->assertSame(1, substr_count($item, $competition->title));
+        $this->assertStringNotContainsString($competition->title, $item);
         $this->assertStringNotContainsString('Snapshot koji nije Competition.title', $item);
         $this->assertDoesNotMatchRegularExpression(
             '/<a\b[^>]*>\s*'.$competitionTitle.'\s*<\/a>/u',
             $item
         );
         $this->assertMatchesRegularExpression(
-            '/<p[^>]*>\s*'.$competitionTitle.'\s*<\/p>\s*<h3[^>]*>\s*<a href="'.preg_quote($publicUrl, '/').'"\s+target="_blank"\s+rel="noopener noreferrer"[^>]*>\s*'.$decisionTitle.'\s*<\/a>\s*<\/h3>\s*<p[^>]*>\s*Datum objave: <time datetime="2026-02-18">18\.02\.2026<\/time>/u',
+            '/<p class="obavjestenja-date"[^>]*>\s*Datum objave: <time datetime="2026-02-18">18\.02\.2026<\/time>\s*<\/p>\s*<h3[^>]*>\s*<a href="'.preg_quote($publicUrl, '/').'"\s+target="_blank"\s+rel="noopener noreferrer"[^>]*>\s*'.$decisionTitle.'\s*<\/a>\s*<\/h3>/u',
             $item
         );
-        $this->assertDoesNotMatchRegularExpression(
-            '/Datum objave:[\s\S]*'.$competitionTitle.'/u',
-            $item
-        );
+        $this->assertSame(1, preg_match_all('/<p\b/u', $item));
         $this->assertSame(1, preg_match_all('/<a\b/u', $item));
         $this->assertSame(1, substr_count($item, 'href="'.$publicUrl.'"'));
         $this->assertSame(1, substr_count($item, 'target="_blank"'));
@@ -342,11 +341,14 @@ class ObavjestenjaFeatureTest extends TestCase
         $ordinaryItem = $this->homePanelItemHtml('Ordinary Notice bez KN naziva');
         $legacyItem = $this->homePanelItemHtml('Legacy HTML Odluka bez KN naziva');
 
-        $this->assertSame(1, substr_count($signedItem, $competition->title));
+        $this->assertStringNotContainsString($competition->title, $signedItem);
         $this->assertStringNotContainsString($competition->title, $ordinaryItem);
         $this->assertStringNotContainsString($competition->title, $legacyItem);
-        $this->assertStringContainsString('Ordinary kratki opis ostaje vidljiv', $ordinaryItem);
-        $this->assertStringContainsString('Legacy HTML kratki opis ostaje vidljiv', $legacyItem);
+        $this->assertStringNotContainsString('Ordinary kratki opis ostaje vidljiv', $ordinaryItem);
+        $this->assertStringNotContainsString('Legacy HTML kratki opis ostaje vidljiv', $legacyItem);
+        $this->assertSame($competition->title, Notice::query()->where('title', 'Signed-copy sa KN nazivom izolacija')->firstOrFail()->short_description);
+        $this->assertSame('Ordinary kratki opis ostaje vidljiv', Notice::query()->where('title', 'Ordinary Notice bez KN naziva')->firstOrFail()->short_description);
+        $this->assertSame('Legacy HTML kratki opis ostaje vidljiv', Notice::query()->where('title', 'Legacy HTML Odluka bez KN naziva')->firstOrFail()->short_description);
         $this->assertStringNotContainsString('Pogledaj zvanični sadržaj', $ordinaryItem);
         $this->assertStringNotContainsString('Pogledaj zvanični sadržaj', $legacyItem);
         $this->assertStringNotContainsString('target="_blank"', $ordinaryItem);
@@ -380,7 +382,7 @@ class ObavjestenjaFeatureTest extends TestCase
         $this->assertStringNotContainsString('<p', $item);
     }
 
-    public function test_home_panel_eager_loads_competition_for_signed_copy_notices(): void
+    public function test_home_panel_does_not_load_competition_titles_for_signed_copy_notices(): void
     {
         Storage::fake('local');
 
@@ -412,12 +414,15 @@ class ObavjestenjaFeatureTest extends TestCase
 
         $response = $this->get(route('home'));
         $response->assertOk();
-        $response->assertSee('Konkurs N+1 A', false);
-        $response->assertSee('Konkurs N+1 B', false);
-        $response->assertSee('Konkurs N+1 C', false);
+        $response->assertSee('Odluka N+1 A', false);
+        $response->assertSee('Odluka N+1 B', false);
+        $response->assertSee('Odluka N+1 C', false);
+        $response->assertDontSee('Konkurs N+1 A', false);
+        $response->assertDontSee('Konkurs N+1 B', false);
+        $response->assertDontSee('Konkurs N+1 C', false);
 
-        $this->assertLessThanOrEqual(1, $copyQueries);
-        $this->assertLessThanOrEqual(1, $competitionQueries);
+        $this->assertSame(0, $copyQueries);
+        $this->assertSame(0, $competitionQueries);
     }
 
     public function test_panel_shows_public_display_date_as_datum_objave_in_d_m_y_format(): void
@@ -1297,6 +1302,65 @@ class ObavjestenjaFeatureTest extends TestCase
         $this->assertStringNotContainsString('OfficialContentPublicAvailabilityRevoked', $publishEvent);
         $this->assertStringContainsString('updatePublicMetadata', $metadataListener);
         $this->assertStringContainsString('revokePublicAvailability', $revokeListener);
+    }
+
+    public function test_home_panel_pages_announcements_by_threes_in_descending_publish_order(): void
+    {
+        foreach ([1, 3, 4, 6, 7, 10] as $count) {
+            Notice::query()->delete();
+
+            $titles = [];
+            for ($i = 0; $i < $count; $i++) {
+                $titles[] = sprintf('Stranicenje %02d obavjestenje %02d', $count, $i);
+                Notice::factory()->create([
+                    'title' => $titles[$i],
+                    'short_description' => 'Sivi opis koji ne ide na pocetnu '.$count.'-'.$i,
+                    'visible_in_active_panel' => true,
+                    'published_at' => now()->subDays($count - $i),
+                    'public_display_date' => now()->subDays($count - $i)->toDateString(),
+                ]);
+            }
+
+            $html = $this->get(route('home'))->assertOk()->getContent();
+            $this->assertTrue(
+                (bool) preg_match('/<section class="obavjestenja-panel"[\s\S]*?<\/section>/u', $html, $panel),
+                'Obavještenja panel was not found for '.$count.' announcements.'
+            );
+            $panelHtml = $panel[0];
+
+            $this->assertStringNotContainsString('Sivi opis koji ne ide na pocetnu', $panelHtml);
+
+            preg_match_all('/<ul class="obavjestenja-page"[^>]*>[\s\S]*?<\/ul>/u', $panelHtml, $pages);
+            $expectedPages = (int) ceil($count / 3);
+            $this->assertCount($expectedPages, $pages[0], 'Page count for '.$count.' announcements.');
+
+            $itemCounts = array_map(
+                fn (string $page): int => preg_match_all('/<li\b/u', $page),
+                $pages[0]
+            );
+            $expectedCounts = array_fill(0, intdiv($count, 3), 3);
+            if ($count % 3 !== 0) {
+                $expectedCounts[] = $count % 3;
+            }
+            $this->assertSame($expectedCounts, $itemCounts, 'Item counts for '.$count.' announcements.');
+
+            if ($count <= 3) {
+                $this->assertDoesNotMatchRegularExpression('/<nav class="obavjestenja-pager"/', $panelHtml);
+            } else {
+                $this->assertSame(1, substr_count($panelHtml, 'class="obavjestenja-pager"'));
+                $this->assertSame($expectedPages, preg_match_all('/class="obavjestenja-pager-page[\s"]/', $panelHtml));
+                $this->assertMatchesRegularExpression('/<button[^>]*data-dir="prev"[^>]*disabled/u', $panelHtml);
+                $this->assertDoesNotMatchRegularExpression('/<button[^>]*data-dir="next"[^>]*disabled/u', $panelHtml);
+                $this->assertStringContainsString('class="obavjestenja-pager-page is-active"', $panelHtml);
+            }
+
+            $cursor = 0;
+            foreach (array_reverse($titles) as $title) {
+                $position = strpos($panelHtml, $title, $cursor);
+                $this->assertNotFalse($position, 'Missing or out of order: '.$title);
+                $cursor = $position + strlen($title);
+            }
+        }
     }
 
     private function createSignedCopy(Competition $competition, string $contents): CompetitionOfficialDecisionCopy

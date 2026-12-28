@@ -72,6 +72,23 @@ final class KnApplicationStartContextFactory
             );
         }
 
+        if (UserType::isPrivateInstitution($identity->userType)) {
+            return new KnApplicationStartContext(
+                userId: (int) $user->id,
+                competitionId: (int) $competition->id,
+                intent: KnApplicationStartContext::INTENT_LEGACY_OTHER,
+                applicantType: $isOmladinsko
+                    ? KnApplicationClassification::FORM_PRIVREDNO_DRUSTVO
+                    : KnApplicationClassification::FORM_OSTALO,
+                isRegistered: true,
+                businessStage: $stage,
+                commercialForm: null,
+                registrationForm: UserType::PRIVATE_INSTITUTION,
+                targetForm: KnApplicationStartContext::TARGET_1B,
+                stageLocked: true,
+            );
+        }
+
         if ($isOmladinsko) {
             $this->rejectUnsupportedOmladinskoIdentity();
         }

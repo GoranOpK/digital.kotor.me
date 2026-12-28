@@ -19,6 +19,7 @@ use App\Security\JmbDualWrite;
 use App\Services\Competitions\ApplicationEvidenceFreezer;
 use App\Services\Competitions\CanonicalApplicantFormService;
 use App\Services\Competitions\CanonicalBeneficiaryApplications;
+use App\Services\Competitions\CanonicalInvestmentPlanService;
 use App\Services\Competitions\CanonicalDocumentService;
 use App\Services\Competitions\CanonicalReviewBasis;
 use App\Services\Competitions\Commission\CanonicalCommissionGovernance as G;
@@ -32,6 +33,7 @@ use App\Support\UserType;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use LogicException;
 use RuntimeException;
@@ -107,9 +109,9 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
 
     // ---------------------------------------------------------------- 1. P1a fields and wording
 
-    public function test_user_explicitly_chooses_obrazac_p1a_independently_of_account_type(): void
+    public function test_physical_person_opens_obrazac_p1a_from_registered_identity(): void
     {
-        $owner = $this->makeOwner(UserType::LIMITED_LIABILITY_COMPANY);
+        $owner = $this->makeOwner(UserType::PHYSICAL_PERSON);
         $call = $this->openCall();
 
         $this->actingAs($owner)->post(route('applications.start', $call))
@@ -120,8 +122,7 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         $this->actingAs($owner)->get(route('applications.canonical.legal-form', $call))
             ->assertRedirect(route('competitions.show', $call));
 
-        // MMSP izbor P1a/P1b je eksplicitan i nezavisan od tipa naloga na Digitalu.
-        $response = $this->actingAs($owner)->post(route('applications.canonical.start', $call), ['legal_form' => CanonicalLegalForm::PREDUZETNIK]);
+        $response = $this->actingAs($owner)->post(route('applications.canonical.start', $call));
         $application = Application::query()->where('user_id', $owner->id)->sole();
         $response->assertRedirect(route('applications.canonical-p1.edit', $application));
 
@@ -135,15 +136,17 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
             ->assertSee('Obrazac P1a')
             ->assertSee('PRIJAVA')
             ->assertSee('namijenjenih za podršku mikro, malim i srednjim preduzećima')
-            ->assertSee('PREDUZETNIK')
-            ->assertDontSee((string) $owner->jmb)
+            ->assertDontSee('Tip prijave')
+            ->assertDontSee('PREDUZETNIK')
+            ->assertSee((string) $owner->jmb)
             ->getContent();
         $form = $this->formSection($html, route('applications.canonical-p1.update', $application));
 
         foreach ([
             'Vrsta subvencije',
             'Ime i prezime preduzetnika',
-            'JMBG/PIB — PIB preduzetnika',
+            'JMBG preduzetnika',
+            'PIB preduzetnika',
             'Adresa',
             'Šifra djelatnosti',
             'Broj zaposlenih',
@@ -221,6 +224,40 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         }
     }
 
+    public function test_p1a_and_p1b_headers_keep_the_same_crest_and_title(): void
+    {
+        $call = $this->openCall(['title' => 'Test konačno']);
+        $entrepreneur = $this->startedDraft($this->makeOwner(), $call, CanonicalLegalForm::PREDUZETNIK);
+        $company = $this->startedDraft($this->makeOwner(), $call, CanonicalLegalForm::DRUSTVO);
+
+        $p1a = $this->p1Header($this->actingAs($entrepreneur->user)->get(route('applications.canonical-p1.edit', $entrepreneur))->assertOk()->getContent());
+        $p1b = $this->p1Header($this->actingAs($company->user)->get(route('applications.canonical-p1.edit', $company))->assertOk()->getContent());
+        $entrepreneur->forceFill(['status' => 'submitted', 'submitted_at' => now()])->save();
+        $submitted = $this->p1Header($this->actingAs($entrepreneur->user)->get(route('applications.canonical-p1.edit', $entrepreneur))->assertOk()->getContent());
+
+        foreach ([$p1a, $p1b] as $header) {
+            $this->assertStringContainsString('images/srednji_grb.png', $header);
+            $this->assertStringContainsString('>PRIJAVA<', $header);
+            $this->assertStringContainsString('na javni konkurs za raspodjelu bespovratnih sredstava', $header);
+            $this->assertStringContainsString('namijenjenih za podršku mikro, malim i srednjim preduzećima', $header);
+            $this->assertStringContainsString('Broj prijave:', $header);
+            $this->assertStringNotContainsString('Tip prijave', $header);
+            $this->assertStringNotContainsString('Test konačno', $header);
+        }
+        $this->assertStringContainsString('Obrazac P1a', $p1a);
+        $this->assertStringNotContainsString('Obrazac P1b', $p1a);
+        $this->assertStringContainsString('Obrazac P1b', $p1b);
+        $this->assertStringNotContainsString('Obrazac P1a', $p1b);
+
+        $normalize = fn (string $header) => str_replace(
+            ['Obrazac P1a', 'Obrazac P1b'],
+            'Obrazac P1',
+            $this->headerWithoutApplicationNumber($header)
+        );
+        $this->assertSame($normalize($p1a), $normalize($p1b));
+        $this->assertSame($p1a, $submitted);
+    }
+
     // ---------------------------------------------------------------- 2. P1b fields and wording
 
     public function test_drustvo_starts_obrazac_p1b_with_company_fields_and_wording(): void
@@ -235,7 +272,8 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
             ->assertSee('PRIJAVA')
             ->assertSee('na javni konkurs za raspodjelu bespovratnih sredstava')
             ->assertSee('namijenjenih za podršku mikro, malim i srednjim preduzećima')
-            ->assertSee('DRUŠTVO (DOO)')
+            ->assertDontSee('Tip prijave')
+            ->assertDontSee('DRUŠTVO (DOO)')
             ->getContent();
         $form = $this->formSection($html, route('applications.canonical-p1.update', $application));
 
@@ -286,6 +324,163 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         $this->assertSame('03123456', $application->fresh()->pib);
     }
 
+    public function test_p1a_pairs_crps_registration_date_with_activity_code(): void
+    {
+        $owner = $this->makeOwner();
+        $call = $this->openCall();
+        $p1a = $this->startedDraft($owner, $call, CanonicalLegalForm::PREDUZETNIK);
+        $draft = $this->actingAs($owner)->get(route('applications.canonical-p1.edit', $p1a))->assertOk()->getContent();
+
+        $this->assertSame([
+            ['applicant_jmbg', 'pib'],
+            ['registration_date', 'activity_code'],
+            ['employee_count', 'bank_account'],
+            ['phone', 'email'],
+        ], $this->canonicalP1Rows($draft));
+        $this->assertStringContainsString('class="mmsp-p1-card mmsp-p1a-sheet"', $draft);
+        $this->assertMatchesRegularExpression(
+            '/for="registration_date">Datum registracije u CRPS\s*<span class="mmsp-p1-req">\*<\/span>/',
+            $draft
+        );
+        $this->assertMatchesRegularExpression(
+            '/for="activity_code">Šifra djelatnosti\s*<span class="mmsp-p1-req">\*<\/span>/',
+            $draft
+        );
+        $this->assertStringContainsString('grid-template-columns: 1fr;', $draft);
+        $this->assertStringContainsString('@media (min-width: 768px)', $draft);
+        $this->assertStringContainsString('.mmsp-p1a-sheet:not(.mmsp-p1-screen-actions) > .mmsp-p1-row', $draft);
+
+        $form = CanonicalApplicantForm::query()->where('application_id', $p1a->id)->firstOrFail();
+        $form->forceFill([
+            'registration_date' => '2021-05-10',
+            'activity_code' => '56.10',
+            'frozen_at' => now(),
+        ])->save();
+        $p1a->forceFill(['status' => 'submitted', 'submitted_at' => now()])->save();
+
+        $submitted = $this->actingAs($owner)->get(route('applications.canonical-p1.edit', $p1a))->assertOk()->getContent();
+        $this->assertSame($this->canonicalP1Rows($draft), $this->canonicalP1Rows($submitted));
+        $this->assertStringContainsString('value="2021-05-10"', $submitted);
+        $this->assertStringContainsString('value="56.10"', $submitted);
+        $this->assertStringContainsString('<fieldset disabled', $submitted);
+
+        $companyOwner = $this->makeOwner();
+        $p1b = $this->startedDraft($companyOwner, $call, CanonicalLegalForm::DRUSTVO);
+        $company = $this->actingAs($companyOwner)->get(route('applications.canonical-p1.edit', $p1b))->assertOk()->getContent();
+        $this->assertSame([
+            ['person_name', 'pib'],
+            ['registration_date', 'activity_code'],
+            ['employee_count', 'bank_account'],
+            ['phone', 'email'],
+        ], $this->canonicalP1Rows($company));
+        $this->assertStringContainsString('Datum osnivanja', $company);
+        $this->assertStringNotContainsString('Datum registracije u CRPS', $company);
+        $this->assertStringNotContainsString('mmsp-p1a-sheet"', $company);
+    }
+
+    public function test_p1a_save_button_follows_final_completeness_and_opens_the_investment_plan(): void
+    {
+        $owner = $this->makeOwner();
+        $incomplete = $this->startedDraft($owner, $this->openCall(), CanonicalLegalForm::PREDUZETNIK);
+        $draftPage = $this->actingAs($owner)->get(route('applications.canonical-p1.edit', $incomplete))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/id="p1a-save-button"(?![^>]*name="continue_to_plan")[^>]*>\s*Sačuvaj kao nacrt\s*</', $draftPage);
+        $this->assertStringContainsString('data-label-plan="Sačuvaj i nastavi na plan ulaganja"', $draftPage);
+        $this->assertStringContainsString('ime i prezime preduzetnika', app(CanonicalApplicantFormService::class)->finalBlockReason($incomplete) ?? '');
+
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $incomplete), $this->p1aPayload('02345678', CanonicalSubsidyType::INNOVATIVE, [
+                'person_name' => '',
+                'continue_to_plan' => '1',
+            ]))
+            ->assertRedirect(route('applications.canonical-p1.edit', $incomplete))
+            ->assertSessionHasErrors('error');
+        $this->assertSame('draft', $incomplete->fresh()->status);
+        $this->assertNull($incomplete->fresh()->submitted_at);
+        $this->assertNull(FinalApplicationClaim::query()->where('application_id', $incomplete->id)->first());
+        $this->assertNotNull(app(CanonicalApplicantFormService::class)->finalBlockReason($incomplete->fresh()));
+
+        $ready = $this->canonicalDraft($owner, $this->openCall());
+        $this->assertNull(app(CanonicalApplicantFormService::class)->finalBlockReason($ready));
+        $readyPage = $this->actingAs($owner)->get(route('applications.canonical-p1.edit', $ready))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/id="p1a-save-button"[^>]*name="continue_to_plan"[^>]*>\s*Sačuvaj i nastavi na plan ulaganja\s*</', $readyPage);
+        $this->assertStringNotContainsString('data-verified-jmbg', $readyPage);
+        $this->assertStringNotContainsString('data-snapshot-jmbg', $readyPage);
+        $this->assertDoesNotMatchRegularExpression('/data-[a-z0-9-]*="[^"]*\d{13}/', $readyPage);
+        $this->assertStringContainsString('data-jmbg-must-match-prefill="1"', $readyPage);
+        $this->assertStringContainsString('data-jmbg-blocked="0"', $readyPage);
+        $this->assertStringContainsString('function formatOk', $readyPage);
+        $this->assertStringContainsString('registrationDateOk', $readyPage);
+
+        $this->actingAs($owner)
+            ->from(route('applications.canonical-p1.edit', $ready))
+            ->put(route('applications.canonical-p1.update', $ready), $this->canonicalP1Payload($ready, [
+                'continue_to_plan' => '1',
+                'activity_code' => 'abc',
+                'employee_count' => '2.5',
+                'phone' => '12',
+                'email' => 'nije-email',
+                'registration_date' => now()->addDay()->toDateString(),
+            ]))
+            ->assertRedirect(route('applications.canonical-p1.edit', $ready))
+            ->assertSessionHasErrors(['activity_code', 'employee_count', 'phone', 'email', 'registration_date']);
+        $this->assertSame('draft', $ready->fresh()->status);
+        $this->assertSame('56.10', CanonicalApplicantForm::query()->where('application_id', $ready->id)->value('activity_code'));
+
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $ready), $this->canonicalP1Payload($ready, [
+                'person_name' => 'Ana Anić',
+                'continue_to_plan' => '1',
+                'applicant_jmbg' => (string) $owner->jmb,
+            ]))
+            ->assertRedirect(route('applications.canonical-p2.edit', $ready))
+            ->assertSessionHas('success', 'Obrazac P1a je sačuvan. Nastavite sa Planom ulaganja (Obrazac P2).');
+        $this->assertSame('Ana Anić', CanonicalApplicantForm::query()->where('application_id', $ready->id)->value('person_name'));
+        $this->assertSame((string) $owner->jmb, $ready->fresh()->applicantJmbgForRead());
+        $this->assertSame('draft', $ready->fresh()->status);
+        $this->assertNull($ready->fresh()->submitted_at);
+        $this->assertNull(FinalApplicationClaim::query()->where('application_id', $ready->id)->first());
+        $this->actingAs($owner)->get(route('applications.canonical-p2.edit', $ready))->assertOk()->assertSee('Obrazac P2');
+
+        $this->actingAs($owner)
+            ->from(route('applications.canonical-p1.edit', $ready))
+            ->put(route('applications.canonical-p1.update', $ready), $this->canonicalP1Payload($ready, [
+                'continue_to_plan' => '1',
+                'applicant_jmbg' => '9999999999999',
+                'pib' => '123',
+            ]))
+            ->assertRedirect(route('applications.canonical-p1.edit', $ready))
+            ->assertSessionHasErrors(['applicant_jmbg', 'pib']);
+        $this->assertSame((string) $owner->jmb, $ready->fresh()->applicantJmbgForRead());
+
+        $company = $this->startedDraft($owner, $this->openCall(), CanonicalLegalForm::DRUSTVO);
+        $companyPage = $this->actingAs($owner)->get(route('applications.canonical-p1.edit', $company))->assertOk()->getContent();
+        $this->assertStringNotContainsString('id="p1a-save-button"', $companyPage);
+        $this->assertMatchesRegularExpression(
+            '/id="p1b-save-button"(?![^>]*name="continue_to_plan")[^>]*data-label-plan="Sačuvaj i nastavi na plan ulaganja"[^>]*>\s*Sačuvaj kao nacrt\s*</',
+            $companyPage
+        );
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $company), [
+                'subsidy_type' => CanonicalSubsidyType::DIGITALIZATION,
+                'company_name' => 'Primjer d.o.o.',
+                'person_name' => 'Odgovorno Lice',
+                'pib' => '03123456',
+                'address' => 'Stari grad 1, 85330 Kotor',
+                'registration_date' => '2019-02-01',
+                'activity_code' => '62.01',
+                'employee_count' => '5',
+                'bank_account' => '510-0000000000002-22',
+                'phone' => '067111222',
+                'email' => 'drustvo@example.com',
+                'accuracy_confirmed' => '1',
+                'continue_to_plan' => '1',
+            ])
+            ->assertRedirect(route('applications.canonical-p2.edit', $company))
+            ->assertSessionHas('success', 'Obrazac P1b je sačuvan. Nastavite sa Planom ulaganja (Obrazac P2).');
+        $this->assertSame('draft', $company->fresh()->status);
+        $this->assertNull($company->fresh()->submitted_at);
+    }
+
     public function test_p1b_final_requires_company_specific_facts(): void
     {
         $owner = $this->makeOwner();
@@ -302,28 +497,117 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         $this->assertSame('draft', $application->fresh()->status);
     }
 
-    public function test_explicit_mmsp_form_choice_is_independent_of_registered_identity_and_legacy_paths_stay_closed(): void
+    public function test_registered_identity_determines_mmsp_form_and_legacy_paths_stay_closed(): void
     {
         $call = $this->openCall();
 
         $physical = $this->makeOwner(UserType::PHYSICAL_PERSON);
+        $this->actingAs($physical)->get(route('competitions.show', $call))
+            ->assertOk()
+            ->assertSee('Preduzetnik — Obrazac P1a')
+            ->assertSee('Prijavi se na konkurs', false)
+            ->assertDontSee('name="canonical_legal_form_preview"', false)
+            ->assertDontSee('name="legal_form"', false);
         $this->actingAs($physical)->post(route('applications.canonical.start', $call), ['legal_form' => CanonicalLegalForm::DRUSTVO])
-            ->assertSessionHasNoErrors();
+            ->assertRedirect(route('competitions.show', $call))
+            ->assertSessionHasErrors(['error' => CanonicalApplicantFormService::FORM_IDENTITY_MISMATCH_MESSAGE]);
+        $this->assertSame(0, Application::query()->where('user_id', $physical->id)->count());
+        $this->actingAs($physical)->post(route('applications.canonical.start', $call))->assertSessionHasNoErrors();
         $physicalApplication = Application::query()->where('user_id', $physical->id)->sole();
-        $this->assertSame('privredno_drustvo', $physicalApplication->applicant_type);
-        $this->assertSame(CanonicalLegalForm::DRUSTVO, $physicalApplication->canonicalApplicantForm->legal_form);
+        $this->assertSame('preduzetnik', $physicalApplication->applicant_type);
+        $this->assertSame(CanonicalLegalForm::PREDUZETNIK, $physicalApplication->canonicalApplicantForm->legal_form);
 
         $company = $this->makeOwner(UserType::LIMITED_LIABILITY_COMPANY);
-        $this->actingAs($company)->post(route('applications.canonical.start', $call), ['legal_form' => CanonicalLegalForm::PREDUZETNIK])
-            ->assertSessionHasNoErrors();
+        $companyCall = $this->openCall();
+        $this->actingAs($company)->get(route('competitions.show', $companyCall))
+            ->assertOk()
+            ->assertSee('Privredno društvo (DOO) — Obrazac P1b')
+            ->assertDontSee('name="canonical_legal_form_preview"', false);
+        $this->actingAs($company)->post(route('applications.canonical.start', $companyCall), ['legal_form' => CanonicalLegalForm::PREDUZETNIK])
+            ->assertRedirect(route('competitions.show', $companyCall))
+            ->assertSessionHasErrors(['error' => CanonicalApplicantFormService::FORM_IDENTITY_MISMATCH_MESSAGE]);
+        $this->assertSame(0, Application::query()->where('user_id', $company->id)->count());
+        $this->actingAs($company)->post(route('applications.canonical.start', $companyCall))->assertSessionHasNoErrors();
         $companyApplication = Application::query()->where('user_id', $company->id)->sole();
-        $this->assertSame('preduzetnik', $companyApplication->applicant_type);
-        $this->assertSame(CanonicalLegalForm::PREDUZETNIK, $companyApplication->canonicalApplicantForm->legal_form);
+        $this->assertSame('privredno_drustvo', $companyApplication->applicant_type);
+        $this->assertSame(CanonicalLegalForm::DRUSTVO, $companyApplication->canonicalApplicantForm->legal_form);
+
+        $planted = Application::create([
+            'competition_id' => $call->id,
+            'user_id' => $physical->id,
+            'applicant_type' => 'privredno_drustvo',
+            'status' => 'draft',
+        ]);
+        CanonicalApplicantForm::query()->create([
+            'application_id' => $planted->id,
+            'legal_form' => CanonicalLegalForm::DRUSTVO,
+        ]);
+        $this->actingAs($physical)->get(route('applications.canonical-p1.edit', $planted))->assertForbidden();
+        $this->actingAs($physical)->put(route('applications.canonical-p1.update', $planted), [
+            'company_name' => 'Nedozvoljeno d.o.o.',
+        ])->assertForbidden();
+        $this->assertNull(CanonicalApplicantForm::query()->where('application_id', $planted->id)->value('company_name'));
+        $this->assertSame(CanonicalLegalForm::DRUSTVO, $planted->canonicalApplicantForm->fresh()->legal_form);
+
+        $submitted = Application::create([
+            'competition_id' => $call->id,
+            'user_id' => $physical->id,
+            'applicant_type' => 'privredno_drustvo',
+            'status' => 'submitted',
+            'submitted_at' => now(),
+        ]);
+        $submittedForm = CanonicalApplicantForm::query()->create([
+            'application_id' => $submitted->id,
+            'legal_form' => CanonicalLegalForm::DRUSTVO,
+            'company_name' => 'Sačuvano društvo d.o.o.',
+        ]);
+        $submittedForm->forceFill(['frozen_at' => now()])->save();
+        $this->actingAs($physical)->get(route('applications.show', $submitted))
+            ->assertOk()
+            ->assertSee('Obrazac P1b')
+            ->assertSee('Privredno društvo');
+        $this->actingAs($physical)->get(route('applications.canonical-p1.edit', $submitted))
+            ->assertOk()
+            ->assertSee('Sačuvano društvo d.o.o.')
+            ->assertSee('Obrazac P1 je zamrznut konačnom predajom i ne može se mijenjati.');
+        $this->actingAs($physical)->put(route('applications.canonical-p1.update', $submitted), [
+            'company_name' => 'Nedozvoljeno d.o.o.',
+        ])->assertForbidden();
+        $stored = CanonicalApplicantForm::query()->where('application_id', $submitted->id)->sole();
+        $this->assertSame(CanonicalLegalForm::DRUSTVO, $stored->legal_form);
+        $this->assertSame('Sačuvano društvo d.o.o.', $stored->company_name);
+
+        $plantedP1a = Application::create([
+            'competition_id' => $companyCall->id,
+            'user_id' => $company->id,
+            'applicant_type' => 'preduzetnik',
+            'status' => 'draft',
+        ]);
+        CanonicalApplicantForm::query()->create([
+            'application_id' => $plantedP1a->id,
+            'legal_form' => CanonicalLegalForm::PREDUZETNIK,
+        ]);
+        $this->actingAs($company)->get(route('applications.canonical-p1.edit', $plantedP1a))->assertForbidden();
+        $this->actingAs($company)->put(route('applications.canonical-p1.update', $plantedP1a), [
+            'person_name' => 'Nedozvoljeno Ime',
+        ])->assertForbidden();
+
+        $ngo = $this->makeOwner(UserType::NGO_ASSOCIATION);
+        $this->actingAs($ngo)->get(route('competitions.show', $call))
+            ->assertOk()
+            ->assertSee(CanonicalLegalForm::eligibilityMessage())
+            ->assertDontSee('Prijavi se na konkurs', false)
+            ->assertDontSee('name="canonical_legal_form_preview"', false);
+        $this->actingAs($ngo)->post(route('applications.canonical.start', $call), ['legal_form' => CanonicalLegalForm::PREDUZETNIK])
+            ->assertRedirect(route('competitions.show', $call))
+            ->assertSessionHasErrors(['error' => CanonicalLegalForm::eligibilityMessage()]);
+        $this->assertSame(0, Application::query()->where('user_id', $ngo->id)->count());
 
         $invalid = $this->makeOwner(UserType::ENTREPRENEUR);
         $this->actingAs($invalid)->post(route('applications.canonical.start', $call), ['legal_form' => 'nepoznato'])
             ->assertRedirect(route('competitions.show', $call))
-            ->assertSessionHasErrors(['legal_form' => CanonicalApplicantFormService::LEGAL_FORM_REQUIRED_MESSAGE]);
+            ->assertSessionHasErrors(['error' => CanonicalApplicantFormService::FORM_IDENTITY_MISMATCH_MESSAGE]);
+        $this->assertSame(0, Application::query()->where('user_id', $invalid->id)->count());
 
         $owner = $this->makeOwner(UserType::ENTREPRENEUR);
         $this->actingAs($owner)->post(route('applications.store', $call), [
@@ -344,7 +628,7 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         $this->actingAs($owner)->post(route('applications.final-submit', $formless))->assertSessionHasErrors('error');
         $this->assertSame('draft', $formless->fresh()->status);
 
-        CompetitionProgramCatalog::clearTestOverrides();
+        CompetitionProgramCatalog::overrideStatusForTests(self::CANONICAL, CompetitionProgramCatalog::STATUS_DEVELOPMENT);
         $this->actingAs($this->makeOwner())->get(route('applications.canonical.legal-form', $call))
             ->assertRedirect(route('competitions.index'))
             ->assertSessionHasErrors(['error' => CompetitionProgramCatalog::PROFILE_UNAVAILABLE_FOR_APPLICATIONS_MESSAGE]);
@@ -357,23 +641,39 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         $owner = $this->makeOwner();
         $application = $this->canonicalDraft($owner, $this->openCall(), ['subsidy_type' => CanonicalSubsidyType::INNOVATIVE]);
 
+        $plan = CanonicalInvestmentPlan::query()->where('application_id', $application->id)->firstOrFail();
+        $keptTotal = $plan->total_investment;
+        $keptNarrative = $plan->narrative_sections;
+
         $this->actingAs($owner)
             ->put(route('applications.canonical-p2.update', $application), $this->p2Payload(CanonicalSubsidyType::DIGITALIZATION))
             ->assertSessionHasErrors(['subsidy_type' => CanonicalApplicantFormService::SUBSIDY_MISMATCH_MESSAGE]);
+        $plan->refresh();
+        $this->assertSame(CanonicalSubsidyType::INNOVATIVE, $plan->subsidy_type);
+        $this->assertSame($keptTotal, $plan->total_investment);
+        $this->assertEquals($keptNarrative, $plan->narrative_sections);
+
         $this->actingAs($owner)
             ->put(route('applications.canonical-p1.update', $application), $this->canonicalP1Payload($application, ['subsidy_type' => CanonicalSubsidyType::DIGITALIZATION]))
-            ->assertSessionHasErrors(['subsidy_type' => CanonicalApplicantFormService::SUBSIDY_MISMATCH_MESSAGE]);
-        $this->assertSame(CanonicalSubsidyType::INNOVATIVE, CanonicalInvestmentPlan::query()->where('application_id', $application->id)->value('subsidy_type'));
-        $this->assertSame(CanonicalSubsidyType::INNOVATIVE, CanonicalApplicantForm::query()->where('application_id', $application->id)->value('subsidy_type'));
+            ->assertSessionHasNoErrors();
+        $plan->refresh();
+        $this->assertSame(CanonicalSubsidyType::DIGITALIZATION, $plan->subsidy_type);
+        $this->assertSame(CanonicalSubsidyType::DIGITALIZATION, CanonicalApplicantForm::query()->where('application_id', $application->id)->value('subsidy_type'));
+        $this->assertSame($keptTotal, $plan->total_investment);
+        $this->assertEquals($keptNarrative, $plan->narrative_sections);
 
         // A divergence that bypassed the draft checks is still refused at FINAL.
-        CanonicalApplicantForm::query()->where('application_id', $application->id)->update(['subsidy_type' => CanonicalSubsidyType::DIGITALIZATION]);
+        CanonicalApplicantForm::query()->where('application_id', $application->id)->update(['subsidy_type' => CanonicalSubsidyType::INNOVATIVE]);
         $this->actingAs($owner)->post(route('applications.final-submit', $application))
             ->assertSessionHasErrors(['error' => CanonicalApplicantFormService::SUBSIDY_MISMATCH_MESSAGE]);
         $this->assertSame('draft', $application->fresh()->status);
         $this->assertSame(0, FinalApplicationClaim::query()->count());
+        $this->assertSame(CanonicalSubsidyType::DIGITALIZATION, $plan->fresh()->subsidy_type);
 
-        CanonicalApplicantForm::query()->where('application_id', $application->id)->update(['subsidy_type' => CanonicalSubsidyType::INNOVATIVE]);
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $application), $this->canonicalP1Payload($application, ['subsidy_type' => CanonicalSubsidyType::INNOVATIVE]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(CanonicalSubsidyType::INNOVATIVE, $plan->fresh()->subsidy_type);
         $this->actingAs($owner)->post(route('applications.final-submit', $application))
             ->assertRedirect(route('applications.show', $application));
 
@@ -382,6 +682,164 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         $this->assertSame(CanonicalSubsidyType::INNOVATIVE, $claim->subsidy_type);
         $this->assertSame(CanonicalSubsidyType::INNOVATIVE, $basis->frozenP1($application->fresh())['subsidy_type']);
         $this->assertSame(CanonicalSubsidyType::INNOVATIVE, $basis->snapshot($application->fresh())['canonical_p2']['subsidy_type']);
+
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $application), $this->canonicalP1Payload($application, ['subsidy_type' => CanonicalSubsidyType::DIGITALIZATION]))
+            ->assertSessionHasErrors('error');
+        $this->assertSame(CanonicalSubsidyType::INNOVATIVE, $plan->fresh()->subsidy_type);
+        $this->assertEquals($keptNarrative, $plan->fresh()->narrative_sections);
+    }
+
+    public function test_p2_save_adopts_the_subsidy_type_read_after_the_application_lock(): void
+    {
+        $owner = $this->makeOwner();
+        $application = $this->canonicalDraft($owner, $this->openCall(), ['subsidy_type' => CanonicalSubsidyType::INNOVATIVE]);
+        $plan = CanonicalInvestmentPlan::query()->where('application_id', $application->id)->firstOrFail();
+        $keptNarrative = $plan->narrative_sections;
+
+        $sawApplicationLock = false;
+        DB::listen(function ($query) use ($application, &$sawApplicationLock): void {
+            $sql = strtolower($query->sql);
+            if ($sawApplicationLock || ! str_contains($sql, 'for update') || ! str_contains($sql, 'applications')) {
+                return;
+            }
+            $sawApplicationLock = true;
+            CanonicalApplicantForm::query()
+                ->where('application_id', $application->id)
+                ->update(['subsidy_type' => CanonicalSubsidyType::DIGITALIZATION]);
+        });
+
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p2.update', $application), array_merge($this->p2Payload(CanonicalSubsidyType::INNOVATIVE), [
+                'subsidy_type' => '',
+                'narrative_sections' => $keptNarrative,
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($sawApplicationLock);
+        $plan->refresh();
+        $this->assertSame(CanonicalSubsidyType::DIGITALIZATION, CanonicalApplicantForm::query()->where('application_id', $application->id)->value('subsidy_type'));
+        $this->assertSame(CanonicalSubsidyType::DIGITALIZATION, $plan->subsidy_type);
+        $this->assertEquals($keptNarrative, $plan->narrative_sections);
+        $this->assertSame('1000.00', $plan->total_investment);
+    }
+
+    public function test_p2_subsidy_authority_locks_application_then_p1_then_p2(): void
+    {
+        $method = new \ReflectionMethod(CanonicalInvestmentPlanService::class, 'save');
+        $lines = file($method->getFileName());
+        $body = implode('', array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
+
+        $transaction = strpos($body, 'DB::transaction');
+        $applicationLock = strpos($body, 'Application::query()->whereKey($application->id)->lockForUpdate()');
+        $formLock = strpos($body, 'CanonicalApplicantForm::query()');
+        $mismatch = strpos($body, 'SUBSIDY_MISMATCH_MESSAGE');
+        $adopt = strpos($body, "\$values['subsidy_type'] = \$p1Type");
+        $duplicate = strpos($body, 'subsidyTypeAlreadyTaken');
+        $planLock = strpos($body, 'CanonicalInvestmentPlan::query()');
+        $frozen = strpos($body, 'FROZEN_MESSAGE');
+
+        $this->assertNotFalse($transaction);
+        $beforeTransaction = substr($body, 0, $transaction);
+        $this->assertStringNotContainsString('CanonicalApplicantForm', $beforeTransaction);
+        $this->assertStringNotContainsString('subsidyTypeAlreadyTaken', $beforeTransaction);
+        $this->assertStringContainsString('consistencyErrors', $beforeTransaction);
+        $this->assertTrue($transaction < $applicationLock);
+        $this->assertTrue($applicationLock < $formLock);
+        $this->assertTrue($formLock < $mismatch);
+        $this->assertTrue($mismatch < $adopt);
+        $this->assertTrue($adopt < $duplicate);
+        $this->assertTrue($duplicate < $planLock);
+        $this->assertTrue($planLock < $frozen);
+    }
+
+    public function test_p2_basic_data_follows_the_saved_p1_form_not_the_later_profile(): void
+    {
+        $owner = $this->makeOwner();
+        $call = $this->openCall();
+        $entrepreneur = $this->startedDraft($owner, $call, CanonicalLegalForm::PREDUZETNIK);
+        $this->actingAs($owner)->put(route('applications.canonical-p1.update', $entrepreneur), $this->p1aPayload('02345678', CanonicalSubsidyType::INNOVATIVE, [
+            'person_name' => 'Marko Marković',
+            'address' => 'Njegoševa 1, 85330 Kotor',
+            'activity_code' => '56.10',
+            'employee_count' => '3',
+            'phone' => '067123456',
+            'email' => 'marko@example.com',
+        ]))->assertSessionHasNoErrors();
+
+        $owner->forceFill([
+            'name' => 'Novi Profil',
+            'phone' => '068999999',
+            'address' => 'Druga adresa',
+        ])->save();
+
+        $p1aPage = $this->actingAs($owner)->get(route('applications.canonical-p2.edit', $entrepreneur))->assertOk()->getContent();
+        foreach ([
+            'Ime i prezime preduzetnika',
+            'Adresa preduzetnika',
+            'PIB preduzetnika',
+            'Šifra djelatnosti',
+            'Broj zaposlenih',
+            'Kontakt telefon',
+            'E-mail',
+            'value="Marko Marković"',
+            'value="Njegoševa 1, 85330 Kotor"',
+            'value="02345678"',
+            'value="56.10"',
+            'value="3"',
+            'value="067123456"',
+            'value="marko@example.com"',
+            'Podaci su automatski preuzeti iz Obrasca P1a.',
+            'Subvencije za razvoj inovativnih proizvoda/usluga',
+        ] as $expected) {
+            $this->assertStringContainsString($expected, $p1aPage, $expected);
+        }
+        $this->assertSame(1, substr_count($p1aPage, 'Ime i prezime preduzetnika'));
+        foreach (['Šifra djelatnosti / broj zaposlenih', 'Kontakt i e-mail', 'Podnosilac / naziv društva', '<select id="subsidy_type"'] as $absent) {
+            $this->assertStringNotContainsString($absent, $p1aPage, $absent);
+        }
+        $this->assertStringContainsString('name="subsidy_type" value="'.CanonicalSubsidyType::INNOVATIVE.'"', $p1aPage);
+        $this->assertStringContainsString('FORMA ZA PLAN ULAGANJA', $p1aPage);
+        $this->assertStringContainsString('Obrazac P2', $p1aPage);
+        $this->assertSame(2, substr_count($p1aPage, 'Nazad na pregled prijave'));
+
+        $companyOwner = $this->makeOwner();
+        $company = $this->startedDraft($companyOwner, $call, CanonicalLegalForm::DRUSTVO);
+        $this->actingAs($companyOwner)->put(route('applications.canonical-p1.update', $company), [
+            'subsidy_type' => CanonicalSubsidyType::DIGITALIZATION,
+            'company_name' => 'Primjer d.o.o.',
+            'person_name' => 'Ana Anić',
+            'pib' => '03123456',
+            'address' => 'Stari grad 1, 85330 Kotor',
+            'registration_date' => '2019-02-01',
+            'activity_code' => '62.01',
+            'employee_count' => '5',
+            'bank_account' => '510-0000000000002-22',
+            'phone' => '067111222',
+            'email' => 'drustvo@example.com',
+            'accuracy_confirmed' => '1',
+        ])->assertSessionHasNoErrors();
+
+        $p1bPage = $this->actingAs($companyOwner)->get(route('applications.canonical-p2.edit', $company))->assertOk()->getContent();
+        foreach ([
+            'Naziv društva',
+            'Ime i prezime odgovornog lica',
+            'Sjedište društva',
+            'PIB društva',
+            'Kontakt telefon odgovornog lica',
+            'E-mail odgovornog lica',
+            'value="Primjer d.o.o."',
+            'value="Ana Anić"',
+            'value="03123456"',
+            'value="62.01"',
+            'value="5"',
+            'Podaci su automatski preuzeti iz Obrasca P1b.',
+            'Subvencije za digitalizaciju',
+        ] as $expected) {
+            $this->assertStringContainsString($expected, $p1bPage, $expected);
+        }
+        $this->assertStringNotContainsString('Ime i prezime preduzetnika', $p1bPage);
+        $this->assertStringNotContainsString('Adresa preduzetnika', $p1bPage);
     }
 
     public function test_untyped_p1_blocks_final(): void
@@ -532,6 +990,63 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         $this->actingAs($noStaff->user)->post(route('applications.final-submit', $noStaff))->assertRedirect(route('applications.show', $noStaff));
     }
 
+    public function test_mismatched_ioppd_can_be_removed_and_replaced_until_submit_opens(): void
+    {
+        $owner = $this->makeOwner(UserType::PHYSICAL_PERSON);
+        $application = $this->canonicalDraft($owner, $this->openCall(), [
+            'employee_count' => 3,
+            'variants' => [Catalog::TYPE_IOPPD => Catalog::VARIANT_NO_EMPLOYEES],
+        ]);
+        $ioppd = $application->documents()->where('document_type', Catalog::TYPE_IOPPD)->sole();
+        $library = $this->libraryDocument($owner, 'ioppd.pdf');
+        $ioppd->update([
+            'user_document_id' => $library->id,
+            'file_path' => $library->file_path,
+        ]);
+        $reason = 'Prema broju zaposlenih iz Obrasca P1a prilaže se IOPPD obrazac, ne potvrda da nema zaposlenih.';
+
+        $blocked = $this->actingAs($owner)->get(route('applications.show', $application))->assertOk();
+        $blocked->assertSee($reason, false);
+        $blocked->assertDontSee('Dovršite obrazac, plan ulaganja i obaveznu dokumentaciju.', false);
+        $blocked->assertSee('Ukloni', false);
+        $blocked->assertSee('Da li ste sigurni da želite da uklonite ovaj dokument iz prijave?', false);
+        $blocked->assertDontSee('value="'.Catalog::TYPE_IOPPD.'"', false);
+
+        $this->actingAs($owner)
+            ->delete(route('applications.document.destroy', [$application, $ioppd]))
+            ->assertRedirect(route('applications.show', $application))
+            ->assertSessionHas('success', 'Dokument je uspješno obrisan.');
+        $this->assertNull(ApplicationDocument::query()->find($ioppd->id));
+        $this->assertSame(0, CanonicalDocumentEvidence::query()->where('application_document_id', $ioppd->id)->count());
+        $this->assertNotNull($library->fresh());
+        $this->assertSame($library->file_path, $library->fresh()->file_path);
+
+        $removed = $this->actingAs($owner)->get(route('applications.show', $application))->assertOk();
+        $removed->assertSee('value="'.Catalog::TYPE_IOPPD.'"', false);
+        $removed->assertSee('Nedostaje prilog:', false);
+
+        $this->uploadFromLibrary($owner, $application, Catalog::TYPE_IOPPD, [
+            'document_variant' => Catalog::VARIANT_IOPPD,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(
+            Catalog::VARIANT_IOPPD,
+            CanonicalDocumentEvidence::query()->where('application_id', $application->id)->where('document_type', Catalog::TYPE_IOPPD)->sole()->variant
+        );
+
+        $ready = $this->actingAs($owner)->get(route('applications.show', $application))->assertOk();
+        $ready->assertSee(route('applications.final-submit', $application), false);
+        $ready->assertDontSee($reason, false);
+        $ready->assertDontSee('disabled style="width:100%; background:#9ca3af;"', false);
+
+        $this->actingAs($owner)->post(route('applications.final-submit', $application))
+            ->assertRedirect(route('applications.show', $application));
+        $this->assertSame('submitted', $application->fresh()->status);
+
+        $this->actingAs($owner)->get(route('applications.show', $application))
+            ->assertOk()
+            ->assertDontSee('Da li ste sigurni da želite da uklonite ovaj dokument iz prijave?', false);
+    }
+
     public function test_thirty_day_validity_and_missing_items_are_rechecked_at_final(): void
     {
         $call = $this->openCall();
@@ -544,7 +1059,33 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
 
         $missing = $this->canonicalDraft($this->makeOwner(), $call, ['without_documents' => ['dokaz_ziro_racun']]);
         $this->assertStringContainsString('Nedostaje prilog: Dokaz o broju poslovnog žiro računa.', (string) app(CanonicalDocumentService::class)->finalBlockReason($missing, now()));
-        $this->actingAs($missing->user)->post(route('applications.final-submit', $missing))->assertSessionHasErrors('error');
+        $this->assertNull(app(CanonicalDocumentService::class)->finalBlockReason($missing, now(), true));
+        $this->actingAs($missing->user)->get(route('applications.show', $missing))
+            ->assertOk()
+            ->assertSee('⚠️ Napomena: Niste priložili sva neophodna dokumenta', false)
+            ->assertSee('Možete podnijeti prijavu uz izričitu potvrdu.', false)
+            ->assertSee('članom 18 Odluke', false)
+            ->assertSee(route('applications.final-submit', $missing), false);
+        $this->actingAs($missing->user)->post(route('applications.final-submit', $missing))
+            ->assertRedirect(route('applications.show', $missing))
+            ->assertSessionHas('mmsp_confirm_missing_documents', true)
+            ->assertSessionHas('mmsp_missing_document_labels', ['Dokaz o broju poslovnog žiro računa']);
+        $this->assertSame('draft', $missing->fresh()->status);
+        $this->actingAs($missing->user)
+            ->followingRedirects()
+            ->post(route('applications.final-submit', $missing))
+            ->assertOk()
+            ->assertSee('Podnesi prijavu uprkos nedostajućim prilozima', false)
+            ->assertSee('name="confirm_missing_documents"', false);
+        $this->actingAs($missing->user)->post(route('applications.final-submit', $missing), [
+            'confirm_missing_documents' => '1',
+        ])->assertRedirect(route('applications.show', $missing))
+            ->assertSessionHas('document_warning');
+        $this->assertSame('submitted', $missing->fresh()->status);
+        $this->actingAs($stale->user)->post(route('applications.final-submit', $stale), [
+            'confirm_missing_documents' => '1',
+        ])->assertSessionHasErrors('error');
+        $this->assertSame('draft', $stale->fresh()->status);
 
         $boundary = $this->canonicalDraft($this->makeOwner(), $call, ['issued_on' => now()->subDays(30)->toDateString()]);
         $this->actingAs($boundary->user)->post(route('applications.final-submit', $boundary))->assertRedirect(route('applications.show', $boundary));
@@ -622,7 +1163,10 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
             'without_documents' => [Catalog::TYPE_CASH_REGISTER],
         ]);
         $this->assertStringContainsString('Nedostaje prilog: Periodični izvještaj sa registra kase.', (string) $documents->finalBlockReason($cashOnly, now()));
-        $this->actingAs($cashOnly->user)->post(route('applications.final-submit', $cashOnly))->assertSessionHasErrors('error');
+        $this->actingAs($cashOnly->user)->post(route('applications.final-submit', $cashOnly))
+            ->assertRedirect(route('applications.show', $cashOnly))
+            ->assertSessionHas('mmsp_confirm_missing_documents', true);
+        $this->assertSame('draft', $cashOnly->fresh()->status);
 
         $this->uploadFromLibrary($cashOnly->user, $cashOnly, 'dokaz_ziro_racun')
             ->assertSessionHasErrors(['document_type' => CanonicalDocumentService::UNKNOWN_TYPE_MESSAGE]);
@@ -665,6 +1209,186 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
 
     // ---------------------------------------------------------------- 6. FINAL validation and freeze
 
+    public function test_p1a_jmbg_is_shown_from_the_account_saved_on_draft_and_locked_after_final(): void
+    {
+        config(['jmb.plaintext_retirement.enabled' => false]);
+        $owner = $this->makeOwner();
+        $verified = (string) $owner->jmb;
+        $application = $this->startedDraft($owner, $this->openCall(), CanonicalLegalForm::PREDUZETNIK);
+
+        $html = $this->actingAs($owner)->get(route('applications.canonical-p1.edit', $application))->assertOk()->getContent();
+        $formHtml = $this->formSection($html, route('applications.canonical-p1.update', $application));
+        $this->assertStringContainsString('JMBG preduzetnika', $formHtml);
+        $this->assertStringContainsString('PIB preduzetnika', $formHtml);
+        $this->assertStringContainsString('name="applicant_jmbg"', $formHtml);
+        $this->assertStringContainsString('value="'.$verified.'"', $formHtml);
+        $this->assertStringNotContainsString('JMBG/PIB', $formHtml);
+        $this->assertFalse($application->fresh()->hasApplicantJmbgSnapshot());
+
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $application), $this->p1aPayload('02345678', CanonicalSubsidyType::INNOVATIVE, [
+                'applicant_jmbg' => '12345',
+            ]))
+            ->assertSessionHasErrors(['applicant_jmbg' => CanonicalApplicantFormService::P1A_JMBG_FORMAT]);
+        $this->assertFalse($application->fresh()->hasApplicantJmbgSnapshot());
+        $this->assertNull($application->fresh()->pib);
+
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $application), $this->p1aPayload('02345678', CanonicalSubsidyType::INNOVATIVE, [
+                'applicant_jmbg' => '9999999999999',
+            ]))
+            ->assertSessionHasErrors(['applicant_jmbg' => CanonicalApplicantFormService::P1A_JMBG_IDENTITY_MISMATCH]);
+        $this->assertFalse($application->fresh()->hasApplicantJmbgSnapshot());
+
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $application), $this->p1aPayload('123', CanonicalSubsidyType::INNOVATIVE, [
+                'applicant_jmbg' => $verified,
+            ]))
+            ->assertSessionHasErrors(['pib' => 'PIB mora imati tačno 8 cifara.']);
+        $this->assertFalse($application->fresh()->hasApplicantJmbgSnapshot());
+
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $application), $this->p1aPayload('02345678', CanonicalSubsidyType::INNOVATIVE, [
+                'applicant_jmbg' => $verified,
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $saved = $application->fresh();
+        $this->assertSame('02345678', $saved->pib);
+        $this->assertSame($verified, $saved->applicantJmbgForRead());
+        $this->assertNotNull($saved->applicant_jmbg_encrypted);
+        $this->assertNotSame($verified, $saved->applicant_jmbg_encrypted);
+
+        $reopened = $this->actingAs($owner)->get(route('applications.canonical-p1.edit', $application))->assertOk()->getContent();
+        $this->assertStringContainsString('value="'.$verified.'"', $this->formSection($reopened, route('applications.canonical-p1.update', $application)));
+
+        $ready = $this->canonicalDraft($owner, $this->openCall());
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $ready), $this->canonicalP1Payload($ready, [
+                'applicant_jmbg' => $verified,
+            ]))
+            ->assertSessionHasNoErrors();
+        $this->actingAs($owner)->post(route('applications.final-submit', $ready))->assertRedirect(route('applications.show', $ready));
+        $this->assertSame($verified, $ready->fresh()->applicantJmbgForRead());
+
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $ready), $this->canonicalP1Payload($ready, [
+                'applicant_jmbg' => '9999999999999',
+            ]))
+            ->assertSessionHasErrors('error');
+        $this->assertSame($verified, $ready->fresh()->applicantJmbgForRead());
+
+        $replace = $ready->fresh();
+        JmbDualWrite::assignLogical($replace, 'applicant_jmbg', '9999999999999');
+        $this->assertThrowsImmutable(fn () => $replace->save(), Application::CANONICAL_FINAL_JMBG_LOCKED_MESSAGE);
+
+        $withoutAccountJmbg = $this->makeOwner();
+        JmbDualWrite::assignLogical($withoutAccountJmbg, 'jmb', null);
+        $withoutAccountJmbg->save();
+        $manual = '1111111111111';
+        $manualDraft = $this->startedDraft($withoutAccountJmbg, $this->openCall(), CanonicalLegalForm::PREDUZETNIK);
+        $this->actingAs($withoutAccountJmbg)
+            ->put(route('applications.canonical-p1.update', $manualDraft), $this->p1aPayload('02345678', CanonicalSubsidyType::INNOVATIVE, [
+                'applicant_jmbg' => $manual,
+            ]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame($manual, $manualDraft->fresh()->applicantJmbgForRead());
+
+        $prefilled = $this->startedDraft($owner, $this->openCall(), CanonicalLegalForm::PREDUZETNIK);
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $prefilled), $this->p1aPayload('02345678', CanonicalSubsidyType::INNOVATIVE, [
+                'applicant_jmbg' => '',
+            ]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame($verified, $prefilled->fresh()->applicantJmbgForRead());
+    }
+
+    public function test_p1a_final_refuses_a_saved_jmbg_that_no_longer_matches_the_verified_account(): void
+    {
+        config(['jmb.plaintext_retirement.enabled' => false]);
+        $owner = $this->makeOwner();
+        $verified = (string) $owner->jmb;
+        $application = $this->canonicalDraft($owner, $this->openCall());
+
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $application), $this->canonicalP1Payload($application, [
+                'applicant_jmbg' => $verified,
+            ]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame($verified, $application->fresh()->applicantJmbgForRead());
+
+        JmbDualWrite::assignLogical($owner, 'jmb', '1111111111111');
+        $owner->save();
+
+        $this->actingAs($owner)
+            ->from(route('applications.show', $application))
+            ->post(route('applications.final-submit', $application))
+            ->assertRedirect(route('applications.show', $application))
+            ->assertSessionHasErrors(['error' => CanonicalApplicantFormService::P1A_JMBG_IDENTITY_MISMATCH]);
+
+        $this->assertSame('draft', $application->fresh()->status);
+        $this->assertSame($verified, $application->fresh()->applicantJmbgForRead());
+        $this->assertFalse($application->fresh()->canonicalApplicantForm->isFrozen());
+    }
+
+    public function test_p1b_ignores_applicant_jmbg_and_women_youth_keep_their_jmbg_columns(): void
+    {
+        config(['jmb.plaintext_retirement.enabled' => false]);
+        $owner = $this->makeOwner();
+        $company = $this->startedDraft($owner, $this->openCall(), CanonicalLegalForm::DRUSTVO);
+        $html = $this->actingAs($owner)->get(route('applications.canonical-p1.edit', $company))->assertOk()->getContent();
+        $formHtml = $this->formSection($html, route('applications.canonical-p1.update', $company));
+        $this->assertStringNotContainsString('JMBG', $formHtml);
+        $this->assertStringNotContainsString('name="applicant_jmbg"', $formHtml);
+
+        $this->actingAs($owner)
+            ->put(route('applications.canonical-p1.update', $company), [
+                'subsidy_type' => CanonicalSubsidyType::DIGITALIZATION,
+                'company_name' => 'Primjer d.o.o.',
+                'person_name' => 'Odgovorno Lice',
+                'pib' => '03123456',
+                'address' => 'Stari grad 1, 85330 Kotor',
+                'registration_date' => '2019-02-01',
+                'activity_code' => '62.01',
+                'employee_count' => '5',
+                'bank_account' => '510-0000000000002-22',
+                'phone' => '067111222',
+                'email' => 'drustvo@example.com',
+                'applicant_jmbg' => (string) $owner->jmb,
+            ])
+            ->assertSessionHasNoErrors();
+        $this->assertFalse($company->fresh()->hasApplicantJmbgSnapshot());
+        $this->assertSame('03123456', $company->fresh()->pib);
+
+        foreach (['zensko' => 'applicant_jmbg', 'omladinsko' => 'physical_person_jmbg'] as $type => $column) {
+            $subject = $this->makeOwner();
+            $call = $this->openCall(['type' => $type]);
+            $application = Application::create([
+                'competition_id' => $call->id,
+                'user_id' => $subject->id,
+                'applicant_type' => $type === 'omladinsko' ? 'fizicko_lice' : 'preduzetnica',
+                'business_stage' => 'započinjanje',
+                'status' => 'draft',
+            ]);
+            JmbDualWrite::assignLogical($application, $column, (string) $subject->jmb);
+            $application->save();
+            $application->refresh();
+
+            $read = $column === 'physical_person_jmbg'
+                ? $application->physicalPersonJmbgForRead()
+                : $application->applicantJmbgForRead();
+            $this->assertSame((string) $subject->jmb, $read, $type);
+            $this->assertNotNull($application->{$column.'_encrypted'}, $type);
+            $this->actingAs($subject)->put(route('applications.canonical-p1.update', $application), [
+                'applicant_jmbg' => '9999999999999',
+            ])->assertNotFound();
+            $still = $column === 'physical_person_jmbg'
+                ? $application->fresh()->physicalPersonJmbgForRead()
+                : $application->fresh()->applicantJmbgForRead();
+            $this->assertSame((string) $subject->jmb, $still, $type);
+        }
+    }
+
     public function test_p1a_jmbg_is_bound_at_final_encrypted_and_cannot_be_replaced_afterwards(): void
     {
         config(['jmb.plaintext_retirement.enabled' => false]);
@@ -699,7 +1423,10 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
 
         $this->assertStringNotContainsString($verifiedJmb, json_encode(app(CanonicalReviewBasis::class)->snapshot($retired), JSON_UNESCAPED_UNICODE));
         $this->actingAs($owner)->get(route('applications.show', $application))->assertOk()->assertDontSee($verifiedJmb);
-        $this->actingAs($owner)->get(route('applications.canonical-p1.edit', $application))->assertOk()->assertDontSee($verifiedJmb);
+        $lockedForm = $this->actingAs($owner)->get(route('applications.canonical-p1.edit', $application))->assertOk()->getContent();
+        $this->assertStringContainsString('value="'.$verifiedJmb.'"', $lockedForm);
+        $this->assertStringContainsString('name="applicant_jmbg"', $lockedForm);
+        $this->assertMatchesRegularExpression('/name="applicant_jmbg"[^>]*disabled/', $lockedForm);
 
         // Women applications keep their existing behaviour.
         config(['jmb.plaintext_retirement.enabled' => false]);
@@ -775,7 +1502,7 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         config(['jmb.plaintext_retirement.enabled' => false]);
         $call = $this->openCall();
         $pib = '05777888';
-        $owner = $this->makeOwner();
+        $owner = $this->makeOwner(UserType::LIMITED_LIABILITY_COMPANY);
         $accountJmb = (string) $owner->jmb;
         $application = $this->canonicalDraft($owner, $call, ['legal_form' => CanonicalLegalForm::DRUSTVO, 'pib' => $pib]);
 
@@ -864,7 +1591,8 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         $this->actingAs($owner)->get(route('applications.show', $first))
             ->assertOk()
             ->assertSee('Započni drugu prijavu')
-            ->assertSee('Pregled statusa');
+            ->assertDontSee('Pregled statusa')
+            ->assertDontSee('Provjera potpunosti');
 
         $second = $this->startedDraft($owner, $call, CanonicalLegalForm::PREDUZETNIK);
         $this->assertNotSame($first->id, $second->id);
@@ -1028,7 +1756,7 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         $this->actingAs($owner)->get(route('applications.show', $application))
             ->assertOk()
             ->assertSee('Obrazac P1a')
-            ->assertSee('Obrazac P2')
+            ->assertSee('Plan ulaganja')
             ->assertDontSee('Biznis plan');
     }
 
@@ -1055,6 +1783,10 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
             ->assertSee('data-section="canonical-review-p1"', false)
             ->assertSee('Obrazac P1a — podaci o podnosiocu')
             ->assertSee('Ime i prezime preduzetnika: Marko Marković')
+            ->assertSeeInOrder([
+                'Datum registracije u CRPS: 2020-03-15',
+                'Šifra djelatnosti: 56.10',
+            ], false)
             ->assertSee('Šifra djelatnosti: 56.10')
             ->assertSee('Rješenje o registraciji za PDV ili potvrda da nije PDV obveznik')
             ->assertSee('Rješenje o registraciji za PDV (PDV obveznik)')
@@ -1062,6 +1794,20 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
             ->assertSee($fingerprint)
             ->assertSee('data-form="completeness"', false)
             ->assertDontSee((string) $owner->jmb);
+
+        $commissionForm = $this->actingAs($chair)
+            ->get(route('applications.canonical-p1.edit', $application))
+            ->assertOk()
+            ->getContent();
+        $this->assertSame([
+            ['applicant_jmbg', 'pib'],
+            ['registration_date', 'activity_code'],
+            ['employee_count', 'bank_account'],
+            ['phone', 'email'],
+        ], $this->canonicalP1Rows($commissionForm));
+        $this->assertStringContainsString('<fieldset disabled', $commissionForm);
+        $this->assertStringContainsString('Obrazac P1a', $commissionForm);
+        $this->assertStringNotContainsString('Tip prijave', $commissionForm);
 
         $this->actingAs($chair)
             ->from(route('evaluation.canonical-review.show', $application))
@@ -1077,7 +1823,98 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
         $this->actingAs($owner)->get(route('applications.show', $application))
             ->assertOk()
             ->assertSee('Provjera potpunosti')
-            ->assertSee('Pregled statusa');
+            ->assertSee('Pregled statusa')
+            ->assertDontSee('Dodaj dokument')
+            ->assertDontSee('Pregled dokumentacije');
+    }
+
+    public function test_draft_status_keeps_the_document_card_and_submitted_status_keeps_three_columns(): void
+    {
+        $owner = $this->makeOwner();
+        $application = $this->canonicalDraft($owner, $this->openCall());
+
+        $this->actingAs($owner)->get(route('applications.show', $application))
+            ->assertOk()
+            ->assertSee('<div class="summary-grid" style="grid-template-columns: 1fr;">', false)
+            ->assertSee('grid-template-columns: repeat(3, 1fr) !important', false)
+            ->assertSee('.info-grid { grid-template-columns: repeat(2, 1fr);', false)
+            ->assertDontSee('summary-grid { grid-template-columns: repeat(2, 1fr)', false)
+            ->assertDontSee('summary-grid-submitted', false)
+            ->assertSee('Dodaj dokument')
+            ->assertSee('Priloži dokument');
+
+        $this->actingAs($owner)->post(route('applications.final-submit', $application))
+            ->assertRedirect(route('applications.show', $application));
+
+        $this->actingAs($owner)->get(route('applications.show', $application))
+            ->assertOk()
+            ->assertSee('<div class="summary-grid" style="grid-template-columns: 1fr;">', false)
+            ->assertSee('grid-template-columns: repeat(3, 1fr) !important', false)
+            ->assertSee('.info-grid { grid-template-columns: repeat(2, 1fr);', false)
+            ->assertDontSee('summary-grid { grid-template-columns: repeat(2, 1fr)', false)
+            ->assertDontSee('summary-grid-submitted', false)
+            ->assertSee('Osnovni podaci')
+            ->assertSee('Priložena dokumentacija')
+            ->assertDontSee('Pregled statusa')
+            ->assertDontSee('Provjera potpunosti')
+            ->assertDontSee('Dodaj dokument')
+            ->assertDontSee('Pregled dokumentacije')
+            ->assertDontSee('id="application-documents"', false)
+            ->assertDontSee('Prijava je podnesena i čeka provjeru potpunosti dokumentacije.')
+            ->assertDontSee('id="application-review"', false);
+    }
+
+    public function test_status_page_shows_stored_p2_amounts_and_does_not_recalculate_a_locked_plan(): void
+    {
+        $owner = $this->makeOwner();
+        $application = $this->canonicalDraft($owner, $this->openCall(), ['with_documents' => false]);
+
+        $draft = $this->actingAs($owner)->get(route('applications.show', $application))->assertOk();
+        $draft->assertSeeInOrder([
+            'Očekivani iznos subvencije',
+            '500,00 €',
+            'Ukupna vrijednost ulaganja',
+            '1.000,00 €',
+            'Ukupan budžet konkursa',
+            '10.000,00 €',
+        ]);
+        $this->assertSame(2, substr_count($draft->getContent(), 'Očekivani iznos subvencije'));
+        $this->assertMatchesRegularExpression(
+            '/Datum podnošenja<\/span>\s*<span class="info-value">/',
+            $draft->getContent()
+        );
+        $this->assertStringContainsString('@media (max-width: 700px)', $draft->getContent());
+        $this->assertStringContainsString('.document-item { align-items:flex-start; flex-direction:column; }', $draft->getContent());
+
+        $empty = $this->canonicalDraft($owner, $application->competition, [
+            'with_p2' => false,
+            'with_documents' => false,
+            'subsidy_type' => \App\Support\CanonicalSubsidyType::DIGITALIZATION,
+        ]);
+        $this->actingAs($owner)->get(route('applications.show', $empty))
+            ->assertOk()
+            ->assertSee('Nije unijeto')
+            ->assertSee('10.000,00 €')
+            ->assertDontSee('500,00 €');
+
+        $plan = $application->canonicalInvestmentPlan()->firstOrFail();
+        $plan->forceFill([
+            'total_investment' => '5000.00',
+            'own_contribution' => '0.00',
+            'expected_subsidy' => '5000.00',
+            'frozen_at' => now(),
+        ])->save();
+        $application->forceFill([
+            'status' => 'submitted',
+            'submitted_at' => now(),
+        ])->save();
+
+        $locked = $this->actingAs($owner)->get(route('applications.show', $application))->assertOk();
+        $locked->assertSee('5.000,00 €')
+            ->assertDontSee('2.500,00 €')
+            ->assertDontSee('Dodaj dokument')
+            ->assertDontSee('class="btn btn-danger"', false)
+            ->assertSee('Priložena dokumentacija');
     }
 
     // ---------------------------------------------------------------- Helpers
@@ -1161,11 +1998,13 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
      */
     private function p2Payload(string $subsidyType): array
     {
+        $split = \App\Services\Competitions\CanonicalInvestmentPlanService::subsidySplit('1000.00', $subsidyType);
+
         return [
             'subsidy_type' => $subsidyType,
             'total_investment' => '1000.00',
-            'own_contribution' => '200.00',
-            'expected_subsidy' => '500.00',
+            'own_contribution' => $split['own_contribution'],
+            'expected_subsidy' => $split['expected_subsidy'],
             'expense_lines' => [
                 ['cost_type' => 'Oprema', 'description' => 'Mašina za preradu', 'amount' => '1000.00'],
             ],
@@ -1199,6 +2038,50 @@ class CanonicalApplicantFormsAndDocumentsTest extends TestCase
                 'document_type' => $type,
                 'user_document_id' => $document->id,
             ], $extra));
+    }
+
+    private function p1Header(string $html): string
+    {
+        $start = strpos($html, '<div class="mmsp-p1-header">');
+        $this->assertNotFalse($start);
+        $subtitle = strpos($html, 'namijenjenih za podršku mikro, malim i srednjim preduzećima', $start);
+        $this->assertNotFalse($subtitle);
+        $end = strpos($html, '</div>', $subtitle);
+        $this->assertNotFalse($end);
+
+        return substr($html, $start, $end + strlen('</div>') - $start);
+    }
+
+    private function headerWithoutApplicationNumber(string $header): string
+    {
+        $normalized = preg_replace('/Broj prijave:\s*[^<]*/', 'Broj prijave: ', $header);
+
+        return is_string($normalized) ? $normalized : $header;
+    }
+
+    /**
+     * @return list<list<string>>
+     */
+    private function canonicalP1Rows(string $html): array
+    {
+        $dom = new \DOMDocument();
+        $internal = libxml_use_internal_errors(true);
+        $loaded = $dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+        libxml_clear_errors();
+        libxml_use_internal_errors($internal);
+        $this->assertTrue($loaded);
+
+        $rows = [];
+        $xpath = new \DOMXPath($dom);
+        foreach ($xpath->query('//form[@id="canonical-p1-form"]//div[contains(concat(" ", normalize-space(@class), " "), " mmsp-p1-row ")]') as $row) {
+            $names = [];
+            foreach ($xpath->query('.//input[@name] | .//select[@name] | .//textarea[@name]', $row) as $field) {
+                $names[] = $field->getAttribute('name');
+            }
+            $rows[] = $names;
+        }
+
+        return $rows;
     }
 
     private function formSection(string $html, string $action): string

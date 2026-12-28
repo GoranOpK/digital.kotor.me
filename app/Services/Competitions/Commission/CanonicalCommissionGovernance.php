@@ -129,6 +129,8 @@ class CanonicalCommissionGovernance
     public const APPLICATION_DEADLINE_OPEN_MESSAGE = 'Postupak Komisije (provjera potpunosti i prigovori) počinje tek nakon isteka roka za prijave.';
 
     public const ORDINARY_SESSION_REQUIRED_MESSAGE = 'Provjera potpunosti i odluka o prigovoru zahtijevaju potvrđenu redovnu (prvu) sjednicu Komisije sa kvorumom od najmanje 2 od 3 važeća člana.';
+
+    public const ADMINISTRATIVE_REVIEW_PENDING_MESSAGE = 'Bodovanje počinje kada predsjednik završi administrativnu provjeru svih podnesenih prijava.';
     public static function roleLabel(?string $role): string
     {
         return self::ROLE_LABELS[$role] ?? 'Nepoznata uloga';
@@ -198,12 +200,6 @@ class CanonicalCommissionGovernance
             $users[$member->user_id] = true;
         }
 
-        foreach ($active as $member) {
-            if ($this->memberHasPibConflict($commission, $member)) {
-                return self::PIB_CONFLICT_MESSAGE;
-            }
-        }
-
         return null;
     }
 
@@ -219,8 +215,17 @@ class CanonicalCommissionGovernance
 
     public function externalCategoryBlockReason(string $role, ?string $category): ?string
     {
+        if (is_string($category)) {
+            $category = trim($category);
+            $category = $category === '' ? null : $category;
+        }
+
         if ($role === self::ROLE_SPOLJASNJI) {
-            return in_array($category, self::EXTERNAL_CATEGORIES, true) ? null : self::EXTERNAL_CATEGORY_MESSAGE;
+            if ($category === null || in_array($category, self::EXTERNAL_CATEGORIES, true)) {
+                return null;
+            }
+
+            return self::EXTERNAL_CATEGORY_MESSAGE;
         }
 
         return $category === null ? null : self::MUNICIPAL_CATEGORY_MESSAGE;
@@ -308,15 +313,7 @@ class CanonicalCommissionGovernance
 
         $structural = $this->structuralCompletenessBlockReason($commission);
         if ($structural !== null) {
-            return $structural === self::PIB_CONFLICT_MESSAGE ? $structural : self::COMMISSION_INCOMPLETE_MESSAGE;
-        }
-
-        if (! $this->mandateIsValid($commission, $at)) {
-            return self::MANDATE_MESSAGE;
-        }
-
-        if (! $member->hasSignedDeclarations()) {
-            return self::DECLARATIONS_MESSAGE;
+            return self::COMMISSION_INCOMPLETE_MESSAGE;
         }
 
         return null;
@@ -376,6 +373,62 @@ class CanonicalCommissionGovernance
     }
 
     /**
+     * Deadline and a usable Commission, without an electronic session or quorum record.
+     * The duty to hold the session stays outside this gate.
+     */
+    public function administrativePhaseBlockReason(Competition $competition): ?string
+    {
+        if (
+            ! $competition->isCanonicalTestMode()
+            && ! $competition->isApplicationDeadlinePassed()
+            && ! in_array($competition->status, ['closed', 'completed'], true)
+        ) {
+            return self::APPLICATION_DEADLINE_OPEN_MESSAGE;
+        }
+
+        if ($competition->isCommissionProcessingBlocked()) {
+            return Competition::COMMISSION_PROCESSING_BLOCKED_MESSAGE;
+        }
+
+        return null;
+    }
+
+    /**
+     * Every finally submitted application has an assessment and every incomplete notice was sent.
+     * This does not open scoring and does not read or change session records.
+     */
+    public function administrativeReviewReleased(Competition $competition): bool
+    {
+        if (! $this->isCanonicalCompetition($competition)) {
+            return false;
+        }
+
+        $applicationIds = Application::query()
+            ->where('competition_id', $competition->id)
+            ->where('status', '!=', 'draft')
+            ->whereHas('finalClaim')
+            ->pluck('id');
+        if ($applicationIds->isEmpty()) {
+            return false;
+        }
+
+        $latestIds = ApplicationCompletenessAssessment::query()
+            ->selectRaw('max(id) as id')
+            ->whereIn('application_id', $applicationIds)
+            ->groupBy('application_id')
+            ->pluck('id');
+        if ($latestIds->count() !== $applicationIds->count()) {
+            return false;
+        }
+
+        return ! ApplicationCompletenessAssessment::query()
+            ->whereIn('id', $latestIds)
+            ->where('outcome', ApplicationCompletenessAssessment::INCOMPLETE)
+            ->whereNull('notice_sent_at')
+            ->exists();
+    }
+
+    /**
      * Confirmed attendance is historical: a later vacancy or replacement does not reopen the quorum.
      */
     public function ordinarySessionBlockReason(Competition $competition): ?string
@@ -429,7 +482,9 @@ class CanonicalCommissionGovernance
     }
 
     /**
-     * Governance authorization for a canonical score write.
+     * Individual scoring opens for this application once its own administrative review
+     * allows it. Another application's open review or complaint does not close it,
+     * and no session record is required. The preliminary ranking keeps its own gate.
      */
     public function scoreWriteBlockReason(User $user, Application $application, ?CarbonImmutable $at = null): ?string
     {
@@ -449,14 +504,9 @@ class CanonicalCommissionGovernance
             return $reason;
         }
 
-        $phase = $this->commissionProcessBlockReason($competition);
+        $phase = $this->administrativePhaseBlockReason($competition);
         if ($phase !== null) {
             return $phase;
-        }
-
-        $interview = $this->interviewBlockReason($competition);
-        if ($interview !== null) {
-            return $interview;
         }
 
         if (! $this->scoringStageOpen($application)) {
