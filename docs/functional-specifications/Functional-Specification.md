@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.32
+**Verzija:** 1.1.34
 **Datum:** 2026-12-28
 
 ---
@@ -134,6 +134,8 @@
 | PATCH-FS-109 | 2026-12-25 | **BM PATCH-109 / CR-017 Planned.** Dodat BR-390: geografski registar lokacija. Koordinate su opcione. Urednik bira marker. Posjetilac koristi Google Maps navigaciju. Automatska pretraga adresa nije u obuhvatu prve verzije. Nije implementirano. Nije produkcija. Verzija 1.1.30. |
 | PATCH-FS-110 | 2026-12-28 | **BM PATCH-110 / CR-017 lokalno.** Precizirani BR-390, BR-076 i javni prikaz lokacije: opcioni kompletan par koordinata, izbor markera od strane Urednika, očuvanje postojećih koordinata, eksplicitno uklanjanje i „Uputstva za dolazak“ na javnom detalju. Nema ugrađene javne mape. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. Verzija 1.1.31. |
 | PATCH-FS-111 | 2026-12-28 | **BM PATCH-111.** Status only. Poslovna pravila CR-017 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju 4/4 PASS. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS. Kontrolisana migracija lokalne aplikacione baze uspješna. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-018 i CR-019 ostaju Planned. Nije produkcija. Verzija 1.1.32. |
+| PATCH-FS-112 | 2026-12-28 | **BM PATCH-112 / CR-018.** Dodat BR-391: reorganizacija forme izmjene nacrta i atomsko čuvanje sa slanjem ili objavom. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. Verzija 1.1.33. |
+| PATCH-FS-113 | 2026-12-28 | **Status only.** BR-391 nije mijenjan. Vlasnik je potvrdio praktičnu validaciju CR-018 U1, U2 i M1: 3/3 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-019 ostaje Planned. Nije produkcija. Verzija 1.1.34. |
 
 Napomena:
 
@@ -3810,6 +3812,16 @@ Moderator nema direktnu objavu. Postojeća forma izmjene nacrta i njena akcija �
 
 ---
 
+#### BR-391 – Reorganizacija forme izmjene nacrta događaja (CR-018)
+
+Forma izmjene nacrta za Urednika i Moderatora ima redosljed: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Moderator ima „Nazad“, „Sačuvaj izmjene“ i „Pošalji na odobrenje“. Urednik ima „Nazad“, „Sačuvaj izmjene“ i, samo kada postojeća pravila dozvoljavaju direktnu objavu, „Objavi događaj“. Ovlašćeno brisanje uredničkog nacrta stoji u istoj kartici kao „Obriši nacrt“, uz postojeću potvrdu. Upozorenje se prikazuje samo kada nedostaje odgovarajuće održavanje: Urednik vidi „Za objavu dodajte najmanje jedan termin koji je u toku ili predstoji.“; Moderator vidi „Za slanje na odobrenje dodajte najmanje jedan termin koji je u toku ili predstoji.“ Slanje ili objava čuva trenutne izmjene glavne forme i izvršava prelaz statusa u jednoj transakciji. Prethodno čuvanje nije obavezno. Neuspjeh poništava izmjene sadržaja, isticanja i statusa. Pomoćne akcije termina, generatora i odvojenog isticanja ne brišu nesačuvani sadržaj glavne forme. Ovlašćenja, životni ciklus, forme kreiranja, zaključani pregledi i objavljeni događaji ostaju.
+
+**Kriterijum prihvatanja:** redosljed sekcija je usvojen; čuvanje ostaje; Moderator šalje, a Urednik objavljuje prema postojećim ovlašćenjima, bez obaveznog prethodnog čuvanja.
+
+**Status:** In Progress. Lokalno implementirano, tehnički validirano, praktično potvrđeno 3/3 i lokalno commitovano. Nije produkcija. Formalni status ostaje In Progress do produkcionog prihvatanja.
+
+---
+
 #### BR-388 – Javni pregled bez prijave (CR-015)
 
 Gost bez registracije i prijave može otvoriti naslovnu stranu Kalendara kulture, kalendar i javne događaje po datumu, listu i detalje javno dostupnih događaja, javnu arhivu, te listu, detalje i program javno dostupnih manifestacija. Primjenjuju se postojeća pravila javne vidljivosti. Direktan URL ne otvara nacrt, sadržaj na odobrenju, odbijeni događaj ni drugi nejavni zapis.
@@ -5851,3 +5863,5 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-25 | FS-001 v1.1.30 (PATCH-FS-109): dodat BR-390. CR-017 Planned. Geografski registar lokacija. Nije implementirano. Nije produkcija. |
 | 2026-12-28 | FS-001 v1.1.31 (PATCH-FS-110): CR-017 lokalno implementiran i tehnički validiran. Precizirani BR-390 i javni prikaz. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
 | 2026-12-28 | FS-001 v1.1.32 (PATCH-FS-111): status only. Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 2026-12-28 | FS-001 v1.1.33 (PATCH-FS-112): dodat BR-391. CR-018 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| 2026-12-28 | FS-001 v1.1.34 (PATCH-FS-113): status only. Vlasnik je potvrdio praktičnu validaciju CR-018 U1, U2 i M1: 3/3 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-019 ostaje Planned. Nije produkcija. |

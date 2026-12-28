@@ -19,6 +19,9 @@ use App\Models\CulturalCategory;
 use App\Models\CulturalEventEntry;
 use App\Models\CulturalOrganizer;
 use App\Models\CulturalTag;
+use App\Services\CulturalEventDomain\DraftEventEditFormGuard;
+use App\Services\CulturalEventDomain\DraftEventEditFormStash;
+use App\Services\CulturalEventDomain\DraftEventEditPersister;
 use App\Services\CulturalEventDomain\EditorEventCreateFormGuard;
 use App\Services\CulturalEventDomain\EventCoverBinder;
 use App\Services\CulturalEventDomain\EventLifecycle;
@@ -48,6 +51,9 @@ class CulturalEventEntryController extends Controller
         private readonly OccurrenceWriter $occurrenceWriter,
         private readonly EditorEventCreateFormGuard $createFormGuard,
         private readonly FeaturedProposalService $featuredProposalService,
+        private readonly DraftEventEditFormGuard $draftEditFormGuard,
+        private readonly DraftEventEditFormStash $draftEditFormStash,
+        private readonly DraftEventEditPersister $draftEditPersister,
     ) {}
 
     public function index(\Illuminate\Http\Request $request): View
@@ -304,6 +310,13 @@ class CulturalEventEntryController extends Controller
                 ->withErrors(['domain' => 'U ovom koraku mogu se uređivati samo nacrti.']);
         }
 
+        $stash = $this->draftEditFormStash->restoreOldInput(
+            $request,
+            $request->user(),
+            $kanonski_dogadjaj,
+            'editor',
+        );
+
         return view('cultural-calendar.admin.event-entries.edit', array_merge(
             $this->formCatalogs($kanonski_dogadjaj),
             [
@@ -314,8 +327,45 @@ class CulturalEventEntryController extends Controller
                     ->orderedByName()
                     ->get(),
                 'prefillDatum' => $this->firstOccurrencePrefill($request, $kanonski_dogadjaj),
+                'editFormToken' => $this->draftEditFormGuard->issue($request->user(), 'editor', (int) $kanonski_dogadjaj->id),
+                'draftEditStash' => $stash,
             ]
         ));
+    }
+
+    public function stashDraftEdit(Request $request, CulturalEventEntry $kanonski_dogadjaj): JsonResponse
+    {
+        abort_unless($request->user() !== null && $kanonski_dogadjaj->isDraft(), 403);
+
+        $file = $request->file('cover_file');
+        if ($file !== null && ! $file->isValid()) {
+            $request->files->remove('cover_file');
+            $file = null;
+        }
+
+        $request->validate([
+            'cover_file' => ['nullable', 'file', 'max:'.\App\Services\CulturalMedia\CulturalMediaFileValidator::MAX_KILOBYTES],
+        ]);
+
+        $this->draftEditFormStash->put(
+            $request->user(),
+            $kanonski_dogadjaj,
+            'editor',
+            $request->all(),
+            $file,
+        );
+
+        return response()->json(['stashed' => true]);
+    }
+
+    public function previewDraftEditCover(Request $request, CulturalEventEntry $kanonski_dogadjaj)
+    {
+        abort_unless($request->user() !== null && $kanonski_dogadjaj->isDraft(), 403);
+
+        $preview = $this->draftEditFormStash->preview($request->user(), $kanonski_dogadjaj, 'editor');
+        abort_if($preview === null, 404);
+
+        return $preview;
     }
 
     private function firstOccurrencePrefill(Request $request, CulturalEventEntry $entry): ?string
@@ -341,6 +391,10 @@ class CulturalEventEntryController extends Controller
             ? 'Izmjene događaja su sačuvane.'
             : 'Događaj je sačuvan.';
 
+        if ($request->usesDraftEditWorkflow() && ($kanonski_dogadjaj->isDraft() || $request->isReplay())) {
+            return $this->persistDraftEdit($request, $kanonski_dogadjaj);
+        }
+
         try {
             $this->coverBinder->persistDirectEvent(
                 $request->domainPayload(),
@@ -364,6 +418,70 @@ class CulturalEventEntryController extends Controller
         return redirect()
             ->route('cultural-event-entries.edit', $kanonski_dogadjaj)
             ->with('status', $flash);
+    }
+
+    private function persistDraftEdit(
+        CulturalEventEntryUpdateRequest $request,
+        CulturalEventEntry $entry,
+    ): RedirectResponse {
+        $file = $request->file('cover_file');
+        if ($file === null && $request->boolean('cover_stash_keep') && ! $request->wantsCoverRemoved()) {
+            $file = $this->draftEditFormStash->uploadedCover($request->user(), $entry, 'editor');
+        }
+
+        try {
+            $outcome = $this->draftEditPersister->persist(
+                $entry,
+                $request->user(),
+                'editor',
+                $request->domainPayload(),
+                $file,
+                $request->wantsCoverRemoved(),
+                false,
+                $request->wantsPublish(),
+                $request->wantsPublishWithoutFeaturing(),
+                $request->editFormToken(),
+            );
+        } catch (CulturalFeaturedLimitException $e) {
+            return $this->draftEditFailedRedirect($request, $e->getMessage(), true);
+        } catch (CulturalEventDomainException $e) {
+            return $this->draftEditFailedRedirect($request, $e->getMessage());
+        }
+
+        if ($outcome['published']) {
+            return redirect()
+                ->route('cultural-event-entries.edit', $outcome['entry'])
+                ->with('status', 'Događaj je direktno objavljen.');
+        }
+
+        return redirect()
+            ->route('cultural-event-entries.edit', $outcome['entry'])
+            ->with('status', 'Događaj je sačuvan.');
+    }
+
+    private function draftEditFailedRedirect(
+        CulturalEventEntryUpdateRequest $request,
+        string $message,
+        bool $featuredLimit = false,
+    ): RedirectResponse {
+        $redirect = redirect()
+            ->back()
+            ->withInput()
+            ->withErrors(['domain' => $message]);
+
+        if ($featuredLimit) {
+            $redirect->with('featured_limit', true)
+                ->with('featured_limit_entry_id', $request->route('kanonski_dogadjaj')?->id);
+        }
+
+        if ($request->hasFile('cover_file')) {
+            $redirect->with(
+                'cover_reselect',
+                'Naslovna fotografija nije sačuvana. Izaberite fotografiju ponovo prije sljedećeg čuvanja ili objave.'
+            );
+        }
+
+        return $redirect;
     }
 
     /**

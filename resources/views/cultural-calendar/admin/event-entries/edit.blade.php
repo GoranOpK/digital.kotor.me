@@ -9,9 +9,9 @@
     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
         <div>
             <h1 style="font-size:28px; font-weight:700; margin:0; color:#111827;">Uredi događaj</h1>
-            <p class="text-sm text-gray-600 mt-1 mb-0">Status: {{ $entry->editorialStatusLabel() }} · ID {{ $entry->id }}</p>
+            <p class="text-sm text-gray-600 mt-1 mb-0">Status: {{ $entry->editorialStatusLabel() }}@if($publishedDirectEdit) · ID {{ $entry->id }}@endif</p>
         </div>
-        <a href="{{ route('cultural-event-entries.index') }}" class="px-3 py-1.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">Nazad na listu</a>
+        <a href="{{ route('cultural-event-entries.index') }}" class="px-3 py-1.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">{{ $publishedDirectEdit ? 'Nazad na listu' : 'Nazad' }}</a>
     </div>
 
     @if(session('status'))
@@ -30,6 +30,12 @@
         </div>
     @endif
 
+    @if(session('cover_reselect'))
+        <div class="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3">
+            {{ session('cover_reselect') }}
+        </div>
+    @endif
+
     @if($entry->return_reason && ! $publishedDirectEdit)
         <div class="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 max-w-3xl">
             <p class="font-semibold mb-1">Razlog vraćanja na doradu</p>
@@ -41,42 +47,34 @@
         <div class="flex flex-wrap justify-between gap-3 items-start mb-4">
             <h2 class="text-lg font-semibold text-gray-900 mb-0">Podaci događaja</h2>
         </div>
-        <form method="POST" action="{{ route('cultural-event-entries.update', $entry) }}" enctype="multipart/form-data">
+        @php
+            $draftEditStash = $draftEditStash ?? null;
+            $pendingCoverKeep = is_array($draftEditStash) && ! empty($draftEditStash['cover']);
+            $pendingCoverUrl = $pendingCoverKeep ? route('cultural-event-entries.draft-stash.cover', $entry) : null;
+        @endphp
+        <form method="POST" action="{{ route('cultural-event-entries.update', $entry) }}" enctype="multipart/form-data" @unless($publishedDirectEdit) id="kk-draft-edit-form" @endunless>
             @csrf
             @method('PUT')
-            @include('cultural-calendar.admin.event-entries.partials.form', ['entry' => $entry])
-            <div class="{{ $publishedDirectEdit ? 'kk-published-save' : 'mt-6' }}">
-                <button type="submit" style="background:#b91c1c; color:#fff; padding:10px 16px; border-radius:8px; font-weight:600; border:0;">
-                    Sačuvaj izmjene
-                </button>
-            </div>
-        </form>
-        @unless($publishedDirectEdit)
-            <div class="mt-4">
-                @include('cultural-calendar.admin.event-entries.partials.featured-proposal-decision', ['entry' => $entry])
-            </div>
-        @endunless
-    </div>
-
-    @if(! $publishedDirectEdit && $entry->organizer_id === null)
-        <div class="kk-edit-card bg-white rounded-lg border border-gray-200 p-6 mb-8">
-            <h2 class="text-lg font-semibold text-gray-900 mb-4">Objavljivanje događaja</h2>
-            @php
-                $canPublishOrSubmit = app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class)->hasPublishableOccurrence($entry);
-            @endphp
-            @unless($canPublishOrSubmit)
-                <p class="text-sm text-red-700 mb-3">{{ \App\Services\CulturalEventDomain\OccurrenceExpiryGuard::NO_PUBLISHABLE_MESSAGE }}</p>
+            @unless($publishedDirectEdit)
+                <input type="hidden" name="edit_form_token" value="{{ $editFormToken }}">
+                <input type="hidden" name="editor_action" value="draft" data-kk-draft-action>
+                <input type="hidden" name="publish_without_featuring" value="0" data-kk-publish-without-featuring>
             @endunless
-            <div class="flex flex-wrap gap-2">
-                <form method="POST" action="{{ route('cultural-event-entries.publish', $entry) }}" data-kk-featured-publish-form>
-                    @csrf
-                    <button type="submit" class="px-3 py-1.5 border border-green-600 rounded-md text-green-800 hover:bg-green-50 font-semibold" @disabled(! $canPublishOrSubmit)>
-                        Objavi
+            @include('cultural-calendar.admin.event-entries.partials.form', [
+                'entry' => $entry,
+                'includeFeatured' => $publishedDirectEdit,
+                'pendingCoverUrl' => $pendingCoverUrl,
+                'pendingCoverKeep' => $pendingCoverKeep,
+            ])
+            @if($publishedDirectEdit)
+                <div class="kk-published-save">
+                    <button type="submit" style="background:#b91c1c; color:#fff; padding:10px 16px; border-radius:8px; font-weight:600; border:0;">
+                        Sačuvaj izmjene
                     </button>
-                </form>
-            </div>
-        </div>
-    @endif
+                </div>
+            @endif
+        </form>
+    </div>
 
     @if($publishedDirectEdit)
         @include('cultural-calendar.admin.event-entries.partials.published-lifecycle', [
@@ -106,7 +104,6 @@
 
         <div class="kk-edit-card bg-white rounded-lg border border-gray-200 p-6">
             <h2 class="text-lg font-semibold text-gray-900 mb-2">Vrijeme održavanja</h2>
-            <p class="text-sm text-gray-600 mb-4">Događaj u pripremi može imati 0 ili više održavanja. Održavanje se može ukloniti dok je događaj u pripremi.</p>
             <h3 class="text-base font-semibold text-gray-900 mb-2">Termini održavanja ({{ $occurrenceCount }})</h3>
 
             <div class="kk-occ-table-wrap">
@@ -146,7 +143,7 @@
                                         <button type="button" class="kk-occ-icon" data-kk-occ-open="kk-occ-edit-{{ $occurrence->id }}" aria-label="Izmijeni održavanje">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                                         </button>
-                                        <form method="POST" action="{{ route('cultural-event-entries.occurrences.destroy', [$entry, $occurrence]) }}" onsubmit="return confirm('Ukloniti ovo održavanje?');">
+                                        <form method="POST" action="{{ route('cultural-event-entries.occurrences.destroy', [$entry, $occurrence]) }}" data-kk-draft-helper onsubmit="return confirm('Ukloniti ovo održavanje?');">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="kk-occ-icon kk-occ-icon-danger" aria-label="Ukloni održavanje">
@@ -181,7 +178,7 @@
                     @if($addingOccurrence && $errors->any())
                         <ul class="kk-occ-error">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
                     @endif
-                    <form method="POST" action="{{ route('cultural-event-entries.occurrences.store', $entry) }}" class="kk-modal-form">
+                    <form method="POST" action="{{ route('cultural-event-entries.occurrences.store', $entry) }}" class="kk-modal-form" data-kk-draft-helper>
                         <div class="kk-modal-body grid grid-cols-1 md:grid-cols-2 gap-3">
                         @csrf
                         <input type="hidden" name="form_target" value="add">
@@ -240,7 +237,7 @@
                         @if($isSubmittedEdit && $errors->any())
                             <ul class="kk-occ-error">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
                         @endif
-                        <form method="POST" action="{{ route('cultural-event-entries.occurrences.update', [$entry, $occurrence]) }}" class="kk-modal-form">
+                        <form method="POST" action="{{ route('cultural-event-entries.occurrences.update', [$entry, $occurrence]) }}" class="kk-modal-form" data-kk-draft-helper>
                             <div class="kk-modal-body grid grid-cols-1 md:grid-cols-2 gap-3">
                             @csrf
                             @method('PUT')
@@ -279,21 +276,46 @@
             @endforeach
         </div>
 
-        @if($entry->isEditorialPreparationDeletable())
-            <div class="bg-white rounded-lg border border-red-200 p-6 max-w-3xl mt-8">
-                <h2 class="text-lg font-semibold text-red-900 mb-2">Brisanje događaja</h2>
-                <p class="text-sm text-gray-600 mb-4">
-                    Trajno uklanja događaj i sva njegova održavanja. Ova radnja se ne može poništiti.
-                </p>
-                <form method="POST" action="{{ route('cultural-event-entries.destroy', $entry) }}" onsubmit="return confirm('Da li ste sigurni da želite trajno obrisati ovaj događaj? Ova radnja se ne može poništiti.');">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="px-3 py-1.5 border border-red-300 rounded-md text-red-700 hover:bg-red-50 font-semibold">
-                        Obriši
-                    </button>
-                </form>
+        <div class="kk-edit-card bg-white rounded-lg border border-gray-200 p-6 mt-8">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Isticanje događaja</h2>
+            @include('cultural-calendar.admin.event-entries.partials.featured-fields', [
+                'entry' => $entry,
+                'featuredFormId' => 'kk-draft-edit-form',
+            ])
+            <div class="mt-4">
+                @include('cultural-calendar.admin.event-entries.partials.featured-proposal-decision', ['entry' => $entry])
             </div>
-        @endif
+        </div>
+
+        @php
+            $canPublishDraft = $entry->organizer_id === null
+                && app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class)->hasPublishableOccurrence($entry);
+        @endphp
+        <div class="kk-edit-card bg-white rounded-lg border border-gray-200 p-6 mt-8">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Upravljanje nacrtom</h2>
+            @if($entry->organizer_id === null && ! $canPublishDraft)
+                <p class="text-sm text-red-700 mb-3">Za objavu dodajte najmanje jedan termin koji je u toku ili predstoji.</p>
+            @endif
+            <div class="kk-draft-manage-actions">
+                @if($entry->isEditorialPreparationDeletable())
+                    <form method="POST" action="{{ route('cultural-event-entries.destroy', $entry) }}" class="kk-draft-delete-form" onsubmit="return confirm('Da li ste sigurni da želite trajno obrisati ovaj događaj? Ova radnja se ne može poništiti.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="kk-draft-delete-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                            Obriši nacrt
+                        </button>
+                    </form>
+                @endif
+                <div class="kk-draft-final-actions">
+                    <a href="{{ route('cultural-event-entries.index') }}" class="kk-occ-btn kk-occ-btn-secondary">Nazad</a>
+                    <button type="submit" form="kk-draft-edit-form" class="kk-occ-btn kk-occ-btn-secondary" data-kk-draft-action-value="draft">Sačuvaj izmjene</button>
+                    @if($entry->organizer_id === null)
+                        <button type="submit" form="kk-draft-edit-form" class="kk-occ-btn kk-occ-btn-primary" data-kk-draft-action-value="publish" @disabled(! $canPublishDraft)>Objavi događaj</button>
+                    @endif
+                </div>
+            </div>
+        </div>
     @endif
 </div>
 @include('cultural-calendar.partials.modal-standard-styles')
@@ -328,7 +350,15 @@
     .kk-occ-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     .kk-occ-btn { min-height: 44px; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .kk-occ-btn-primary { background: #b91c1c; color: #fff; border: 0; }
-    .kk-occ-btn-secondary { background: #fff; color: #111827; border: 1px solid #d1d5db; }
+    .kk-occ-btn-secondary { background: #fff; color: #111827; border: 1px solid #d1d5db; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .kk-draft-manage-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .kk-draft-delete-form { margin: 0; }
+    .kk-draft-delete-btn {
+        min-height: 44px; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        background: #fff; color: #b91c1c; border: 1px solid #fca5a5;
+    }
+    .kk-draft-final-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-left: auto; }
     .kk-occ-error { margin: 0 0 12px; padding: 10px 12px 10px 28px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #991b1b; }
     .kk-gen-host > div { margin-top: 0; padding-top: 0; border-top: 0; }
     .kk-gen-host > div > h3 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -338,6 +368,11 @@
         .kk-occ-btn { width: 100%; }
         .kk-occ-toolbar .kk-occ-btn { width: auto; }
         .kk-occ-dialog-head .kk-occ-btn { width: auto; }
+        .kk-draft-manage-actions { flex-direction: column; align-items: stretch; }
+        .kk-draft-delete-form { padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid #fecaca; }
+        .kk-draft-delete-btn { width: 100%; }
+        .kk-draft-final-actions { justify-content: stretch; margin-left: 0; }
+        .kk-draft-final-actions .kk-occ-btn { width: 100%; }
     }
 </style>
 <script>
@@ -393,6 +428,12 @@
         syncLocationFields(form);
     });
 </script>
+@endif
+@if(! $publishedDirectEdit && $entry->isDraft())
+    @include('cultural-calendar.partials.draft-edit-scripts', [
+        'draftEditStashUrl' => route('cultural-event-entries.draft-stash', $entry),
+        'draftEditActionField' => 'editor_action',
+    ])
 @endif
 @if(! $publishedDirectEdit && $entry->isDraft() && $entry->organizer_id === null)
     @include('cultural-calendar.partials.featured-limit-modal', ['entry' => $entry])

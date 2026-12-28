@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.44
+**Verzija:** 0.46
 **Datum:** 2026-12-28
 
 ---
@@ -73,7 +73,7 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-015 | Javni pregled Kalendara kulture bez prijave | KK-BM-001 v1.1.28 BM-PK-46; KK-FS-001 v1.1.28 BR-388. KK-PROVJERA-GOST je lokalno riješen kroz ovaj zahtjev. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-015-guest-public-access`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend, Permissions | In Progress |
 | CR-016 | Direktno slanje događaja na odobrenje sa moderatorske forme kreiranja | KK-BM-001 v1.1.30 BM-MOD-29; KK-FS-001 v1.1.30 BR-389. Lokalno implementiran, tehnički validiran, praktično potvrđen 2/2 i lokalno commitovan na `feature/kk-cr-016-moderator-direct-submit`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
 | CR-017 | Geografski registar lokacija | KK-BM-001 v1.1.32 BM-LK-13; KK-FS-001 v1.1.32 BR-390. Leaflet/OpenStreetMap, opcione koordinate postojećih lokacija, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-017-location-geospatial-registry`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI, Backend, Database | In Progress |
-| CR-018 | Reorganizacija forme za uređivanje nacrta događaja | Poslovno usvojeno 2026-12-28. Za Urednika i Moderatora. Redosljed: podaci događaja, vrijeme održavanja, isticanje, završne akcije. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, bez nepotrebnih međukoraka. Nije implementiran. Nije produkcija | Medium | UI, Backend, Permissions | Planned |
+| CR-018 | Reorganizacija forme za uređivanje nacrta događaja | KK-BM-001 v1.1.34 BM-MOD-30, BM-UR-19; KK-FS-001 v1.1.34 BR-391. Za Urednika i Moderatora. Redosljed: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, bez nepotrebnih međukoraka. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-018-draft-edit-workflow`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI, Backend, Permissions | In Progress |
 | CR-019 | Ujednačavanje kartica događaja na naslovnoj strani | Poslovno usvojeno 2026-12-28. Istaknuti događaji koriste isti kompaktni horizontalni prikaz kao naredni događaji. Jednake dimenzije fotografija, tipografija, razmaci i statusne oznake. Fotografija bez odsijecanja i deformacije. Zajednička komponenta prikaza. Limit od tri istaknuta događaja, sortiranje i poslovna logika ostaju. Responsive prikaz. Nije implementiran. Nije produkcija | Medium | UI | Planned |
 
 ---
@@ -656,20 +656,20 @@ Reorganizacija forme za uređivanje nacrta događaja.
 
 ### Referenca
 
-Poslovno usvojeno 2026-12-28. Važi za Urednika i Moderatora. Postojeća ovlašćenja ostaju.
+KK-BM-001 v1.1.34 BM-MOD-30 i BM-UR-19; KK-FS-001 v1.1.34 BR-391. Važi za Urednika i Moderatora. Postojeća ovlašćenja ostaju.
 
 ### Opis
 
-Forma za uređivanje nacrta događaja za Urednika i Moderatora reorganizuje se ovim redosljedom: podaci događaja, vrijeme održavanja, isticanje, završne akcije. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, izvršavaju se bez nepotrebnih međukoraka.
+Forma za uređivanje nacrta događaja za Urednika i Moderatora reorganizuje se ovim redosljedom: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, izvršavaju se bez nepotrebnih međukoraka. Ovlašćeno brisanje uredničkog nacrta stoji u kartici upravljanja nacrtom kao „Obriši nacrt“.
 
 ### Status
 
-**Planned.** Poslovno usvojeno. Implementacija nije započeta. Nema migracije. Nije produkcija.
+**In Progress.** Poslovno usvojeno. Lokalno implementirano, tehnički validirano, praktično potvrđeno 3/3 i lokalno commitovano. Nema migracije. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
 
 ### Kriterijumi prihvatanja (CR-018)
 
 1. Forma uređivanja nacrta postoji za Urednika i za Moderatora.
-2. Redosljed sekcija je: podaci događaja, vrijeme održavanja, isticanje, završne akcije.
+2. Redosljed sekcija je: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom.
 3. Čuvanje izmjena ostaje dostupno.
 4. Moderator šalje na odobrenje prema postojećim ovlašćenjima.
 5. Urednik objavljuje prema postojećim ovlašćenjima.
@@ -795,3 +795,6 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-28 | CR-017 potvrđen kao postojeći Planned unos; nije dupliran. Evidentirani CR-018 (Planned): reorganizacija forme za uređivanje nacrta događaja za Urednika i Moderatora. Evidentiran CR-019 (Planned): ujednačavanje kartica događaja na naslovnoj strani. Implementacija nije započeta. Nije commitovano. Nije produkcija. Registar 0.42. |
 | 2026-12-28 | CR-017 lokalno implementiran i tehnički validiran na `feature/kk-cr-017-location-geospatial-registry`. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS; ikonice markera dostupne. Migracija samo nad testnom bazom. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-018 i CR-019 ostaju Planned. KK-BM-001 1.1.31, KK-FS-001 1.1.31. Registar 0.43. |
 | 2026-12-28 | CR-017: vlasnik je potvrdio praktičnu validaciju 4/4 PASS. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS. Kontrolisana migracija lokalne aplikacione baze uspješna, uz SQL backup i potvrđeno očuvanje podataka. Baseline greške `CulturalOccurrenceDomainTest` i `CulturalOccurrenceGeneratorTest` potvrđene kao postojeći problem fiksnih datuma bez zamrzavanja vremena; ispravka obavezna prije završne integracije. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress. CR-018 i CR-019 ostaju Planned. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.32, KK-FS-001 1.1.32. Registar 0.44. |
+| 2026-12-28 | CR-018 lokalno implementiran i tehnički validiran na `feature/kk-cr-018-draft-edit-workflow`. Namjenski 12/12 PASS, 144 asercije. Povezana regresija 192/192 PASS, 1622 asercije. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-019 ostaje Planned. KK-BM-001 1.1.33, KK-FS-001 1.1.33. Registar 0.45. |
+| 2026-12-28 | CR-018 vizuelna dorada: kartica „Upravljanje nacrtom“, ovlašćeno brisanje kao „Obriši nacrt“, upozorenje samo kada nedostaje odgovarajuće održavanje. Relevantni testovi 53/53 PASS, 530 asercija. Desktop i mobilni prikaz pregledani. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| 2026-12-28 | CR-018: vlasnik je potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Evidentirani propusti U1 i U2, njihove ispravke i uspješni ponovljeni testovi. Usvojena vizuelna dorada „Upravljanje nacrtom“. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress. CR-019 ostaje Planned. Evidentirano otvoreno zapažanje: Uredniku nedostaje brisanje događaja na odobrenju sa isteklim održavanjima; potrebna je zasebna provjera CR-012, bez implementacije u CR-018. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.34, KK-FS-001 1.1.34. Registar 0.46. |

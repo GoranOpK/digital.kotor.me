@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.40
+**Verzija:** 1.1.42
 **Datum:** 2026-12-28
 
 ---
@@ -120,6 +120,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-COVER-IMAGE-PRESENTATION** | Evidencijska oznaka ujednačenog javnog prikaza naslovnih fotografija događaja i manifestacija | Nije samostalni Change Request. Nije KK-BUG-001. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. |
 | **KK-PROVJERA-GOST** | Evidencijska oznaka provjere javnog kalendara bez prijave | Nije samostalni Change Request. Lokalno riješen kroz **CR-015**. |
 | **CR-008-NALAZ-OTKAZAN** | Evidencijska oznaka zaštite isticanja otkazanog događaja | Nije samostalni Change Request. Ne otvara CR-008 ponovo. |
+| **CR-012-BRISANJE-ODOBRENJE** | Evidencijska oznaka otvorenog zapažanja o brisanju događaja na odobrenju sa isteklim održavanjima | Nije samostalni Change Request. Nije dio CR-018. Čeka zasebnu provjeru CR-012. |
 | **QA** | Osiguranje kvaliteta (Quality Assurance) | Oznaka QA odluke ili korektivnog prolaza (npr. QA-TS0108-01). |
 | **AC** | Acceptance Criteria | Identifikator acceptance kriterijuma u TS (npr. AC-NL-01). |
 | **GAP** | Gap | Dokumentacioni ili implementacioni jaz; vidi i `G-*`, `G-W*`, `G-NL-*` (§2.4). |
@@ -420,7 +421,9 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.38 | 2026-12-28 | CR-017 KEEP kao postojeći Planned unos. Dodati CR-018 i CR-019 kao Planned. Bez novih document ID-eva. |
 | 1.1.39 | 2026-12-28 | CR-017 lokalna implementacija i tehnička validacija. Status In Progress. PATCH-110 i PATCH-FS-110. CR-018 i CR-019 ostaju Planned. Bez novih document ID-eva. |
 | 1.1.40 | 2026-12-28 | CR-017 lokalni commit i vlasnička praktična validacija 4/4. Status ostaje In Progress do produkcionog prihvatanja. PATCH-111 i PATCH-FS-111. CR-018 i CR-019 ostaju Planned. Bez novih document ID-eva. |
+| 1.1.41 | 2026-12-28 | CR-018 lokalna implementacija i tehnička validacija. Status In Progress. PATCH-112 i PATCH-FS-112. Dodati BM-MOD-30, BM-UR-19 i BR-391. CR-019 ostaje Planned. Bez novih document ID-eva. |
+| 1.1.42 | 2026-12-28 | CR-018 lokalni commit i vlasnička praktična validacija U1, U2 i M1: 3/3 PASS. Status ostaje In Progress do produkcionog prihvatanja. PATCH-113 i PATCH-FS-113. Evidentirana evidencijska oznaka CR-012-BRISANJE-ODOBRENJE. CR-019 ostaje Planned. Bez novih document ID-eva. |
 
 ---
 
-**Kraj dokumenta KK-RG-001 v1.1.39 (Stable)**
+**Kraj dokumenta KK-RG-001 v1.1.42 (Stable)**

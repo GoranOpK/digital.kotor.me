@@ -607,11 +607,20 @@
             });
             return;
         }
-        post(confirmUrl, { occurrences: rows }).then(function (data) {
-            window.location.href = data.redirect;
-        }).catch(function (error) {
-            showError(error.message);
-        });
+        var confirmSchedule = function () {
+            post(confirmUrl, { occurrences: rows }).then(function (data) {
+                window.location.href = data.redirect;
+            }).catch(function (error) {
+                showError(error.message);
+            });
+        };
+        if (typeof window.kkDraftEditStash === 'function') {
+            window.kkDraftEditStash().then(confirmSchedule).catch(function () {
+                showError('Nesačuvane izmjene nijesu sačuvane privremeno. Pokušajte ponovo.');
+            });
+            return;
+        }
+        confirmSchedule();
     });
 
     addSlot();

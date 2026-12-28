@@ -314,8 +314,7 @@ class CulturalEventEntryPublishDirectlyTest extends TestCase
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $withoutOrg))
             ->assertOk()
-            ->assertSee('Objavi', false)
-            ->assertSee(route('cultural-event-entries.publish', $withoutOrg), false)
+            ->assertSee('Objavi događaj', false)
             ->assertDontSee('Pošalji na odobrenje', false);
 
         $this->actingAs($this->editor)

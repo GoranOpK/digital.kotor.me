@@ -517,7 +517,8 @@ class Cr013OccurrenceExpiryGuardTest extends TestCase
             ->get(route('cultural-event-entries.edit', $entry))
             ->assertOk()
             ->assertSee('data-kk-expiry-date', false)
-            ->assertSee(OccurrenceExpiryGuard::NO_PUBLISHABLE_MESSAGE, false)
+            ->assertSee('Za objavu dodajte najmanje jedan termin koji je u toku ili predstoji.', false)
+            ->assertDontSee(OccurrenceExpiryGuard::NO_PUBLISHABLE_MESSAGE, false)
             ->assertSee('Sačuvaj', false);
 
         $this->actingAs($this->editor)

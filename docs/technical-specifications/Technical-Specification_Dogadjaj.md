@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.39
+**Verzija:** 0.1.41
 **Datum:** 2026-12-28
 
 ---
@@ -57,6 +57,8 @@
 | 0.1.37 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-016 2/2 PASS. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan. RG-001 = UPDATE zbog CR-017. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 | 0.1.38 | 2026-12-28 | **CR-017 lokalno.** Javni detalj može prikazati „Uputstva za dolazak“ prema Lokaciji konkretnog održavanja. Poslovna logika Događaja se ne mijenja. Nije commitovano. Nije produkcija. |
 | 0.1.39 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 0.1.40 | 2026-12-28 | **CR-018 lokalno.** Forma izmjene nacrta ima usvojeni redosljed sekcija. Čuvanje i slanje, odnosno objava, su jedna transakcija. Token forme i stash nesačuvanog sadržaja. Nije commitovano. Nije produkcija. |
+| 0.1.41 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-018 U1, U2 i M1: 3/3 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 Napomena:
 
@@ -1225,6 +1227,6 @@ Lokalno, nije produkcija. Moderator i Urednik na kreiranju otvaraju isti modal g
 
 ## 15.4 Urednička izmjena nacrta i objavljene stranice
 
-Urednička izmjena nacrta koristi kompaktnu tabelu termina, modal za dodavanje i izmjenu, potvrdu uklanjanja, zajednički generator i jedinstven izbor lokacije sa „Druga lokacija“. Urednička ovlašćenja, statusi i posebne akcije ostaju. Širina stranice je najviše 960 px.
+Urednička izmjena nacrta koristi kompaktnu tabelu termina, modal za dodavanje i izmjenu, potvrdu uklanjanja, zajednički generator i jedinstven izbor lokacije sa „Druga lokacija“. Urednička ovlašćenja, statusi i posebne akcije ostaju. Širina stranice je najviše 960 px. CR-018 lokalno: redosljed sekcija je podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. „Objavi događaj“ čuva trenutne izmjene i objavljuje u jednoj transakciji, samo za nacrt bez Organizatora. Ovlašćeno brisanje stoji u istoj kartici kao „Obriši nacrt“, lijevo od ostalih akcija, uz postojeću potvrdu. Upozorenje se prikazuje samo kada nedostaje odgovarajuće održavanje. Token forme štiti od ponovljenog zahtjeva. Pomoćne akcije privremeno čuvaju nesačuvani sadržaj glavne forme, bez upisa događaja. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja.
 
 Objavljena urednička stranica, sa organizatorom i bez organizatora, koristi isti kontejner od 960 px, kartice pune širine i postojeće akcije životnog ciklusa. CR-008 je lokalno implementiran: Urednik može označiti isticanje prije objave; Moderator predlaže; javni prikaz čeka objavu. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Korisnički naslovi sekcija su „Objavljivanje događaja“, „Odlučivanje o događaju“ i „Upravljanje događajem“. Produkcija ostaje: isticanje samo na već objavljenom događaju. Uredničko kreiranje lokalno koristi „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Poslije nacrta otvara se izmjena. Poslije uspješne objave otvara se objavljeni Događaj. Create, pripremljena Održavanja i objava su jedna transakcija. Neuspjeh ne ostavlja Događaj, Održavanje ni nerefenciranu fotografiju. CR-013: ako pripremljeni skup sadrži istekli novi termin, cijela transakcija se odbija; direktna objava dodatno zahtijeva planirano tekuće ili predstojeće održavanje. EV-01 i EV-06 idu tek poslije uspješnog commita. Jednokratni token forme, database cache i `cache_locks` odbijaju ponovljeni i konkurentni zahtjev iste forme. Dvije forme sa istim sadržajem ostaju dva Događaja. Kasnija objava sačuvanog nacrta ostaje. CR-010 lokalno koristi zajednički modal „Odgodi održavanje“ i „Odredi novi termin“. Modalni prozori koriste zajednički vizuelni standard iz KK-TS-004 §18. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Detalj: KK-TS-004 §17 i §18.

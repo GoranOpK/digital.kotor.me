@@ -55,14 +55,14 @@
     @if($canAct && ! $isCreate)
         <div class="kk-featured-actions">
             @if($entry->featuredProposalIsPending())
-                <form method="POST" action="{{ route('cultural-moderator-events.featured-proposal.withdraw', $entry) }}">
+                <form method="POST" action="{{ route('cultural-moderator-events.featured-proposal.withdraw', $entry) }}" data-kk-draft-helper>
                     @csrf
                     <button type="submit" class="kk-featured-action-btn kk-featured-action-muted">
                         Povuci predlog
                     </button>
                 </form>
             @elseif($entry->featured_proposal_status === \App\Models\CulturalEventEntry::FEATURED_PROPOSAL_REJECTED)
-                <form method="POST" action="{{ route('cultural-moderator-events.featured-proposal', $entry) }}">
+                <form method="POST" action="{{ route('cultural-moderator-events.featured-proposal', $entry) }}" data-kk-draft-helper>
                     @csrf
                     <input type="hidden" name="desired" value="{{ $entry->featured_proposal_desired ? '1' : '0' }}">
                     <button type="submit" class="kk-featured-action-btn kk-featured-action-primary">
@@ -70,7 +70,7 @@
                     </button>
                 </form>
             @elseif($entry->featured)
-                <form method="POST" action="{{ route('cultural-moderator-events.featured-proposal', $entry) }}">
+                <form method="POST" action="{{ route('cultural-moderator-events.featured-proposal', $entry) }}" data-kk-draft-helper>
                     @csrf
                     <input type="hidden" name="desired" value="0">
                     <button type="submit" class="kk-featured-action-btn kk-featured-action-muted">
@@ -78,7 +78,7 @@
                     </button>
                 </form>
             @else
-                <form method="POST" action="{{ route('cultural-moderator-events.featured-proposal', $entry) }}">
+                <form method="POST" action="{{ route('cultural-moderator-events.featured-proposal', $entry) }}" data-kk-draft-helper>
                     @csrf
                     <input type="hidden" name="desired" value="1">
                     <button type="submit" class="kk-featured-action-btn kk-featured-action-primary">

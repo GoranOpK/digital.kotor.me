@@ -272,6 +272,7 @@ class CulturalPatch063Phase4PublishedDirectEditTest extends TestCase
             ->assertSee('kk-published-save', false)
             ->assertDontSee('Sačuvaj i nastavi', false)
             ->assertDontSee('Brisanje događaja', false)
+            ->assertDontSee('Obriši nacrt', false)
             ->assertDontSee(route('cultural-event-entries.publish', $direct), false)
             ->getContent();
 
@@ -303,7 +304,8 @@ class CulturalPatch063Phase4PublishedDirectEditTest extends TestCase
             ->get(route('cultural-event-entries.edit', $cancelled))
             ->assertOk()
             ->assertDontSee('Sačuvaj izmjene', false)
-            ->assertDontSee('Brisanje događaja', false);
+            ->assertDontSee('Brisanje događaja', false)
+            ->assertDontSee('Obriši nacrt', false);
     }
 
     public function test_public_canonical_show_sees_updated_title(): void

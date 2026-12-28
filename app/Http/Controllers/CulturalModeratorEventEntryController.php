@@ -13,6 +13,9 @@ use App\Models\CulturalEventChangeProposal;
 use App\Models\CulturalEventEntry;
 use App\Models\CulturalLocation;
 use App\Models\CulturalTag;
+use App\Services\CulturalEventDomain\DraftEventEditFormGuard;
+use App\Services\CulturalEventDomain\DraftEventEditFormStash;
+use App\Services\CulturalEventDomain\DraftEventEditPersister;
 use App\Services\CulturalEventDomain\EventCoverBinder;
 use App\Services\CulturalEventDomain\EventLifecycle;
 use App\Services\CulturalEventDomain\EventWriter;
@@ -42,6 +45,9 @@ class CulturalModeratorEventEntryController extends Controller
         private readonly OccurrenceGenerator $occurrenceGenerator,
         private readonly FeaturedProposalService $featuredProposalService,
         private readonly ModeratorEventCreateFormGuard $createFormGuard,
+        private readonly DraftEventEditFormGuard $draftEditFormGuard,
+        private readonly DraftEventEditFormStash $draftEditFormStash,
+        private readonly DraftEventEditPersister $draftEditPersister,
     ) {}
 
     public function index(): View|RedirectResponse
@@ -286,7 +292,7 @@ class CulturalModeratorEventEntryController extends Controller
             ->with('status', 'Predlog isticanja je povučen.');
     }
 
-    public function edit(CulturalEventEntry $moderator_dogadjaj): View|RedirectResponse
+    public function edit(Request $request, CulturalEventEntry $moderator_dogadjaj): View|RedirectResponse
     {
         $user = auth()->user();
         CulturalModeratorEventAccess::assertCanAccessEntry($user, $moderator_dogadjaj);
@@ -325,6 +331,13 @@ class CulturalModeratorEventEntryController extends Controller
 
         CulturalModeratorEventAccess::assertCanEditDraft($user, $moderator_dogadjaj);
 
+        $stash = $this->draftEditFormStash->restoreOldInput(
+            $request,
+            $user,
+            $moderator_dogadjaj,
+            'moderator',
+        );
+
         return view('cultural-calendar.moderator-events.edit', array_merge(
             $this->formCatalogs($moderator_dogadjaj),
             [
@@ -334,15 +347,96 @@ class CulturalModeratorEventEntryController extends Controller
                     ->active()
                     ->orderedByName()
                     ->get(),
+                'editFormToken' => $this->draftEditFormGuard->issue($user, 'moderator', (int) $moderator_dogadjaj->id),
+                'draftEditStash' => $stash,
             ]
         ));
+    }
+
+    public function stashDraftEdit(Request $request, CulturalEventEntry $moderator_dogadjaj): JsonResponse
+    {
+        CulturalModeratorEventAccess::assertCanEditDraft($request->user(), $moderator_dogadjaj);
+
+        $file = $request->file('cover_file');
+        if ($file !== null && ! $file->isValid()) {
+            $request->files->remove('cover_file');
+            $file = null;
+        }
+
+        $request->validate([
+            'cover_file' => ['nullable', 'file', 'max:'.\App\Services\CulturalMedia\CulturalMediaFileValidator::MAX_KILOBYTES],
+        ]);
+
+        $this->draftEditFormStash->put(
+            $request->user(),
+            $moderator_dogadjaj,
+            'moderator',
+            $request->all(),
+            $file,
+        );
+
+        return response()->json(['stashed' => true]);
+    }
+
+    public function previewDraftEditCover(Request $request, CulturalEventEntry $moderator_dogadjaj)
+    {
+        CulturalModeratorEventAccess::assertCanEditDraft($request->user(), $moderator_dogadjaj);
+
+        $preview = $this->draftEditFormStash->preview($request->user(), $moderator_dogadjaj, 'moderator');
+        abort_if($preview === null, 404);
+
+        return $preview;
     }
 
     public function update(
         CulturalModeratorEventEntryUpdateRequest $request,
         CulturalEventEntry $moderator_dogadjaj,
     ): RedirectResponse {
-        CulturalModeratorEventAccess::assertCanEditDraft($request->user(), $moderator_dogadjaj);
+        if (! $request->isReplay()) {
+            CulturalModeratorEventAccess::assertCanEditDraft($request->user(), $moderator_dogadjaj);
+        }
+
+        if ($request->usesDraftEditWorkflow()) {
+            $file = $request->file('cover_file');
+            if ($file === null && $request->boolean('cover_stash_keep') && ! $request->wantsCoverRemoved()) {
+                $file = $this->draftEditFormStash->uploadedCover($request->user(), $moderator_dogadjaj, 'moderator');
+            }
+
+            try {
+                $outcome = $this->draftEditPersister->persist(
+                    $moderator_dogadjaj,
+                    $request->user(),
+                    'moderator',
+                    $request->domainPayload(),
+                    $file,
+                    $request->wantsCoverRemoved(),
+                    $request->wantsSubmit(),
+                    false,
+                    false,
+                    $request->editFormToken(),
+                );
+            } catch (CulturalEventDomainException $e) {
+                $redirect = redirect()
+                    ->back()
+                    ->withInput()
+                    ->withErrors(['domain' => $e->getMessage()]);
+
+                if ($request->hasFile('cover_file')) {
+                    $redirect->with(
+                        'cover_reselect',
+                        'Naslovna fotografija nije sačuvana. Izaberite fotografiju ponovo prije sljedećeg čuvanja ili slanja.'
+                    );
+                }
+
+                return $redirect;
+            }
+
+            return redirect()
+                ->route('cultural-moderator-events.edit', $outcome['entry'])
+                ->with('status', $outcome['submitted']
+                    ? 'Događaj je poslat na odobrenje.'
+                    : 'Nacrt je ažuriran.');
+        }
 
         try {
             $this->coverBinder->persistDirectEvent(

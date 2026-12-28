@@ -51,16 +51,19 @@
     var publishWithout = dialog.querySelector('[data-kk-featured-limit-publish]');
     if (publishWithout) {
         publishWithout.addEventListener('click', function () {
-            var form = document.getElementById('editor-event-create-form');
+            var form = document.getElementById('editor-event-create-form')
+                || document.getElementById('kk-draft-edit-form');
             if (! form) {
                 closeDialog();
                 return;
             }
-            var featured = form.querySelector('input[type="checkbox"][name="featured"]');
+            var featured = form.querySelector('input[type="checkbox"][name="featured"]')
+                || document.querySelector('input[type="checkbox"][name="featured"][form="' + form.id + '"]');
             if (featured) {
                 featured.checked = false;
             }
-            var hiddenFeatured = form.querySelector('input[type="hidden"][name="featured"]');
+            var hiddenFeatured = form.querySelector('input[type="hidden"][name="featured"]')
+                || document.querySelector('input[type="hidden"][name="featured"][form="' + form.id + '"]');
             if (hiddenFeatured) {
                 hiddenFeatured.value = '0';
             }
@@ -73,16 +76,29 @@
                 form.appendChild(flag);
             }
             flag.value = '1';
-            var actionField = form.querySelector('[data-kk-editor-action]');
-            if (actionField) {
-                actionField.setAttribute('name', 'editor_action');
-                actionField.value = 'publish';
+            var editorAction = form.querySelector('[data-kk-editor-action]');
+            if (editorAction) {
+                editorAction.setAttribute('name', 'editor_action');
+                editorAction.value = 'publish';
+            }
+            var draftAction = form.querySelector('[data-kk-draft-action]');
+            if (draftAction) {
+                draftAction.value = 'publish';
             }
             form.querySelectorAll('button[type="submit"]').forEach(function (button) {
                 button.disabled = false;
             });
+            document.querySelectorAll('button[form="' + form.id + '"]').forEach(function (button) {
+                button.disabled = false;
+            });
             closeDialog();
-            form.requestSubmit();
+            var publishButton = document.querySelector('button[form="' + form.id + '"][data-kk-draft-action-value="publish"]')
+                || form.querySelector('button[name="editor_action"][value="publish"]');
+            if (publishButton && typeof form.requestSubmit === 'function') {
+                form.requestSubmit(publishButton);
+            } else {
+                form.requestSubmit();
+            }
         });
     }
     if (dialog.hasAttribute('data-kk-featured-limit-open')) {

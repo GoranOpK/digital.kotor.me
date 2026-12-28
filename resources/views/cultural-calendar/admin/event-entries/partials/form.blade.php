@@ -76,6 +76,8 @@
             'coverMedia' => $entry->coverMedia ?? null,
             'coverLocked' => false,
             'coverMode' => 'event',
+            'pendingCoverUrl' => $pendingCoverUrl ?? null,
+            'pendingCoverKeep' => $pendingCoverKeep ?? false,
         ])
     </div>
 
@@ -111,7 +113,7 @@
         @enderror
     </div>
 
-    @unless($entry?->isPublished())
+    @unless(($includeFeatured ?? true) === false || $entry?->isPublished())
         @include('cultural-calendar.admin.event-entries.partials.featured-fields', ['entry' => $entry])
     @endunless
 </div>

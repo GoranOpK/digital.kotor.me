@@ -1,6 +1,7 @@
 @php
     $entry = $entry ?? null;
     $featuredChecked = (string) old('featured', $entry?->featured ? '1' : '0') === '1';
+    $featuredFormId = $featuredFormId ?? null;
     $proposalStatus = $entry?->featured_proposal_status;
     $badgeClass = match ($proposalStatus) {
         \App\Models\CulturalEventEntry::FEATURED_PROPOSAL_PENDING => 'kk-featured-badge-pending',
@@ -11,7 +12,7 @@
 @endphp
 @include('cultural-calendar.partials.featured-control-styles')
 <div class="kk-featured-block">
-    <input type="hidden" name="featured" value="0">
+    <input type="hidden" name="featured" value="0" @if($featuredFormId) form="{{ $featuredFormId }}" @endif>
     <div class="kk-featured-block-row">
         <div class="kk-featured-block-main">
             @include('cultural-calendar.partials.featured-star')
@@ -33,6 +34,7 @@
                     name="featured"
                     value="1"
                     @checked($featuredChecked)
+                    @if($featuredFormId) form="{{ $featuredFormId }}" @endif
                     aria-label="Istakni događaj"
                 >
                 <span class="kk-featured-switch-track" aria-hidden="true">

@@ -107,7 +107,13 @@ final class EventWriter
      *     cancellation_reason?: ?string
      * }  $data
      */
-    public function updateContent(CulturalEventEntry $entry, User $actor, array $data): CulturalEventEntry
+    public function updateContent(
+        CulturalEventEntry $entry,
+        User $actor,
+        array $data,
+        bool $emitActivity = true,
+        bool $cleanupReplacedCover = true,
+    ): CulturalEventEntry
     {
         if (array_key_exists('featured', $data)
             && count($data) === 1
@@ -307,11 +313,11 @@ final class EventWriter
             : $write();
 
         $nextCoverId = $updated->cover_media_id !== null ? (int) $updated->cover_media_id : null;
-        if ($previousCoverId !== null && $previousCoverId !== $nextCoverId) {
+        if ($cleanupReplacedCover && $previousCoverId !== null && $previousCoverId !== $nextCoverId) {
             $this->coverService->deleteUnreferenced($previousCoverId);
         }
 
-        if ($wasPublishedDirect) {
+        if ($emitActivity && $wasPublishedDirect) {
             $this->activityEmitter->emitUser(
                 CulturalActivityCatalog::EV_20,
                 CulturalActivityEventId::repeatable(
@@ -327,11 +333,19 @@ final class EventWriter
             );
         }
 
-        if (array_key_exists('featured', $data) && $featuredBefore !== (bool) $updated->featured) {
+        if ($emitActivity && array_key_exists('featured', $data) && $featuredBefore !== (bool) $updated->featured) {
             $this->emitFeaturedChange($updated, $actor, (bool) $updated->featured, $persistAt);
         }
 
         return $updated;
+    }
+
+    public function cleanupReplacedCover(?int $previousCoverId, CulturalEventEntry $updated): void
+    {
+        $nextCoverId = $updated->cover_media_id !== null ? (int) $updated->cover_media_id : null;
+        if ($previousCoverId !== null && $previousCoverId !== $nextCoverId) {
+            $this->coverService->deleteUnreferenced($previousCoverId);
+        }
     }
 
     /**

@@ -6,7 +6,9 @@ use App\Exceptions\CulturalEventDomainException;
 use App\Http\Requests\Concerns\HandlesEventCoverUpload;
 use App\Http\Requests\Concerns\ValidatesCulturalCatalogItem;
 use App\Models\CulturalEventEntry;
+use App\Services\CulturalEventDomain\DraftEventEditFormGuard;
 use App\Services\CulturalEventDomain\EventCatalogGuard;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -33,7 +35,15 @@ class CulturalEventEntryUpdateRequest extends FormRequest
             'category_id' => $this->filled('category_id') ? (int) $this->input('category_id') : null,
             'tag_ids' => array_values(array_filter(array_map('intval', (array) $this->input('tag_ids', [])))),
             'featured' => $this->boolean('featured'),
+            'edit_form_token' => $this->filled('edit_form_token')
+                ? trim((string) $this->input('edit_form_token'))
+                : null,
+            'publish_without_featuring' => $this->boolean('publish_without_featuring'),
         ]);
+
+        if ($this->exists('editor_action') && ! is_array($this->input('editor_action'))) {
+            $this->merge(['editor_action' => trim((string) $this->input('editor_action'))]);
+        }
 
         if ($this->input('naslov') === '') {
             $this->merge(['naslov' => null]);
@@ -49,7 +59,14 @@ class CulturalEventEntryUpdateRequest extends FormRequest
         $entry = $this->route('kanonski_dogadjaj');
         $hasRegisteredOrganizer = $entry instanceof CulturalEventEntry && $entry->organizer_id !== null;
 
-        return [
+        if ($this->isReplay()) {
+            return [
+                'edit_form_token' => ['required', 'uuid'],
+                'editor_action' => ['required', 'in:draft,publish'],
+            ];
+        }
+
+        $rules = [
             'naslov' => ['nullable', 'string', 'max:255'],
             'opis' => ['nullable', 'string', 'max:20000'],
             'organizer_id' => ['prohibited'],
@@ -65,7 +82,40 @@ class CulturalEventEntryUpdateRequest extends FormRequest
             'return_reason' => ['prohibited'],
             'archived_from_status' => ['prohibited'],
             'first_submitted_at' => ['prohibited'],
+            'publish_without_featuring' => ['sometimes', 'boolean'],
+            'cover_stash_keep' => ['sometimes', 'boolean'],
         ] + $this->eventCoverUploadRules();
+
+        if ($this->usesDraftEditWorkflow()) {
+            $rules['edit_form_token'] = ['required', 'uuid'];
+            $rules['editor_action'] = ['required', 'in:draft,publish'];
+        }
+
+        return $rules;
+    }
+
+    public function messages(): array
+    {
+        return [
+            'editor_action.required' => 'Izaberite čuvanje izmjena ili objavu događaja.',
+            'editor_action.in' => 'Akcija forme nije važeća. Izaberite čuvanje izmjena ili objavu događaja.',
+        ];
+    }
+
+    protected function failedValidation(ValidatorContract $validator): void
+    {
+        if ($this->hasFile('cover_file')) {
+            session()->flash(
+                'cover_reselect',
+                'Naslovna fotografija nije sačuvana. Izaberite fotografiju ponovo prije sljedećeg čuvanja ili objave.'
+            );
+        }
+
+        $exception = $validator->getException();
+
+        throw (new $exception($validator))
+            ->errorBag($this->errorBag)
+            ->redirectTo($this->getRedirectUrl());
     }
 
     public function withValidator(Validator $validator): void
@@ -77,6 +127,10 @@ class CulturalEventEntryUpdateRequest extends FormRequest
 
             /** @var CulturalEventEntry $entry */
             $entry = $this->route('kanonski_dogadjaj');
+
+            if ($this->isReplay()) {
+                return;
+            }
 
             if (! $entry->isDraft() && ! $entry->isDirectFlowPublishedContentEditable()) {
                 $validator->errors()->add(
@@ -135,9 +189,48 @@ class CulturalEventEntryUpdateRequest extends FormRequest
         ];
 
         if ($entry->isDraft() && $this->exists('featured')) {
-            $payload['featured'] = $this->boolean('featured');
+            $payload['featured'] = $this->wantsPublishWithoutFeaturing()
+                ? false
+                : $this->boolean('featured');
         }
 
         return $payload;
+    }
+
+    public function usesDraftEditWorkflow(): bool
+    {
+        /** @var CulturalEventEntry|null $entry */
+        $entry = $this->route('kanonski_dogadjaj');
+
+        return $entry instanceof CulturalEventEntry
+            && $this->filled('edit_form_token');
+    }
+
+    public function wantsPublish(): bool
+    {
+        return $this->usesDraftEditWorkflow() && $this->input('editor_action') === 'publish';
+    }
+
+    public function wantsPublishWithoutFeaturing(): bool
+    {
+        return $this->boolean('publish_without_featuring');
+    }
+
+    public function editFormToken(): string
+    {
+        return (string) $this->input('edit_form_token');
+    }
+
+    public function isReplay(): bool
+    {
+        $user = $this->user();
+        /** @var CulturalEventEntry|null $entry */
+        $entry = $this->route('kanonski_dogadjaj');
+        $token = (string) $this->input('edit_form_token');
+        if ($user === null || ! $entry instanceof CulturalEventEntry || $token === '') {
+            return false;
+        }
+
+        return app(DraftEventEditFormGuard::class)->isReplayable($token, $user, 'editor', (int) $entry->id);
     }
 }

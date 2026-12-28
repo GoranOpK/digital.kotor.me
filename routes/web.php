@@ -262,6 +262,10 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-moderator-events.schedule.confirm');
         Route::get('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/edit', [CulturalModeratorEventEntryController::class, 'edit'])
             ->name('cultural-moderator-events.edit');
+        Route::match(['post', 'put'], '/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/draft-stash', [CulturalModeratorEventEntryController::class, 'stashDraftEdit'])
+            ->name('cultural-moderator-events.draft-stash');
+        Route::get('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/draft-stash/cover', [CulturalModeratorEventEntryController::class, 'previewDraftEditCover'])
+            ->name('cultural-moderator-events.draft-stash.cover');
         Route::put('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}', [CulturalModeratorEventEntryController::class, 'update'])
             ->name('cultural-moderator-events.update');
         Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/submit', [CulturalModeratorEventEntryController::class, 'submit'])
@@ -385,6 +389,10 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-event-entries.schedule.confirm');
         Route::get('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/edit', [CulturalEventEntryController::class, 'edit'])
             ->name('cultural-event-entries.edit');
+        Route::match(['post', 'put'], '/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/draft-stash', [CulturalEventEntryController::class, 'stashDraftEdit'])
+            ->name('cultural-event-entries.draft-stash');
+        Route::get('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/draft-stash/cover', [CulturalEventEntryController::class, 'previewDraftEditCover'])
+            ->name('cultural-event-entries.draft-stash.cover');
         Route::put('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}', [CulturalEventEntryController::class, 'update'])
             ->name('cultural-event-entries.update');
         Route::delete('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}', [CulturalEventEntryController::class, 'destroy'])
