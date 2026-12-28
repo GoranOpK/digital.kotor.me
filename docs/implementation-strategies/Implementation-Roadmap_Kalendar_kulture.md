@@ -7,8 +7,8 @@
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED**.
-**Verzija:** 1.0.44
-**Datum:** 2026-12-25
+**Verzija:** 1.0.45
+**Datum:** 2026-12-28
 
 ---
 
@@ -62,6 +62,7 @@
 | 1.0.42 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. CR-012 lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.43 | 2026-12-25 | **CR-013 lokalno.** Zabrana održavanja u prošlosti implementirana i tehnički validirana. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Praktična poslovna validacija nije izvršena. Status In Progress. Nije commitovan. Nije na `main`. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.44 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.45 | 2026-12-28 | **Status only.** CR-017 ostaje Planned i nije dupliran. Evidentirani CR-018 i CR-019 kao Planned. Implementacija nije započeta. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 
@@ -90,7 +91,7 @@ Ovaj dokument:
 | Functional Specification — Kalendar kulture (Stable) | Funkcionalni zahtjevi |
 | Feature Registry | FT-001 / FT-003; plan TS |
 | KK-IS-001 | Implementaciona strategija javnog portala (KK-TS-009) |
-| Change Request Register | CR-001…CR-013 |
+| Change Request Register | CR-001…CR-019 |
 | KK-TS-001, KK-TS-003–KK-TS-012 | Usvojene tehničke specifikacije |
 
 ---
@@ -445,7 +446,7 @@ analiza → implementacija → test → review → merge → deploy
 | **Cilj** | Kontrolni punkt nakon Faze 8 (§8): testovi, review, smoke, posmatranje. |
 | **Rezultat** | **Kalendar kulture V1 = COMPLETE.** **V1 TECHNICAL VERIFICATION = PASS.** **BLOCKS V1 CLOSEOUT = NO.** Runtime closed. Physical B3 DROP = **DEFERRED / POST-V1**. MED = **FORMALLY CLOSED**. MED-I4B = **DEFERRED / NON-BLOCKING**. |
 | **KEEP V1** | **Audit:** failure isolation; no durable replay; no outbox/queue; `repeatable()` uniqueness limitation; no filter/search/export/show; historical rows immutable. **Newsletter:** crash-after-SMTP duplicate window; no queue/outbox; organizer listing URL omitted; legacy physical artifacts remain. **Manifestation:** delete OOS. **Public / legacy:** B3 `cultural_events` physical DROP deferred; day view without badge/detail-link (TD-TS9-01). **Administracija:** ADMIN-AUDIT-02 test gap; ADMIN-AUDIT-04 dead Media remnants. |
-| **Zatim** | Nema numerisane **Faze 9** u ovom KK-IR-001. Post-V1: B3 physical cleanup (uz production read-only recheck); MED-I4B vizueli; obsolete `cultural_media` schema. |
+| **Zatim** | Nema numerisane **Faze 9** u ovom KK-IR-001. Post-V1: B3 physical cleanup (uz production read-only recheck); MED-I4B vizueli; obsolete `cultural_media` schema. CR-017, CR-018 i CR-019 su Planned i nijesu implementirani. |
 
 ---
 

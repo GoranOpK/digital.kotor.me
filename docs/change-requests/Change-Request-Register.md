@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.41
-**Datum:** 2026-12-25
+**Verzija:** 0.42
+**Datum:** 2026-12-28
 
 ---
 
@@ -73,6 +73,8 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-015 | Javni pregled Kalendara kulture bez prijave | KK-BM-001 v1.1.28 BM-PK-46; KK-FS-001 v1.1.28 BR-388. KK-PROVJERA-GOST je lokalno riješen kroz ovaj zahtjev. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-015-guest-public-access`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend, Permissions | In Progress |
 | CR-016 | Direktno slanje događaja na odobrenje sa moderatorske forme kreiranja | KK-BM-001 v1.1.30 BM-MOD-29; KK-FS-001 v1.1.30 BR-389. Lokalno implementiran, tehnički validiran, praktično potvrđen 2/2 i lokalno commitovan na `feature/kk-cr-016-moderator-direct-submit`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
 | CR-017 | Geografski registar lokacija | KK-BM-001 v1.1.30 BM-LK-13; KK-FS-001 v1.1.30 BR-390. Leaflet/OpenStreetMap, opcione koordinate postojećih lokacija, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Nije implementiran. Nije produkcija | Medium | UI, Backend, Database | Planned |
+| CR-018 | Reorganizacija forme za uređivanje nacrta događaja | Poslovno usvojeno 2026-12-28. Za Urednika i Moderatora. Redosljed: podaci događaja, vrijeme održavanja, isticanje, završne akcije. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, bez nepotrebnih međukoraka. Nije implementiran. Nije produkcija | Medium | UI, Backend, Permissions | Planned |
+| CR-019 | Ujednačavanje kartica događaja na naslovnoj strani | Poslovno usvojeno 2026-12-28. Istaknuti događaji koriste isti kompaktni horizontalni prikaz kao naredni događaji. Jednake dimenzije fotografija, tipografija, razmaci i statusne oznake. Fotografija bez odsijecanja i deformacije. Zajednička komponenta prikaza. Limit od tri istaknuta događaja, sortiranje i poslovna logika ostaju. Responsive prikaz. Nije implementiran. Nije produkcija | Medium | UI | Planned |
 
 ---
 
@@ -645,6 +647,64 @@ Geografski registar lokacija pomoću Leaflet/OpenStreetMap. Koordinate postojeć
 
 ---
 
+# CR-018
+
+### Naziv
+
+Reorganizacija forme za uređivanje nacrta događaja.
+
+### Referenca
+
+Poslovno usvojeno 2026-12-28. Važi za Urednika i Moderatora. Postojeća ovlašćenja ostaju.
+
+### Opis
+
+Forma za uređivanje nacrta događaja za Urednika i Moderatora reorganizuje se ovim redosljedom: podaci događaja, vrijeme održavanja, isticanje, završne akcije. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, izvršavaju se bez nepotrebnih međukoraka.
+
+### Status
+
+**Planned.** Poslovno usvojeno. Implementacija nije započeta. Nema migracije. Nije produkcija.
+
+### Kriterijumi prihvatanja (CR-018)
+
+1. Forma uređivanja nacrta postoji za Urednika i za Moderatora.
+2. Redosljed sekcija je: podaci događaja, vrijeme održavanja, isticanje, završne akcije.
+3. Čuvanje izmjena ostaje dostupno.
+4. Moderator šalje na odobrenje prema postojećim ovlašćenjima.
+5. Urednik objavljuje prema postojećim ovlašćenjima.
+6. Nema nepotrebnih međukoraka između čuvanja i slanja, odnosno objavljivanja.
+
+---
+
+# CR-019
+
+### Naziv
+
+Ujednačavanje kartica događaja na naslovnoj strani.
+
+### Referenca
+
+Poslovno usvojeno 2026-12-28. Postojeći limit od tri istaknuta događaja, sortiranje i poslovna logika ostaju.
+
+### Opis
+
+Istaknuti događaji na naslovnoj strani koriste isti kompaktni horizontalni prikaz kao naredni događaji. Fotografije imaju jednake dimenzije. Tipografija, razmaci i statusne oznake su ujednačeni. Fotografija se prikazuje bez odsijecanja i deformacije. Prikaz koristi zajedničku komponentu. Prikaz je responsive.
+
+### Status
+
+**Planned.** Poslovno usvojeno. Implementacija nije započeta. Nema migracije. Nije produkcija.
+
+### Kriterijumi prihvatanja (CR-019)
+
+1. Istaknuti događaji koriste isti kompaktni horizontalni prikaz kao naredni događaji.
+2. Dimenzije fotografija, tipografija, razmaci i statusne oznake su jednaki.
+3. Fotografija se prikazuje bez odsijecanja i deformacije.
+4. Prikaz koristi zajedničku komponentu.
+5. Limit od tri istaknuta događaja, sortiranje i poslovna logika ostaju.
+6. Prikaz je responsive.
+
+---
+
 # Sljedivost (Traceability)
 
 Za svaki Change Request treba biti moguće pratiti njegov životni ciklus kroz projektnu dokumentaciju.
@@ -731,3 +791,4 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-25 | CR-015: vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.28, KK-FS-001 1.1.28. Registar 0.39. |
 | 2026-12-25 | Evidentiran CR-016 (In Progress): direktno slanje događaja na odobrenje sa moderatorske forme kreiranja. Lokalno implementiran i tehnički validiran na `feature/kk-cr-016-moderator-direct-submit`. Namjenski 15/15 PASS, 142 asercije. Povezana regresija 147/147 PASS, 1315 asercija. Praktična validacija nije izvršena. Nije commitovano. Nije na `main`. Nije produkcija. KK-BM-001 1.1.29, KK-FS-001 1.1.29. Registar 0.40. |
 | 2026-12-25 | CR-016: vlasnik je potvrdio praktičnu validaciju 2/2 PASS. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. Evidentiran CR-017 (Planned): geografski registar lokacija. Implementacija CR-017 nije započeta. RG-001 = UPDATE. Status CR-016 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.30, KK-FS-001 1.1.30. Registar 0.41. |
+| 2026-12-28 | CR-017 potvrđen kao postojeći Planned unos; nije dupliran. Evidentirani CR-018 (Planned): reorganizacija forme za uređivanje nacrta događaja za Urednika i Moderatora. Evidentiran CR-019 (Planned): ujednačavanje kartica događaja na naslovnoj strani. Implementacija nije započeta. Nije commitovano. Nije produkcija. Registar 0.42. |
