@@ -31,7 +31,7 @@ Forma izmjene nacrta za Urednika i Moderatora ima redosljed: podaci događaja, v
 
 Forme kreiranja, zaključani pregledi, objavljeni događaji, ovlašćenja i životni ciklus ostaju. CR-019 ostaje Planned.
 
-Otvoreno zapažanje vlasnika, van obuhvata CR-018: Uredniku nedostaje mogućnost brisanja događaja na odobrenju kojem su istekla održavanja. Potrebna je zasebna provjera postojećih CR-012 pravila odbijanja i odluka o eventualnom uvođenju brisanja. Nije implementirano u CR-018.
+Zapažanje vlasnika, van obuhvata CR-018: Uredniku nedostaje mogućnost brisanja događaja na odobrenju kojem su istekla održavanja. Provjera je završena 28.12.2026. Propust nije potvrđen. Vlasnik je prihvatio postojeće ponašanje. Nije implementirano u CR-018 i ne vodi se kao otvoreni zadatak.
 
 ## Testovi
 

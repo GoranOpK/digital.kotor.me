@@ -7,7 +7,7 @@
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED**.
-**Verzija:** 1.0.49
+**Verzija:** 1.0.50
 **Datum:** 2026-12-28
 
 ---
@@ -67,6 +67,7 @@
 | 1.0.47 | 2026-12-28 | **Status only.** CR-017 lokalno implementiran, tehnički i praktično validiran 4/4 i lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-018 i CR-019 ostaju Planned. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.48 | 2026-12-28 | **CR-018 lokalno.** Forma izmjene nacrta reorganizovana i tehnički validirana. Status In Progress. CR-019 ostaje Planned. Nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.49 | 2026-12-28 | **Status only.** CR-018 lokalno implementiran, tehnički i praktično validiran 3/3 i lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-019 ostaje Planned. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.50 | 2026-12-28 | **Status only.** Evidentiran CR-020 kao Planned: red čekanja za isticanje događaja. Implementacija nije započeta. CR-019 ostaje Planned. CR-012-BRISANJE-ODOBRENJE: provjera završena, propust nije potvrđen, vlasnik prihvatio postojeće ponašanje. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 
@@ -95,7 +96,7 @@ Ovaj dokument:
 | Functional Specification — Kalendar kulture (Stable) | Funkcionalni zahtjevi |
 | Feature Registry | FT-001 / FT-003; plan TS |
 | KK-IS-001 | Implementaciona strategija javnog portala (KK-TS-009) |
-| Change Request Register | CR-001…CR-019 |
+| Change Request Register | CR-001…CR-020 |
 | KK-TS-001, KK-TS-003–KK-TS-012 | Usvojene tehničke specifikacije |
 
 ---
@@ -450,7 +451,7 @@ analiza → implementacija → test → review → merge → deploy
 | **Cilj** | Kontrolni punkt nakon Faze 8 (§8): testovi, review, smoke, posmatranje. |
 | **Rezultat** | **Kalendar kulture V1 = COMPLETE.** **V1 TECHNICAL VERIFICATION = PASS.** **BLOCKS V1 CLOSEOUT = NO.** Runtime closed. Physical B3 DROP = **DEFERRED / POST-V1**. MED = **FORMALLY CLOSED**. MED-I4B = **DEFERRED / NON-BLOCKING**. |
 | **KEEP V1** | **Audit:** failure isolation; no durable replay; no outbox/queue; `repeatable()` uniqueness limitation; no filter/search/export/show; historical rows immutable. **Newsletter:** crash-after-SMTP duplicate window; no queue/outbox; organizer listing URL omitted; legacy physical artifacts remain. **Manifestation:** delete OOS. **Public / legacy:** B3 `cultural_events` physical DROP deferred; day view without badge/detail-link (TD-TS9-01). **Administracija:** ADMIN-AUDIT-02 test gap; ADMIN-AUDIT-04 dead Media remnants. |
-| **Zatim** | Nema numerisane **Faze 9** u ovom KK-IR-001. Post-V1: B3 physical cleanup (uz production read-only recheck); MED-I4B vizueli; obsolete `cultural_media` schema. CR-017 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-018 je lokalno implementiran, tehnički i praktično validiran 3/3 i lokalno commitovan, nije produkcija. CR-019 ostaje Planned. |
+| **Zatim** | Nema numerisane **Faze 9** u ovom KK-IR-001. Post-V1: B3 physical cleanup (uz production read-only recheck); MED-I4B vizueli; obsolete `cultural_media` schema. CR-017 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-018 je lokalno implementiran, tehnički i praktično validiran 3/3 i lokalno commitovan, nije produkcija. CR-019 ostaje Planned. CR-020 ostaje Planned. |
 
 ---
 

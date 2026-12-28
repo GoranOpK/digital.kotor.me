@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.46
+**Verzija:** 0.47
 **Datum:** 2026-12-28
 
 ---
@@ -75,6 +75,7 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-017 | Geografski registar lokacija | KK-BM-001 v1.1.32 BM-LK-13; KK-FS-001 v1.1.32 BR-390. Leaflet/OpenStreetMap, opcione koordinate postojećih lokacija, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-017-location-geospatial-registry`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI, Backend, Database | In Progress |
 | CR-018 | Reorganizacija forme za uređivanje nacrta događaja | KK-BM-001 v1.1.34 BM-MOD-30, BM-UR-19; KK-FS-001 v1.1.34 BR-391. Za Urednika i Moderatora. Redosljed: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, bez nepotrebnih međukoraka. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-018-draft-edit-workflow`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI, Backend, Permissions | In Progress |
 | CR-019 | Ujednačavanje kartica događaja na naslovnoj strani | Poslovno usvojeno 2026-12-28. Istaknuti događaji koriste isti kompaktni horizontalni prikaz kao naredni događaji. Jednake dimenzije fotografija, tipografija, razmaci i statusne oznake. Fotografija bez odsijecanja i deformacije. Zajednička komponenta prikaza. Limit od tri istaknuta događaja, sortiranje i poslovna logika ostaju. Responsive prikaz. Nije implementiran. Nije produkcija | Medium | UI | Planned |
+| CR-020 | Red čekanja za isticanje događaja | Poslovno usvojeno 2026-12-28. Najviše tri aktuelna javno istaknuta događaja. Ako nema slobodnog mjesta, događaj se objavljuje i stavlja u red čekanja. Red se sortira prema najbližem neisteklom planiranom održavanju. Oslobođeno mjesto automatski zauzima prvi podobni događaj. Istekli, otkazani i arhivirani događaji ne mogu automatski postati istaknuti. Urednik može ukloniti događaj iz reda. Moderatorski predlog i urednička odluka ostaju odvojeni. Portali razlikuju Istaknut, Na čekanju i Nije istaknut. Promjene se evidentiraju u Evidenciji aktivnosti. Ostaje eksplicitna objava bez isticanja. Nije implementiran. Nije produkcija | High | UI, Backend, Database | Planned |
 
 ---
 
@@ -706,6 +707,44 @@ Istaknuti događaji na naslovnoj strani koriste isti kompaktni horizontalni prik
 
 ---
 
+# CR-020
+
+### Naziv
+
+Red čekanja za isticanje događaja.
+
+### Referenca
+
+Poslovno usvojeno 2026-12-28. Postojeći limit od najviše tri aktuelna javno istaknuta događaja ostaje. CR-008 predlog isticanja i urednička odluka ostaju odvojene funkcionalnosti. CR-019 ostaje Planned i nije dio ovog zahtjeva.
+
+### Opis
+
+Kada Urednik odobri objavu događaja za koji je donio odluku o isticanju, događaj se automatski ističe ako ima slobodnog mjesta. Ako nema, objavljuje se i stavlja u red čekanja. Isti princip važi za uredničku direktnu objavu i za naknadnu odluku o isticanju objavljenog događaja.
+
+Red čekanja sortira se prema najbližem neisteklom planiranom održavanju, po datumu i vremenu. Kod jednakih termina prednost ima raniji unos u red čekanja. Oslobođeno mjesto automatski zauzima prvi podobni događaj iz reda čekanja. Istekli, otkazani i arhivirani događaji ne mogu automatski postati istaknuti.
+
+Urednik može ukloniti događaj iz reda čekanja. Urednički i moderatorski portal jasno razlikuju: Istaknut, Na čekanju i Nije istaknut. Sve poslovne promjene evidentiraju se u Evidenciji aktivnosti. Ostaje mogućnost eksplicitne objave bez isticanja.
+
+### Status
+
+**Planned.** Poslovno usvojeno. Implementacija nije započeta. Nije produkcija.
+
+### Kriterijumi prihvatanja (CR-020)
+
+1. Najviše tri aktuelna javno istaknuta događaja istovremeno.
+2. Kada Urednik odobri objavu događaja za koji je donio odluku o isticanju, događaj se automatski ističe ako ima slobodnog mjesta. Ako nema, objavljuje se i stavlja u red čekanja.
+3. Isti princip primjenjuje se na uredničku direktnu objavu i naknadnu odluku o isticanju objavljenog događaja.
+4. Red čekanja sortira se prema najbližem neisteklom planiranom održavanju, po datumu i vremenu. Kod jednakih termina prednost ima raniji unos u red čekanja.
+5. Oslobođeno mjesto automatski zauzima prvi podobni događaj iz reda čekanja.
+6. Istekli, otkazani i arhivirani događaji ne mogu automatski postati istaknuti.
+7. Urednik može ukloniti događaj iz reda čekanja.
+8. Moderatorski predlog isticanja i urednička odluka ostaju odvojene funkcionalnosti.
+9. Urednički i moderatorski portal jasno razlikuju: Istaknut, Na čekanju i Nije istaknut.
+10. Sve poslovne promjene evidentiraju se u Evidenciji aktivnosti.
+11. Zadržati mogućnost eksplicitne objave bez isticanja.
+
+---
+
 # Sljedivost (Traceability)
 
 Za svaki Change Request treba biti moguće pratiti njegov životni ciklus kroz projektnu dokumentaciju.
@@ -798,3 +837,4 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-28 | CR-018 lokalno implementiran i tehnički validiran na `feature/kk-cr-018-draft-edit-workflow`. Namjenski 12/12 PASS, 144 asercije. Povezana regresija 192/192 PASS, 1622 asercije. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-019 ostaje Planned. KK-BM-001 1.1.33, KK-FS-001 1.1.33. Registar 0.45. |
 | 2026-12-28 | CR-018 vizuelna dorada: kartica „Upravljanje nacrtom“, ovlašćeno brisanje kao „Obriši nacrt“, upozorenje samo kada nedostaje odgovarajuće održavanje. Relevantni testovi 53/53 PASS, 530 asercija. Desktop i mobilni prikaz pregledani. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
 | 2026-12-28 | CR-018: vlasnik je potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Evidentirani propusti U1 i U2, njihove ispravke i uspješni ponovljeni testovi. Usvojena vizuelna dorada „Upravljanje nacrtom“. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress. CR-019 ostaje Planned. Evidentirano otvoreno zapažanje: Uredniku nedostaje brisanje događaja na odobrenju sa isteklim održavanjima; potrebna je zasebna provjera CR-012, bez implementacije u CR-018. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.34, KK-FS-001 1.1.34. Registar 0.46. |
+| 2026-12-28 | Evidentiran CR-020 (Planned): red čekanja za isticanje događaja. Oznaka CR-020 bila je slobodna. Implementacija nije započeta. Nije commitovano. Nije produkcija. CR-019 ostaje Planned. CR-012-BRISANJE-ODOBRENJE: provjera završena, propust nije potvrđen, vlasnik prihvatio postojeće ponašanje. Nije otvoreni zadatak. Registar 0.47. |
