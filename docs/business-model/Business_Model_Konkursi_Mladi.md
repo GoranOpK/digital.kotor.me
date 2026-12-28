@@ -7,17 +7,17 @@
 **Modul:** Konkursi
 **Namespace:** KN
 **Status dokumenta:** USVOJEN
-**Verzija:** 1.0.33
-**Datum:** 2026-11-10
+**Verzija:** 1.0.34
+**Datum:** 2026-12-28
 
 Povezani dokumenti:
 
 * Registar oznaka: **KN-RG-001 v1.0.48** — `docs/reference/Registar-skracenica-i-oznaka-dokumentacije-Konkursi.md` (USVOJENO)
 * Zajednički poslovni model: **KN-BM-001 v0.2.11** — `docs/business-model/Business_Model_Konkursi.md` (USVOJENO)
 * Zajedničke funkcionalnosti modula Konkursi: **KN-FS-001 v0.2.13** — `docs/functional-specifications/Functional-Specification_Konkursi.md` (USVOJENO)
-* Funkcionalni profil konkursa za podršku preduzetništvu mladih: **KN-FS-002 v1.0.40** — `docs/functional-specifications/Functional-Specification_Konkursi_Mladi.md` (USVOJEN)
+* Funkcionalni profil konkursa za podršku preduzetništvu mladih: **KN-FS-002 v1.0.41** — `docs/functional-specifications/Functional-Specification_Konkursi_Mladi.md` (USVOJEN)
 * Zajednička tehnička specifikacija modula Konkursi: **KN-TS-001 v0.1.0** — `docs/technical-specifications/Technical-Specification_Konkursi.md` (NACRT)
-* Tehnička specifikacija profila mladih: **KN-TS-002 v1.0.36** — `docs/technical-specifications/Technical-Specification_Konkursi_Mladi.md` (USVOJEN)
+* Tehnička specifikacija profila mladih: **KN-TS-002 v1.0.37** — `docs/technical-specifications/Technical-Specification_Konkursi_Mladi.md` (USVOJEN)
 
 ---
 
@@ -87,6 +87,7 @@ Povezani dokumenti:
 | 1.0.31 | 2026-11-10 | PM-ODL-01. `BM-ML-045`: nepotpuni identifikacioni podaci ne blokiraju radni Word predlog. Postojeći identitet ulazi u dokument. Ako red nije moguće sastaviti, oznaka prijave su naziv projekta i identifikator prijave, bez predstavljanja naziva projekta kao pravnog identiteta. Nedostajući podaci se ne dopisuju. Rang, iznosi, ocjene i završni tok ostaju. ŽP i MMSP nijesu dirani. |
 | 1.0.32 | 2026-11-10 | PM-ODL-IDENT-03. `BM-ML-045`: sačuvano ime i prezime iz M1 obrasca ili kanonskog identiteta ulazi u Word odluku. Za planirano neregistrovano društvo izvor je polje „Ime i prezime podnosioca prijave“. Naziv projekta i naziv planiranog društva nijesu to ime. Oznaka prijave ostaje samo kada ime nije dostupno. ŽP i MMSP nijesu dirani. |
 | 1.0.33 | 2026-11-10 | PM-CLOSE-01. `BM-ML-045`: nakon uspješnog čuvanja Word odluke predsjednik se vraća na ekran odluke. Potvrda, preuzimanje sačuvanog dokumenta i zatvaranje prikazuju se na tom ekranu. Generisanje ne šalje dokument automatski. Uslovi čuvanja i zatvaranja ostaju. ŽP i MMSP nijesu dirani. |
+| 1.0.34 | 2026-12-28 | Drugi eliminatorni kriterijum Obrasca 3 (`BM-ML-018`, `BM-ML-035`) za mlade: pitanje o ispunjenosti obaveza izvještavanja po ranije dodijeljenim sredstvima Opštine (M4, M4a i prateća dokumentacija). Tri odgovora: Da (ispunjen); Ne* (aktivira razlog i postojeći prigovor); Nije primjenjivo – ranije nije koristio sredstva Opštine. (ispunjen, bez prigovora). Prvi i treći kriterijum, ŽP i MMSP nijesu dirani. Ranije potvrđeni obrasci ostaju. |
 
 Napomena:
 
@@ -902,6 +903,14 @@ Preduzetnik ili društvo čiji je biznis plan u prethodnom periodu bio finansira
 
 Ako prethodno propisano izvještavanje nije izvršeno, primjenjuje se eliminatorni kriterijum i novi biznis plan ne ulazi u pozitivno bodovanje.
 
+Ako podnosilac ranije nije koristio sredstva Opštine, drugi kriterijum na M3 se evidentira kao „Nije primjenjivo – ranije nije koristio sredstva Opštine.“ Taj odgovor znači da je kriterijum ispunjen i ne aktivira postupak prigovora.
+
+Pitanje na elektronskom M3 glasi: „Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?“ Ponuđeni odgovori su:
+
+1. Da — kriterijum je ispunjen;
+2. Ne* — aktivira eliminatorni razlog i postojeći postupak prigovora;
+3. Nije primjenjivo – ranije nije koristio sredstva Opštine. — kriterijum je ispunjen i ne aktivira postupak prigovora.
+
 Ovo pravilo odnosi se na provjeru ranije ispunjenih obaveza. Ne treba ga miješati sa budućim izvještavanjem o projektu koji tek bude podržan u trenutnom Konkursu.
 
 Ovo pravilo **nije** evidencija ranijeg youth finansiranja za limite 20% i 15% iz `BM-ML-047`. M3 kriterijum 2 (`criterion_2`) i obaveza M4/M4a utvrđuju da li prijava ulazi u pozitivno bodovanje. Činjenica ranije dodijeljenih sredstava utvrđuje se van aplikacije, prema `BM-ML-047`. Aplikacija je ne prikuplja. Te dvije činjenice se ne izvode jedna iz druge.
@@ -1418,7 +1427,11 @@ Ne uvodi se četvrti kriterijum. M3 se ne svodi na jedno zbirno polje `Potpuna` 
 
 Za prvi kriterijum Komisija i dalje evidentira rezultat `Potpuna` ili `Nepotpuna`. `Nepotpuna` znači da je prvi eliminatorni razlog aktiviran. `Potpuna` i `Nepotpuna` nijesu status prijave.
 
-Za drugi i treći kriterijum Komisija evidentira rezultat provjere i da li je taj eliminatorni razlog aktiviran. Platforma ne odlučuje da li je kriterijum ispunjen. Komisija evidentira rezultat.
+Za treći kriterijum Komisija evidentira rezultat provjere odgovorima Da i Ne* i da li je taj eliminatorni razlog aktiviran.
+
+Za drugi kriterijum Komisija evidentira jedan od tri odgovora: Da (kriterijum ispunjen), Ne* (razlog aktiviran, otvara se postojeći postupak prigovora) ili Nije primjenjivo – ranije nije koristio sredstva Opštine. (kriterijum ispunjen, postupak prigovora se ne otvara). Pitanje glasi: „Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?“ Prvi i treći kriterijum ostaju sa odgovorima Da / Ne*.
+
+Platforma ne odlučuje da li je kriterijum ispunjen. Komisija evidentira rezultat.
 
 Za svaki kriterijum odvojeno se evidentira najmanje:
 

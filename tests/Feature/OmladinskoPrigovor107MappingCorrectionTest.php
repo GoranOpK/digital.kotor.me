@@ -72,7 +72,7 @@ class OmladinskoPrigovor107MappingCorrectionTest extends TestCase
         $activatedStart = strpos($html, 'Aktivirani kriterijumi i obrazloženja podnosioca:');
         $this->assertNotFalse($activatedStart);
         $activated = substr($html, $activatedStart, 800);
-        $this->assertStringNotContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $activated);
+        $this->assertStringNotContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $activated);
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $html);
     }
 
@@ -209,7 +209,7 @@ class OmladinskoPrigovor107MappingCorrectionTest extends TestCase
         $this->assertNotFalse($activatedStart);
         $this->assertNotFalse($activatedEnd);
         $activated = substr($html, $activatedStart, $activatedEnd - $activatedStart);
-        $this->assertStringNotContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $activated);
+        $this->assertStringNotContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $activated);
         $this->assertStringNotContainsString('Evidentiraj korekciju mapiranja', $html);
     }
 

@@ -55,6 +55,8 @@ class ApplicationEliminatoryCheckTest extends TestCase
 
         $this->assertMatchesRegularExpression('/name="criterion_1"[^>]*value="1"[^>]*checked/', $html);
         $this->assertMatchesRegularExpression('/name="criterion_2"[^>]*value="1"[^>]*checked/', $html);
+        $this->assertDoesNotMatchRegularExpression('/name="criterion_2"[^>]*value="2"/', $html);
+        $this->assertStringNotContainsString(\App\Models\ApplicationEliminatoryCheck::CRITERION_NOT_APPLICABLE_LABEL, $html);
         $this->assertMatchesRegularExpression('/name="criterion_3"[^>]*value="1"[^>]*checked/', $html);
         $this->assertStringContainsString('Potvrdi Obrazac 3', $html);
         $this->assertStringContainsString('id="eliminatoryForm"', $html);

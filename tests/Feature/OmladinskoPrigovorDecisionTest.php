@@ -301,7 +301,7 @@ class OmladinskoPrigovorDecisionTest extends TestCase
         $this->assertStringNotContainsString('name="criterion_outcomes', $html);
         $activated = $this->activatedPrigovorSection($html);
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $activated);
-        $this->assertStringNotContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $activated);
+        $this->assertStringNotContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $activated);
         $this->assertStringNotContainsString('nije osporen', $html);
 
         $this->actingAs($ctx['chairman']->user)
@@ -337,7 +337,7 @@ class OmladinskoPrigovorDecisionTest extends TestCase
             $this->assertCount(1, $mail->criterionOutcomes);
             $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $html);
             $this->assertStringContainsString('Otklonjen', $html);
-            $this->assertStringNotContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $html);
+            $this->assertStringNotContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $html);
             $this->assertStringNotContainsString('nije osporen', $html);
 
             return true;
@@ -354,11 +354,11 @@ class OmladinskoPrigovorDecisionTest extends TestCase
             ->assertOk()
             ->getContent();
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $html);
-        $this->assertStringContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $html);
+        $this->assertStringContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $html);
         $this->assertSame(2, substr_count($html, 'name="odluka"'));
         $this->assertStringNotContainsString('name="criterion_outcomes', $html);
         $activated = $this->activatedPrigovorSection($html);
-        $this->assertStringContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $activated);
+        $this->assertStringContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $activated);
         $this->assertStringNotContainsString('Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?', $activated);
         $this->assertSame(
             [1, 2],
@@ -382,7 +382,7 @@ class OmladinskoPrigovorDecisionTest extends TestCase
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $html);
         $this->assertStringContainsString('name="odluka"', $html);
         $activated = $this->activatedPrigovorSection($html);
-        $this->assertStringNotContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $activated);
+        $this->assertStringNotContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $activated);
         $this->assertStringNotContainsString('name="criterion_outcomes', $html);
         $this->assertStringNotContainsString($m4Explanation, $activated);
 

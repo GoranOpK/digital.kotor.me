@@ -59,7 +59,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
 
         $snapshot = implode("\n", array_merge($notice->reasons_snapshot ?? [], [$notice->note_snapshot]));
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $snapshot);
-        $this->assertStringContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $snapshot);
+        $this->assertStringContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $snapshot);
         $this->assertStringContainsString('Nedostaje izvod', $snapshot);
         $this->assertStringContainsString('Nema M4', $snapshot);
         $this->assertStringNotContainsString('Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?', $snapshot);
@@ -169,7 +169,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
 
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $html);
         $this->assertStringContainsString('Nedostaje izvod', $html);
-        $this->assertStringContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $html);
+        $this->assertStringContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $html);
         $this->assertStringNotContainsString('name="contested[]"', $html);
         $this->assertStringNotContainsString('Ospori', $html);
         $this->assertSame(1, substr_count($html, 'name="obrazlozenje"'));
@@ -256,7 +256,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
         $this->assertStringContainsString('Vaše obrazloženje prigovora', $html);
         $this->assertStringNotContainsString('name="criterion_obrazlozenja', $html);
         $this->assertStringNotContainsString('name="contested[]"', $html);
-        $this->assertStringNotContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $html);
+        $this->assertStringNotContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $html);
         $this->assertStringNotContainsString('Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?', $html);
         $this->assertYouthCopyHasNoGenderedApplicantTerms($html);
 
@@ -294,7 +294,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
             ->getContent();
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $submitted);
         $this->assertStringContainsString('Samo prvi kriterijum.', $submitted);
-        $this->assertStringNotContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $submitted);
+        $this->assertStringNotContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $submitted);
         $this->assertStringNotContainsString('Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?', $submitted);
         $this->assertSame(1, substr_count($submitted, 'Samo prvi kriterijum.'));
         $this->assertStringNotContainsString('name="criterion_obrazlozenja', $submitted);
@@ -342,7 +342,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
             ->assertOk()
             ->getContent();
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $applicantHtml);
-        $this->assertStringNotContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $applicantHtml);
+        $this->assertStringNotContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $applicantHtml);
         $this->assertStringNotContainsString($m4Explanation, $applicantHtml);
         $this->assertStringNotContainsString('Ospori', $applicantHtml);
 
@@ -361,7 +361,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
         $this->assertNotFalse($activatedStart);
         $this->assertNotFalse($activatedEnd);
         $activated = substr($commissionHtml, $activatedStart, $activatedEnd - $activatedStart);
-        $this->assertStringNotContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $activated);
+        $this->assertStringNotContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $activated);
 
         $fresh = $application->fresh(['prigovor', 'eliminatoryCheck']);
         $this->assertTrue($fresh->prigovor->criterionIsContested(2));
@@ -411,7 +411,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
             ->assertOk()
             ->getContent();
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $submitted);
-        $this->assertStringContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $submitted);
+        $this->assertStringContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $submitted);
         $this->assertSame(1, substr_count($submitted, 'Zajedničko obrazloženje za dva kriterijuma.'));
         $this->assertStringNotContainsString('Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?', $submitted);
         $this->assertSame(
@@ -461,7 +461,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
         $card = $this->m3PrigovorCard($ctx['chairman']->user, $application->fresh());
         $this->assertSame(1, substr_count($card, 'Zajedničko obrazloženje za tri kriterijuma.'));
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $card);
-        $this->assertStringContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $card);
+        $this->assertStringContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $card);
         $this->assertStringContainsString('Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?', $card);
         $this->assertStringContainsString('Rok za Prigovor:', $card);
         $this->assertStringNotContainsString('name="criterion_outcomes', $card);
@@ -1154,7 +1154,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
         $this->assertSame($explanation, $parsed[3]);
         $this->assertApplicantSharedExplanationShownOnce($application, $explanation, [
             'Dostavljena je potpuna dokumentacija?',
-            'Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?',
+            'Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?',
             'Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?',
         ]);
     }
@@ -1182,7 +1182,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
             ->get(route('applications.show', $application))
             ->assertOk()
             ->getContent();
-        $this->assertStringNotContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $html);
+        $this->assertStringNotContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $html);
         $this->assertStringNotContainsString('Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?', $html);
     }
 
@@ -1217,7 +1217,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
         $this->assertStringNotContainsString('Zajedničko obrazloženje Komisije', $html);
         $this->assertStringNotContainsString('Obrazloženje Komisije:', $html);
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $html);
-        $this->assertStringContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $html);
+        $this->assertStringContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $html);
         $this->assertStringContainsString('Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?', $html);
         $this->assertStringContainsString('Rok ističe '.$notice->prigovorDeadlineAt()->format('d.m.Y. H:i'), $html);
         $this->assertSame(1, substr_count($html, 'name="obrazlozenje"'));
@@ -1271,7 +1271,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
         $this->assertSame($explanation, $parsed[3]);
         $this->assertM3PrigovorShowsSharedExplanationOnce($ctx['chairman']->user, $application, $explanation, [
             'Dostavljena je potpuna dokumentacija?',
-            'Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?',
+            'Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?',
             'Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?',
         ]);
     }
@@ -1296,7 +1296,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
         $card = $this->assertM3PrigovorShowsSharedExplanationOnce($ctx['chairman']->user, $application, $explanation, [
             'Dostavljena je potpuna dokumentacija?',
         ]);
-        $this->assertStringNotContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $card);
+        $this->assertStringNotContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $card);
         $this->assertStringNotContainsString('Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?', $card);
     }
 
@@ -1318,7 +1318,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
         $this->assertSame(1, substr_count($card, 'Obrazloženje Komisije: Nedostaje izvod'));
         $this->assertSame(1, substr_count($card, 'Obrazloženje Komisije: Nema M4'));
         $documentation = strpos($card, 'Dostavljena je potpuna dokumentacija?');
-        $m4 = strpos($card, 'Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?');
+        $m4 = strpos($card, 'Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?');
         $firstExplanation = strpos($card, 'Obrazloženje Komisije: Nedostaje izvod');
         $secondExplanation = strpos($card, 'Obrazloženje Komisije: Nema M4');
         $this->assertNotFalse($documentation);
@@ -1361,7 +1361,7 @@ class OmladinskoEliminatoryNoticeAndPrigovorTest extends TestCase
         $this->assertStringNotContainsString('Zajedničko obrazloženje Komisije', $card);
         $this->assertStringNotContainsString('Obrazloženje Komisije:', $card);
         $this->assertStringContainsString('Dostavljena je potpuna dokumentacija?', $card);
-        $this->assertStringContainsString('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $card);
+        $this->assertStringContainsString('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', $card);
         $this->assertStringContainsString('Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?', $card);
         $this->assertStringContainsString('Rok za Prigovor: '.$notice->prigovorDeadlineAt()->format('d.m.Y. H:i'), $card);
         $this->assertStringContainsString('Prigovor još nije podnesen. Rok je otvoren.', $card);

@@ -8,16 +8,16 @@
 **Namespace:** KN
 **Tip konkursa:** Konkurs za podršku preduzetništvu mladih
 **Status dokumenta:** USVOJEN
-**Verzija:** 1.0.36
-**Datum:** 2026-11-10
+**Verzija:** 1.0.37
+**Datum:** 2026-12-28
 
 Povezani dokumenti:
 
 * Registar oznaka: **KN-RG-001 v1.0.48** — `docs/reference/Registar-skracenica-i-oznaka-dokumentacije-Konkursi.md` (USVOJENO)
 * Zajednički poslovni model modula Konkursi: **KN-BM-001 v0.2.11** — `docs/business-model/Business_Model_Konkursi.md` (USVOJENO)
-* Poslovni profil mladih: **KN-BM-002 v1.0.33** — `docs/business-model/Business_Model_Konkursi_Mladi.md` (USVOJEN)
+* Poslovni profil mladih: **KN-BM-002 v1.0.34** — `docs/business-model/Business_Model_Konkursi_Mladi.md` (USVOJEN)
 * Zajednička funkcionalna specifikacija modula Konkursi: **KN-FS-001 v0.2.13** — `docs/functional-specifications/Functional-Specification_Konkursi.md` (USVOJENO)
-* Funkcionalni profil mladih: **KN-FS-002 v1.0.40** — `docs/functional-specifications/Functional-Specification_Konkursi_Mladi.md` (USVOJEN)
+* Funkcionalni profil mladih: **KN-FS-002 v1.0.41** — `docs/functional-specifications/Functional-Specification_Konkursi_Mladi.md` (USVOJEN)
 * Zajednička tehnička specifikacija modula Konkursi: **KN-TS-001 v0.1.0** — `docs/technical-specifications/Technical-Specification_Konkursi.md` (NACRT)
 * Funkcionalna specifikacija ženskog preduzetništva: **KN-FS-003 v1.0.17** — `docs/functional-specifications/Functional-Specification_Konkursi_Zensko_Preduzetnistvo.md` (USVOJEN) — **samo tehnički i strukturni obrazac**; nije SSOT profila mladih
 
@@ -74,6 +74,7 @@ Ovaj dokument **ne** tvrdi da je opisano ponašanje već implementirano na Platf
 | 1.0.34 | 2026-11-10 | PM-ODL-01, usklađeno sa KN-BM-002 v1.0.31 i KN-FS-002 v1.0.38. §12.14: `winnerRow()` ne odbija generisanje zbog praznog `YouthDecisionApplicantIdentity::line()` ni zbog poklapanja naziva društva i osnivača ili direktora. Nedostajući red dobija oznaku prijave. `ranking_sha256` i dalje čuva `line()` ili prazan string. Nema migracije. ŽP i MMSP nijesu dirani. |
 | 1.0.35 | 2026-11-10 | PM-ODL-IDENT-03, usklađeno sa KN-BM-002 v1.0.32 i KN-FS-002 v1.0.39. §12.14: `line()` za planirano društvo čita `applications.doo_name`, a prazno polje dopunjava imenom iz kanonskog identiteta. Naziv projekta i naziv društva se ne koriste kao ime lica. Nema migracije. ŽP i MMSP nijesu dirani. |
 | 1.0.36 | 2026-11-10 | PM-CLOSE-01, usklađeno sa KN-BM-002 v1.0.33 i KN-FS-002 v1.0.40. §12.14: `generateYouthDecision()` nakon uspješnog `store()` vraća redirect na `evaluation.youth-decision` sa porukom o uspjehu. DOCX se preuzima postojećim `downloadYouthDecision()`. Uslovi `latestValidDocument()` i `closeOmladinskoCompetition()` ostaju. Nema migracije. ŽP i MMSP nijesu dirani. |
+| 1.0.37 | 2026-12-28 | Drugi M3 kriterijum mladih (`criterion_2`) prima `1` (Da), `0` (Ne*) i `2` (Nije primjenjivo – ranije nije koristio sredstva Opštine.). Vrijednost `2` je prolaz, ne ulazi u `activatedCriterionNumbers()`, ne šalje obavještenje i ne otvara prigovor. Prikaz poslije potvrde koristi puni naziv. Kolona ostaje postojeći TINYINT; migracija i backfill potvrđenih redova se ne uvode. ŽP i MMSP nijesu dirani. |
 
 Napomena:
 
@@ -2023,7 +2024,7 @@ Predsjednik evidentira M3. Prijava ostaje `submitted` (`BM-ML-035`; `KN-FS-002` 
 Parametrizacija profila mladih postojećih tri stavke:
 
 1. nepotpuna dokumentacija;
-2. raniji korisnik nije dostavio M4/M4a za ranije finansirani plan — **samo kao eliminatorna činjenica**, bez operativnog toka M4/M4a;
+2. da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija) — **samo kao eliminatorna činjenica**, bez operativnog toka M4/M4a; pohrana `criterion_2`: `1` = Da, `0` = Ne*, `2` = Nije primjenjivo – ranije nije koristio sredstva Opštine. (`2` je prolaz; puni naziv ostaje poslije potvrde);
 3. biznis plan nije vezan za prioritetne oblasti iz **člana 12** Odluke o podršci preduzetništvu mladih, ne člana 10 ženske Odluke (`BM-ML-015`).
 
 Sistemska provjera dokumenata **nije** konačna odluka Komisije (`KN-FS-002` §13.5.4). Administrator ne mijenja M3 (`BM-ML-004`).
@@ -3721,7 +3722,7 @@ Testovi moraju dokazati da se za `competition.type = omladinsko` **ne** aktivira
 * ugovornog praćenja;
 * javnog PDF lifecycle-a službenih akata.
 
-Kriterijum 2 M3 samo čita istorijsku činjenicu o ranije finansiranom korisniku. To **nije** operativni tok M4/M4a.
+Kriterijum 2 M3 samo čita istorijsku činjenicu o ranije finansiranom korisniku, uključujući odgovor da sredstva Opštine ranije nijesu korišćena (`criterion_2 = 2`). To **nije** operativni tok M4/M4a.
 
 Izvor: `KN-FS-002` §1.2, §25, §28; ovaj dokument §2.5.
 

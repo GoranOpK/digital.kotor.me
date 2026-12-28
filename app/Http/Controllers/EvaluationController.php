@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\ApplicationEliminatoryCheck;
 use App\Models\CommissionMember;
 use App\Models\Competition;
 use App\Models\EvaluationScore;
@@ -36,6 +37,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -2017,21 +2019,28 @@ class EvaluationController extends Controller
     }
 
     /**
-     * @return array{criterion_1: bool, criterion_2: bool, criterion_3: bool, note: ?string}
+     * @return array{criterion_1: bool, criterion_2: bool|int, criterion_3: bool, note: ?string}
      */
     protected function validatedEliminatoryAnswers(Request $request, Application $application, bool $requireNotesIfFail): array
     {
         $application->loadMissing('competition');
         $profile = EliminatoryProfileConfig::for($application->competition?->type);
+        $criterion2AllowsNa = $profile->allowsNotApplicable(2);
 
         $criterion1 = $request->boolean('criterion_1');
-        $criterion2 = $request->boolean('criterion_2');
+        $criterion2 = ApplicationEliminatoryCheck::storedValueFromRequest(
+            $request->input('criterion_2'),
+            $criterion2AllowsNa
+        );
         $criterion3 = $request->boolean('criterion_3');
+        $criterion2Failed = $criterion2 === false || $criterion2 === 0 || $criterion2 === '0';
 
         if ($profile->usesStructuredNotes) {
             $request->validate([
                 'criterion_1' => 'required|boolean',
-                'criterion_2' => 'required|boolean',
+                'criterion_2' => $criterion2AllowsNa
+                    ? ['required', Rule::in(['0', '1', '2'])]
+                    : 'required|boolean',
                 'criterion_3' => 'required|boolean',
                 'note' => 'nullable|string|max:5000',
                 'criterion_notes' => 'nullable|array',
@@ -2040,7 +2049,7 @@ class EvaluationController extends Controller
                 'criterion_notes.3' => 'nullable|string|max:2000',
             ]);
 
-            $passedByNumber = [1 => $criterion1, 2 => $criterion2, 3 => $criterion3];
+            $passedByNumber = [1 => $criterion1, 2 => ! $criterion2Failed, 3 => $criterion3];
 
             if ($request->exists('note')) {
                 $composedNote = EliminatoryProfileConfig::composeYouthNotesFromShared(
@@ -2055,7 +2064,7 @@ class EvaluationController extends Controller
                 ]);
             }
 
-            if ($requireNotesIfFail && (! $criterion1 || ! $criterion2 || ! $criterion3)
+            if ($requireNotesIfFail && (! $criterion1 || $criterion2Failed || ! $criterion3)
                 && EliminatoryProfileConfig::youthSharedNote($composedNote) === '') {
                 throw \Illuminate\Validation\ValidationException::withMessages([
                     'note' => EliminatoryProfileConfig::NOTE_REQUIRED_ON_FAIL_MESSAGE,

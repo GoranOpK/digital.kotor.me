@@ -57,7 +57,7 @@ class ApplicationEliminatoryCheckService
     }
 
     /**
-     * @param  array{criterion_1: bool, criterion_2: bool, criterion_3: bool, note: ?string}  $answers
+     * @param  array{criterion_1: bool, criterion_2: bool|int, criterion_3: bool, note: ?string}  $answers
      */
     public function saveDraft(Application $application, CommissionMember $chairman, array $answers): ApplicationEliminatoryCheck
     {
@@ -83,7 +83,7 @@ class ApplicationEliminatoryCheckService
     }
 
     /**
-     * @param  array{criterion_1: bool, criterion_2: bool, criterion_3: bool, note: ?string}  $answers
+     * @param  array{criterion_1: bool, criterion_2: bool|int, criterion_3: bool, note: ?string}  $answers
      */
     public function confirm(
         Application $application,

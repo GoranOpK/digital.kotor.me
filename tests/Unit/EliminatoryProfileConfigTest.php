@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Models\ApplicationEliminatoryCheck;
 use App\Support\EliminatoryProfileConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -59,10 +60,45 @@ class EliminatoryProfileConfigTest extends TestCase
         $profile = EliminatoryProfileConfig::for('omladinsko');
 
         $this->assertSame('Dostavljena je potpuna dokumentacija?', $profile->statement(1));
-        $this->assertSame('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', $profile->statement(2));
+        $this->assertSame(EliminatoryProfileConfig::YOUTH_CRITERION_2_STATEMENT, $profile->statement(2));
         $this->assertSame('Da', $profile->optionPassLabel(1));
         $this->assertSame('Ne*', $profile->optionFailLabel(1));
         $this->assertSame('Da', $profile->passLabel);
         $this->assertSame('Ne*', $profile->failLabel);
+        $this->assertTrue($profile->allowsNotApplicable(2));
+        $this->assertFalse($profile->allowsNotApplicable(1));
+        $this->assertFalse($profile->allowsNotApplicable(3));
+        $this->assertSame(
+            'Nije primjenjivo – ranije nije koristio sredstva Opštine.',
+            $profile->optionNotApplicableLabel(2)
+        );
+        $this->assertSame(
+            $profile->optionNotApplicableLabel(2),
+            $profile->displayValue(2, 2, false, false)
+        );
+        $this->assertSame('Da', $profile->displayValue(2, 1, true, false));
+        $this->assertSame('Ne*', $profile->displayValue(2, 0, false, true));
+    }
+
+    public function test_zensko_criterion_2_does_not_allow_not_applicable(): void
+    {
+        $profile = EliminatoryProfileConfig::for('zensko');
+
+        $this->assertFalse($profile->allowsNotApplicable(1));
+        $this->assertFalse($profile->allowsNotApplicable(2));
+        $this->assertFalse($profile->allowsNotApplicable(3));
+        $this->assertSame('Nije označeno', $profile->displayValue(2, 2, false, false));
+    }
+
+    public function test_youth_criterion_2_request_value_two_stays_distinct(): void
+    {
+        $this->assertSame(2, ApplicationEliminatoryCheck::storedValueFromRequest('2', true));
+        $this->assertSame(2, ApplicationEliminatoryCheck::storedValueFromRequest(2, true));
+        $this->assertTrue(ApplicationEliminatoryCheck::storedValueFromRequest('1', true));
+        $this->assertFalse(ApplicationEliminatoryCheck::storedValueFromRequest('0', true));
+        $this->assertFalse(ApplicationEliminatoryCheck::storedValueFromRequest('2', false));
+        $this->assertSame('2', ApplicationEliminatoryCheck::radioValueFromOldAndSaved(null, 2));
+        $this->assertSame('1', ApplicationEliminatoryCheck::radioValueFromOldAndSaved(null, null));
+        $this->assertSame('0', ApplicationEliminatoryCheck::radioValueFromOldAndSaved(null, false));
     }
 }

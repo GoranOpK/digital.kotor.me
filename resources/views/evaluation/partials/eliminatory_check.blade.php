@@ -9,18 +9,31 @@
 
 @if($mode === 'edit')
     @foreach($eliminatoryProfile->criteria as $number => $criterion)
+        @php
+            $selected = \App\Models\ApplicationEliminatoryCheck::radioValueFromOldAndSaved(
+                old('criterion_'.$number),
+                $eliminatoryCheck?->{'criterion_'.$number}
+            );
+            $allowsNotApplicable = $eliminatoryProfile->allowsNotApplicable($number);
+        @endphp
         <label class="form-label form-label-large" @if($number === 1) @else style="margin-top: 16px;" @endif>
             @if($number === 1) 3. @endif{{ $criterion['statement'] }}
         </label>
         <div class="radio-group">
             <label class="radio-option">
-                <input type="radio" name="criterion_{{ $number }}" value="1" {{ $criterionYes('criterion_'.$number, $eliminatoryCheck?->{'criterion_'.$number}) ? 'checked' : '' }} required>
+                <input type="radio" name="criterion_{{ $number }}" value="1" {{ $selected === '1' ? 'checked' : '' }} required>
                 <span>{{ $criterion['pass_label'] }}</span>
             </label>
             <label class="radio-option">
-                <input type="radio" name="criterion_{{ $number }}" value="0" {{ ! $criterionYes('criterion_'.$number, $eliminatoryCheck?->{'criterion_'.$number}) ? 'checked' : '' }} required>
+                <input type="radio" name="criterion_{{ $number }}" value="0" {{ $selected === '0' ? 'checked' : '' }} required>
                 <span>{{ $criterion['fail_label'] }}</span>
             </label>
+            @if($allowsNotApplicable)
+                <label class="radio-option">
+                    <input type="radio" name="criterion_{{ $number }}" value="2" {{ $selected === '2' ? 'checked' : '' }} required>
+                    <span>{{ $eliminatoryProfile->optionNotApplicableLabel($number) }}</span>
+                </label>
+            @endif
         </div>
         @error('criterion_'.$number)
             <div class="error-message">{{ $message }}</div>

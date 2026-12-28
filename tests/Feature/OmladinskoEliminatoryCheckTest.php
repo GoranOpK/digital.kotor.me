@@ -56,7 +56,7 @@ class OmladinskoEliminatoryCheckTest extends TestCase
             ->assertOk()
             ->assertSee('id="eliminatoryForm"', false)
             ->assertSee('Dostavljena je potpuna dokumentacija?', false)
-            ->assertSee('Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?', false)
+            ->assertSee('Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?', false)
             ->assertSee('Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?', false);
 
         $this->actingAs($ctx['chairman']->user)
@@ -163,7 +163,7 @@ class OmladinskoEliminatoryCheckTest extends TestCase
             ->getContent();
 
         $pos1 = strpos($html, 'Dostavljena je potpuna dokumentacija?');
-        $pos2 = strpos($html, 'Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?');
+        $pos2 = strpos($html, 'Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?');
         $pos3 = strpos($html, 'Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?');
         $this->assertNotFalse($pos1);
         $this->assertNotFalse($pos2);
@@ -172,6 +172,10 @@ class OmladinskoEliminatoryCheckTest extends TestCase
 
         $this->assertStringContainsString('>Da</span>', $html);
         $this->assertStringContainsString('>Ne*</span>', $html);
+        $this->assertStringContainsString('>'.e(\App\Models\ApplicationEliminatoryCheck::CRITERION_NOT_APPLICABLE_LABEL).'</span>', $html);
+        $this->assertMatchesRegularExpression('/name="criterion_2"[^>]*value="2"/', $html);
+        $this->assertDoesNotMatchRegularExpression('/name="criterion_1"[^>]*value="2"/', $html);
+        $this->assertDoesNotMatchRegularExpression('/name="criterion_3"[^>]*value="2"/', $html);
         $this->assertStringContainsString(e(\App\Models\ApplicationEliminatoryCheck::NE_STAR_FOOTNOTE), $html);
         $this->assertStringContainsString('Napomena', $html);
         $this->assertMatchesRegularExpression('/name="criterion_1"[^>]*value="1"[^>]*checked/', $html);
@@ -193,6 +197,62 @@ class OmladinskoEliminatoryCheckTest extends TestCase
             CompetitionProgramCatalog::STATUS_ACTIVE,
             CompetitionProgramCatalog::definitions()['omladinsko']['status']
         );
+    }
+
+    public function test_youth_criterion_2_not_applicable_is_pass_without_notice(): void
+    {
+        $ctx = $this->makeYouthReadyContext();
+        $this->actingAs($ctx['chairman']->user)
+            ->post(route('evaluation.eliminatory.confirm', $ctx['application']), $this->youthPayload([
+                'criterion_1' => '1',
+                'criterion_2' => '2',
+                'criterion_3' => '1',
+                'note' => '',
+            ]))
+            ->assertRedirect()
+            ->assertSessionDoesntHaveErrors();
+
+        $application = $ctx['application']->fresh(['eliminatoryCheck', 'eliminatoryNotice']);
+        $check = $application->eliminatoryCheck;
+        $this->assertNotNull($check->confirmed_at);
+        $this->assertTrue($check->criterionIsNotApplicable($check->criterion_2));
+        $this->assertSame(2, (int) $check->criterion_2);
+        $this->assertTrue($check->isConfirmedPass());
+        $this->assertFalse($check->isConfirmedFail());
+        $this->assertSame([], $check->activatedCriterionNumbers());
+        $this->assertNull($application->eliminatoryNotice);
+        $this->assertTrue(app(ApplicationEliminatoryCheckService::class)->scoringIsAllowed($application));
+
+        $html = $this->actingAs($ctx['chairman']->user)
+            ->get(route('evaluation.create', $application))
+            ->assertOk()
+            ->getContent();
+        $this->assertStringContainsString(\App\Models\ApplicationEliminatoryCheck::CRITERION_NOT_APPLICABLE_LABEL, $html);
+        $this->assertStringContainsString('Ispunjava eliminatorne kriterijume', $html);
+        $this->assertStringNotContainsString('id="eliminatoryForm"', $html);
+    }
+
+    public function test_youth_not_applicable_does_not_copy_shared_note_onto_criterion_2(): void
+    {
+        $ctx = $this->makeYouthReadyContext();
+        $this->actingAs($ctx['chairman']->user)
+            ->post(route('evaluation.eliminatory.confirm', $ctx['application']), $this->youthPayload([
+                'criterion_1' => '0',
+                'criterion_2' => '2',
+                'criterion_3' => '1',
+                'note' => 'Nedostaje prilog',
+                'confirmation_acknowledged' => '1',
+            ]))
+            ->assertSessionDoesntHaveErrors();
+
+        $check = $ctx['application']->fresh()->eliminatoryCheck;
+        $this->assertTrue($check->isConfirmedFail());
+        $this->assertSame([1], $check->activatedCriterionNumbers());
+        $parsed = EliminatoryProfileConfig::parseYouthNotes($check->note);
+        $this->assertSame('Nedostaje prilog', $parsed[1]);
+        $this->assertSame('', $parsed[2]);
+        $this->assertSame('', $parsed[3]);
+        $this->assertNotNull($ctx['application']->fresh()->eliminatoryNotice);
     }
 
     public function test_confirm_requires_shared_note_when_any_criterion_is_ne(): void

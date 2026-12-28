@@ -13,6 +13,7 @@ use DomainException;
  * Boolean polaritet kolona `criterion_1..3` je isti za oba profila i ne smije se okrenuti:
  * - `true`  = prolaz; eliminatorni razlog NIJE aktiviran;
  * - `false` = pad; eliminatorni razlog JESTE aktiviran.
+ * Youth criterion 2 additionally stores `2` = nije primjenjivo (prolaz; razlog nije aktiviran).
  *
  * UI labele moraju pratiti taj polaritet: vrijednost `1` nikada ne znači aktivirani razlog.
  */
@@ -30,8 +31,10 @@ final class EliminatoryProfileConfig
 
     public const YOUTH_FAIL_CONFIRMATION_MESSAGE = 'Prijava ne ispunjava jedan ili više eliminatornih kriterijuma. Da li želite da nastavite?';
 
+    public const YOUTH_CRITERION_2_STATEMENT = 'Da li je podnosilac ispunio sve obaveze izvještavanja po osnovu ranije dodijeljenih sredstava Opštine (M4, M4a i prateća dokumentacija)?';
+
     /**
-     * @param  array<int, array{statement: string, pass_label: string, fail_label: string}>  $criteria
+     * @param  array<int, array{statement: string, pass_label: string, fail_label: string, na_label?: string}>  $criteria
      */
     private function __construct(
         public readonly ?string $type,
@@ -68,9 +71,10 @@ final class EliminatoryProfileConfig
                         'fail_label' => 'Ne*',
                     ],
                     2 => [
-                        'statement' => 'Ako je podnosilac ranije koristio podršku, da li je dostavio M4/M4a?',
+                        'statement' => self::YOUTH_CRITERION_2_STATEMENT,
                         'pass_label' => 'Da',
                         'fail_label' => 'Ne*',
+                        'na_label' => ApplicationEliminatoryCheck::CRITERION_NOT_APPLICABLE_LABEL,
                     ],
                     3 => [
                         'statement' => 'Biznis plan je povezan sa prioritetnim oblastima iz člana 12 Odluke o podršci preduzetništvu mladih?',
@@ -124,8 +128,22 @@ final class EliminatoryProfileConfig
         return $this->criteria[$number]['fail_label'] ?? $this->failLabel;
     }
 
+    public function optionNotApplicableLabel(int $number): string
+    {
+        return $this->criteria[$number]['na_label'] ?? ApplicationEliminatoryCheck::CRITERION_NOT_APPLICABLE_LABEL;
+    }
+
+    public function allowsNotApplicable(int $number): bool
+    {
+        return $this->type === 'omladinsko' && $number === 2;
+    }
+
     public function displayValue(int $number, mixed $stored, bool $isTrue, bool $isFalse): string
     {
+        if ($this->allowsNotApplicable($number)
+            && ($stored === ApplicationEliminatoryCheck::CRITERION_NOT_APPLICABLE || $stored === 2 || $stored === '2')) {
+            return $this->optionNotApplicableLabel($number);
+        }
         if ($isTrue) {
             return $this->optionPassLabel($number);
         }

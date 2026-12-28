@@ -20,6 +20,14 @@ class ApplicationEliminatoryCheck extends Model
 
     public const NE_STAR_FOOTNOTE = '* Odgovor \'Ne\' predstavlja eliminatorni razlog. U slučaju utvrđenog najmanje jednog eliminatornog razloga, biznis plan se ne boduje, osim ako se u postupku po prigovoru otklone svi utvrđeni eliminatorni razlozi.';
 
+    /**
+     * Distinct stored value for youth criterion 2 only.
+     * TINYINT already holds 2; historical 0/1 rows are not rewritten.
+     */
+    public const CRITERION_NOT_APPLICABLE = 2;
+
+    public const CRITERION_NOT_APPLICABLE_LABEL = 'Nije primjenjivo – ranije nije koristio sredstva Opštine.';
+
     protected $fillable = [
         'application_id',
         'criterion_1',
@@ -63,7 +71,7 @@ class ApplicationEliminatoryCheck extends Model
     {
         return $this->isConfirmed()
             && $this->criterionIsTrue($this->criterion_1)
-            && $this->criterionIsTrue($this->criterion_2)
+            && $this->criterionIsSatisfied($this->criterion_2)
             && $this->criterionIsTrue($this->criterion_3);
     }
 
@@ -126,5 +134,52 @@ class ApplicationEliminatoryCheck extends Model
     public function criterionIsFalse(mixed $value): bool
     {
         return $value === false || $value === 0 || $value === '0';
+    }
+
+    public function criterionIsNotApplicable(mixed $value): bool
+    {
+        return $value === self::CRITERION_NOT_APPLICABLE || $value === '2';
+    }
+
+    public function criterionIsSatisfied(mixed $value): bool
+    {
+        return $this->criterionIsTrue($value) || $this->criterionIsNotApplicable($value);
+    }
+
+    /**
+     * Radio value for Obrazac 3. Null / unknown defaults to Da, matching the existing form.
+     */
+    public static function radioValueFromOldAndSaved(mixed $old, mixed $saved): string
+    {
+        if ($old !== null && $old !== '') {
+            return (string) $old;
+        }
+
+        if ($saved === null) {
+            return '1';
+        }
+
+        if ($saved === true || $saved === 1 || $saved === '1') {
+            return '1';
+        }
+
+        if ($saved === false || $saved === 0 || $saved === '0') {
+            return '0';
+        }
+
+        if ($saved === self::CRITERION_NOT_APPLICABLE || $saved === '2') {
+            return (string) self::CRITERION_NOT_APPLICABLE;
+        }
+
+        return '1';
+    }
+
+    public static function storedValueFromRequest(mixed $value, bool $allowsNotApplicable): bool|int
+    {
+        if ($allowsNotApplicable && ($value === self::CRITERION_NOT_APPLICABLE || $value === '2')) {
+            return self::CRITERION_NOT_APPLICABLE;
+        }
+
+        return $value === true || $value === 1 || $value === '1' || $value === 'true';
     }
 }
