@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.45
-**Datum:** 2026-12-25
+**Verzija:** 1.0.47
+**Datum:** 2026-12-28
 
 ---
 
@@ -67,6 +67,8 @@
 | 1.0.43 | 2026-12-25 | **KK-COVER-IMAGE-PRESENTATION.** Javni frame-ovi koriste `object-fit: contain`. Detalji Događaja i Manifestacije: 440 × 330 px, 4:3, proporcionalan mobilni prikaz. Kartice zadržavaju postojeće dimenzije. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. Fallback test 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan. RG-001 = UPDATE. Nije KK-BUG-001. Nije produkcija. |
 | 1.0.44 | 2026-12-25 | **CR-015.** Sedam javnih GET ruta Kalendara kulture izdvojeno je iz obavezne autentifikacije. Vidljivost ostaje u `CulturalPublicEventQuery` i `CulturalPublicManifestationQuery`. Gost dobija javnu navigaciju i prijavu, bez uredničkih i moderatorskih akcija i bez CR-011 indikatora. Zaštićene rute ostaju u grupi `auth` + `verified`. Nije commitovano. Nije produkcija. |
 | 1.0.45 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. CR-015 lokalno commitovan. RG-001 = UPDATE. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.46 | 2026-12-28 | **CR-017 lokalno.** Javni detalj Događaja uz naziv Lokacije konkretnog održavanja prikazuje „Uputstva za dolazak“ samo za katalošku Lokaciju sa kompletnim parom koordinata. Link je dostupan gostu. Nema ugrađene javne mape. Nije commitovano. Nije produkcija. |
+| 1.0.47 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS, uključujući navigaciju za neprijavljenog posjetioca. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 ---
 
@@ -1370,6 +1372,8 @@ Za **Detalj Događaja** — **javno relevantna** Održavanja uključuju Planiran
 ### 7.3.3 Detalj Događaja
 
 Prikazuju se **sva** javno relevantna Održavanja (BM-PK-09 / BR-110).
+
+CR-017: uz naziv Lokacije konkretnog održavanja, kada je Lokacija kataloška i ima kompletan par koordinata, prikazuju se diskretna ikonica i link „Uputstva za dolazak“ na Google Maps navigacioni URL. Link je dostupan i gostu. Ručni naziv i Lokacija bez koordinata nemaju link. Javni detalj ne učitava Leaflet niti ugrađenu mapu.
 
 ### 7.3.4 Odgođeno Održavanje (PO-TS9-08D / PATCH-063)
 

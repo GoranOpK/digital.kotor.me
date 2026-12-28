@@ -8,8 +8,8 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.42
-**Datum:** 2026-12-25
+**Verzija:** 1.0.44
+**Datum:** 2026-12-28
 
 ---
 
@@ -74,6 +74,8 @@
 | 1.0.40 | 2026-12-25 | **Status only.** Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 | 1.0.41 | 2026-12-25 | **CR-016 lokalno.** Moderatorska forma kreiranja ima „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Urednički tok CR-009 ostaje. Moderator nema direktnu objavu. Ovlašćenja se ne proširuju. Nije commitovano. Nije produkcija. |
 | 1.0.42 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-016 2/2 PASS. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan. RG-001 = UPDATE zbog CR-017. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
+| 1.0.43 | 2026-12-28 | **CR-017 lokalno.** Urednička forma kataloga Lokacija dobija Leaflet/OpenStreetMap mapu, izbor i pomjeranje markera i eksplicitno uklanjanje koordinata. Ovlašćenja kataloga ostaju. Nije commitovano. Nije produkcija. |
+| 1.0.44 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 ---
 

@@ -35,6 +35,7 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @stack('head')
         <style>
             @media print {
                 nav { display: none !important; }

@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Održavanje događaja  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.26
-**Datum:** 2026-12-25
+**Verzija:** 0.1.28
+**Datum:** 2026-12-28
 
 ---
 
@@ -44,6 +44,8 @@
 | 0.1.24 | 2026-12-25 | **CR-013 lokalno.** §19 uvodi `OccurrenceExpiryGuard` nad postojećim PO-AUTO-02. `normalizeAndValidate()` ostaje bez vremenske zabrane. Nema migracije. Nije produkcija. |
 | 0.1.25 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 0.1.26 | 2026-12-25 | **CR-017 Planned.** Evidentirano da mapa i GPS ostaju van V1 dok se CR-017 posebno ne odobri za implementaciju. Nije implementirano. Nije produkcija. |
+| 0.1.27 | 2026-12-28 | **CR-017 lokalno.** GPS ostaje van atributa Održavanja. Koordinate pripadaju kataloškoj Lokaciji (KK-TS-006). Generator i ručni naziv se ne mijenjaju. Nije commitovano. Nije produkcija. |
+| 0.1.28 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 Napomena:
 
@@ -1000,7 +1002,7 @@ Usvojene granice V1 za KK-TS-004:
 1. Nema implementacionog dizajna (SQL, API, Laravel, migracije).
 2. Ulaznice i cijena nisu dio V1 (BM-TR-11).
 3. Napredni RRULE / iCalendar / proizvoljni recurrence izrazi, beskonačne serije, intervali i trajna pravila ponavljanja nisu dio V1 (N-TR-02 zatvoren — §3.5).
-4. Obavezni GPS / mapa prikaza lokacije nisu dio V1 (§5.4.3 / §5.4.9). CR-017 je Planned i nije implementiran.
+4. Obavezni GPS / mapa prikaza lokacije nisu dio V1 (§5.4.3 / §5.4.9). CR-017 lokalno dodaje opcione koordinate na katalošku Lokaciju; Održavanje i dalje nema sopstvene GPS atribute.
 5. Puni model Lokacije nije dio KK-TS-004 (KK-TS-006).
 6. Puni model Događaja nije dio KK-TS-004 (KK-TS-003).
 7. Ručno postavljanje statusa Završen nije usvojeno — samo Sistem (BR-068).

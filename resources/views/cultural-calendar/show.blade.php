@@ -32,6 +32,29 @@
         .kk-show-meta strong {
             color: #111827;
         }
+        .kk-show-location {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem 0.65rem;
+        }
+        .kk-show-directions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: #b91c1c;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .kk-show-directions:hover {
+            text-decoration: underline;
+        }
+        .kk-show-directions-icon {
+            width: 0.9rem;
+            height: 0.9rem;
+            flex: 0 0 auto;
+        }
         .kk-show-desc {
             color: #1f2937;
             line-height: 1.75;

@@ -199,6 +199,19 @@ class CulturalOccurrence extends Model
         return null;
     }
 
+    /**
+     * CR-017: Google Maps navigacija samo za katalošku Lokaciju sa kompletnim parom.
+     * Ručni naziv i Lokacija bez koordinata nemaju link.
+     */
+    public function publicNavigationUrl(): ?string
+    {
+        if (! $this->hasCatalogLocation()) {
+            return null;
+        }
+
+        return $this->location?->googleMapsDirectionsUrl();
+    }
+
     public function scopeOpen(Builder $query): Builder
     {
         return $query->whereIn('status', [

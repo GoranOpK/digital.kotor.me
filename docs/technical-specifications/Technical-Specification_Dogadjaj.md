@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.37
-**Datum:** 2026-12-25
+**Verzija:** 0.1.39
+**Datum:** 2026-12-28
 
 ---
 
@@ -55,6 +55,8 @@
 | 0.1.35 | 2026-12-25 | **Status only.** Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere, jer korekcija ne mijenja postojeći korisnički tok. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije produkcija. CR-008 nije ponovo otvoren. |
 | 0.1.36 | 2026-12-25 | **CR-016 lokalno.** Moderatorsko kreiranje koristi „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Create, održavanja, predlog isticanja i slanje su jedna transakcija. Token forme štiti od ponovljenog zahtjeva. Moderator nema direktnu objavu. Nije commitovano. Nije produkcija. |
 | 0.1.37 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-016 2/2 PASS. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan. RG-001 = UPDATE zbog CR-017. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
+| 0.1.38 | 2026-12-28 | **CR-017 lokalno.** Javni detalj može prikazati „Uputstva za dolazak“ prema Lokaciji konkretnog održavanja. Poslovna logika Događaja se ne mijenja. Nije commitovano. Nije produkcija. |
+| 0.1.39 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 Napomena:
 
@@ -1138,7 +1140,7 @@ Usvojene granice V1 za KK-TS-003:
 4. Ručno arhiviranje nije dio V1.
 5. Izlaz iz statusa Arhiviran nije usvojen u V1.
 6. Prelaz Otkazan → Objavljen, ponovna objava i reaktivacija otkazanog događaja nisu dio V1 (BM-DG-09, BR-064).
-7. Funkcionalnosti prikaza isključene u FS §5.4.9 (galerija, mapa/GPS, share/print, lični kalendar, kontakt/web/društvene mreže Organizatora, dokumenti, cijena, rezervacije, SEO) nisu dio obuhvata ovog TS-a. CR-017 je Planned i nije implementiran; mapa i GPS ostaju van V1 dok se CR-017 posebno ne odobri za implementaciju.
+7. Funkcionalnosti prikaza isključene u FS §5.4.9 (galerija, ugrađena mapa, share/print, lični kalendar, kontakt/web/društvene mreže Organizatora, dokumenti, cijena, rezervacije, SEO) nisu dio obuhvata ovog TS-a. CR-017 lokalno dodaje javni link „Uputstva za dolazak“ kada kataloška Lokacija održavanja ima koordinate; ugrađena javna mapa se ne uvodi.
 8. Autosave nacrta pri napuštanju obrasca nije dio V1 (BR-019).
 9. Detaljan dizajn FT-003 / KK-TS-012 nije dio KK-TS-003.
 

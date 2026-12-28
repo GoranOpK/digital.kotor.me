@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.30
-**Datum:** 2026-12-25
+**Verzija:** 1.1.32
+**Datum:** 2026-12-28
 
 ---
 
@@ -126,6 +126,8 @@
 | PATCH-107 | 2026-12-25 | **CR-016.** Dodat BM-MOD-29: moderatorska forma kreiranja ima „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Slanje sa forme kreiranja čuva događaj i sva održavanja i odmah šalje Uredniku. Moderator nema direktnu objavu. Preciziran BM-DG-14. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
 | PATCH-108 | 2026-12-25 | **Status only.** Poslovna pravila CR-016 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS: „Sačuvaj nacrt“ zadržava postojeći tok; „Pošalji na odobrenje“ omogućava direktno slanje sa forme kreiranja. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE zbog CR-017. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
 | PATCH-109 | 2026-12-25 | **CR-017 Planned.** Dodat BM-LK-13: geografski registar lokacija. Koordinate postojećih lokacija su opcione. Urednik bira marker. Posjetilac koristi Google Maps navigaciju. Automatska pretraga adresa nije u obuhvatu prve verzije. Nije implementirano. Nije produkcija. |
+| PATCH-110 | 2026-12-28 | **CR-017 lokalno.** Preciziran BM-LK-13: koordinate su opcioni kompletan par; izostavljena polja i nedostupna mapa ne brišu postojeće koordinate; uklanjanje je eksplicitna akcija Urednika. Javni detalj nudi „Uputstva za dolazak“ samo za katalošku Lokaciju sa koordinatama. Nema Google Maps API, geokodiranja, pretrage adresa ni geolokacije posjetioca. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| PATCH-111 | 2026-12-28 | **Status only.** Poslovna pravila CR-017 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju 4/4 PASS. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS. Kontrolisana migracija lokalne aplikacione baze uspješna. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-018 i CR-019 ostaju Planned. Nije na `main`. Nije produkcija. |
 
 Napomena:
 
@@ -1045,7 +1047,7 @@ Moderator može odabrati postojeću Lokaciju iz kataloga ili ručno unijeti nazi
 
 ### BM-LK-13 — Geografski registar lokacija (CR-017)
 
-> **CR-017. Poslovno usvojeno. Status Planned. Nije implementirano.** Kataloška Lokacija može imati opcione geografske koordinate. Urednik bira marker na mapi zasnovanoj na Leaflet/OpenStreetMap. Posjetilac može otvoriti Google Maps navigaciju ka lokaciji sa koordinatama. Automatska pretraga adresa nije u obuhvatu prve verzije. Postojeća pravila kataloga, ručnog naziva i V1 fizičkih Lokacija ostaju.
+> **CR-017. Status In Progress. Lokalno implementirano, tehnički i praktično validirano i lokalno commitovano. Nije produkcija.** Kataloška Lokacija može imati opcione geografske koordinate. Koordinate su kompletan par ili oba polja prazna. Urednik bira marker na mapi zasnovanoj na Leaflet/OpenStreetMap. Izostavljena polja i nedostupna mapa ne brišu postojeće koordinate. Uklanjanje koordinata je eksplicitna akcija Urednika. Posjetilac, uključujući gosta, može otvoriti Google Maps navigaciju „Uputstva za dolazak“ ka kataloškoj Lokaciji konkretnog održavanja kada postoji kompletan par koordinata. Ručni naziv i Lokacija bez koordinata nemaju navigacioni link. Automatska pretraga adresa, geokodiranje, Google Maps API i geolokacija posjetioca nijesu u obuhvatu prve verzije. Postojeća pravila kataloga, ručnog naziva i V1 fizičkih Lokacija ostaju.
 
 ## 5. Otvorena pitanja
 

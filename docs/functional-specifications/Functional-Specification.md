@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.30
-**Datum:** 2026-12-25
+**Verzija:** 1.1.32
+**Datum:** 2026-12-28
 
 ---
 
@@ -132,6 +132,8 @@
 | PATCH-FS-107 | 2026-12-25 | **BM PATCH-107 / CR-016.** Dodat BR-389: direktno slanje događaja na odobrenje sa moderatorske forme kreiranja. Precizirani §5.5.3, BR-374 i BR-375. Moderator nema direktnu objavu. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. Verzija 1.1.29. |
 | PATCH-FS-108 | 2026-12-25 | **BM PATCH-108.** Status only. Poslovna pravila CR-016 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan. RG-001 = UPDATE zbog CR-017. Preostaju integracija i produkciono prihvatanje. Nije produkcija. Verzija 1.1.30. |
 | PATCH-FS-109 | 2026-12-25 | **BM PATCH-109 / CR-017 Planned.** Dodat BR-390: geografski registar lokacija. Koordinate su opcione. Urednik bira marker. Posjetilac koristi Google Maps navigaciju. Automatska pretraga adresa nije u obuhvatu prve verzije. Nije implementirano. Nije produkcija. Verzija 1.1.30. |
+| PATCH-FS-110 | 2026-12-28 | **BM PATCH-110 / CR-017 lokalno.** Precizirani BR-390, BR-076 i javni prikaz lokacije: opcioni kompletan par koordinata, izbor markera od strane Urednika, očuvanje postojećih koordinata, eksplicitno uklanjanje i „Uputstva za dolazak“ na javnom detalju. Nema ugrađene javne mape. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. Verzija 1.1.31. |
+| PATCH-FS-111 | 2026-12-28 | **BM PATCH-111.** Status only. Poslovna pravila CR-017 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju 4/4 PASS. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS. Kontrolisana migracija lokalne aplikacione baze uspješna. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-018 i CR-019 ostaju Planned. Nije produkcija. Verzija 1.1.32. |
 
 Napomena:
 
@@ -696,7 +698,7 @@ Lokacija pripada održavanju i prikazuje se samo ako je unesena.
 
 U V1 lokacija je tekstualni podatak.
 
-Sistem ne prikazuje mapu niti obavezan GPS prikaz lokacije. CR-017 je poslovno usvojen kao Planned i nije implementiran: prva verzija geografskog registra predviđa opcione koordinate, izbor markera od strane Urednika i Google Maps navigaciju za posjetioce. Do implementacije CR-017 važi V1 prikaz bez mape.
+Sistem ne prikazuje ugrađenu javnu mapu niti obavezan GPS prikaz lokacije. CR-017 je lokalno implementiran: uz naziv kataloške Lokacije konkretnog održavanja, kada postoji kompletan par koordinata, prikazuju se diskretna ikonica i link „Uputstva za dolazak“ ka Google Maps navigaciji. Link je dostupan i gostu. Lokacija bez koordinata i ručni naziv ostaju tekstualni prikaz.
 
 Napomena: Trenutna implementacija može čuvati datum, vrijeme i lokaciju direktno na događaju bez zasebnog modela održavanja. To je implementaciono odstupanje i evidentira se u Technical Overview-u; funkcionalni zahtjev ostaje usklađen sa Business Modelom.
 
@@ -769,8 +771,8 @@ Nijedna ključna informacija ne smije postati nedostupna na manjem ekranu.
 Sljedeće funkcije i podaci nisu dio V1 detalja događaja:
 
 * galerija fotografija;
-* mapa (V1; CR-017 Planned, nije implementiran);
-* GPS prikaz (V1; CR-017 Planned, nije implementiran);
+* ugrađena javna mapa (CR-017 ne uvodi javnu mapu; Urednik koristi mapu samo na formi kataloga Lokacija);
+* obavezan GPS prikaz (koordinate ostaju opcione);
 * dijeljenje;
 * štampanje kao posebna funkcija;
 * dodavanje u lični kalendar;
@@ -2186,7 +2188,7 @@ Naziv lokacije je obavezan.
 
 Ostali podaci o lokaciji mogu biti definisani.
 
-CR-017 Planned: geografske koordinate kataloške Lokacije su opcione. Lokacija bez koordinata ostaje dozvoljena. Implementacija nije započeta.
+CR-017: geografske koordinate kataloške Lokacije su opcione. Dozvoljen je samo kompletan validan par ili oba polja prazna. Lokacija bez koordinata ostaje dozvoljena. Lokalno implementirano. Nije produkcija.
 
 ---
 
@@ -3800,9 +3802,11 @@ Moderator nema direktnu objavu. Postojeća forma izmjene nacrta i njena akcija �
 
 #### BR-390 – Geografski registar lokacija (CR-017)
 
-**Poslovno usvojeno. Status Planned. Nije implementirano.** Kataloška Lokacija može imati opcione geografske koordinate. Urednik bira marker na mapi zasnovanoj na Leaflet/OpenStreetMap. Posjetilac može otvoriti Google Maps navigaciju ka lokaciji sa koordinatama. Automatska pretraga adresa nije u obuhvatu prve verzije. Postojeća pravila kataloga, ručnog naziva i opcionih koordinata ostaju: Lokacija bez koordinata i dalje može postojati.
+**Status In Progress. Lokalno implementirano, tehnički i praktično validirano i lokalno commitovano. Nije produkcija.** Kataloška Lokacija može imati opcione geografske koordinate. Dozvoljen je samo kompletan validan par ili oba polja prazna. Urednik bira, pomjera i eksplicitno uklanja marker na mapi zasnovanoj na Leaflet/OpenStreetMap. Izostavljena polja i nedostupna mapa ne brišu postojeće koordinate. Posjetilac, uključujući gosta, može otvoriti „Uputstva za dolazak“ za katalošku Lokaciju konkretnog održavanja sa koordinatama. Javni detalj ne učitava mapu. Automatska pretraga adresa, geokodiranje, Google Maps API i geolokacija posjetioca nijesu u obuhvatu prve verzije. Postojeća pravila kataloga, ručnog naziva i opcionih koordinata ostaju: Lokacija bez koordinata i dalje može postojati.
 
-**Kriterijum prihvatanja:** pravilo je evidentirano kao Planned. Implementacija nije započeta.
+**Kriterijum prihvatanja:** Urednik čuva Lokaciju bez koordinata ili sa kompletnim parom; nepotpun par se odbija; postojeće koordinate ostaju bez eksplicitnog uklanjanja; javni detalj nudi navigaciju samo kada koordinate postoje.
+
+**Status:** In Progress. Lokalno implementirano, tehnički i praktično validirano 4/4 i lokalno commitovano. Nije produkcija. Formalno zatvaranje slijedi poslije produkcionog prihvatanja.
 
 ---
 
@@ -5845,3 +5849,5 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-25 | FS-001 v1.1.29 (PATCH-FS-107): dodat BR-389. CR-016 lokalno implementiran i tehnički validiran. Namjenski 15/15 PASS, 142 asercije. Povezana regresija 147/147 PASS, 1315 asercija. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.30 (PATCH-FS-108): status only. Vlasnik je potvrdio praktičnu validaciju CR-016 2/2 PASS. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan. RG-001 = UPDATE zbog CR-017. Nije produkcija. |
 | 2026-12-25 | FS-001 v1.1.30 (PATCH-FS-109): dodat BR-390. CR-017 Planned. Geografski registar lokacija. Nije implementirano. Nije produkcija. |
+| 2026-12-28 | FS-001 v1.1.31 (PATCH-FS-110): CR-017 lokalno implementiran i tehnički validiran. Precizirani BR-390 i javni prikaz. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| 2026-12-28 | FS-001 v1.1.32 (PATCH-FS-111): status only. Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |

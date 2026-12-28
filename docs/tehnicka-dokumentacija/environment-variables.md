@@ -288,6 +288,19 @@ Produkcijski `.env` se ne mijenja zbog PHP upload limita. Shared hosting (provje
 |-----------|---------|
 | `VITE_APP_NAME` | Frontend build |
 
+## CR-017 mapa Lokacija
+
+Izvor u kodu: `config/cultural_map.php`. Javni detalj ne učitava pločice.
+
+| Varijabla | Default | Namjena |
+|-----------|---------|---------|
+| `KK_MAP_TILE_URL` | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | URL kartografskih pločica |
+| `KK_MAP_ATTRIBUTION` | OpenStreetMap contributors + copyright link | Atribucija na uredničkoj mapi |
+| `KK_MAP_MAX_ZOOM` | `19` | Najveći zum |
+| `KK_MAP_DEFAULT_LAT` | `42.4247` | Početna širina, područje Kotora |
+| `KK_MAP_DEFAULT_LNG` | `18.7712` | Početna dužina, područje Kotora |
+| `KK_MAP_DEFAULT_ZOOM` | `14` | Početni zum |
+
 ---
 
 ## AWS (Laravel default)

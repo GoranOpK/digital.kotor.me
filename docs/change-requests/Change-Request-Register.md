@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.42
+**Verzija:** 0.44
 **Datum:** 2026-12-28
 
 ---
@@ -72,7 +72,7 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-014 | Naslovni prikaz aktuelnih i najavljenih manifestacija | KK-BM-001 v1.1.23 BM-PK-45; KK-FS-001 v1.1.23 BR-387. Poslovno usvojeno 2026-12-17. Lokalno implementiran, tehnički validiran i lokalno commitovan na `feature/kk-cr-014-homepage-manifestations`. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
 | CR-015 | Javni pregled Kalendara kulture bez prijave | KK-BM-001 v1.1.28 BM-PK-46; KK-FS-001 v1.1.28 BR-388. KK-PROVJERA-GOST je lokalno riješen kroz ovaj zahtjev. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-015-guest-public-access`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend, Permissions | In Progress |
 | CR-016 | Direktno slanje događaja na odobrenje sa moderatorske forme kreiranja | KK-BM-001 v1.1.30 BM-MOD-29; KK-FS-001 v1.1.30 BR-389. Lokalno implementiran, tehnički validiran, praktično potvrđen 2/2 i lokalno commitovan na `feature/kk-cr-016-moderator-direct-submit`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
-| CR-017 | Geografski registar lokacija | KK-BM-001 v1.1.30 BM-LK-13; KK-FS-001 v1.1.30 BR-390. Leaflet/OpenStreetMap, opcione koordinate postojećih lokacija, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Nije implementiran. Nije produkcija | Medium | UI, Backend, Database | Planned |
+| CR-017 | Geografski registar lokacija | KK-BM-001 v1.1.32 BM-LK-13; KK-FS-001 v1.1.32 BR-390. Leaflet/OpenStreetMap, opcione koordinate postojećih lokacija, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-017-location-geospatial-registry`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI, Backend, Database | In Progress |
 | CR-018 | Reorganizacija forme za uređivanje nacrta događaja | Poslovno usvojeno 2026-12-28. Za Urednika i Moderatora. Redosljed: podaci događaja, vrijeme održavanja, isticanje, završne akcije. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, bez nepotrebnih međukoraka. Nije implementiran. Nije produkcija | Medium | UI, Backend, Permissions | Planned |
 | CR-019 | Ujednačavanje kartica događaja na naslovnoj strani | Poslovno usvojeno 2026-12-28. Istaknuti događaji koriste isti kompaktni horizontalni prikaz kao naredni događaji. Jednake dimenzije fotografija, tipografija, razmaci i statusne oznake. Fotografija bez odsijecanja i deformacije. Zajednička komponenta prikaza. Limit od tri istaknuta događaja, sortiranje i poslovna logika ostaju. Responsive prikaz. Nije implementiran. Nije produkcija | Medium | UI | Planned |
 
@@ -627,7 +627,7 @@ Geografski registar lokacija.
 
 ### Referenca
 
-KK-BM-001 BM-LK-13; KK-FS-001 BR-390; KK-TS-006 v0.1.2.
+KK-BM-001 BM-LK-13; KK-FS-001 BR-390; KK-TS-006 v0.1.4.
 
 ### Opis
 
@@ -635,7 +635,7 @@ Geografski registar lokacija pomoću Leaflet/OpenStreetMap. Koordinate postojeć
 
 ### Status
 
-**Planned.** Poslovno usvojeno. Implementacija nije započeta. Nema migracije. Nije produkcija.
+**In Progress.** Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-017-location-geospatial-registry`. Kontrolisana migracija lokalne aplikacione baze uspješna. Nije na `main`. Nije produkcija. Nije formalno zatvoren. Formalni status ostaje In Progress do produkcionog prihvatanja.
 
 ### Kriterijumi prihvatanja (CR-017)
 
@@ -644,6 +644,7 @@ Geografski registar lokacija pomoću Leaflet/OpenStreetMap. Koordinate postojeć
 3. Posjetilac može otvoriti Google Maps navigaciju ka lokaciji sa koordinatama.
 4. Automatska pretraga adresa nije dio prve verzije.
 5. Lokacija bez koordinata ostaje dozvoljena.
+6. Izostavljena polja i nedostupna mapa ne brišu postojeće koordinate; uklanjanje je eksplicitna akcija Urednika.
 
 ---
 
@@ -792,3 +793,5 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-25 | Evidentiran CR-016 (In Progress): direktno slanje događaja na odobrenje sa moderatorske forme kreiranja. Lokalno implementiran i tehnički validiran na `feature/kk-cr-016-moderator-direct-submit`. Namjenski 15/15 PASS, 142 asercije. Povezana regresija 147/147 PASS, 1315 asercija. Praktična validacija nije izvršena. Nije commitovano. Nije na `main`. Nije produkcija. KK-BM-001 1.1.29, KK-FS-001 1.1.29. Registar 0.40. |
 | 2026-12-25 | CR-016: vlasnik je potvrdio praktičnu validaciju 2/2 PASS. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. Evidentiran CR-017 (Planned): geografski registar lokacija. Implementacija CR-017 nije započeta. RG-001 = UPDATE. Status CR-016 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.30, KK-FS-001 1.1.30. Registar 0.41. |
 | 2026-12-28 | CR-017 potvrđen kao postojeći Planned unos; nije dupliran. Evidentirani CR-018 (Planned): reorganizacija forme za uređivanje nacrta događaja za Urednika i Moderatora. Evidentiran CR-019 (Planned): ujednačavanje kartica događaja na naslovnoj strani. Implementacija nije započeta. Nije commitovano. Nije produkcija. Registar 0.42. |
+| 2026-12-28 | CR-017 lokalno implementiran i tehnički validiran na `feature/kk-cr-017-location-geospatial-registry`. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS; ikonice markera dostupne. Migracija samo nad testnom bazom. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-018 i CR-019 ostaju Planned. KK-BM-001 1.1.31, KK-FS-001 1.1.31. Registar 0.43. |
+| 2026-12-28 | CR-017: vlasnik je potvrdio praktičnu validaciju 4/4 PASS. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS. Kontrolisana migracija lokalne aplikacione baze uspješna, uz SQL backup i potvrđeno očuvanje podataka. Baseline greške `CulturalOccurrenceDomainTest` i `CulturalOccurrenceGeneratorTest` potvrđene kao postojeći problem fiksnih datuma bez zamrzavanja vremena; ispravka obavezna prije završne integracije. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress. CR-018 i CR-019 ostaju Planned. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.32, KK-FS-001 1.1.32. Registar 0.44. |

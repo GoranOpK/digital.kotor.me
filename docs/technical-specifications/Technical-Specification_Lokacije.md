@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Lokacije  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.2  
-**Datum:** 2026-12-25
+**Verzija:** 0.1.4
+**Datum:** 2026-12-28
 
 ---
 
@@ -20,6 +20,8 @@
 | 0.1.1 | 2026-07-30 | Korekcija prema novim PO odlukama za razrješenje KON-LOC-01 i KON-LOC-02: katalog Lokacija je opcioni za ponovno korišćenje, ručni unos naziva Lokacije je dozvoljen, kataloška referenca je opciona, merge i referencijalni integritet važe za postojeće kataloške veze. Bez promjene opsega V1 (fizičke Lokacije). |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 0.1.2 | 2026-12-25 | **CR-017 Planned.** Evidentirano poslovno usvojeno pravilo BM-LK-13 / BR-390: geografski registar lokacija, opcione koordinate, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Tehnička razrada i implementacija nijesu započete. Nije produkcija. |
+| 0.1.3 | 2026-12-28 | **CR-017 lokalno.** Tehnička razrada i lokalna implementacija: opcioni `latitude`/`longitude` na kataloškoj Lokaciji, serverska validacija kompletnog para, Leaflet/OpenStreetMap samo na uredničkim formama, očuvanje koordinata i eksplicitno uklanjanje. Nije commitovano. Nije produkcija. |
+| 0.1.4 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Kontrolisana migracija lokalne aplikacione baze uspješna. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 ---
 
@@ -93,7 +95,7 @@ KK-TS-006 obuhvata:
 * referencijalni integritet kataloških veza i atomski merge kataloških Lokacija;
 * audit za poslovno značajne radnje nad Lokacijom;
 * V1 granicu: isključivo fizičke Lokacije;
-* CR-017 Planned: geografski registar lokacija. Tehnička razrada i implementacija nijesu započete.
+* CR-017 In Progress: geografski registar lokacija. Lokalno implementiran, tehnički i praktično validiran i lokalno commitovan. Nije produkcija.
 
 ## 1.3 Zavisnosti
 
@@ -247,7 +249,8 @@ Obavezno:
 
 Opciono:
 
-* dodatni opisni podaci Lokacije u skladu sa FS.
+* dodatni opisni podaci Lokacije u skladu sa FS;
+* geografske koordinate `latitude` i `longitude` (CR-017). Dozvoljen je samo kompletan validan par ili oba polja prazna. Koordinate pripadaju kataloškoj Lokaciji, ne Održavanju i ne ručnom nazivu.
 
 ## 6.2 Relacije
 
@@ -274,6 +277,13 @@ Opciono:
 
 * samo Aktivna kataloška Lokacija dostupna je za nove kataloške veze;
 * Deaktivirana kataloška Lokacija ostaje validna za istorijske veze.
+
+## 7.4 Geografske koordinate (CR-017)
+
+* `latitude` je između -90 i 90; `longitude` je između -180 i 180;
+* oba polja prazna ili kompletan par;
+* izostavljena polja i neuspješno učitavanje mape na izmjeni ne brišu postojeće koordinate;
+* uklanjanje koordinata zahtijeva eksplicitnu akciju Urednika.
 
 ## 7.3 Merge validacije
 
@@ -317,6 +327,8 @@ Audit je nepromjenjiv i ne predstavlja rollback mehanizam.
 | KK-TS-004 | Lokacija pripada Održavanju |
 | KK-TS-010 | Urednički workflow Lokacija |
 | KK-TS-012 | Centralna Evidencija aktivnosti za lokacijske radnje |
+| Leaflet / OpenStreetMap | Urednička mapa kataloga; pločice i atribucija su konfigurabilni; javni detalj ne učitava mapu |
+| Google Maps URL | Javna navigacija bez Google Maps API-ja |
 
 ---
 
@@ -374,3 +386,4 @@ Nema otvorenih Product Owner pitanja za KK-TS-006 na osnovu usvojenih odluka PO-
 2. Implementacija mora ostati usklađena sa pravilom da Organizator nije operativna uloga.
 3. Uvođenje online/hibridnih Lokacija zahtijeva novu Product Owner odluku prije izmjene BM/FS/TS.
 4. Merge utiče samo na kataloške reference; ručno uneseni tekst Lokacije ne mijenja se automatski.
+5. CR-017: Leaflet se učitava samo na kreiranju i izmjeni kataloške Lokacije. Ako mapa nije dostupna, ostala polja forme ostaju funkcionalna. Javni detalj koristi Google Maps URL, bez ugrađene mape.

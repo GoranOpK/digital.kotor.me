@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-FR-001
 **Status dokumenta:** AKTIVAN
 **Verzija:** 0.2
-**Datum:** 2026-12-25
+**Datum:** 2026-12-28
 **Scope:** modul Kalendar kulture (nije globalni Feature Registry platforme Digital Kotor)
 
 ---
@@ -123,7 +123,7 @@ FT-001 je aktivan modul. **Kalendar kulture V1 = COMPLETE** (Faze 0–8 + Završ
 | PO-U / BM-UR-14 | Sačuvaj i nastavi → U pripremi (tehnički `draft`; nije novi status; Mod = Nacrt). Produkcija. | BM-UR-14, BM-ST-03, BM-ST-11, BM-EP-11 | BR-013, BR-015, BR-016, BR-289 | KK-TS-003 §4.2–§4.3; KK-TS-010 §10.7.0 / DU-03 |
 | PO-U / BM-UR-18 | CR-009 lokalno: Sačuvaj nacrt / Objavi događaj / Otkaži. Ciljana korekcija slanja `editor_action`. Lokalno commitovano. Vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Nije na `main`. Nije produkcija. Nije formalno zatvoreno. | BM-UR-18 | BR-382, BR-291 | KK-TS-003 §4.3 / §15; KK-TS-010 §10.7.0 |
 | BM-MOD-29 | CR-016 lokalno: Otkaži / Sačuvaj nacrt / Pošalji na odobrenje sa moderatorske forme kreiranja. Moderator nema direktnu objavu. Tehnički validirano. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS. Lokalno commitovano. Nije produkcija. | BM-MOD-29, BM-DG-14 | BR-389, BR-374, BR-375 | KK-TS-003 §4.3 / §15; KK-TS-010 §10.7.0 |
-| BM-LK-13 | CR-017 Planned: geografski registar lokacija. Opcione koordinate, izbor markera od strane Urednika, Google Maps navigacija. Automatska pretraga adresa nije u prvoj verziji. Nije implementirano. Nije produkcija. | BM-LK-13 | BR-390 | KK-TS-006 v0.1.2 |
+| BM-LK-13 | CR-017 lokalno: geografski registar lokacija. Opcione koordinate, izbor markera od strane Urednika, Google Maps navigacija. Automatska pretraga adresa nije u prvoj verziji. Tehnički i praktično validirano 4/4. Lokalno commitovano. Nije produkcija. | BM-LK-13 | BR-390 | KK-TS-006 v0.1.4 |
 | PO-U / BM-UR-15 | Trajno brisanje samo nikad objavljenog (U pripremi / `draft`) | BM-UR-15 | BR-290 | KK-TS-003 §4.12; KK-TS-010 §10.13 |
 | PO-U / PO-DG-05 preciz. | Direct publish bez approval; publish gate; ručni Org ne blokira | BM-ST-04, BM-UR-06 | BR-018, BR-028, BR-291 | KK-TS-003 §4.6; KK-TS-010 |
 | PO-U / BM-UR-16 | Direktan published content edit (Urednik, bez registrovanog Org); Mod proposal ostaje | BM-UR-16, BM-ST-11 | BR-025 (supersede partial), BR-292 | KK-TS-003 §4.7/§4.13; KK-TS-010 §10.5 |
@@ -326,9 +326,9 @@ Povezana dokumentacija (Manifestacija):
 
 Povezana dokumentacija (Lokacije):
 
-* Business Model — BM-07 (BM-LK-01–BM-LK-13), BM-GL-13, PATCH-040, PATCH-041, PATCH-109; PO-LOC-01–PO-LOC-07; CR-017 Planned
-* Functional Specification — §5.9 (BR-074–BR-080, BR-206–BR-223), PATCH-FS-042, PATCH-FS-043
-* Technical Specification — `docs/technical-specifications/Technical-Specification_Lokacije.md` (KK-TS-006; verzija 0.1.2; Usvojen; CR-017 Planned, nije implementiran)
+* Business Model — BM-07 (BM-LK-01–BM-LK-13), BM-GL-13, PATCH-040, PATCH-041, PATCH-109, PATCH-110, PATCH-111; PO-LOC-01–PO-LOC-07; CR-017 In Progress
+* Functional Specification — §5.9 (BR-074–BR-080, BR-206–BR-223), PATCH-FS-042, PATCH-FS-043, PATCH-FS-110
+* Technical Specification — `docs/technical-specifications/Technical-Specification_Lokacije.md` (KK-TS-006; verzija 0.1.4; Usvojen; CR-017 lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija)
 
 Povezana dokumentacija (Kategorije i oznake):
 
@@ -605,3 +605,5 @@ Istorijski changelog zapisi FT-004 ostaju kao istorija.
 | 2026-12-25 | FT-001 — **CR-015 lokalni commit:** vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Status In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. BM 1.1.28, FS 1.1.28, TS-009 1.0.45. |
 | 2026-12-25 | FT-001 — **CR-016 lokalno:** moderatorska forma kreiranja ima „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Lokalno implementiran i tehnički validiran na `feature/kk-cr-016-moderator-direct-submit`. Namjenski 15/15 PASS, 142 asercije. Povezana regresija 147/147 PASS, 1315 asercija. Praktična validacija nije izvršena. Nije commitovano i nije produkcija. BM 1.1.29, FS 1.1.29, TS-003 0.1.36, TS-010 1.0.41. RG-001 = UPDATE. |
 | 2026-12-25 | FT-001 — **CR-016 lokalni commit:** vlasnik je potvrdio praktičnu validaciju 2/2 PASS. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. CR-017 evidentiran kao Planned, bez implementacije. RG-001 = UPDATE. Status CR-016 In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. BM 1.1.30, FS 1.1.30, TS-003 0.1.37, TS-010 1.0.42, TS-006 0.1.2. |
+| 2026-12-28 | FT-001 — **CR-017 lokalno:** geografski registar lokacija implementiran i tehnički validiran na `feature/kk-cr-017-location-geospatial-registry`. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Praktična validacija nije izvršena. Nije commitovano i nije produkcija. CR-018 i CR-019 ostaju Planned. BM 1.1.31, FS 1.1.31, TS-006 0.1.3, TS-009 1.0.46, TS-010 1.0.43. RG-001 = UPDATE. |
+| 2026-12-28 | FT-001 — **CR-017 lokalni commit:** vlasnik je potvrdio praktičnu validaciju 4/4 PASS. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS. Kontrolisana migracija lokalne aplikacione baze uspješna. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress. CR-018 i CR-019 ostaju Planned. RG-001 = UPDATE. Nije na `main`. Nije produkcija. Nije formalno zatvoren. BM 1.1.32, FS 1.1.32, TS-006 0.1.4, TS-009 1.0.47, TS-010 1.0.44. |
