@@ -26,7 +26,7 @@ Vlasnik je prihvatio ujednačeni prikaz naslovnih fotografija događaja i manife
 - okvir detalja 440 × 330 px, odnos 4:3;
 - proporcionalan mobilni prikaz uz očuvan odnos 4:3;
 - prikaz cijele fotografije bez deformacije i odsijecanja (`object-fit: contain`);
-- očuvane dimenzije postojećih kartica.
+- očuvane dimenzije postojećih kartica u vrijeme ove korekcije. Kasniji CR-019 postavlja kartice istaknutih događaja na naslovnoj na 96 × 96 px, isto kao naredne događaje, uz `object-fit: contain`. Detalj, lista, arhiva i kartice manifestacija ostaju.
 
 Tekst na detalju ostaje pored fotografije na desktopu i prilagođava se raspoloživoj širini na mobilnom prikazu. Neutralna svijetlosiva pozadina i postojeći zaobljeni uglovi ostaju. Podrazumijevane fotografije ostaju. Kompaktni raspored CR-014 ostaje nepromijenjen.
 

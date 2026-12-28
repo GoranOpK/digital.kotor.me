@@ -45,31 +45,10 @@
     .kk-stat-label { font-size: .88rem; color: var(--kk-muted); margin-bottom: 6px; }
     .kk-stat-value { font-size: 1.45rem; font-weight: 700; color: #111827; }
     .kk-section-title { font-size: 1.25rem; margin-bottom: 14px; font-weight: 700; color: #111827; text-align: center; }
-    .kk-featured { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; }
-    .kk-feature-card {
-        border: 1px solid var(--kk-border);
-        border-radius: 10px;
-        overflow: hidden;
-        background: #fff;
-    }
-    .kk-feature-image {
-        width: 100%;
-        aspect-ratio: 1 / 1;
-        height: auto;
-        object-fit: contain;
-        object-position: center;
-        background: #f3f4f6;
-        display: block;
-    }
-    .kk-feature-content {
-        padding: 12px 14px;
-    }
-    .kk-feature-meta { font-size: .88rem; color: var(--kk-muted); margin-bottom: 8px; }
-    .kk-feature-title { font-size: 1rem; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
-    .kk-feature-desc { font-size: .88rem; color: #4b5563; margin: 0; }
-    .kk-bottom { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; margin-bottom: 30px; align-items: start; }
-    .kk-calendar { padding: 20px; }
-    .kk-featured-wrap { padding: 20px; }
+    .kk-featured { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: start; }
+    .kk-bottom { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 16px; margin-bottom: 30px; align-items: start; }
+    .kk-calendar { padding: 20px; min-width: 0; }
+    .kk-featured-wrap { padding: 20px; min-width: 0; align-self: start; height: auto; }
     .kk-calendar-header {
         display: flex;
         justify-content: center;
@@ -100,33 +79,41 @@
         color: #111827;
         margin-bottom: 10px;
     }
-    .kk-upcoming-list {
+    .kk-upcoming-list,
+    .kk-home-event-list {
         display: grid;
         gap: 8px;
     }
-    .kk-upcoming-item {
+    .kk-upcoming-item,
+    .kk-home-event-card {
         border: 1px solid #e5e7eb;
         border-radius: 8px;
         background: #fff;
         overflow: hidden;
         height: 96px;
+        min-width: 0;
+        max-width: 100%;
     }
-    .kk-upcoming-item-empty {
+    .kk-upcoming-item-empty,
+    .kk-home-event-empty {
         display: flex;
         align-items: center;
         padding: 8px 10px;
         height: auto;
         min-height: 48px;
     }
-    .kk-upcoming-link {
+    .kk-upcoming-link,
+    .kk-home-event-link {
         display: flex;
         flex-direction: row;
         align-items: stretch;
         height: 100%;
+        min-width: 0;
         color: inherit;
         text-decoration: none;
     }
-    .kk-upcoming-link:hover {
+    .kk-upcoming-link:hover,
+    .kk-home-event-link:hover {
         background: #f9fafb;
     }
     .kk-show-all {
@@ -149,7 +136,8 @@
         background: #f9fafb;
         border-color: #c4c9d2;
     }
-    .kk-upcoming-photo {
+    .kk-upcoming-photo,
+    .kk-home-event-photo {
         flex: 0 0 96px;
         width: 96px;
         height: 96px;
@@ -157,7 +145,9 @@
         overflow: hidden;
     }
     .kk-upcoming-photo img,
-    .kk-upcoming-image {
+    .kk-upcoming-image,
+    .kk-home-event-photo img,
+    .kk-home-event-image {
         width: 100%;
         height: 100%;
         object-fit: contain;
@@ -167,7 +157,8 @@
         border-radius: 0;
         background: #f3f4f6;
     }
-    .kk-upcoming-body {
+    .kk-upcoming-body,
+    .kk-home-event-body {
         flex: 1 1 auto;
         min-width: 0;
         padding: 10px 12px;
@@ -176,15 +167,18 @@
         justify-content: center;
         overflow: hidden;
     }
-    .kk-upcoming-meta {
+    .kk-upcoming-meta,
+    .kk-home-event-meta {
         font-size: 12px;
         color: #6b7280;
         margin-bottom: 3px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        max-width: 100%;
     }
-    .kk-upcoming-name {
+    .kk-upcoming-name,
+    .kk-home-event-name {
         font-size: 13px;
         color: #111827;
         font-weight: 700;
@@ -193,6 +187,8 @@
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
     .kk-weekdays {
         display: grid;
@@ -736,34 +732,14 @@
                                     'back' => request()->getRequestUri(),
                                 ]);
                             @endphp
-                            <div class="kk-upcoming-item">
-                                @if($cardHref)
-                                    <a href="{{ $cardHref }}" class="kk-upcoming-link">
-                                @else
-                                    <div class="kk-upcoming-link">
-                                @endif
-                                    <div class="kk-upcoming-photo kk-public-status-photo">
-                                        <img src="{{ $event->imageUrl() }}" alt="{{ $event->naslov }}">
-                                        @include('cultural-calendar.partials.public-status-badge', ['event' => $event, 'variant' => 'card'])
-                                    </div>
-                                    <div class="kk-upcoming-body">
-                                        <div class="kk-upcoming-meta">
-                                            {{ optional($cardDatum)->format('d.m.Y') }}
-                                            @if($cardVrijeme)
-                                                • {{ substr((string) $cardVrijeme, 0, 5) }}
-                                            @endif
-                                            @if($cardLokacija)
-                                                • {{ $cardLokacija }}
-                                            @endif
-                                        </div>
-                                        <div class="kk-upcoming-name">{{ $event->naslov }}</div>
-                                    </div>
-                                @if($cardHref)
-                                    </a>
-                                @else
-                                    </div>
-                                @endif
-                            </div>
+                            @include('cultural-calendar.partials.homepage-event-card', [
+                                'event' => $event,
+                                'href' => $cardHref,
+                                'datum' => $cardDatum,
+                                'vrijeme' => $cardVrijeme,
+                                'lokacija' => $cardLokacija,
+                                'showBadge' => true,
+                            ])
                         @empty
                             <div class="kk-upcoming-item kk-upcoming-item-empty">
                                 <div class="kk-upcoming-name" style="font-weight:500; color:#6b7280;">Nema događaja za odabrani datum.</div>
@@ -799,44 +775,16 @@
                                     'back' => request()->getRequestUri(),
                                 ]);
                             @endphp
-                            <div class="kk-upcoming-item">
-                                @if($cardHref)
-                                    <a href="{{ $cardHref }}" class="kk-upcoming-link">
-                                @else
-                                    <div class="kk-upcoming-link">
-                                @endif
-                                    <div class="kk-upcoming-photo kk-public-status-photo">
-                                        <img src="{{ $event->imageUrl() }}" alt="{{ $event->naslov }}">
-                                        @if(! $isPostponedInfo)
-                                            @include('cultural-calendar.partials.public-status-badge', ['event' => $event, 'variant' => 'card'])
-                                        @endif
-                                    </div>
-                                    <div class="kk-upcoming-body">
-                                        <div class="kk-upcoming-meta">
-                                            @if($isPostponedInfo)
-                                                <span>Odgođeno</span>
-                                                <span>• Prvobitni termin: {{ optional($cardDatum)->format('d.m.Y') }}</span>
-                                            @else
-                                                {{ optional($cardDatum)->format('d.m.Y') }}
-                                                @if($cardVrijeme)
-                                                    • {{ substr((string) $cardVrijeme, 0, 5) }}
-                                                @endif
-                                                @if($cardLokacija)
-                                                    • {{ $cardLokacija }}
-                                                @endif
-                                            @endif
-                                        </div>
-                                        <div class="kk-upcoming-name">{{ $event->naslov }}</div>
-                                        @if($additionalCount > 0)
-                                            <div class="kk-upcoming-meta">+ još {{ $additionalCount }} {{ $additionalCount === 1 ? 'termin' : 'termina' }}</div>
-                                        @endif
-                                    </div>
-                                @if($cardHref)
-                                    </a>
-                                @else
-                                    </div>
-                                @endif
-                            </div>
+                            @include('cultural-calendar.partials.homepage-event-card', [
+                                'event' => $event,
+                                'href' => $cardHref,
+                                'datum' => $cardDatum,
+                                'vrijeme' => $cardVrijeme,
+                                'lokacija' => $cardLokacija,
+                                'showBadge' => ! $isPostponedInfo,
+                                'postponedInfo' => $isPostponedInfo,
+                                'additionalCount' => $additionalCount,
+                            ])
                         @empty
                             <div class="kk-upcoming-item kk-upcoming-item-empty">
                                 <div class="kk-upcoming-name" style="font-weight:500; color:#6b7280;">Nema narednih događaja.</div>
@@ -853,7 +801,7 @@
 
         <aside class="kk-card kk-featured-wrap">
             <h2 class="kk-section-title">Istaknuti događaji</h2>
-            <div class="kk-featured">
+            <div class="kk-featured kk-home-event-list">
                 @if($featuredEvents->isNotEmpty())
                     @foreach($featuredEvents as $event)
                         @php
@@ -866,51 +814,19 @@
                                 'back' => request()->getRequestUri(),
                             ]);
                         @endphp
-                        <article class="kk-feature-card">
-                            @if($cardHref)
-                                <a href="{{ $cardHref }}" style="display:block; color:inherit; text-decoration:none;">
-                            @else
-                                <div style="display:block; color:inherit;">
-                            @endif
-                            <div class="kk-public-status-photo">
-                                <img
-                                    src="{{ $event->imageUrl() }}"
-                                    alt="{{ $event->naslov }}"
-                                    class="kk-feature-image"
-                                >
-                                @include('cultural-calendar.partials.public-status-badge', ['event' => $event, 'variant' => 'card'])
-                            </div>
-                            <div class="kk-feature-content">
-                                <div class="kk-feature-meta">
-                                    {{ optional($cardDatum)->format('d.m.Y') }}
-                                    @if($cardVrijeme)
-                                        • {{ substr((string) $cardVrijeme, 0, 5) }}
-                                    @endif
-                                    @if($cardLokacija)
-                                        • {{ $cardLokacija }}
-                                    @endif
-                                </div>
-                                <div class="kk-feature-title">{{ $event->naslov }}</div>
-                                <p class="kk-feature-desc">{{ \Illuminate\Support\Str::limit($event->opis ?? '', 120) }}</p>
-                            </div>
-                            @if($cardHref)
-                                </a>
-                            @else
-                                </div>
-                            @endif
-                        </article>
+                        @include('cultural-calendar.partials.homepage-event-card', [
+                            'event' => $event,
+                            'href' => $cardHref,
+                            'datum' => $cardDatum,
+                            'vrijeme' => $cardVrijeme,
+                            'lokacija' => $cardLokacija,
+                            'showBadge' => true,
+                        ])
                     @endforeach
                 @else
-                    <article class="kk-feature-card">
-                        <img
-                            src="{{ asset('img/kalendar-kulture-default-event.png') }}"
-                            alt="Podrazumijevana slika događaja"
-                            class="kk-feature-image"
-                        >
-                        <div class="kk-feature-content">
-                            <div class="kk-feature-title">Trenutno nema istaknutih događaja.</div>
-                        </div>
-                    </article>
+                    <div class="kk-home-event-card kk-home-event-empty kk-upcoming-item kk-upcoming-item-empty">
+                        <div class="kk-home-event-name kk-upcoming-name" style="font-weight:500; color:#6b7280;">Trenutno nema istaknutih događaja.</div>
+                    </div>
                 @endif
             </div>
         </aside>

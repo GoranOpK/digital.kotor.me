@@ -205,10 +205,11 @@ class CulturalPublicFallbackImageTest extends TestCase
 
         $home = $this->actingAs($this->user)->get(route('cultural-calendar.index'));
         $home->assertOk();
-        $home->assertSee('kk-feature-image', false);
+        $home->assertSee('kk-home-event-photo', false);
         $home->assertSee('kk-upcoming-photo', false);
         $home->assertSee('object-fit: contain', false);
         $home->assertDontSee('object-fit: cover', false);
+        $home->assertDontSee('kk-feature-image', false);
 
         $archive = $this->actingAs($this->user)->get(route('cultural-calendar.archive'));
         $archive->assertOk();

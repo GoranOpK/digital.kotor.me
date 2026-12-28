@@ -29,7 +29,7 @@ Forma izmjene nacrta za Urednika i Moderatora ima redosljed: podaci događaja, v
 
 „Pošalji na odobrenje“ i „Objavi događaj“ čuvaju trenutne izmjene glavne forme i izvršavaju prelaz statusa u jednoj transakciji. Prethodno čuvanje nije obavezno. Neuspjeh poništava izmjene sadržaja, isticanja i statusa. Novoučitana fotografija se čisti poslije rollback-a. Pomoćne akcije termina, generatora i odvojenog isticanja privremeno čuvaju nesačuvani sadržaj glavne forme, bez upisa događaja.
 
-Forme kreiranja, zaključani pregledi, objavljeni događaji, ovlašćenja i životni ciklus ostaju. CR-019 ostaje Planned.
+Forme kreiranja, zaključani pregledi, objavljeni događaji, ovlašćenja i životni ciklus ostaju. CR-019 je kasnije lokalno implementiran, tehnički i praktično validiran i lokalno commitovan.
 
 Zapažanje vlasnika, van obuhvata CR-018: Uredniku nedostaje mogućnost brisanja događaja na odobrenju kojem su istekla održavanja. Provjera je završena 28.12.2026. Propust nije potvrđen. Vlasnik je prihvatio postojeće ponašanje. Nije implementirano u CR-018 i ne vodi se kao otvoreni zadatak.
 

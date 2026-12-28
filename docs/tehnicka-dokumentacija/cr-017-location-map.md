@@ -28,7 +28,7 @@
 - Posjetilac, uključujući gosta, koristi „Uputstva za dolazak“ na javnom detalju događaja.
 - Automatska pretraga adresa, geokodiranje, Google Maps API i geolokacija posjetioca nijesu u obuhvatu.
 
-Postojeća pravila kataloga Lokacija, ručnog naziva, generatora održavanja, manifestacija i ovlašćenja ostaju. CR-018 je kasnije lokalno implementiran, praktično potvrđen 3/3 i lokalno commitovan. CR-019 ostaje Planned.
+Postojeća pravila kataloga Lokacija, ručnog naziva, generatora održavanja, manifestacija i ovlašćenja ostaju. CR-018 je kasnije lokalno implementiran, praktično potvrđen 3/3 i lokalno commitovan. CR-019 je kasnije lokalno implementiran, tehnički i praktično validiran i lokalno commitovan.
 
 ## Tehnički ugovor
 

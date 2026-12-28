@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.47
+**Verzija:** 0.49
 **Datum:** 2026-12-28
 
 ---
@@ -74,7 +74,7 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-016 | Direktno slanje događaja na odobrenje sa moderatorske forme kreiranja | KK-BM-001 v1.1.30 BM-MOD-29; KK-FS-001 v1.1.30 BR-389. Lokalno implementiran, tehnički validiran, praktično potvrđen 2/2 i lokalno commitovan na `feature/kk-cr-016-moderator-direct-submit`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
 | CR-017 | Geografski registar lokacija | KK-BM-001 v1.1.32 BM-LK-13; KK-FS-001 v1.1.32 BR-390. Leaflet/OpenStreetMap, opcione koordinate postojećih lokacija, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-017-location-geospatial-registry`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI, Backend, Database | In Progress |
 | CR-018 | Reorganizacija forme za uređivanje nacrta događaja | KK-BM-001 v1.1.34 BM-MOD-30, BM-UR-19; KK-FS-001 v1.1.34 BR-391. Za Urednika i Moderatora. Redosljed: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, bez nepotrebnih međukoraka. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-018-draft-edit-workflow`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI, Backend, Permissions | In Progress |
-| CR-019 | Ujednačavanje kartica događaja na naslovnoj strani | Poslovno usvojeno 2026-12-28. Istaknuti događaji koriste isti kompaktni horizontalni prikaz kao naredni događaji. Jednake dimenzije fotografija, tipografija, razmaci i statusne oznake. Fotografija bez odsijecanja i deformacije. Zajednička komponenta prikaza. Limit od tri istaknuta događaja, sortiranje i poslovna logika ostaju. Responsive prikaz. Nije implementiran. Nije produkcija | Medium | UI | Planned |
+| CR-019 | Ujednačavanje kartica događaja na naslovnoj strani | KK-BM-001 v1.1.36 BM-PK-15; KK-FS-001 v1.1.36 BR-117, BR-262. Istaknuti događaji koriste isti kompaktni horizontalni prikaz kao naredni događaji. Zajednička komponenta. Limit, sortiranje i poslovna logika ostaju. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-019-homepage-event-cards`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI | In Progress |
 | CR-020 | Red čekanja za isticanje događaja | Poslovno usvojeno 2026-12-28. Najviše tri aktuelna javno istaknuta događaja. Ako nema slobodnog mjesta, događaj se objavljuje i stavlja u red čekanja. Red se sortira prema najbližem neisteklom planiranom održavanju. Oslobođeno mjesto automatski zauzima prvi podobni događaj. Istekli, otkazani i arhivirani događaji ne mogu automatski postati istaknuti. Urednik može ukloniti događaj iz reda. Moderatorski predlog i urednička odluka ostaju odvojeni. Portali razlikuju Istaknut, Na čekanju i Nije istaknut. Promjene se evidentiraju u Evidenciji aktivnosti. Ostaje eksplicitna objava bez isticanja. Nije implementiran. Nije produkcija | High | UI, Backend, Database | Planned |
 
 ---
@@ -694,7 +694,7 @@ Istaknuti događaji na naslovnoj strani koriste isti kompaktni horizontalni prik
 
 ### Status
 
-**Planned.** Poslovno usvojeno. Implementacija nije započeta. Nema migracije. Nije produkcija.
+**In Progress.** Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-019-homepage-event-cards`. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Tri testa `CulturalPatch064HomepagePostponedVisibilityTest` potvrđena su na polaznom commitu kao postojeći baseline problem fiksnih datuma; nijesu regresija CR-019. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju: vizuelni prikaz i navigacija — PASS. Nema migracije. Nije na `main`. Nije produkcija. Nije formalno zatvoren. CR-020 ostaje Planned.
 
 ### Kriterijumi prihvatanja (CR-019)
 
@@ -715,7 +715,7 @@ Red čekanja za isticanje događaja.
 
 ### Referenca
 
-Poslovno usvojeno 2026-12-28. Postojeći limit od najviše tri aktuelna javno istaknuta događaja ostaje. CR-008 predlog isticanja i urednička odluka ostaju odvojene funkcionalnosti. CR-019 ostaje Planned i nije dio ovog zahtjeva.
+Poslovno usvojeno 2026-12-28. Postojeći limit od najviše tri aktuelna javno istaknuta događaja ostaje. CR-008 predlog isticanja i urednička odluka ostaju odvojene funkcionalnosti. CR-019 je odvojen zahtjev i nije dio ovog zahtjeva.
 
 ### Opis
 
@@ -838,3 +838,5 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-28 | CR-018 vizuelna dorada: kartica „Upravljanje nacrtom“, ovlašćeno brisanje kao „Obriši nacrt“, upozorenje samo kada nedostaje odgovarajuće održavanje. Relevantni testovi 53/53 PASS, 530 asercija. Desktop i mobilni prikaz pregledani. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
 | 2026-12-28 | CR-018: vlasnik je potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Evidentirani propusti U1 i U2, njihove ispravke i uspješni ponovljeni testovi. Usvojena vizuelna dorada „Upravljanje nacrtom“. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress. CR-019 ostaje Planned. Evidentirano otvoreno zapažanje: Uredniku nedostaje brisanje događaja na odobrenju sa isteklim održavanjima; potrebna je zasebna provjera CR-012, bez implementacije u CR-018. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.34, KK-FS-001 1.1.34. Registar 0.46. |
 | 2026-12-28 | Evidentiran CR-020 (Planned): red čekanja za isticanje događaja. Oznaka CR-020 bila je slobodna. Implementacija nije započeta. Nije commitovano. Nije produkcija. CR-019 ostaje Planned. CR-012-BRISANJE-ODOBRENJE: provjera završena, propust nije potvrđen, vlasnik prihvatio postojeće ponašanje. Nije otvoreni zadatak. Registar 0.47. |
+| 2026-12-28 | CR-019 lokalno implementiran i tehnički validiran na `feature/kk-cr-019-homepage-event-cards`. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-020 ostaje Planned. KK-BM-001 1.1.35, KK-FS-001 1.1.35. Registar 0.48. |
+| 2026-12-28 | CR-019: vlasnik je 28.12.2026 potvrdio praktičnu validaciju: vizuelni prikaz i navigacija — PASS. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Tri Patch-064 testa potvrđena na polaznom commitu `241428d212ef244adff867e2ff306273a00f1434`, u odvojenom worktree-u i nad izolovanom testnom bazom, kao postojeći baseline problem fiksnih datuma. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress. CR-020 ostaje Planned. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.36, KK-FS-001 1.1.36. Registar 0.49. |

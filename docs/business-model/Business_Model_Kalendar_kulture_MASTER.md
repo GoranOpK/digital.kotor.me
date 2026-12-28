@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.34
+**Verzija:** 1.1.36
 **Datum:** 2026-12-28
 
 ---
@@ -130,6 +130,8 @@
 | PATCH-111 | 2026-12-28 | **Status only.** Poslovna pravila CR-017 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju 4/4 PASS. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS. Kontrolisana migracija lokalne aplikacione baze uspješna. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-018 i CR-019 ostaju Planned. Nije na `main`. Nije produkcija. |
 | PATCH-112 | 2026-12-28 | **CR-018.** Dodati BM-MOD-30 i BM-UR-19: forma izmjene nacrta ima redosljed podaci događaja, vrijeme održavanja, isticanje, završne akcije. Čuvanje i slanje, odnosno objava, izvršavaju se bez obaveznog prethodnog čuvanja. Ovlašćenja ostaju. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
 | PATCH-113 | 2026-12-28 | **Status only.** Poslovna pravila CR-018 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Evidentirani propusti U1 i U2, njihove ispravke i uspješni ponovljeni testovi. Usvojena vizuelna dorada „Upravljanje nacrtom“. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-019 ostaje Planned. Nije na `main`. Nije produkcija. |
+| PATCH-114 | 2026-12-28 | **CR-019 lokalno.** Preciziran BM-PK-15: javne kartice istaknutih događaja koriste isti kompaktni horizontalni prikaz kao naredni događaji. Limit od tri, izbor Urednika i uslovi javnog prikaza ostaju. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-020 ostaje Planned. |
+| PATCH-115 | 2026-12-28 | **Status only.** Poslovna pravila CR-019 nijesu mijenjana. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju: vizuelni prikaz i navigacija — PASS. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Tri Patch-064 testa potvrđena kao postojeći baseline problem fiksnih datuma. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-020 ostaje Planned. Nije na `main`. Nije produkcija. |
 
 Napomena:
 
@@ -1669,6 +1671,8 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 > Otkazani događaji se ne prikazuju među Istaknutim. Flag isticanja se ne mijenja otkazivanjem — portal samo isključuje otkazane iz javnog prikaza Istaknutih (BM-PK-13 / CR-004B).
 >
 > Istaknute događaje određuje Urednik. Sistem ih ne bira automatski.
+>
+> Javne kartice istaknutih događaja na početnoj stranici koriste isti kompaktni horizontalni prikaz kao naredni događaji (CR-019). Limit od najviše tri istaknuta događaja, izbor Urednika i uslovi javnog prikaza ostaju.
 
 ### BM-PK-43 — Predlaganje i određivanje isticanja (CR-008)
 

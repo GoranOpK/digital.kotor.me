@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.34
+**Verzija:** 1.1.36
 **Datum:** 2026-12-28
 
 ---
@@ -136,6 +136,8 @@
 | PATCH-FS-111 | 2026-12-28 | **BM PATCH-111.** Status only. Poslovna pravila CR-017 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju 4/4 PASS. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS. Kontrolisana migracija lokalne aplikacione baze uspješna. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-018 i CR-019 ostaju Planned. Nije produkcija. Verzija 1.1.32. |
 | PATCH-FS-112 | 2026-12-28 | **BM PATCH-112 / CR-018.** Dodat BR-391: reorganizacija forme izmjene nacrta i atomsko čuvanje sa slanjem ili objavom. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. Verzija 1.1.33. |
 | PATCH-FS-113 | 2026-12-28 | **Status only.** BR-391 nije mijenjan. Vlasnik je potvrdio praktičnu validaciju CR-018 U1, U2 i M1: 3/3 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-019 ostaje Planned. Nije produkcija. Verzija 1.1.34. |
+| PATCH-FS-114 | 2026-12-28 | **BM PATCH-114 / CR-019 lokalno.** Precizirani BR-117 i BR-262: kartice istaknutih događaja koriste isti kompaktni horizontalni prikaz kao naredni događaji, bez opisa na kartici. Limit, izbor i uslovi ostaju. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. Verzija 1.1.35. |
+| PATCH-FS-115 | 2026-12-28 | **Status only.** BR-117 i BR-262 nijesu mijenjani. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju CR-019: vizuelni prikaz i navigacija — PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-020 ostaje Planned. Nije produkcija. Verzija 1.1.36. |
 
 Napomena:
 
@@ -3474,7 +3476,7 @@ Isticanje događaja ne mijenja njegov osnovni status.
 
 Događaj prestaje biti istaknut kada Urednik ukloni isticanje ili kada događaj više ne ispunjava uslove za javni prikaz (nije aktuelan).
 
-Kartice istaknutih događaja zadržavaju postojeći izgled i prikazuju: naslovnu fotografiju; datum; vrijeme; lokaciju (ako postoji); naslov; kratak opis; link na detalj događaja.
+Kartice istaknutih događaja koriste isti kompaktni horizontalni prikaz kao naredni događaji i prikazuju: naslovnu fotografiju; datum; vrijeme; lokaciju (ako postoji); naslov; statusnu oznaku; link na detalj događaja. Kartica ne prikazuje opis događaja. Fotografija se prikazuje bez odsijecanja i deformacije. Cijela kartica vodi na javni detalj.
 
 Ako nema nijednog istaknutog događaja, prikazuje se neutralno prazno stanje. Na javnom portalu ne prikazuju se administrativne poruke.
 
@@ -3738,7 +3740,7 @@ Na početnoj stranici u jednom trenutku mogu biti istaknuta najviše tri (3) jav
 
 Istaknute događaje određuje Urednik; sistem ih ne bira automatski.
 
-Kartice zadržavaju postojeći izgled i sadrže: naslovnu fotografiju, datum, vrijeme, lokaciju (ako postoji), naslov, kratak opis i link na detalj.
+Kartice koriste isti kompaktni horizontalni prikaz kao naredni događaji i sadrže: naslovnu fotografiju, datum, vrijeme, lokaciju (ako postoji), naslov, statusnu oznaku i link na detalj. Kartica ne prikazuje opis događaja.
 
 Ako nema istaknutih događaja, prikazuje se neutralno prazno stanje bez administrativnih poruka na javnom portalu.
 
@@ -5865,3 +5867,5 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-28 | FS-001 v1.1.32 (PATCH-FS-111): status only. Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 | 2026-12-28 | FS-001 v1.1.33 (PATCH-FS-112): dodat BR-391. CR-018 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
 | 2026-12-28 | FS-001 v1.1.34 (PATCH-FS-113): status only. Vlasnik je potvrdio praktičnu validaciju CR-018 U1, U2 i M1: 3/3 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-019 ostaje Planned. Nije produkcija. |
+| 2026-12-28 | FS-001 v1.1.35 (PATCH-FS-114): CR-019 lokalno implementiran i tehnički validiran. Precizirani BR-117 i BR-262. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-020 ostaje Planned. |
+| 2026-12-28 | FS-001 v1.1.36 (PATCH-FS-115): status only. Vlasnik je potvrdio praktičnu validaciju CR-019: vizuelni prikaz i navigacija — PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-020 ostaje Planned. Nije produkcija. |

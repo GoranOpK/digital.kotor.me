@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.43
+**Verzija:** 1.1.45
 **Datum:** 2026-12-28
 
 ---
@@ -424,6 +424,8 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.41 | 2026-12-28 | CR-018 lokalna implementacija i tehnička validacija. Status In Progress. PATCH-112 i PATCH-FS-112. Dodati BM-MOD-30, BM-UR-19 i BR-391. CR-019 ostaje Planned. Bez novih document ID-eva. |
 | 1.1.42 | 2026-12-28 | CR-018 lokalni commit i vlasnička praktična validacija U1, U2 i M1: 3/3 PASS. Status ostaje In Progress do produkcionog prihvatanja. PATCH-113 i PATCH-FS-113. Evidentirana evidencijska oznaka CR-012-BRISANJE-ODOBRENJE. CR-019 ostaje Planned. Bez novih document ID-eva. |
 | 1.1.43 | 2026-12-28 | Dodat CR-020 kao Planned. Red čekanja za isticanje događaja. CR-019 ostaje Planned. CR-012-BRISANJE-ODOBRENJE: provjera završena, propust nije potvrđen, vlasnik prihvatio postojeće ponašanje. Nije otvoreni zadatak. Bez novih document ID-eva. |
+| 1.1.44 | 2026-12-28 | CR-019 lokalna implementacija i tehnička validacija. Status In Progress. PATCH-114 i PATCH-FS-114. CR-020 ostaje Planned. Bez novih document ID-eva. |
+| 1.1.45 | 2026-12-28 | CR-019 lokalni commit i vlasnička praktična validacija: vizuelni prikaz i navigacija — PASS. Status ostaje In Progress do produkcionog prihvatanja. PATCH-115 i PATCH-FS-115. CR-020 ostaje Planned. Bez novih document ID-eva. |
 
 ---
 

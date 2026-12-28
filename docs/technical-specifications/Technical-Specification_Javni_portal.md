@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.47
+**Verzija:** 1.0.49
 **Datum:** 2026-12-28
 
 ---
@@ -69,6 +69,8 @@
 | 1.0.45 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. CR-015 lokalno commitovan. RG-001 = UPDATE. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.46 | 2026-12-28 | **CR-017 lokalno.** Javni detalj Događaja uz naziv Lokacije konkretnog održavanja prikazuje „Uputstva za dolazak“ samo za katalošku Lokaciju sa kompletnim parom koordinata. Link je dostupan gostu. Nema ugrađene javne mape. Nije commitovano. Nije produkcija. |
 | 1.0.47 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS, uključujući navigaciju za neprijavljenog posjetioca. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 1.0.48 | 2026-12-28 | **CR-019 lokalno.** Istaknuti i naredni događaji na naslovnoj koriste zajedničku kompaktnu horizontalnu karticu. Fotografija 96 × 96 px, `object-fit: contain`. Kartica ne prikazuje opis. Prazno stanje istaknutih je tekstualno. Limit, sortiranje i upiti ostaju. Nije commitovano. Nije produkcija. |
+| 1.0.49 | 2026-12-28 | **Status only.** Vlasnik je 28.12.2026 potvrdio praktičnu validaciju CR-019: vizuelni prikaz i navigacija — PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 ---
 
@@ -737,8 +739,8 @@ Raspored sekcija: Hero → statistike → aktuelne i najavljene manifestacije (C
 | Maksimum | 3 istaknuta u jednom trenutku |
 | Uslov | Javno objavljeni **i** aktuelni |
 | Izbor | Urednik; bez automatske selekcije sistema |
-| Kartica | Postojeći izgled: naslovna fotografija (ili fallback; `object-fit: contain` u postojećem frame-u), datum, vrijeme, lokacija (ako postoji), naslov, kratak opis, link na detalj |
-| Prazno stanje | Neutralno; **bez** administrativnih poruka na javnom portalu |
+| Kartica | Zajednička kompaktna horizontalna kartica sa narednim događajima (CR-019): fotografija lijevo 96 × 96 px, `object-fit: contain`; desno datum, vrijeme, lokacija (ako postoji) i naslov; statusna oznaka; bez opisa; cijela kartica vodi na javni detalj |
+| Prazno stanje | Diskretno tekstualno obavještenje; **bez** velike fotografije i **bez** administrativnih poruka na javnom portalu |
 
 ## 5.3 PO-TS9-06C — Statistike
 
@@ -775,7 +777,7 @@ Dodatno:
 
 | Stavka | Vrijednost |
 |--------|------------|
-| Kartice | Postojeći izgled; `postponed_info` mode prikazuje „Odgođeno“ / „Prvobitni termin" (§5.5 / §7.3.4) |
+| Kartice | Ista kompaktna horizontalna kartica kao istaknuti događaji (CR-019); `postponed_info` mode prikazuje „Odgođeno“ / „Prvobitni termin" (§5.5 / §7.3.4) |
 | Dugme | „Prikaži sve događaje" na kraju liste |
 | Dugme bez datuma | → „Pretraga i pregled“ **bez** datumskog filtera |
 | Dugme sa datumom | → „Pretraga i pregled" **sa** istim datumskim filterom |
@@ -1359,7 +1361,7 @@ Za **Detalj Događaja** — **javno relevantna** Održavanja uključuju Planiran
 * Prikazuje se **prvo naredno relevantno Planirano** Održavanje (datum/vrijeme/lokacija tog Održavanja).
 * Ako postoje dodatna kartično relevantna **Planirana** Održavanja: oznaka **„+ još N termina"**.
 * Kartica **ne** prikazuje kompletnu listu Održavanja.
-* Minimalne vizuelne izmjene; bez redizajna kartice (IA-01 / PO-TS9-08A).
+* Naslovna koristi zajedničku kompaktnu horizontalnu karticu za istaknute i naredne događaje (CR-019). Lista, arhiva i detalj zadržavaju postojeći prikaz.
 
 **Informativni režim (`mode = postponed_info`) — samo naslovna „Naredni događaji" (§5.5):**
 

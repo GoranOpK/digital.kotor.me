@@ -2,6 +2,7 @@
 
 **Poslednje ažuriranje:** 2026-12-28
 
+**CR-019 lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan, nije produkcija:** istaknuti i naredni događaji na naslovnoj koriste zajedničku kompaktnu horizontalnu karticu. Fotografija 96 × 96 px, `object-fit: contain`. Kartica ne prikazuje opis. Prazno stanje istaknutih je tekstualno. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju: vizuelni prikaz i navigacija — PASS. CR-020 ostaje Planned. Detalj: `cr-019-homepage-event-cards.md`.
 **CR-018 lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan, nije produkcija:** forma izmjene nacrta za Urednika i Moderatora ima redosljed podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Slanje i objava čuvaju trenutne izmjene bez obaveznog prethodnog čuvanja. Ovlašćeno brisanje uredničkog nacrta stoji u istoj kartici kao „Obriši nacrt“. Namjenski 12/12 PASS, 144 asercije. Povezana regresija 192/192 PASS, 1622 asercije. Vizuelna dorada: relevantni testovi 53/53 PASS, 530 asercija. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Detalj: `cr-018-draft-edit-workflow.md`.
 **CR-017 lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan, nije produkcija:** geografski registar lokacija pomoću Leaflet/OpenStreetMap. Koordinate postojećih lokacija su opcione. Urednik bira marker. Posjetilac koristi Google Maps navigaciju. Automatska pretraga adresa nije u obuhvatu prve verzije. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju 4/4 PASS. Detalj: `cr-017-location-map.md`.
 **CR-016 lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan, nije produkcija:** moderatorska forma novog događaja ima „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Slanje sa forme kreiranja čuva događaj i sva održavanja i odmah šalje Uredniku. Moderator nema direktnu objavu. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS. HTTP 13/13 PASS, 114 asercija; konkurentni 2/2 PASS, 28 asercija; povezana regresija 147/147 PASS, 1315 asercija. Detalj: `cr-016-moderator-direct-submit.md`.
@@ -98,7 +99,7 @@ U produkcijskom kodu urednička administracija događaja vezana je za tehničku 
 | `/kalendar-kulture/dogadjaj/{event}` | `cultural-calendar.show` | Detalj događaja |
 | `/kalendar-kulture/dan/{date}` | `cultural-calendar.day` | Stranica dana za gosta i običnog korisnika. Klik Moderatora i Urednika na kalendaru otvara dijalog, ne ovu rutu. Direktan poziv za `kk_admin` vodi na kreiranje događaja uz `datum`. |
 
-**UI ponašanje (važeće):** u sekcijama **Pregled događaja**, **Arhiva događaja**, **Istaknuti događaji** i **Naredni događaji** kartice su klikabilne i otvaraju stranicu detalja događaja.
+**UI ponašanje (važeće):** u sekcijama **Pregled događaja**, **Arhiva događaja**, **Istaknuti događaji** i **Naredni događaji** kartice su klikabilne i otvaraju stranicu detalja događaja. Na naslovnoj, istaknuti i naredni događaji koriste zajedničku kompaktnu horizontalnu karticu (CR-019).
 
 ---
 
