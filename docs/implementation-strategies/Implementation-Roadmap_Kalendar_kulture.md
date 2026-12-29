@@ -7,7 +7,7 @@
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED**.
-**Verzija:** 1.0.59
+**Verzija:** 1.0.60
 **Datum:** 2026-12-29
 
 ---
@@ -77,6 +77,7 @@
 | 1.0.57 | 2026-12-29 | **Status only.** Vlasnik je prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. Potvrđeni vremenski zavisni testovi lokalno ispravljeni, nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.58 | 2026-12-29 | **Status only.** Lokalno ispravljeni dodatni vremenski zavisni KK fixture-i. KK kolekcija: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela asercija poslije CR-014. Nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.59 | 2026-12-29 | **Status only.** Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.60 | 2026-12-29 | **Status only.** Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 

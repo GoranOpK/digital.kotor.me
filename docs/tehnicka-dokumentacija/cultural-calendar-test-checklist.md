@@ -175,7 +175,7 @@ Završna tehnička validacija, izolovana baza `opstinakotor_digital_testing`: **
 KK-UX-NAV se u sljedivosti ne sabira u jedan PASS:
 
 - praktično validiran prikaz navigacije: Moderator i Urednik;
-- običan registrovani korisnik: prava potvrđena automatskim testovima u `CulturalCalendarNavigationButtonsTest`, `CulturalModeratorUxNavigationTest` i `Cr015GuestPublicAccessTest`, bez praktične prijave;
+- običan registrovani korisnik: prava potvrđena automatskim testovima u `CulturalCalendarNavigationButtonsTest`, `CulturalModeratorUxNavigationTest` i `Cr015GuestPublicAccessTest`, bez praktične prijave. Ta prijava nije PASS. Vlasnik je 29.12.2026 prihvatio KK-UX-NAV bez te dodatne praktične provjere;
 - prikaz javnog kalendara za gosta: pregledački potvrđen u CR-015. Vlasnička praktična provjera: PASS.
 
 Upozorenje pri čuvanju nacrta bez održavanja zavisi od JavaScripta. Produkcija nije dirana.

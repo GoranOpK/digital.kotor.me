@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.43
+**Verzija:** 1.1.44
 **Datum:** 2026-12-29
 
 ---
@@ -145,6 +145,7 @@
 | PATCH-FS-120 | 2026-12-29 | **Status only.** BR-380 i BR-383 nijesu mijenjani. Vlasnik je prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. Nije commitovano. Nije produkcija. Verzija 1.1.41. |
 | PATCH-FS-121 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Lokalno ispravljeni vremenski zavisni KK fixture-i. KK kolekcija: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela asercija poslije CR-014, nije CR-013. Nije commitovano. Nije produkcija. Verzija 1.1.42. |
 | PATCH-FS-122 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. Verzija 1.1.43. |
+| PATCH-FS-123 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Prava ostaju potvrđena automatskim testovima. Nije produkcija. Verzija 1.1.44. |
 
 Napomena:
 
@@ -5899,3 +5900,4 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-29 | FS-001 v1.1.41 (PATCH-FS-120): status only. Vlasnik je prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. Nije commitovano. Nije produkcija. |
 | 2026-12-29 | FS-001 v1.1.42 (PATCH-FS-121): status only. Lokalno ispravljeni vremenski zavisni KK fixture-i. KK kolekcija: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela asercija poslije CR-014. Nije commitovano. Nije produkcija. |
 | 2026-12-29 | FS-001 v1.1.43 (PATCH-FS-122): status only. Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. |
+| 2026-12-29 | FS-001 v1.1.44 (PATCH-FS-123): status only. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Prava ostaju potvrđena automatskim testovima. Nije produkcija. |

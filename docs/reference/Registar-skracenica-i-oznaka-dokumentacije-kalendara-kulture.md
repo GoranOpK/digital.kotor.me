@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.52
+**Verzija:** 1.1.53
 **Datum:** 2026-12-29
 
 ---
@@ -113,7 +113,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **HF** | Hotfix / hitna korektivna ispravka | Generička oznaka hitnog produkcionog korektiva u paketnim oznakama (npr. **MOD-UX-01-HF1**, **MOD-UX-01-HF2**). Ordinal (`HF1`, `HF2`…) nije zasebna skraćenica. |
 | **PATCH-FS** | Zakrpa FS (Patch — Functional Specification) | Identifikator zakrpe FS dokumenta (npr. PATCH-FS-053, PATCH-FS-001 … PATCH-FS-084). PATCH-FS namespace ostaje nepromijenjen. |
 | **KK-BUG** | Evidencija greške Kalendara kulture | Identifikator nalaza, nije Change Request. Aktivni primjeri: KK-BUG-003, KK-BUG-005. KK-BUG-001 i KK-BUG-004 ostaju van zatvorenog obuhvata. |
-| **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. Praktično: Moderator, Urednik i gost. Običan registrovani korisnik ima automatske testove, bez praktične prijave. |
+| **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktično: Moderator, Urednik i gost. Običan registrovani korisnik ima automatske testove, bez praktične prijave. Ta prijava nije PASS. |
 | **KK-PAST-OCC** | Evidencijska oznaka zabrane održavanja u prošlosti | Nije samostalni Change Request. Povezana sa **CR-013**. |
 | **KK-AUTH-EDITOR-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorskog nacrta | Nije samostalni Change Request. |
 | **KK-AUTH-MF-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorske manifestacije na odobrenje | Nije samostalni Change Request. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. |
@@ -433,6 +433,7 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.50 | 2026-12-29 | Vlasnik prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. PATCH-120 i PATCH-FS-120. Bez novih document ID-eva. |
 | 1.1.51 | 2026-12-29 | Lokalna ispravka dodatnih vremenski zavisnih KK fixture-a i kompletna KK kolekcija. Preostali pad je zastarjela asercija poslije CR-014. PATCH-121 i PATCH-FS-121. Bez novih document ID-eva. |
 | 1.1.52 | 2026-12-29 | Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalni commit. PATCH-122 i PATCH-FS-122. Bez novih document ID-eva. |
+| 1.1.53 | 2026-12-29 | Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Ta prijava nije PASS. PATCH-123 i PATCH-FS-123. Bez novih document ID-eva. |
 
 ---
 
