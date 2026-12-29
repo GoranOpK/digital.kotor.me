@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.36
-**Datum:** 2026-12-28
+**Verzija:** 1.1.40
+**Datum:** 2026-12-29
 
 ---
 
@@ -138,6 +138,10 @@
 | PATCH-FS-113 | 2026-12-28 | **Status only.** BR-391 nije mijenjan. Vlasnik je potvrdio praktičnu validaciju CR-018 U1, U2 i M1: 3/3 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-019 ostaje Planned. Nije produkcija. Verzija 1.1.34. |
 | PATCH-FS-114 | 2026-12-28 | **BM PATCH-114 / CR-019 lokalno.** Precizirani BR-117 i BR-262: kartice istaknutih događaja koriste isti kompaktni horizontalni prikaz kao naredni događaji, bez opisa na kartici. Limit, izbor i uslovi ostaju. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. Verzija 1.1.35. |
 | PATCH-FS-115 | 2026-12-28 | **Status only.** BR-117 i BR-262 nijesu mijenjani. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju CR-019: vizuelni prikaz i navigacija — PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-020 ostaje Planned. Nije produkcija. Verzija 1.1.36. |
+| PATCH-FS-116 | 2026-12-28 | **BM PATCH-116 / CR-020 lokalno.** Dodat BR-392: red čekanja za isticanje. Precizirani BR-117 i BR-381. Objava sa isticanjem više se ne blokira zbog popunjenog limita. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. Verzija 1.1.37. |
+| PATCH-FS-117 | 2026-12-28 | **BM PATCH-117 / CR-020 dopuna.** BR-392: dinamički prioritet isticanja. Svi podobni događaji sa važećom uredničkom odlukom rangiraju se zajedno. Prva tri su istaknuta. Raniji kandidat može premjestiti događaj nižeg prioriteta na čekanje. Nije commitovano. Nije produkcija. Verzija 1.1.38. |
+| PATCH-FS-118 | 2026-12-29 | **BM PATCH-118 / CR-020 završna dopuna.** BR-381 i BR-392: objedinjeno odobravanje objave i predloga isticanja na događaju na odobrenju. Nije commitovano. Nije produkcija. Verzija 1.1.39. |
+| PATCH-FS-119 | 2026-12-29 | **Status only.** BR-381 i BR-392 nijesu mijenjani. Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. Verzija 1.1.40. |
 
 Napomena:
 
@@ -3470,7 +3474,7 @@ U jednom trenutku mogu biti istaknuta najviše tri (3) događaja.
 
 Prikazuju se isključivo javno objavljeni i aktuelni događaji.
 
-Urednik odlučuje koji događaji su istaknuti. Sistem ih ne bira automatski.
+Urednik odlučuje koji događaji su istaknuti. Sistem ne bira nove kandidate samostalno. Nakon uredničke odluke, oslobođeno mjesto može automatski zauzeti prvi podobni događaj iz reda čekanja (CR-020).
 
 Isticanje događaja ne mijenja njegov osnovni status.
 
@@ -3821,6 +3825,22 @@ Forma izmjene nacrta za Urednika i Moderatora ima redosljed: podaci događaja, v
 **Kriterijum prihvatanja:** redosljed sekcija je usvojen; čuvanje ostaje; Moderator šalje, a Urednik objavljuje prema postojećim ovlašćenjima, bez obaveznog prethodnog čuvanja.
 
 **Status:** In Progress. Lokalno implementirano, tehnički validirano, praktično potvrđeno 3/3 i lokalno commitovano. Nije produkcija. Formalni status ostaje In Progress do produkcionog prihvatanja.
+
+---
+
+#### BR-392 – Red čekanja za isticanje događaja (CR-020)
+
+Najviše tri javno istaknuta događaja ostaje. Brojanje zauzetih mjesta i podobnost prate kriterijum javnog prikaza: objavljen događaj sa neisteklim planiranim održavanjem. Objava sa odabranim isticanjem više se ne blokira zbog popunjenog limita. Svi podobni kandidati sa važećom uredničkom odlukom rangiraju se zajedno. Prva tri su istaknuta; ostali se objavljuju i automatski ulaze u red čekanja. Isti princip važi za uredničku direktnu objavu, odobrenje događaja čije je isticanje već odobreno i naknadnu odluku o isticanju objavljenog događaja. Ostaje eksplicitna objava bez isticanja. Obavezni modal limita za ovaj tok se ne prikazuje.
+
+Svi podobni događaji sa važećom uredničkom odlukom o isticanju rangiraju se zajedno. Redosljed: najbliži neistekli planirani datum održavanja, vrijeme održavanja, vrijeme originalne uredničke odluke, ID događaja. Prva tri su istaknuta, svi ostali na čekanju. Raniji kandidat automatski može premjestiti događaj nižeg prioriteta sa isticanja na čekanje. Automatski prelaz i obično čuvanje sadržaja ne mijenjaju originalnu uredničku odluku. Automatski povratak na isticanje ne zahtijeva novu uredničku odluku. Ručno uklanjanje isticanja, uklanjanje iz reda i gubitak podobnosti prekidaju odluku. Ponovno isticanje nakon toga zahtijeva novu uredničku odluku. Nacrt i događaj na odobrenju ne zauzimaju mjesto i ne ulaze u red prije objave.
+
+Urednik može ukloniti događaj iz reda. Kontrolna tabla Urednika prikazuje kompaktnu sekciju „Isticanje događaja“ sa brojem popunjenih mjesta i redom čekanja. Lista događaja ima filter „Na čekanju“. Portali razlikuju Istaknut, Na čekanju i Nije istaknut. Prethodno odobreno isticanje nacrta ne prikazuje se kao stvarno javno isticanje. Indikator CR-011 ne obuhvata red čekanja. Javni prikaz CR-019 ostaje. Javne GET rute ne mijenjaju bazu.
+
+Kada događaj na odobrenju ima moderatorski predlog isticanja koji čeka odluku, Urednik ima tri akcije: Odobri sa isticanjem, Odobri bez isticanja i Vrati na doradu. Odobri sa isticanjem prihvata predlog, objavljuje događaj i automatski rangira sve podobne kandidate. Odobri bez isticanja odbija predlog i objavljuje događaj bez isticanja. Odluka o isticanju, objava i ponovno rangiranje izvršavaju se atomski. Ako objava ne uspije, ne ostaje djelimično evidentirana odluka o isticanju. Iste akcije važe na uredničkoj listi. Bez otvorenog predloga ostaju postojeće akcije. Poruka poslije objave razlikuje Istaknut i Na čekanju. Naknadno odlučivanje o isticanju već objavljenog događaja ostaje dostupno. CR-012 pravila za odbijanje isteklih događaja ostaju.
+
+**Kriterijum prihvatanja:** objava sa isticanjem uspijeva i pri punom limitu; podobni kandidati rangiraju se zajedno; prva tri su istaknuta; raniji kandidat može premjestiti događaj nižeg prioriteta na čekanje; javni prikaz ostaje najviše tri istaknuta; otvoreni predlog na odobrenju odlučuje se zajedno sa objavom.
+
+**Status:** In Progress. Lokalno implementirano, tehnički validirano, praktično potvrđeno i lokalno commitovano. Vlasnik je 29.12.2026 potvrdio praktičnu validaciju: sva četiri završna scenarija PASS. Nije produkcija.
 
 ---
 
@@ -5637,7 +5657,7 @@ Kada je završetak broj održavanja, generator proizvodi tačno taj broj pojedin
 
 **Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BR-117.
 
-Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta ili događaja vraćenog na doradu može predložiti isticanje ili uklanjanje isticanja i ne može samostalno odrediti isticanje. Moderator može povući predlog koji čeka odluku i ponovo podnijeti odbijeni predlog. Na događaju na odobrenju i na objavljenom događaju Moderator vidi stanje isticanja i status predloga. Urednik vidi predlog, može ga prihvatiti ili odbiti, prije ili poslije objave. Odbijanje isticanja nije odbijanje događaja. Razlog odbijanja nije obavezan. Neriješen predlog ne blokira objavu. Vraćanje na doradu samo po sebi ne poništava predlog. Događaj može biti odobren i objavljen bez isticanja. Najviše tri javno objavljena i aktuelna istaknuta događaja ostaje. Nacrt ne zauzima javno mjesto. Ako bi objava sa isticanjem prešla limit, Urednik bira „Objavi bez isticanja“ ili „Odustani“. Sistem ne skida tuđe isticanje automatski.
+Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta ili događaja vraćenog na doradu može predložiti isticanje ili uklanjanje isticanja i ne može samostalno odrediti isticanje. Moderator može povući predlog koji čeka odluku i ponovo podnijeti odbijeni predlog. Na događaju na odobrenju i na objavljenom događaju Moderator vidi stanje isticanja i status predloga. Urednik vidi predlog. Na nacrtu ga prihvata ili odbija prije slanja. Na događaju na odobrenju sa otvorenim predlogom odlučuje zajedno sa objavom. Naknadna odluka na već objavljenom događaju ostaje dostupna. Odbijanje isticanja nije odbijanje događaja. Razlog odbijanja nije obavezan. Otvoreni predlog na događaju na odobrenju zahtijeva objedinjenu odluku prije objave. Vraćanje na doradu samo po sebi ne poništava predlog. Događaj može biti odobren i objavljen bez isticanja. Najviše tri javno objavljena i podobna istaknuta događaja ostaje. Nacrt i događaj na odobrenju ne zauzimaju javno mjesto i ne ulaze u red čekanja. Ako objava sa isticanjem nema slobodnog mjesta, događaj se objavljuje i ulazi u red čekanja (CR-020). Ostaje eksplicitna objava bez isticanja. Sistem ne skida tuđe isticanje radi prioriteta.
 
 Status predloga: Nije predloženo; Čeka odluku; Prihvaćeno; Odbijeno. Čuvanje moderatorske izmjene ne poništava postojeću uredničku odluku o isticanju. Moderator ne može direktno promijeniti isticanje, uključujući manipulaciju HTTP zahtjeva. Ista pravila važe za uredničke događaje sa registrovanim Organizatorom i bez njega. Otkazan događaj je istorijski zapis. Urednik ne prihvata i ne odbija predlog isticanja otkazanog događaja i ne određuje njegovo isticanje. Istorija predloga ostaje.
 
@@ -5869,3 +5889,7 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-28 | FS-001 v1.1.34 (PATCH-FS-113): status only. Vlasnik je potvrdio praktičnu validaciju CR-018 U1, U2 i M1: 3/3 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-019 ostaje Planned. Nije produkcija. |
 | 2026-12-28 | FS-001 v1.1.35 (PATCH-FS-114): CR-019 lokalno implementiran i tehnički validiran. Precizirani BR-117 i BR-262. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-020 ostaje Planned. |
 | 2026-12-28 | FS-001 v1.1.36 (PATCH-FS-115): status only. Vlasnik je potvrdio praktičnu validaciju CR-019: vizuelni prikaz i navigacija — PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-020 ostaje Planned. Nije produkcija. |
+| 2026-12-28 | FS-001 v1.1.37 (PATCH-FS-116): dodat BR-392. CR-020 lokalno implementiran i tehnički validiran. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| 2026-12-28 | FS-001 v1.1.38 (PATCH-FS-117): BR-392 usklađen sa dinamičkim prioritetom isticanja. CR-020 ostaje In Progress. Nije commitovano. Nije produkcija. |
+| 2026-12-29 | FS-001 v1.1.39 (PATCH-FS-118): BR-381 i BR-392 usklađeni sa objedinjenim odobravanjem objave i predloga isticanja. CR-020 ostaje In Progress. Nije commitovano. Nije produkcija. |
+| 2026-12-29 | FS-001 v1.1.40 (PATCH-FS-119): status only. Vlasnik je potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |

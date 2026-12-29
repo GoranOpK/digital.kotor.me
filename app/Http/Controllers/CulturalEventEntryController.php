@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\CulturalEventDomainException;
-use App\Exceptions\CulturalFeaturedLimitException;
 use App\Http\Requests\CulturalEventEntryCancelRequest;
 use App\Http\Requests\CulturalEventEntryCancellationReasonRequest;
 use App\Http\Requests\CulturalEventEntryFeaturedDecisionRequest;
@@ -54,12 +53,13 @@ class CulturalEventEntryController extends Controller
         private readonly DraftEventEditFormGuard $draftEditFormGuard,
         private readonly DraftEventEditFormStash $draftEditFormStash,
         private readonly DraftEventEditPersister $draftEditPersister,
+        private readonly \App\Services\CulturalEventDomain\FeaturedQueueService $featuredQueueService,
     ) {}
 
     public function index(\Illuminate\Http\Request $request): View
     {
         $query = CulturalEventEntry::query()
-            ->with(['organizer', 'category', 'occurrences'])
+            ->with(['organizer', 'category', 'occurrences', 'featuredQueueEntry'])
             ->withCount('occurrences');
 
         $status = $request->query('status');
@@ -69,6 +69,11 @@ class CulturalEventEntryController extends Controller
 
         if ($request->query('organizer') === 'none') {
             $query->whereNull('organizer_id');
+        }
+
+        $featuredQueue = $request->query('featured_queue') === '1';
+        if ($featuredQueue) {
+            $query->whereHas('featuredQueueEntry');
         }
 
         $featuredProposalStatus = $request->query('featured_proposal_status');
@@ -93,6 +98,7 @@ class CulturalEventEntryController extends Controller
                 'featured_proposal_status' => $featuredProposalPending
                     ? CulturalEventEntry::FEATURED_PROPOSAL_PENDING
                     : null,
+                'featured_queue' => $featuredQueue ? '1' : null,
             ],
         ]);
     }
@@ -187,8 +193,6 @@ class CulturalEventEntryController extends Controller
                     ];
                 },
             );
-        } catch (CulturalFeaturedLimitException $e) {
-            return $this->storeFailedRedirect($request, $e->getMessage(), true);
         } catch (CulturalEventDomainException $e) {
             return $this->storeFailedRedirect($request, $e->getMessage());
         }
@@ -200,15 +204,19 @@ class CulturalEventEntryController extends Controller
             if ($outcome['published']) {
                 $this->eventLifecycle->emitPublished($entry, $user);
             }
-            if ($entry->featured) {
+            if ($entry->hasFeaturingApproval() || $entry->featured) {
                 $this->eventWriter->emitFeaturedChange($entry, $user, true, $entry->updated_at ?? now());
             }
         }
 
         if ($outcome['published']) {
+            $status = $entry->isQueuedForFeaturing()
+                ? 'Događaj je objavljen i stavljen u red čekanja za isticanje.'
+                : 'Događaj je direktno objavljen.';
+
             return redirect()
                 ->route('cultural-event-entries.edit', $entry)
-                ->with('status', 'Događaj je direktno objavljen.');
+                ->with('status', $status);
         }
 
         $datum = CalendarCreateDatum::accepted($request->input('prefill_datum'));
@@ -247,7 +255,7 @@ class CulturalEventEntryController extends Controller
 
     public function edit(Request $request, CulturalEventEntry $kanonski_dogadjaj): View|RedirectResponse
     {
-        $kanonski_dogadjaj->load(['organizer', 'category', 'coverMedia', 'tags', 'occurrences.location']);
+        $kanonski_dogadjaj->load(['organizer', 'category', 'coverMedia', 'tags', 'occurrences.location', 'featuredQueueEntry']);
 
         if ($kanonski_dogadjaj->isPendingApproval()) {
             $eligibility = app(PendingEventRejectionEligibility::class);
@@ -442,16 +450,19 @@ class CulturalEventEntryController extends Controller
                 $request->wantsPublishWithoutFeaturing(),
                 $request->editFormToken(),
             );
-        } catch (CulturalFeaturedLimitException $e) {
-            return $this->draftEditFailedRedirect($request, $e->getMessage(), true);
         } catch (CulturalEventDomainException $e) {
             return $this->draftEditFailedRedirect($request, $e->getMessage());
         }
 
         if ($outcome['published']) {
+            $published = $outcome['entry'];
+            $status = $published->isQueuedForFeaturing()
+                ? 'Događaj je objavljen i stavljen u red čekanja za isticanje.'
+                : 'Događaj je direktno objavljen.';
+
             return redirect()
-                ->route('cultural-event-entries.edit', $outcome['entry'])
-                ->with('status', 'Događaj je direktno objavljen.');
+                ->route('cultural-event-entries.edit', $published)
+                ->with('status', $status);
         }
 
         return redirect()
@@ -515,24 +526,28 @@ class CulturalEventEntryController extends Controller
             $this->eventLifecycle->approve(
                 $kanonski_dogadjaj,
                 $request->user(),
-                $request->wantsPublishWithoutFeaturing()
+                $request->wantsPublishWithoutFeaturing(),
+                $request->wantsApproveWithFeaturing()
             );
-        } catch (CulturalFeaturedLimitException $e) {
-            return redirect()
-                ->back()
-                ->with('featured_limit', true)
-                ->with('featured_limit_entry_id', $kanonski_dogadjaj->id)
-                ->with('featured_limit_action', 'approve')
-                ->withErrors(['domain' => $e->getMessage()]);
         } catch (CulturalEventDomainException $e) {
             return redirect()
                 ->back()
                 ->withErrors(['domain' => $e->getMessage()]);
         }
 
+        $fresh = $kanonski_dogadjaj->fresh();
+        $status = 'Događaj je odobren i objavljen.';
+        if ($fresh?->featuredDisplayLabel() === 'Istaknut') {
+            $status = 'Događaj je odobren, objavljen i istaknut.';
+        } elseif ($fresh?->isQueuedForFeaturing()) {
+            $status = 'Događaj je odobren, objavljen i stavljen na čekanje za isticanje.';
+        } elseif ($request->wantsPublishWithoutFeaturing() || $request->wantsApproveWithFeaturing() === false) {
+            $status = 'Događaj je odobren i objavljen bez isticanja.';
+        }
+
         return redirect()
             ->route('cultural-event-entries.index')
-            ->with('status', 'Događaj je odobren i objavljen.');
+            ->with('status', $status);
     }
 
     /**
@@ -549,22 +564,20 @@ class CulturalEventEntryController extends Controller
                 true,
                 $request->wantsPublishWithoutFeaturing()
             );
-        } catch (CulturalFeaturedLimitException $e) {
-            return redirect()
-                ->back()
-                ->with('featured_limit', true)
-                ->with('featured_limit_entry_id', $kanonski_dogadjaj->id)
-                ->with('featured_limit_action', 'publish')
-                ->withErrors(['domain' => $e->getMessage()]);
         } catch (CulturalEventDomainException $e) {
             return redirect()
                 ->back()
                 ->withErrors(['domain' => $e->getMessage()]);
         }
 
+        $fresh = $kanonski_dogadjaj->fresh();
+        $status = $fresh?->isQueuedForFeaturing()
+            ? 'Događaj je objavljen i stavljen u red čekanja za isticanje.'
+            : 'Događaj je direktno objavljen.';
+
         return redirect()
             ->route('cultural-event-entries.edit', $kanonski_dogadjaj)
-            ->with('status', 'Događaj je direktno objavljen.');
+            ->with('status', $status);
     }
 
     public function returnToDraft(
@@ -673,11 +686,37 @@ class CulturalEventEntryController extends Controller
                 ->withErrors(['domain' => $e->getMessage()]);
         }
 
+        $fresh = $kanonski_dogadjaj->fresh();
         $on = (bool) $request->validated('featured');
+        $status = 'Isticanje je uklonjeno.';
+        if ($on && $fresh?->isQueuedForFeaturing()) {
+            $status = 'Događaj je stavljen u red čekanja za isticanje.';
+        } elseif ($on && $fresh?->featured) {
+            $status = 'Događaj je istaknut.';
+        } elseif ($on) {
+            $status = 'Isticanje je odobreno.';
+        }
 
         return redirect()
             ->route('cultural-event-entries.edit', $kanonski_dogadjaj)
-            ->with('status', $on ? 'Događaj je istaknut.' : 'Isticanje je uklonjeno.');
+            ->with('status', $status);
+    }
+
+    public function removeFromFeaturedQueue(
+        Request $request,
+        CulturalEventEntry $kanonski_dogadjaj,
+    ): RedirectResponse {
+        try {
+            $this->featuredQueueService->removeFromQueue($kanonski_dogadjaj, $request->user());
+        } catch (CulturalEventDomainException $e) {
+            return redirect()
+                ->back()
+                ->withErrors(['domain' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->back()
+            ->with('status', 'Događaj je uklonjen iz reda čekanja.');
     }
 
     public function decideFeaturedProposal(
@@ -685,6 +724,12 @@ class CulturalEventEntryController extends Controller
         CulturalEventEntry $kanonski_dogadjaj,
     ): RedirectResponse {
         try {
+            if ($kanonski_dogadjaj->isPendingApproval()) {
+                throw new CulturalEventDomainException(
+                    'O predlogu isticanja na događaju na odobrenju odlučuje se zajedno sa objavom.'
+                );
+            }
+
             if ($request->validated('decision') === 'accept') {
                 $this->featuredProposalService->accept($kanonski_dogadjaj, $request->user());
                 $status = 'Predlog isticanja je prihvaćen.';

@@ -127,11 +127,10 @@ class Cr008FeaturedProposalConcurrencyTest extends TestCase
         $resultB = $this->finish($workerB);
 
         $ok = collect([$resultA, $resultB])->filter(fn ($row) => str_starts_with($row, 'RESULT:ok:'))->count();
-        $rejected = collect([$resultA, $resultB])->filter(fn ($row) => str_starts_with($row, 'RESULT:rejected:'))->count();
-        $this->assertSame(1, $ok, $resultA.' | '.$resultB);
-        $this->assertSame(1, $rejected, $resultA.' | '.$resultB);
+        $this->assertSame(2, $ok, $resultA.' | '.$resultB);
         $this->assertSame(3, CulturalEventEntry::currentFeaturedAktuelniCount());
         $this->assertSame(1, CulturalEventEntry::query()->whereIn('naslov', ['Race A', 'Race B'])->where('status', 'published')->where('featured', true)->count());
+        $this->assertSame(1, CulturalEventEntry::query()->whereIn('naslov', ['Race A', 'Race B'])->where('status', 'published')->whereHas('featuredQueueEntry')->count());
     }
 
     public function test_concurrent_accept_and_reject_on_the_same_proposal_apply_one_decision(): void

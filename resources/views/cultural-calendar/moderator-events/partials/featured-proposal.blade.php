@@ -23,7 +23,7 @@
             @include('cultural-calendar.partials.featured-star')
             <div class="kk-featured-copy">
                 <p class="kk-featured-title">{{ $title }}</p>
-                <p class="kk-featured-help">{{ $help }}</p>
+                <p class="kk-featured-help">{{ $help }}@if($entry) Isticanje: {{ $entry->featuredDisplayLabel() }}.@endif</p>
             </div>
         </div>
         <div class="kk-featured-side">

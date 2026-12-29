@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.49
-**Datum:** 2026-12-28
+**Verzija:** 0.53
+**Datum:** 2026-12-29
 
 ---
 
@@ -75,7 +75,7 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-017 | Geografski registar lokacija | KK-BM-001 v1.1.32 BM-LK-13; KK-FS-001 v1.1.32 BR-390. Leaflet/OpenStreetMap, opcione koordinate postojećih lokacija, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-017-location-geospatial-registry`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI, Backend, Database | In Progress |
 | CR-018 | Reorganizacija forme za uređivanje nacrta događaja | KK-BM-001 v1.1.34 BM-MOD-30, BM-UR-19; KK-FS-001 v1.1.34 BR-391. Za Urednika i Moderatora. Redosljed: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, bez nepotrebnih međukoraka. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-018-draft-edit-workflow`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI, Backend, Permissions | In Progress |
 | CR-019 | Ujednačavanje kartica događaja na naslovnoj strani | KK-BM-001 v1.1.36 BM-PK-15; KK-FS-001 v1.1.36 BR-117, BR-262. Istaknuti događaji koriste isti kompaktni horizontalni prikaz kao naredni događaji. Zajednička komponenta. Limit, sortiranje i poslovna logika ostaju. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-019-homepage-event-cards`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI | In Progress |
-| CR-020 | Red čekanja za isticanje događaja | Poslovno usvojeno 2026-12-28. Najviše tri aktuelna javno istaknuta događaja. Ako nema slobodnog mjesta, događaj se objavljuje i stavlja u red čekanja. Red se sortira prema najbližem neisteklom planiranom održavanju. Oslobođeno mjesto automatski zauzima prvi podobni događaj. Istekli, otkazani i arhivirani događaji ne mogu automatski postati istaknuti. Urednik može ukloniti događaj iz reda. Moderatorski predlog i urednička odluka ostaju odvojeni. Portali razlikuju Istaknut, Na čekanju i Nije istaknut. Promjene se evidentiraju u Evidenciji aktivnosti. Ostaje eksplicitna objava bez isticanja. Nije implementiran. Nije produkcija | High | UI, Backend, Database | Planned |
+| CR-020 | Red čekanja za isticanje događaja | KK-BM-001 v1.1.40 BM-PK-47; KK-FS-001 v1.1.40 BR-392. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-020-featured-waiting-queue`. Vlasnik je 29.12.2026 potvrdio: sva četiri završna scenarija PASS. Obje lokalne migracije uspješne. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend, Database | In Progress |
 
 ---
 
@@ -388,8 +388,8 @@ Lokalna implementacija mora zadovoljiti:
 4. Moderator vidi stvarno isticanje i status predloga na listi i detalju. Na odobrenju i objavljenom događaju ima samo pregled.
 5. Statusi predloga: Nije predloženo; Čeka odluku; Prihvaćeno; Odbijeno.
 6. Moderator ne može direktno promijeniti `featured`, uključujući HTTP manipulaciju. Čuvanje moderatorske izmjene ne poništava uredničku odluku.
-7. Urednik prihvata ili odbija predlog nezavisno od odobrenja i objave. Odbijanje predloga ne mijenja osnovni status događaja. Razlog odbijanja nije obavezan.
-8. Neriješen predlog ne blokira objavu. Vraćanje na doradu samo po sebi ne poništava predlog.
+7. Urednik prihvata ili odbija predlog na nacrtu nezavisno od slanja. Na događaju na odobrenju sa otvorenim predlogom odluka je objedinjena sa objavom (CR-020). Naknadna odluka na objavljenom događaju ostaje. Odbijanje predloga ne mijenja osnovni status događaja. Razlog odbijanja nije obavezan.
+8. Otvoreni predlog na događaju na odobrenju zahtijeva objedinjenu odluku prije objave. Vraćanje na doradu samo po sebi ne poništava predlog.
 9. Najviše tri javno objavljena i aktuelna događaja mogu biti istaknuta. Nacrt ne zauzima mjesto.
 10. Ako bi objava sa isticanjem prešla limit, prikazuje se modal: „Trenutno su istaknuta tri događaja. Novi događaj možete objaviti bez isticanja ili odustati i osloboditi jedno mjesto.“ Akcije: „Objavi bez isticanja“ i „Odustani“. Odustajanje čuva unesene podatke. Objava bez isticanja zahtijeva eksplicitan izbor Urednika. Sistem ne skida tuđe isticanje.
 11. Limit je zaštićen na serveru, uključujući konkurentne upise i objave.
@@ -694,7 +694,7 @@ Istaknuti događaji na naslovnoj strani koriste isti kompaktni horizontalni prik
 
 ### Status
 
-**In Progress.** Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-019-homepage-event-cards`. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Tri testa `CulturalPatch064HomepagePostponedVisibilityTest` potvrđena su na polaznom commitu kao postojeći baseline problem fiksnih datuma; nijesu regresija CR-019. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju: vizuelni prikaz i navigacija — PASS. Nema migracije. Nije na `main`. Nije produkcija. Nije formalno zatvoren. CR-020 ostaje Planned.
+**In Progress.** Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-019-homepage-event-cards`. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Tri testa `CulturalPatch064HomepagePostponedVisibilityTest` potvrđena su na polaznom commitu kao postojeći baseline problem fiksnih datuma; nijesu regresija CR-019. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju: vizuelni prikaz i navigacija — PASS. Nema migracije. Nije na `main`. Nije produkcija. Nije formalno zatvoren. CR-020 je odvojen zahtjev.
 
 ### Kriterijumi prihvatanja (CR-019)
 
@@ -719,29 +719,32 @@ Poslovno usvojeno 2026-12-28. Postojeći limit od najviše tri aktuelna javno is
 
 ### Opis
 
-Kada Urednik odobri objavu događaja za koji je donio odluku o isticanju, događaj se automatski ističe ako ima slobodnog mjesta. Ako nema, objavljuje se i stavlja u red čekanja. Isti princip važi za uredničku direktnu objavu i za naknadnu odluku o isticanju objavljenog događaja.
+Kada Urednik odobri objavu događaja za koji je donio odluku o isticanju, svi podobni kandidati sa važećom odlukom rangiraju se zajedno. Prva tri su istaknuta. Ostali se objavljuju i stavljaju u red čekanja. Isti princip važi za uredničku direktnu objavu i za naknadnu odluku o isticanju objavljenog događaja.
 
-Red čekanja sortira se prema najbližem neisteklom planiranom održavanju, po datumu i vremenu. Kod jednakih termina prednost ima raniji unos u red čekanja. Oslobođeno mjesto automatski zauzima prvi podobni događaj iz reda čekanja. Istekli, otkazani i arhivirani događaji ne mogu automatski postati istaknuti.
+Rangiranje koristi najbliži neistekli planirani datum održavanja, vrijeme održavanja, vrijeme originalne uredničke odluke i ID događaja. Raniji kandidat može premjestiti događaj nižeg prioriteta sa isticanja na čekanje. Automatski povratak ne zahtijeva novu uredničku odluku. Ručno uklanjanje i gubitak podobnosti prekidaju odluku. Istekli, otkazani i arhivirani događaji ne mogu automatski postati istaknuti.
 
 Urednik može ukloniti događaj iz reda čekanja. Urednički i moderatorski portal jasno razlikuju: Istaknut, Na čekanju i Nije istaknut. Sve poslovne promjene evidentiraju se u Evidenciji aktivnosti. Ostaje mogućnost eksplicitne objave bez isticanja.
 
+Završna dopuna 2026-12-29: kada događaj na odobrenju ima moderatorski predlog isticanja koji čeka odluku, Urednik ima tri akcije: Odobri sa isticanjem, Odobri bez isticanja i Vrati na doradu. Odobri sa isticanjem prihvata predlog, objavljuje događaj i automatski rangira sve podobne kandidate. Odobri bez isticanja odbija predlog i objavljuje događaj bez isticanja. Odluka, objava i rangiranje su jedna transakcija. Iste akcije važe na uredničkoj listi. Bez otvorenog predloga ostaju postojeće akcije. Naknadna odluka na već objavljenom događaju ostaje dostupna.
+
 ### Status
 
-**Planned.** Poslovno usvojeno. Implementacija nije započeta. Nije produkcija.
+**In Progress.** Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-020-featured-waiting-queue`, uključujući dopunu dinamičkog prioriteta i završnu dopunu objedinjenog odobravanja. Namjenski testovi završne dopune 11/11 PASS, 88 asercija. Povezana regresija 189/189 PASS, 1544 asercije. Obje lokalne CR-020 migracije uspješno izvršene, uz backup i očuvanje postojećih uredničkih odluka. Vlasnik je 29.12.2026 potvrdio praktičnu validaciju: sva četiri završna scenarija PASS. Prethodno: automatska preraspodjela i naknadno prihvatanje moderatorskog predloga PASS. Dva activity testa potvrđena na polaznom commitu kao postojeći baseline problem CR-013. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
 
 ### Kriterijumi prihvatanja (CR-020)
 
 1. Najviše tri aktuelna javno istaknuta događaja istovremeno.
-2. Kada Urednik odobri objavu događaja za koji je donio odluku o isticanju, događaj se automatski ističe ako ima slobodnog mjesta. Ako nema, objavljuje se i stavlja u red čekanja.
+2. Kada Urednik odobri objavu događaja za koji je donio odluku o isticanju, svi podobni kandidati sa važećom odlukom rangiraju se zajedno. Prva tri su istaknuta. Ostali se objavljuju i stavljaju u red čekanja.
 3. Isti princip primjenjuje se na uredničku direktnu objavu i naknadnu odluku o isticanju objavljenog događaja.
-4. Red čekanja sortira se prema najbližem neisteklom planiranom održavanju, po datumu i vremenu. Kod jednakih termina prednost ima raniji unos u red čekanja.
-5. Oslobođeno mjesto automatski zauzima prvi podobni događaj iz reda čekanja.
+4. Rangiranje koristi najbliži neistekli planirani datum održavanja, vrijeme održavanja, vrijeme originalne uredničke odluke i ID događaja.
+5. Raniji kandidat može premjestiti događaj nižeg prioriteta sa isticanja na čekanje. Automatski povratak ne zahtijeva novu uredničku odluku.
 6. Istekli, otkazani i arhivirani događaji ne mogu automatski postati istaknuti.
 7. Urednik može ukloniti događaj iz reda čekanja.
-8. Moderatorski predlog isticanja i urednička odluka ostaju odvojene funkcionalnosti.
+8. Moderatorski predlog isticanja i urednička odluka ostaju odvojene funkcionalnosti. Na događaju na odobrenju sa otvorenim predlogom odluka o predlogu i objava izvršavaju se zajedno.
 9. Urednički i moderatorski portal jasno razlikuju: Istaknut, Na čekanju i Nije istaknut.
 10. Sve poslovne promjene evidentiraju se u Evidenciji aktivnosti.
 11. Zadržati mogućnost eksplicitne objave bez isticanja.
+12. Kada događaj na odobrenju ima otvoren predlog isticanja, Urednik ima Odobri sa isticanjem, Odobri bez isticanja i Vrati na doradu. Objedinjena odluka ne može se zaobići sa uredničke liste.
 
 ---
 
@@ -840,3 +843,7 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-28 | Evidentiran CR-020 (Planned): red čekanja za isticanje događaja. Oznaka CR-020 bila je slobodna. Implementacija nije započeta. Nije commitovano. Nije produkcija. CR-019 ostaje Planned. CR-012-BRISANJE-ODOBRENJE: provjera završena, propust nije potvrđen, vlasnik prihvatio postojeće ponašanje. Nije otvoreni zadatak. Registar 0.47. |
 | 2026-12-28 | CR-019 lokalno implementiran i tehnički validiran na `feature/kk-cr-019-homepage-event-cards`. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-020 ostaje Planned. KK-BM-001 1.1.35, KK-FS-001 1.1.35. Registar 0.48. |
 | 2026-12-28 | CR-019: vlasnik je 28.12.2026 potvrdio praktičnu validaciju: vizuelni prikaz i navigacija — PASS. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Tri Patch-064 testa potvrđena na polaznom commitu `241428d212ef244adff867e2ff306273a00f1434`, u odvojenom worktree-u i nad izolovanom testnom bazom, kao postojeći baseline problem fiksnih datuma. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress. CR-020 ostaje Planned. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.36, KK-FS-001 1.1.36. Registar 0.49. |
+| 2026-12-28 | CR-020 lokalno implementiran i tehnički validiran na `feature/kk-cr-020-featured-waiting-queue`. Namjenski 14/14 PASS, 95 asercija. Povezana regresija 163/163 PASS, 1251 asercija. Migracija samo nad `opstinakotor_digital_testing`. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. KK-BM-001 1.1.37, KK-FS-001 1.1.37. Registar 0.50. |
+| 2026-12-28 | CR-020 dopuna dinamičkog prioriteta isticanja lokalno implementirana. Namjenski 29/29 PASS, 201 asercija. Povezana regresija 160/160 PASS, 1356 asercija. Status ostaje In Progress. Nova migracija samo nad `opstinakotor_digital_testing`. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. KK-BM-001 1.1.38, KK-FS-001 1.1.38. Registar 0.51. |
+| 2026-12-29 | CR-020 završna dopuna objedinjenog odobravanja lokalno implementirana. Namjenski 11/11 PASS, 88 asercija. Povezana regresija 189/189 PASS, 1544 asercije. Vlasnik je potvrdio automatsku preraspodjelu i naknadno prihvatanje moderatorskog predloga: PASS. Praktična validacija objedinjenog odobravanja nije izvršena. Nije commitovano. Nije produkcija. KK-BM-001 1.1.39, KK-FS-001 1.1.39. Registar 0.52. |
+| 2026-12-29 | CR-020: vlasnik je 29.12.2026 potvrdio praktičnu validaciju: sva četiri završna scenarija PASS. Obje lokalne CR-020 migracije uspješno izvršene, uz backup i očuvanje postojećih uredničkih odluka. Dva activity testa potvrđena na polaznom commitu `8a70e97aa88d060f703c22cc570424c828e2bf24`, u odvojenom worktree-u i nad izolovanom testnom bazom, kao postojeći baseline problem CR-013. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-BM-001 1.1.40, KK-FS-001 1.1.40. Registar 0.53. |

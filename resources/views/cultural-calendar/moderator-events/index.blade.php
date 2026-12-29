@@ -62,7 +62,7 @@
                         <td class="px-4 py-3">{{ $entry->statusLabel() }}</td>
                         <td class="px-4 py-3">{{ $entry->category?->naziv ?? '—' }}</td>
                         <td class="px-4 py-3">{{ $entry->occurrences_count }}</td>
-                        <td class="px-4 py-3">{{ $entry->featured ? 'Da' : 'Ne' }}</td>
+                        <td class="px-4 py-3">{{ $entry->featuredDisplayLabel() }}</td>
                         <td class="px-4 py-3">{{ $entry->featuredProposalStatusLabel() }}</td>
                         <td class="px-4 py-3 text-right">
                             @if($entry->isDraft() || $entry->isPendingApproval() || $entry->isRejected())

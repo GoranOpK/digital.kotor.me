@@ -7,8 +7,8 @@
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED**.
-**Verzija:** 1.0.52
-**Datum:** 2026-12-28
+**Verzija:** 1.0.56
+**Datum:** 2026-12-29
 
 ---
 
@@ -70,6 +70,10 @@
 | 1.0.50 | 2026-12-28 | **Status only.** Evidentiran CR-020 kao Planned: red čekanja za isticanje događaja. Implementacija nije započeta. CR-019 ostaje Planned. CR-012-BRISANJE-ODOBRENJE: provjera završena, propust nije potvrđen, vlasnik prihvatio postojeće ponašanje. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.51 | 2026-12-28 | **CR-019 lokalno.** Ujednačene kartice događaja na naslovnoj strani. Status In Progress. CR-020 ostaje Planned. Nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.52 | 2026-12-28 | **Status only.** CR-019 lokalno implementiran, tehnički i praktično validiran i lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. CR-020 ostaje Planned. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.53 | 2026-12-28 | **CR-020 lokalno.** Red čekanja za isticanje implementiran i tehnički validiran. Status In Progress. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.54 | 2026-12-28 | **CR-020 dopuna.** Dinamički prioritet isticanja implementiran. Status ostaje In Progress. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.55 | 2026-12-29 | **CR-020 završna dopuna.** Objedinjeno odobravanje objave i predloga isticanja implementirano. Status ostaje In Progress. Praktična validacija završne dopune nije izvršena. Nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.56 | 2026-12-29 | **Status only.** CR-020 lokalno implementiran, tehnički i praktično validiran i lokalno commitovan. Vlasnik je 29.12.2026 potvrdio: sva četiri završna scenarija PASS. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 
@@ -453,7 +457,7 @@ analiza → implementacija → test → review → merge → deploy
 | **Cilj** | Kontrolni punkt nakon Faze 8 (§8): testovi, review, smoke, posmatranje. |
 | **Rezultat** | **Kalendar kulture V1 = COMPLETE.** **V1 TECHNICAL VERIFICATION = PASS.** **BLOCKS V1 CLOSEOUT = NO.** Runtime closed. Physical B3 DROP = **DEFERRED / POST-V1**. MED = **FORMALLY CLOSED**. MED-I4B = **DEFERRED / NON-BLOCKING**. |
 | **KEEP V1** | **Audit:** failure isolation; no durable replay; no outbox/queue; `repeatable()` uniqueness limitation; no filter/search/export/show; historical rows immutable. **Newsletter:** crash-after-SMTP duplicate window; no queue/outbox; organizer listing URL omitted; legacy physical artifacts remain. **Manifestation:** delete OOS. **Public / legacy:** B3 `cultural_events` physical DROP deferred; day view without badge/detail-link (TD-TS9-01). **Administracija:** ADMIN-AUDIT-02 test gap; ADMIN-AUDIT-04 dead Media remnants. |
-| **Zatim** | Nema numerisane **Faze 9** u ovom KK-IR-001. Post-V1: B3 physical cleanup (uz production read-only recheck); MED-I4B vizueli; obsolete `cultural_media` schema. CR-017 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-018 je lokalno implementiran, tehnički i praktično validiran 3/3 i lokalno commitovan, nije produkcija. CR-019 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-020 ostaje Planned. |
+| **Zatim** | Nema numerisane **Faze 9** u ovom KK-IR-001. Post-V1: B3 physical cleanup (uz production read-only recheck); MED-I4B vizueli; obsolete `cultural_media` schema. CR-017 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-018 je lokalno implementiran, tehnički i praktično validiran 3/3 i lokalno commitovan, nije produkcija. CR-019 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-020 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. |
 
 ---
 

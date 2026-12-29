@@ -115,7 +115,7 @@ class CulturalEventEntryFeaturedLimitTest extends TestCase
         $this->assertSame(CulturalEventEntry::MAX_FEATURED, 3);
     }
 
-    public function test_fourth_featured_is_rejected_without_clearing_others(): void
+    public function test_fourth_featured_is_queued_without_clearing_others(): void
     {
         $featured = [
             $this->makePublishedAktuelni('A'),
@@ -127,15 +127,10 @@ class CulturalEventEntryFeaturedLimitTest extends TestCase
         }
 
         $fourth = $this->makePublishedAktuelni('D');
-
-        try {
-            $this->writer->updateContent($fourth, $this->editor, ['featured' => true]);
-            $this->fail('Expected featured capacity exception');
-        } catch (CulturalEventDomainException $e) {
-            $this->assertSame('Najviše tri događaja mogu biti istaknuta istovremeno.', $e->getMessage());
-        }
+        $this->writer->updateContent($fourth, $this->editor, ['featured' => true]);
 
         $this->assertFalse($fourth->fresh()->featured);
+        $this->assertTrue($fourth->fresh()->isQueuedForFeaturing());
         foreach ($featured as $entry) {
             $this->assertTrue($entry->fresh()->featured, 'Sistem ne smije skidati postojeća isticanja.');
         }

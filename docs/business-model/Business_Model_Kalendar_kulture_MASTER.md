@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.36
-**Datum:** 2026-12-28
+**Verzija:** 1.1.40
+**Datum:** 2026-12-29
 
 ---
 
@@ -132,6 +132,10 @@
 | PATCH-113 | 2026-12-28 | **Status only.** Poslovna pravila CR-018 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Evidentirani propusti U1 i U2, njihove ispravke i uspješni ponovljeni testovi. Usvojena vizuelna dorada „Upravljanje nacrtom“. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-019 ostaje Planned. Nije na `main`. Nije produkcija. |
 | PATCH-114 | 2026-12-28 | **CR-019 lokalno.** Preciziran BM-PK-15: javne kartice istaknutih događaja koriste isti kompaktni horizontalni prikaz kao naredni događaji. Limit od tri, izbor Urednika i uslovi javnog prikaza ostaju. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-020 ostaje Planned. |
 | PATCH-115 | 2026-12-28 | **Status only.** Poslovna pravila CR-019 nijesu mijenjana. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju: vizuelni prikaz i navigacija — PASS. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Tri Patch-064 testa potvrđena kao postojeći baseline problem fiksnih datuma. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-020 ostaje Planned. Nije na `main`. Nije produkcija. |
+| PATCH-116 | 2026-12-28 | **CR-020 lokalno.** Dodat BM-PK-47: red čekanja za isticanje. Objava sa odabranim isticanjem više se ne blokira zbog popunjenog limita. Ako nema slobodnog mjesta, događaj se objavljuje i ulazi u red. Brojanje i podobnost prate javni prikaz. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| PATCH-117 | 2026-12-28 | **CR-020 dopuna.** BM-PK-47: dinamički prioritet isticanja. Svi podobni događaji sa važećom uredničkom odlukom rangiraju se zajedno. Prva tri su istaknuta, ostali na čekanju. Raniji kandidat može premjestiti događaj nižeg prioriteta sa isticanja na čekanje. Originalna urednička odluka ostaje. Nije commitovano. Nije produkcija. |
+| PATCH-118 | 2026-12-29 | **CR-020 završna dopuna.** Na događaju na odobrenju sa otvorenim predlogom isticanja Urednik odobrava sa isticanjem ili bez isticanja, u istoj transakciji sa objavom i rangiranjem. Naknadna odluka na objavljenom događaju ostaje. Nije commitovano. Nije produkcija. |
+| PATCH-119 | 2026-12-29 | **Status only.** Poslovna pravila CR-020 nijesu mijenjana. Vlasnik je 29.12.2026 potvrdio praktičnu validaciju: sva četiri završna scenarija PASS. Obje lokalne CR-020 migracije uspješno izvršene, uz backup i očuvanje postojećih uredničkih odluka. Dva activity testa potvrđena na polaznom commitu kao postojeći baseline problem CR-013. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. Nije na `main`. Nije produkcija. |
 
 Napomena:
 
@@ -1670,7 +1674,7 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 >
 > Otkazani događaji se ne prikazuju među Istaknutim. Flag isticanja se ne mijenja otkazivanjem — portal samo isključuje otkazane iz javnog prikaza Istaknutih (BM-PK-13 / CR-004B).
 >
-> Istaknute događaje određuje Urednik. Sistem ih ne bira automatski.
+> Istaknute događaje određuje Urednik. Sistem ne bira nove kandidate samostalno. Nakon uredničke odluke, oslobođeno mjesto može automatski zauzeti prvi podobni događaj iz reda čekanja (CR-020).
 >
 > Javne kartice istaknutih događaja na početnoj stranici koriste isti kompaktni horizontalni prikaz kao naredni događaji (CR-019). Limit od najviše tri istaknuta događaja, izbor Urednika i uslovi javnog prikaza ostaju.
 
@@ -1678,7 +1682,7 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 
 > **Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BM-PK-15: Urednik ističe samo već objavljen i aktuelan Događaj; Moderator ne predlaže isticanje.
 >
-> Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim Događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta ili događaja vraćenog na doradu može predložiti isticanje ili uklanjanje isticanja, bez samostalnog određivanja. Moderator može povući predlog koji čeka odluku i ponovo podnijeti odbijeni predlog. Na događaju na odobrenju i na objavljenom događaju Moderator vidi stanje isticanja i status predloga, bez izmjene. O predlogu odlučuje Urednik, prije ili poslije objave. Odbijanje isticanja nije odbijanje Događaja. Razlog odbijanja nije obavezan. Neriješen predlog ne blokira objavu. Vraćanje na doradu samo po sebi ne poništava predlog. Događaj može biti odobren i objavljen bez isticanja. Najviše tri javno objavljena i aktuelna istaknuta Događaja ostaje. Nacrt ne zauzima javno mjesto. Ako bi objava sa isticanjem prešla limit, Urednik bira „Objavi bez isticanja“ ili „Odustani“. Sistem ne skida tuđe isticanje automatski.
+> Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim Događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta ili događaja vraćenog na doradu može predložiti isticanje ili uklanjanje isticanja, bez samostalnog određivanja. Moderator može povući predlog koji čeka odluku i ponovo podnijeti odbijeni predlog. Na događaju na odobrenju i na objavljenom događaju Moderator vidi stanje isticanja i status predloga, bez izmjene. O predlogu na nacrtu odlučuje Urednik prije slanja. Na događaju na odobrenju sa otvorenim predlogom Urednik odlučuje zajedno sa objavom: Odobri sa isticanjem ili Odobri bez isticanja. Naknadna odluka na već objavljenom događaju ostaje dostupna. Odbijanje isticanja nije odbijanje Događaja. Razlog odbijanja nije obavezan. Otvoreni predlog na događaju na odobrenju zahtijeva objedinjenu odluku prije objave. Vraćanje na doradu samo po sebi ne poništava predlog. Događaj može biti odobren i objavljen bez isticanja. Najviše tri javno objavljena i podobna istaknuta Događaja ostaje. Nacrt i događaj na odobrenju ne zauzimaju javno mjesto i ne ulaze u red čekanja. Ako objava sa isticanjem nema slobodnog mjesta, događaj se objavljuje i ulazi u red čekanja (CR-020). Ostaje eksplicitna objava bez isticanja. Sistem ne skida tuđe isticanje radi prioriteta.
 >
 > Isticanje događaja ne mijenja njegov osnovni status.
 >
@@ -1689,6 +1693,14 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 > Status predloga: Nije predloženo; Čeka odluku; Prihvaćeno; Odbijeno. Čuvanje moderatorske izmjene ne poništava postojeću uredničku odluku o isticanju. Ista pravila važe za uredničke događaje sa registrovanim Organizatorom i bez njega.
 >
 > Otkazan događaj je istorijski zapis. Urednik ne prihvata i ne odbija predlog isticanja otkazanog događaja i ne određuje njegovo isticanje. Istorija predloga ostaje.
+
+### BM-PK-47 — Red čekanja za isticanje događaja (CR-020)
+
+> **Lokalno implementirano, tehnički validirano, praktično potvrđeno i lokalno commitovano.** Najviše tri javno istaknuta događaja ostaje. Podobnost i brojanje zauzetih mjesta prate javni prikaz: objavljen događaj sa neisteklim planiranim održavanjem. Kada Urednik odobri objavu događaja za koji je donio odluku o isticanju, svi podobni kandidati sa važećom odlukom rangiraju se zajedno. Prva tri su istaknuta; ostali se objavljuju i ulaze u red čekanja. Isti princip važi za uredničku direktnu objavu i naknadnu odluku o isticanju objavljenog događaja. Nacrt i događaj na odobrenju ne zauzimaju mjesto i ne ulaze u red prije objave.
+>
+> Svi podobni događaji sa važećom uredničkom odlukom o isticanju rangiraju se zajedno. Redosljed: najbliži neistekli planirani datum održavanja, vrijeme održavanja, vrijeme originalne uredničke odluke, ID događaja. Prva tri su istaknuta, svi ostali na čekanju. Raniji kandidat automatski može premjestiti događaj nižeg prioriteta sa isticanja na čekanje. Automatski prelaz i obično čuvanje sadržaja ne mijenjaju vrijeme ni aktera originalne uredničke odluke. Automatski povratak na isticanje ne zahtijeva novu uredničku odluku. Ručno uklanjanje isticanja, uklanjanje iz reda i gubitak podobnosti prekidaju odluku. Ponovno isticanje nakon toga zahtijeva novu uredničku odluku. Urednik ne mora izvršavati dodatnu akciju nakon odobrenja događaja čije je isticanje već odobrio.
+>
+> Urednik može ukloniti događaj iz reda. Portali razlikuju Istaknut, Na čekanju i Nije istaknut. Prethodno odobreno isticanje nacrta nije stvarno javno isticanje. Indikator CR-011 ne obuhvata red čekanja. Javni prikaz CR-019 ostaje. Ostaje eksplicitna objava bez isticanja. Kada događaj na odobrenju ima otvoren moderatorski predlog isticanja, Urednik ima tri akcije: Odobri sa isticanjem, Odobri bez isticanja i Vrati na doradu. Odobri sa isticanjem prihvata predlog, objavljuje događaj i rangira podobne kandidate. Odobri bez isticanja odbija predlog i objavljuje događaj bez isticanja. Odluka, objava i rangiranje su jedna transakcija. Bez otvorenog predloga ostaju postojeće akcije. Naknadna odluka o isticanju već objavljenog događaja ostaje dostupna.
 
 ### BM-PK-44 — Indikator predmeta za Urednika (CR-011)
 

@@ -18,6 +18,7 @@ class CulturalEventEntryPublishRequest extends FormRequest
     {
         return [
             'publish_without_featuring' => ['sometimes', 'boolean'],
+            'approve_with_featuring' => ['sometimes', 'boolean'],
             'featured' => ['prohibited'],
         ];
     }
@@ -26,11 +27,25 @@ class CulturalEventEntryPublishRequest extends FormRequest
     {
         $this->merge([
             'publish_without_featuring' => $this->boolean('publish_without_featuring'),
+            'approve_with_featuring' => $this->boolean('approve_with_featuring'),
         ]);
     }
 
     public function wantsPublishWithoutFeaturing(): bool
     {
         return $this->boolean('publish_without_featuring');
+    }
+
+    public function wantsApproveWithFeaturing(): ?bool
+    {
+        if ($this->boolean('approve_with_featuring')) {
+            return true;
+        }
+
+        if ($this->boolean('publish_without_featuring')) {
+            return false;
+        }
+
+        return null;
     }
 }

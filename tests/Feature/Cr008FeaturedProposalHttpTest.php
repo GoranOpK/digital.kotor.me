@@ -268,40 +268,40 @@ class Cr008FeaturedProposalHttpTest extends TestCase
             ->assertSee('Objava istaknutog', false);
     }
 
-    public function test_limit_reached_requires_explicit_publish_without_featuring(): void
+    public function test_limit_reached_publishes_and_queues_unless_explicitly_without_featuring(): void
     {
         $this->occupyThreePublicSlots();
         $entry = $this->makeEditorReadyDraft('Cetvrti');
         $this->writer->updateContent($entry, $this->editor, ['featured' => true]);
 
         $this->actingAs($this->editor)
-            ->from(route('cultural-event-entries.edit', $entry))
             ->post(route('cultural-event-entries.publish', $entry))
-            ->assertRedirect(route('cultural-event-entries.edit', $entry))
-            ->assertSessionHas('featured_limit', true)
-            ->assertSessionHasErrors('domain');
-
-        $entry->refresh();
-        $this->assertTrue($entry->isDraft());
-        $this->assertTrue((bool) $entry->featured);
-        $this->assertSame(3, CulturalEventEntry::currentFeaturedAktuelniCount());
-
-        $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.publish', $entry), [
-                'publish_without_featuring' => '1',
-            ])
             ->assertRedirect(route('cultural-event-entries.edit', $entry));
 
         $entry->refresh();
         $this->assertTrue($entry->isPublished());
         $this->assertFalse((bool) $entry->featured);
+        $this->assertTrue($entry->isQueuedForFeaturing());
+        $this->assertSame(3, CulturalEventEntry::currentFeaturedAktuelniCount());
+
+        $without = $this->makeEditorReadyDraft('Bez isticanja');
+        $this->writer->updateContent($without, $this->editor, ['featured' => true]);
+        $this->actingAs($this->editor)
+            ->post(route('cultural-event-entries.publish', $without), [
+                'publish_without_featuring' => '1',
+            ])
+            ->assertRedirect(route('cultural-event-entries.edit', $without));
+
+        $without->refresh();
+        $this->assertTrue($without->isPublished());
+        $this->assertFalse((bool) $without->featured);
+        $this->assertFalse($without->isQueuedForFeaturing());
         $this->assertSame(3, CulturalEventEntry::currentFeaturedAktuelniCount());
     }
 
-    public function test_direct_create_publish_limit_leaves_no_partial_record_and_allows_retry(): void
+    public function test_direct_create_publish_limit_publishes_and_queues(): void
     {
         $this->occupyThreePublicSlots();
-        $before = CulturalEventEntry::query()->count();
 
         $payload = $this->editorEventCreatePayload([
             'naslov' => 'Direktni limit',
@@ -315,24 +315,15 @@ class Cr008FeaturedProposalHttpTest extends TestCase
         ], $this->editor);
 
         $this->actingAs($this->editor)
-            ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), $payload)
-            ->assertRedirect(route('cultural-event-entries.create'))
-            ->assertSessionHas('featured_limit', true)
-            ->assertSessionHasInput('naslov', 'Direktni limit');
-
-        $this->assertSame($before, CulturalEventEntry::query()->count());
-        $this->assertNull(CulturalEventEntry::query()->where('naslov', 'Direktni limit')->first());
-
-        $payload['publish_without_featuring'] = '1';
-        $payload['featured'] = '0';
-        $this->actingAs($this->editor)
             ->post(route('cultural-event-entries.store'), $payload)
             ->assertRedirect();
 
         $entry = CulturalEventEntry::query()->where('naslov', 'Direktni limit')->firstOrFail();
         $this->assertTrue($entry->isPublished());
-        $this->assertFalse((bool) $entry->featured);
+        $this->assertTrue((bool) $entry->featured);
+        $this->assertFalse($entry->isQueuedForFeaturing());
+        $this->assertSame(3, CulturalEventEntry::currentFeaturedAktuelniCount());
+        $this->assertSame(1, CulturalEventEntry::query()->where('naslov', 'like', 'Zauzet %')->whereHas('featuredQueueEntry')->count());
     }
 
     public function test_cancel_on_limit_modal_is_client_side_and_create_form_keeps_fields(): void
@@ -342,10 +333,10 @@ class Cr008FeaturedProposalHttpTest extends TestCase
             ->assertOk()
             ->assertSee('Odustani', false)
             ->assertSee('Objavi bez isticanja', false)
-            ->assertSee('Trenutno su istaknuta tri događaja. Novi događaj možete objaviti bez isticanja ili odustati i osloboditi jedno mjesto.', false)
+            ->assertDontSee('Trenutno su istaknuta tri događaja. Novi događaj možete objaviti bez isticanja ili odustati i osloboditi jedno mjesto.', false)
             ->getContent();
 
-        $this->assertStringContainsString('data-kk-featured-limit-close', $html);
+        $this->assertStringNotContainsString('data-kk-featured-limit-close', $html);
         $this->assertStringContainsString('Istakni događaj', $html);
     }
 
@@ -361,23 +352,36 @@ class Cr008FeaturedProposalHttpTest extends TestCase
         $this->assertSame(CulturalEventEntry::FEATURED_PROPOSAL_PENDING, $entry->featured_proposal_status);
     }
 
-    public function test_unresolved_proposal_does_not_block_publication_or_approval(): void
+    public function test_unresolved_proposal_requires_unified_approval_decision(): void
     {
         $entry = $this->makeModeratorReadyDraft('Bez odluke');
         $this->proposals->propose($entry, $this->moderator, true);
         $this->lifecycle->submitForApproval($entry->fresh(), $this->moderator);
 
         $this->actingAs($this->editor)
+            ->from(route('cultural-event-entries.edit', $entry))
             ->post(route('cultural-event-entries.approve', $entry))
+            ->assertRedirect(route('cultural-event-entries.edit', $entry))
+            ->assertSessionHasErrors('domain');
+
+        $entry->refresh();
+        $this->assertTrue($entry->isPendingApproval());
+        $this->assertSame(CulturalEventEntry::FEATURED_PROPOSAL_PENDING, $entry->featured_proposal_status);
+        $this->assertNull($entry->featured_approved_at);
+
+        $this->actingAs($this->editor)
+            ->post(route('cultural-event-entries.approve', $entry), [
+                'publish_without_featuring' => '1',
+            ])
             ->assertRedirect(route('cultural-event-entries.index'));
 
         $entry->refresh();
         $this->assertTrue($entry->isPublished());
         $this->assertFalse((bool) $entry->featured);
-        $this->assertSame(CulturalEventEntry::FEATURED_PROPOSAL_PENDING, $entry->featured_proposal_status);
+        $this->assertSame(CulturalEventEntry::FEATURED_PROPOSAL_REJECTED, $entry->featured_proposal_status);
 
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.featured-proposal.decision', $entry), ['decision' => 'accept'])
+            ->post(route('cultural-event-entries.featured', $entry), ['featured' => '1'])
             ->assertRedirect(route('cultural-event-entries.edit', $entry));
 
         $this->assertTrue((bool) $entry->fresh()->featured);
@@ -457,34 +461,28 @@ class Cr008FeaturedProposalHttpTest extends TestCase
         $entry = $this->makeModeratorReadyDraft('Kasno prihvatanje');
         $this->proposals->propose($entry, $this->moderator, true);
         $this->lifecycle->submitForApproval($entry->fresh(), $this->moderator);
-        $this->lifecycle->approve($entry->fresh(), $this->editor);
+        $this->lifecycle->approve($entry->fresh(), $this->editor, false, true);
 
-        try {
-            $this->proposals->accept($entry->fresh(), $this->editor);
-            $this->fail('Expected featured limit rejection');
-        } catch (CulturalEventDomainException $e) {
-            $this->assertSame('Najviše tri događaja mogu biti istaknuta istovremeno.', $e->getMessage());
-        }
+        $this->assertSame(CulturalEventEntry::FEATURED_PROPOSAL_ACCEPTED, $entry->fresh()->featured_proposal_status);
 
         $this->assertFalse((bool) $entry->fresh()->featured);
-        $this->assertSame(CulturalEventEntry::FEATURED_PROPOSAL_PENDING, $entry->fresh()->featured_proposal_status);
+        $this->assertTrue($entry->fresh()->isQueuedForFeaturing());
+        $this->assertSame(CulturalEventEntry::FEATURED_PROPOSAL_ACCEPTED, $entry->fresh()->featured_proposal_status);
         $this->assertSame(3, CulturalEventEntry::currentFeaturedAktuelniCount());
     }
 
-    public function test_publish_limit_exception_message_matches_modal(): void
+    public function test_publish_with_full_limit_queues_instead_of_throwing(): void
     {
         $this->occupyThreePublicSlots();
         $entry = $this->makeEditorReadyDraft('Poruka');
         $this->writer->updateContent($entry, $this->editor, ['featured' => true]);
 
-        try {
-            $this->lifecycle->publishDirectly($entry->fresh(), $this->editor);
-            $this->fail('Expected publish limit exception');
-        } catch (CulturalFeaturedLimitException $e) {
-            $this->assertSame(CulturalFeaturedLimitException::PUBLISH_MESSAGE, $e->getMessage());
-        }
+        $this->lifecycle->publishDirectly($entry->fresh(), $this->editor);
 
-        $this->assertTrue($entry->fresh()->isDraft());
+        $this->assertTrue($entry->fresh()->isPublished());
+        $this->assertFalse((bool) $entry->fresh()->featured);
+        $this->assertTrue($entry->fresh()->isQueuedForFeaturing());
+        $this->assertSame(3, CulturalEventEntry::currentFeaturedAktuelniCount());
     }
 
     private function occupyThreePublicSlots(): void

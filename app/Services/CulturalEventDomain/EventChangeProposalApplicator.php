@@ -28,6 +28,8 @@ final class EventChangeProposalApplicator
         private readonly CulturalActivityEmitter $activityEmitter,
         private readonly EventCoverService $coverService,
         private readonly ManifestationPeriodConsistency $periodConsistency,
+        private readonly FeaturedLimitGuard $featuredLimitGuard,
+        private readonly FeaturedQueueService $featuredQueueService,
     ) {}
 
     public function approve(CulturalEventChangeProposal $proposal, User $editor): CulturalEventChangeProposal
@@ -48,7 +50,26 @@ final class EventChangeProposalApplicator
         }
         $expectedManifestationId = $peekEntry->manifestation_id !== null ? (int) $peekEntry->manifestation_id : null;
 
-        $approved = DB::transaction(function () use ($proposal, $editor, &$occEffects, &$previousLiveCoverId, $expectedManifestationId) {
+        $approved = $this->featuredLimitGuard->synchronized(function () use ($proposal, $editor, &$occEffects, &$previousLiveCoverId, $expectedManifestationId) {
+            return $this->approveLocked($proposal, $editor, $occEffects, $previousLiveCoverId, $expectedManifestationId);
+        });
+
+        $this->emitApproveActivity($approved, $editor, $occEffects, $previousLiveCoverId);
+
+        return $approved;
+    }
+
+    /**
+     * @param  list<array{occurrence_id: int, proposal_id: int, op_id: int, datetime: bool, location: bool}>  $occEffects
+     */
+    private function approveLocked(
+        CulturalEventChangeProposal $proposal,
+        User $editor,
+        array &$occEffects,
+        mixed &$previousLiveCoverId,
+        ?int $expectedManifestationId,
+    ): CulturalEventChangeProposal {
+        return DB::transaction(function () use ($proposal, $editor, &$occEffects, &$previousLiveCoverId, $expectedManifestationId) {
             $this->periodConsistency->lockManifestationById($expectedManifestationId);
 
             /** @var CulturalEventChangeProposal $locked */
@@ -105,10 +126,21 @@ final class EventChangeProposalApplicator
             $locked->decision_at = now();
             $locked->last_modified_by = $editor->id;
             $locked->save();
+            $this->featuredQueueService->reconcileAndFillLocked();
 
             return $locked->fresh(['tags', 'eventEntry', 'occurrenceOps']);
         });
+    }
 
+    /**
+     * @param  list<array{occurrence_id: int, proposal_id: int, op_id: int, datetime: bool, location: bool}>  $occEffects
+     */
+    private function emitApproveActivity(
+        CulturalEventChangeProposal $approved,
+        User $editor,
+        array $occEffects,
+        mixed $previousLiveCoverId,
+    ): void {
         $nextLiveCoverId = $approved->eventEntry?->cover_media_id !== null
             ? (int) $approved->eventEntry->cover_media_id
             : null;
@@ -176,8 +208,6 @@ final class EventChangeProposalApplicator
                 );
             }
         }
-
-        return $approved;
     }
 
     /**

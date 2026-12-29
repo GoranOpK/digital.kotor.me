@@ -63,22 +63,24 @@
         <div class="mt-4">
             @include('cultural-calendar.partials.featured-status', ['entry' => $entry])
             @unless($blocksFeaturingDecisions ?? false)
-                <div class="kk-featured-actions">
-                    @if($entry->featured)
-                        <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
-                            @csrf
-                            <input type="hidden" name="featured" value="0">
-                            <button type="submit" class="kk-featured-action-btn kk-featured-action-muted">Ukloni isticanje</button>
-                        </form>
-                    @else
-                        <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
-                            @csrf
-                            <input type="hidden" name="featured" value="1">
-                            <button type="submit" class="kk-featured-action-btn kk-featured-action-primary">Istakni događaj</button>
-                        </form>
-                    @endif
-                </div>
-                @include('cultural-calendar.admin.event-entries.partials.featured-proposal-decision', ['entry' => $entry])
+                @unless($entry->featuredProposalIsPending())
+                    <div class="kk-featured-actions">
+                        @if($entry->featured)
+                            <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
+                                @csrf
+                                <input type="hidden" name="featured" value="0">
+                                <button type="submit" class="kk-featured-action-btn kk-featured-action-muted">Ukloni isticanje</button>
+                            </form>
+                        @else
+                            <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
+                                @csrf
+                                <input type="hidden" name="featured" value="1">
+                                <button type="submit" class="kk-featured-action-btn kk-featured-action-primary">Istakni događaj</button>
+                            </form>
+                        @endif
+                    </div>
+                    @include('cultural-calendar.admin.event-entries.partials.featured-proposal-decision', ['entry' => $entry])
+                @endunless
             @endunless
         </div>
     </div>
@@ -125,12 +127,10 @@
         @else
             @if($canApprove ?? true)
                 <div class="flex flex-wrap gap-3 mb-6">
-                    <form method="POST" action="{{ route('cultural-event-entries.approve', $entry) }}">
-                        @csrf
-                        <button type="submit" style="background:#15803d; color:#fff; padding:10px 16px; border-radius:8px; font-weight:600; border:0;">
-                            Odobri
-                        </button>
-                    </form>
+                    @include('cultural-calendar.admin.event-entries.partials.pending-approve-actions', [
+                        'entry' => $entry,
+                        'compact' => false,
+                    ])
                 </div>
             @endif
 
@@ -149,6 +149,4 @@
         @endif
     </div>
 </div>
-@include('cultural-calendar.partials.modal-standard-styles')
-@include('cultural-calendar.partials.featured-limit-modal', ['entry' => $entry])
 @endsection

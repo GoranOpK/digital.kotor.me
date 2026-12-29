@@ -16,7 +16,7 @@
                 @include('cultural-calendar.partials.featured-star')
                 <div class="kk-featured-copy">
                     <p class="kk-featured-title">Isticanje događaja</p>
-                    <p class="kk-featured-help">Isticanje: {{ $entry->featuredActualLabel() }}</p>
+                    <p class="kk-featured-help">Isticanje: {{ $entry->featuredDisplayLabel() }}</p>
                 </div>
             </div>
             <div class="kk-featured-side">

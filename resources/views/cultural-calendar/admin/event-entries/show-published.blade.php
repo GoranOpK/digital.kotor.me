@@ -5,7 +5,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
         <div>
             <h1 style="font-size:28px; font-weight:700; margin:0; color:#111827;">Objavljen događaj</h1>
-            <p class="text-sm text-gray-600 mt-1 mb-0">Status: {{ $entry->statusLabel() }} · ID {{ $entry->id }}</p>
+            <p class="text-sm text-gray-600 mt-1 mb-0">Status: {{ $entry->statusLabel() }} · ID {{ $entry->id }} · Isticanje: {{ $entry->featuredDisplayLabel() }}</p>
         </div>
         <a href="{{ route('cultural-event-entries.index') }}" class="px-3 py-1.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">Nazad na listu</a>
     </div>
@@ -46,8 +46,8 @@
                 <dd class="text-gray-900">{{ $entry->category?->naziv ?? '—' }}</dd>
             </div>
             <div>
-                <dt class="text-gray-500">Istaknut</dt>
-                <dd class="text-gray-900">{{ $entry->featured ? 'Da' : 'Ne' }}</dd>
+                <dt class="text-gray-500">Isticanje</dt>
+                <dd class="text-gray-900">{{ $entry->featuredDisplayLabel() }}</dd>
             </div>
             <div>
                 <dt class="text-gray-500">Predlog isticanja</dt>

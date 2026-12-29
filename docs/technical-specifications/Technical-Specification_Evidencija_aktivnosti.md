@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Evidencija aktivnosti  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** USVOJEN  
-**Verzija:** 1.0.13
-**Datum:** 2026-12-25
+**Verzija:** 1.0.16
+**Datum:** 2026-12-29
 
 **Implementacija FT-003:** **FAZA 8 = IMPLEMENTATION COMPLETE / PRODUCTION ACTIVE / PRODUCTION ACCEPTED / CLOSED.** F8-01 canonical freeze complete. F8-02 centralni store = **IMPLEMENTED / PRODUCTION ACTIVE / ACCEPTED**. F8-03 canonical emitters = **IMPLEMENTED / PRODUCTION ACTIVE / ACCEPTED**. F8-04 minimalni Admin UI = **IMPLEMENTED / PRODUCTION ACTIVE / ACCEPTED** (`GET /admin/evidencija-aktivnosti`; Super Administrator production smoke PASS). Katalog §7 **KEEP**. V1 audit = **best-effort / failure-isolated** (nema durable replay). `repeatable()` uniqueness = known V1 limitation. V1 Admin UI = hronološka read-only lista + paginacija; **bez** filtera/search/export/show. Historical audit redovi **immutable** (nema korekcije starog `occurred_at`). Nije Technical Overview kompletnog FT-003.
 
@@ -33,6 +33,9 @@
 | 1.0.11 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Katalog se ne mijenja. Nije produkcija. Nije formalno zatvoren. |
 | 1.0.12 | 2026-12-25 | **CR-012 lokalno.** Katalog dopunjen sa TS12-EV-26 za odbijanje događaja. Identifikator je bio slobodan. V1 freeze ostaje produkcioni katalog. Nije produkcija. |
 | 1.0.13 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. TS12-EV-26 ostaje tehnički identifikator kataloga. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.14 | 2026-12-28 | **CR-020 lokalno.** Katalog dopunjen sa TS12-EV-27–TS12-EV-30 za ulazak u red, uklanjanje iz reda, automatsko isticanje iz reda i gubitak podobnosti. V1 freeze ostaje produkcioni katalog. Nije produkcija. |
+| 1.0.15 | 2026-12-28 | **CR-020 dopuna.** Katalog dopunjen sa TS12-EV-31 za automatsko premještanje sa isticanja na čekanje. Sistemska promjena se razlikuje od ručnog EV-08. V1 freeze ostaje produkcioni katalog. Nije produkcija. |
+| 1.0.16 | 2026-12-29 | **Status only.** Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Katalog se ne mijenja. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 Napomena:
 
@@ -369,6 +372,11 @@ Jedinstvenost zapisa Moderator aktivnosti: BR-180. Promjena aktivnog konteksta *
 | TS12-EV-24 | TS-003 | `event.featured_proposal.accept` | Prihvatanje predloga isticanja | User | event | entry_id; desired | BR-381 |
 | TS12-EV-25 | TS-003 | `event.featured_proposal.reject` | Odbijanje predloga isticanja | User | event | entry_id; desired | BR-381 |
 | TS12-EV-26 | TS-003 | `event.rejected` | Odbijanje događaja | User | event | entry_id | BR-385 |
+| TS12-EV-27 | TS-003 | `event.featured_queue.enter` | Ulazak u red čekanja za isticanje | User | event | entry_id | BR-392 |
+| TS12-EV-28 | TS-003 | `event.featured_queue.remove` | Uklanjanje iz reda čekanja za isticanje | User | event | entry_id | BR-392 |
+| TS12-EV-29 | TS-003 | `event.featured_queue.promote` | Automatsko isticanje iz reda čekanja | System | event | entry_id | BR-392 |
+| TS12-EV-30 | TS-003 | `event.featured_queue.ineligible` | Izlazak iz isticanja ili reda zbog gubitka podobnosti | System | event | entry_id | BR-392 |
+| TS12-EV-31 | TS-003 | `event.featured_queue.demote` | Automatsko premještanje sa isticanja na čekanje | System | event | entry_id | BR-392 |
 | TS12-MF-01 | TS-005 | `mf.create` | Kreiranje Manifestacije | User | manifestation | manifestation_id | BM-MF-20; §5.16 |
 | TS12-MF-02 | TS-005 | `mf.submit` | Slanje na odobrenje | User | manifestation | manifestation_id | §5.16 |
 | TS12-MF-03 | TS-005 | `mf.return` | Vraćanje na doradu | User | manifestation | manifestation_id | §5.16 |

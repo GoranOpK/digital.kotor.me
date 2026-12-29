@@ -193,9 +193,17 @@ class Cr008CancelledEventFeaturedGuardConcurrencyTest extends TestCase
         ]);
         app(FeaturedProposalService::class)->propose($entry->fresh(), $this->moderator, true);
         app(EventLifecycle::class)->submitForApproval($entry->fresh(), $this->moderator);
-        app(EventLifecycle::class)->approve($entry->fresh(), $this->editor);
+        app(EventLifecycle::class)->approve($entry->fresh(), $this->editor, true);
+        $published = $entry->fresh();
+        $published->featured_proposal_status = CulturalEventEntry::FEATURED_PROPOSAL_PENDING;
+        $published->featured_proposal_desired = true;
+        $published->featured_proposed_by = $this->moderator->id;
+        $published->featured_proposed_at = now();
+        $published->featured_decision_by = null;
+        $published->featured_decision_at = null;
+        $published->save();
 
-        return $entry->fresh();
+        return $published->fresh();
     }
 
     private function publishedEvent(string $naslov): CulturalEventEntry

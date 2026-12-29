@@ -32,7 +32,7 @@ Urednik na kreiranju i izmjeni vidi „Istakni događaj“. Nacrt može biti ozn
 
 Moderator na kreiranju i izmjeni nacrta ili događaja vraćenog na doradu može predložiti isticanje ili uklanjanje, povući predlog koji čeka odluku i ponovo podnijeti odbijeni predlog. Na odobrenju i objavljenom događaju vidi samo stanje. HTTP zahtjev sa `featured` se odbija. Čuvanje moderatorske izmjene ne mijenja `featured`.
 
-Urednik prihvata ili odbija predlog nezavisno od odobrenja i objave. Odbijanje ne mijenja osnovni status. Razlog odbijanja nije obavezan. Neriješen predlog ne blokira objavu. Vraćanje na doradu ne poništava predlog.
+Urednik prihvata ili odbija predlog na nacrtu nezavisno od slanja. Na događaju na odobrenju sa otvorenim predlogom odluka je objedinjena sa objavom (CR-020). Naknadna odluka na objavljenom događaju ostaje. Odbijanje ne mijenja osnovni status. Razlog odbijanja nije obavezan. Otvoreni predlog na događaju na odobrenju zahtijeva objedinjenu odluku prije objave. Vraćanje na doradu ne poništava predlog.
 
 Ako bi objava sa isticanjem prešla limit, prikazuje se modal sa tekstom „Trenutno su istaknuta tri događaja. Novi događaj možete objaviti bez isticanja ili odustati i osloboditi jedno mjesto.“ Akcije su „Objavi bez isticanja“ i „Odustani“. Sistem ne skida tuđe isticanje. Limit je zaštićen MySQL `GET_LOCK` ključem `kk:cultural-featured-limit`.
 

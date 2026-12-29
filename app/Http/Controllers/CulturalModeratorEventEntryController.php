@@ -82,7 +82,7 @@ class CulturalModeratorEventEntryController extends Controller
         }
 
         $entries = $entriesQuery
-            ->with(['category'])
+            ->with(['category', 'occurrences', 'featuredQueueEntry'])
             ->withCount('occurrences')
             ->orderByDesc('created_at')
             ->orderByDesc('id')

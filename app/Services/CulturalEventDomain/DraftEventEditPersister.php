@@ -36,6 +36,7 @@ final class DraftEventEditPersister
     ): array {
         $previousCoverId = $entry->cover_media_id !== null ? (int) $entry->cover_media_id : null;
         $featuredBefore = (bool) $entry->featured;
+        $approvalBefore = $entry->hasFeaturingApproval();
         $fromStatus = $entry->status;
         $isResubmit = $entry->first_submitted_at !== null;
 
@@ -49,6 +50,7 @@ final class DraftEventEditPersister
             $publish,
             $publishWithoutFeaturing,
             $featuredBefore,
+            $approvalBefore,
         ) {
             $updated = $this->coverBinder->persistDirectEvent(
                 $payload,
@@ -91,6 +93,7 @@ final class DraftEventEditPersister
                 'submitted' => $submit && $updated->isPendingApproval(),
                 'published' => $publish && $updated->isPublished(),
                 'featured_changed' => $featuredBefore !== (bool) $updated->featured,
+                'approval_changed' => $approvalBefore !== $updated->hasFeaturingApproval(),
             ];
         };
 
@@ -101,6 +104,7 @@ final class DraftEventEditPersister
             $submitted = (bool) $outcome['submitted'];
             $published = (bool) $outcome['published'];
             $featuredChanged = (bool) $outcome['featured_changed'];
+            $approvalChanged = (bool) ($outcome['approval_changed'] ?? false);
         } else {
             $result = $run();
             $updated = CulturalEventEntry::query()->findOrFail($result['entry_id']);
@@ -108,15 +112,23 @@ final class DraftEventEditPersister
             $submitted = $submit;
             $published = $publish;
             $featuredChanged = (bool) $result['featured_changed'];
+            $approvalChanged = (bool) $result['approval_changed'];
         }
 
         if (! $replayed) {
             $this->eventWriter->cleanupReplacedCover($previousCoverId, $updated);
-            if ($featuredChanged) {
+            if ($approvalChanged && $updated->hasFeaturingApproval()) {
                 $this->eventWriter->emitFeaturedChange(
                     $updated,
                     $actor,
-                    (bool) $updated->featured,
+                    true,
+                    $updated->updated_at ?? now(),
+                );
+            } elseif (($featuredChanged || $approvalChanged) && ! $updated->hasFeaturingApproval() && ! $updated->isQueuedForFeaturing()) {
+                $this->eventWriter->emitFeaturedChange(
+                    $updated,
+                    $actor,
+                    false,
                     $updated->updated_at ?? now(),
                 );
             }

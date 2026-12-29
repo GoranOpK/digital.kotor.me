@@ -34,6 +34,7 @@
                 'prefillDatum' => old('prefill_datum', $prefillDatum ?? ''),
                 'locations' => $locations ?? collect(),
             ])
+            <input type="hidden" name="publish_without_featuring" value="0" id="editor-publish-without-featuring">
             <div class="kk-create-save">
                 <a href="{{ route('cultural-event-entries.index') }}" class="kk-occ-btn kk-occ-btn-secondary">Otkaži</a>
                 <button type="submit" name="editor_action" value="draft" class="kk-occ-btn kk-occ-btn-secondary">
@@ -42,12 +43,14 @@
                 <button type="submit" name="editor_action" value="publish" class="kk-occ-btn kk-occ-btn-primary">
                     Objavi događaj
                 </button>
+                <button type="submit" name="editor_action" value="publish" class="kk-occ-btn kk-occ-btn-secondary" onclick="document.getElementById('editor-publish-without-featuring').value='1';">
+                    Objavi bez isticanja
+                </button>
             </div>
         </form>
     </div>
 </div>
 @include('cultural-calendar.partials.modal-standard-styles')
-@include('cultural-calendar.partials.featured-limit-modal')
 <dialog id="kk-occ-create-dialog" class="kk-modal kk-occ-dialog" aria-labelledby="kk-occ-create-title">
     <div class="kk-modal-panel kk-occ-dialog-panel">
         <div class="kk-modal-head kk-occ-dialog-head">

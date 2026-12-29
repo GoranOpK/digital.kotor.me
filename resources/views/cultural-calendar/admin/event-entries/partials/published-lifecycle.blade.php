@@ -47,6 +47,13 @@
                         Ukloni isticanje
                     </button>
                 </form>
+            @elseif($entry->isQueuedForFeaturing())
+                <form method="POST" action="{{ route('cultural-event-entries.featured-queue.remove', $entry) }}">
+                    @csrf
+                    <button type="submit" class="kk-featured-action-btn kk-featured-action-muted">
+                        Ukloni iz reda
+                    </button>
+                </form>
             @else
                 <form method="POST" action="{{ route('cultural-event-entries.featured', $entry) }}">
                     @csrf

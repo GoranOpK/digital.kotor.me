@@ -22,6 +22,7 @@ final class EventWriter
         private readonly CulturalActivityEmitter $activityEmitter,
         private readonly EventCoverService $coverService,
         private readonly FeaturedLimitGuard $featuredLimitGuard,
+        private readonly FeaturedQueueService $featuredQueueService,
     ) {}
 
     /**
@@ -61,6 +62,8 @@ final class EventWriter
                 'category_id' => $categoryId,
                 'cover_media_id' => $coverMediaId,
                 'featured' => $featured,
+                'featured_approved_at' => $featured ? now() : null,
+                'featured_approved_by' => $featured ? $creator->id : null,
                 'created_by' => $creator->id,
                 'last_modified_by' => $creator->id,
             ]);
@@ -294,6 +297,11 @@ final class EventWriter
 
             if (array_key_exists('featured', $data)) {
                 $locked->featured = $featured;
+                if ($featured) {
+                    $this->featuredQueueService->stampApprovalLocked($locked, $actor);
+                } else {
+                    $this->featuredQueueService->clearApprovalLocked($locked);
+                }
             }
 
             $locked->last_modified_by = $actor->id;
@@ -518,6 +526,7 @@ final class EventWriter
     private function applyFeaturedOnly(CulturalEventEntry $entry, User $actor, bool $featured): CulturalEventEntry
     {
         $previous = (bool) $entry->featured;
+        $hadApproval = $entry->hasFeaturingApproval();
         $persistAt = now();
         $write = function () use ($entry, $actor, $featured, &$persistAt) {
             if ($featured && ! $entry->featured) {
@@ -548,21 +557,21 @@ final class EventWriter
                     $this->assertEditorMayEnableFeatured($locked);
                 }
 
-                $locked->featured = $featured;
-                $locked->last_modified_by = $actor->id;
-                $locked->save();
-                $persistAt = $locked->updated_at?->copy() ?? now();
+                $updated = $this->featuredQueueService->applyEditorFeaturingDecisionLocked($locked, $actor, $featured);
+                $persistAt = $updated->updated_at?->copy() ?? now();
 
-                return $locked->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences']);
+                return $updated->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences', 'featuredQueueEntry']);
             });
         };
 
-        $updated = $featured && ! $previous && $entry->isPublished()
-            ? $this->featuredLimitGuard->synchronized($write)
-            : $write();
+        $updated = $this->featuredLimitGuard->synchronized($write);
 
-        if ($previous !== (bool) $updated->featured) {
-            $this->emitFeaturedChange($updated, $actor, (bool) $updated->featured, $persistAt);
+        if (! $hadApproval && $updated->hasFeaturingApproval()) {
+            $this->emitFeaturedChange($updated, $actor, true, $persistAt);
+        } elseif ($previous && ! $updated->featured && ! $updated->isQueuedForFeaturing()) {
+            $this->emitFeaturedChange($updated, $actor, false, $persistAt);
+        } elseif ($hadApproval && ! $updated->hasFeaturingApproval() && ! $previous) {
+            $this->emitFeaturedChange($updated, $actor, false, $persistAt);
         }
 
         return $updated;
@@ -641,12 +650,10 @@ final class EventWriter
             );
         }
 
-        if (! $entry->isAktuelan()) {
+        if (! $entry->isPubliclyFeatureEligible()) {
             throw new CulturalEventDomainException(
-                'Istaknut može biti samo aktuelan Događaj.'
+                'Istaknut može biti samo objavljen događaj sa neisteklim planiranim održavanjem.'
             );
         }
-
-        $this->featuredLimitGuard->assertCanOccupyPublicSlot($entry, false);
     }
 }

@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.41
-**Datum:** 2026-12-28
+**Verzija:** 0.1.45
+**Datum:** 2026-12-29
 
 ---
 
@@ -59,6 +59,10 @@
 | 0.1.39 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 | 0.1.40 | 2026-12-28 | **CR-018 lokalno.** Forma izmjene nacrta ima usvojeni redosljed sekcija. Čuvanje i slanje, odnosno objava, su jedna transakcija. Token forme i stash nesačuvanog sadržaja. Nije commitovano. Nije produkcija. |
 | 0.1.41 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-018 U1, U2 i M1: 3/3 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 0.1.42 | 2026-12-28 | **CR-020 lokalno.** Aditivna tabela `cultural_featured_queue_entries`. `featured` ostaje jedini izvor javnog isticanja. Objava sa isticanjem pri punom limitu objavljuje i stavlja u red. `FeaturedLimitGuard` drži ključ do kraja transakcije. Nije commitovano. Nije produkcija. |
+| 0.1.43 | 2026-12-28 | **CR-020 dopuna.** Aditivne kolone `featured_approved_at` i `featured_approved_by`. Atomsko rangiranje svih podobnih kandidata sa važećom uredničkom odlukom. Prva tri su istaknuta. Originalna CR-020 migracija se ne mijenja. Nije commitovano. Nije produkcija. |
+| 0.1.44 | 2026-12-29 | **CR-020 završna dopuna.** `EventLifecycle::approve` na događaju na odobrenju sa otvorenim predlogom atomski odlučuje o predlogu, objavljuje i rangira. Nema nove migracije. Nije commitovano. Nije produkcija. |
+| 0.1.45 | 2026-12-29 | **Status only.** Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 Napomena:
 
@@ -383,9 +387,11 @@ Dok prijedlog traje:
 
 Isticanje je urednička oznaka, ne status (BR-117 / lokalno BR-381):
 
-* najviše tri javno objavljena i aktuelna istaknuta u jednom trenutku;
-* Urednik može označiti nacrt prije objave; nacrt ne zauzima javno mjesto;
-* javni prikaz čeka objavu i aktuelnost;
+* najviše tri javno objavljena i podobna istaknuta u jednom trenutku; podobnost prati javni prikaz: neisteklo Planirano održavanje;
+* Urednik može označiti nacrt prije objave; nacrt i događaj na odobrenju ne zauzimaju javno mjesto i ne ulaze u red čekanja;
+* javni prikaz čeka objavu i podobnost;
+* objava sa uredničkom odlukom o isticanju rangira sve podobne kandidate sa važećom odlukom; prva tri su istaknuta, ostali ulaze u red čekanja (CR-020);
+* originalna urednička odluka čuva se u `featured_approved_at` i `featured_approved_by`; automatski prelaz i obično čuvanje je ne mijenjaju;
 * bira Urednik; Moderator može samo predložiti;
 * ne mijenja lifecycle status;
 * produkcija ostaje BR-117: isticanje samo na već objavljenom i aktuelnom događaju.

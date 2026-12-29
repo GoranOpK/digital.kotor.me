@@ -19,6 +19,7 @@ final class FeaturedProposalService
     public function __construct(
         private readonly CulturalActivityEmitter $activityEmitter,
         private readonly FeaturedLimitGuard $limitGuard,
+        private readonly FeaturedQueueService $featuredQueueService,
         private readonly EventWriter $eventWriter,
     ) {}
 
@@ -101,65 +102,40 @@ final class FeaturedProposalService
 
     public function accept(CulturalEventEntry $entry, User $editor): CulturalEventEntry
     {
+        $this->assertSeparateDecisionAllowed($entry);
+
         $desired = null;
-        $featuredChanged = false;
+        $hadApproval = $entry->hasFeaturingApproval();
+        $featuredBefore = (bool) $entry->featured;
         $persistAt = now();
 
-        $updated = $this->limitGuard->synchronized(function () use ($entry, $editor, &$desired, &$featuredChanged, &$persistAt) {
-            return DB::transaction(function () use ($entry, $editor, &$desired, &$featuredChanged, &$persistAt) {
+        $updated = $this->limitGuard->synchronized(function () use ($entry, $editor, &$desired, &$persistAt) {
+            return DB::transaction(function () use ($entry, $editor, &$desired, &$persistAt) {
                 /** @var CulturalEventEntry $locked */
                 $locked = CulturalEventEntry::query()
                     ->whereKey($entry->id)
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                if (! $locked->featuredProposalIsPending()) {
-                    throw new CulturalEventDomainException(
-                        'Nema predloga isticanja koji čeka odluku.'
-                    );
-                }
+                $this->assertSeparateDecisionAllowed($locked);
+                $updated = $this->applyDecisionLocked($locked, $editor, true);
+                $desired = (bool) $updated->featured_proposal_desired;
+                $persistAt = $updated->updated_at?->copy() ?? now();
 
-                $this->assertFeaturedProposalDecisionAllowed($locked);
-
-                $desired = (bool) $locked->featured_proposal_desired;
-                $before = (bool) $locked->featured;
-
-                if ($desired && ! $before) {
-                    $this->eventWriter->assertEditorMayEnableFeatured($locked);
-                }
-
-                $locked->featured = $desired;
-                $locked->featured_proposal_status = CulturalEventEntry::FEATURED_PROPOSAL_ACCEPTED;
-                $locked->featured_decision_by = $editor->id;
-                $locked->featured_decision_at = now();
-                $locked->last_modified_by = $editor->id;
-                $locked->save();
-                $persistAt = $locked->updated_at?->copy() ?? now();
-                $featuredChanged = $before !== $desired;
-
-                return $locked->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences']);
+                return $updated->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences', 'featuredQueueEntry']);
             });
         });
 
-        $this->emit(
-            CulturalActivityCatalog::EV_24,
-            $updated,
-            $editor,
-            [
-                'entry_id' => (int) $updated->id,
-                'desired' => $desired ? 1 : 0,
-            ]
-        );
-
-        if ($featuredChanged) {
-            $this->eventWriter->emitFeaturedChange($updated, $editor, (bool) $updated->featured, $persistAt);
-        }
+        $this->emitDecision($updated, $editor, true, $desired ?? false);
+        $this->emitFeaturingAfterDecision($updated, $editor, $desired ?? false, $hadApproval, $featuredBefore, $persistAt);
 
         return $updated;
     }
 
     public function reject(CulturalEventEntry $entry, User $editor): CulturalEventEntry
     {
+        $this->assertSeparateDecisionAllowed($entry);
+
         $updated = DB::transaction(function () use ($entry, $editor) {
             /** @var CulturalEventEntry $locked */
             $locked = CulturalEventEntry::query()
@@ -167,34 +143,82 @@ final class FeaturedProposalService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (! $locked->featuredProposalIsPending()) {
-                throw new CulturalEventDomainException(
-                    'Nema predloga isticanja koji čeka odluku.'
-                );
+            $this->assertSeparateDecisionAllowed($locked);
+
+            return $this->applyDecisionLocked($locked, $editor, false)
+                ->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences']);
+        });
+
+        $this->emitDecision($updated, $editor, false, (bool) $updated->featured_proposal_desired);
+
+        return $updated;
+    }
+
+    /**
+     * Odluka o predlogu unutar već zaključanog reda i spoljne transakcije.
+     * Ne emituje Evidenciju aktivnosti.
+     */
+    public function applyDecisionLocked(CulturalEventEntry $locked, User $editor, bool $accept): CulturalEventEntry
+    {
+        if (! $locked->featuredProposalIsPending()) {
+            throw new CulturalEventDomainException(
+                'Nema predloga isticanja koji čeka odluku.'
+            );
+        }
+
+        $this->assertFeaturedProposalDecisionAllowed($locked);
+
+        $desired = (bool) $locked->featured_proposal_desired;
+
+        if ($accept) {
+            if ($desired && ! (bool) $locked->featured) {
+                $this->eventWriter->assertEditorMayEnableFeatured($locked);
             }
 
-            $this->assertFeaturedProposalDecisionAllowed($locked);
-
-            $locked->featured_proposal_status = CulturalEventEntry::FEATURED_PROPOSAL_REJECTED;
+            $locked->featured_proposal_status = CulturalEventEntry::FEATURED_PROPOSAL_ACCEPTED;
             $locked->featured_decision_by = $editor->id;
             $locked->featured_decision_at = now();
             $locked->last_modified_by = $editor->id;
             $locked->save();
 
-            return $locked->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences']);
-        });
+            return $this->featuredQueueService->applyEditorFeaturingDecisionLocked($locked, $editor, $desired);
+        }
 
+        $locked->featured_proposal_status = CulturalEventEntry::FEATURED_PROPOSAL_REJECTED;
+        $locked->featured_decision_by = $editor->id;
+        $locked->featured_decision_at = now();
+        $locked->last_modified_by = $editor->id;
+        $locked->save();
+
+        return $locked;
+    }
+
+    public function emitDecision(CulturalEventEntry $updated, User $editor, bool $accept, bool $desired): void
+    {
         $this->emit(
-            CulturalActivityCatalog::EV_25,
+            $accept ? CulturalActivityCatalog::EV_24 : CulturalActivityCatalog::EV_25,
             $updated,
             $editor,
             [
                 'entry_id' => (int) $updated->id,
-                'desired' => $updated->featured_proposal_desired ? 1 : 0,
+                'desired' => $desired ? 1 : 0,
             ]
         );
+    }
 
-        return $updated;
+    public function emitFeaturingAfterDecision(
+        CulturalEventEntry $updated,
+        User $editor,
+        bool $desired,
+        bool $hadApproval,
+        bool $featuredBefore,
+        mixed $persistAt,
+    ): void {
+        if ($desired && ! $hadApproval && $updated->hasFeaturingApproval()) {
+            $this->eventWriter->emitFeaturedChange($updated, $editor, true, $persistAt);
+        } elseif (! $desired && ($featuredBefore || $hadApproval) && ! $updated->hasFeaturingApproval()) {
+            $this->eventWriter->emitFeaturedChange($updated, $editor, false, $persistAt);
+        }
     }
 
     /**
@@ -213,6 +237,15 @@ final class FeaturedProposalService
         if (app(PendingEventRejectionEligibility::class)->blocksFeaturingDecisions($locked)) {
             throw new CulturalEventDomainException(
                 'Odluka o predlogu isticanja nije dostupna za događaj podoban za odbijanje ili već odbijen.'
+            );
+        }
+    }
+
+    private function assertSeparateDecisionAllowed(CulturalEventEntry $entry): void
+    {
+        if ($entry->isPendingApproval()) {
+            throw new CulturalEventDomainException(
+                'O predlogu isticanja na događaju na odobrenju odlučuje se zajedno sa objavom.'
             );
         }
     }

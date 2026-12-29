@@ -91,6 +91,10 @@
         if (actionField) {
             actionField.value = action === 'publish' || action === 'submit' ? action : 'draft';
         }
+        var withoutFeaturing = form.querySelector('[data-kk-publish-without-featuring]');
+        if (withoutFeaturing) {
+            withoutFeaturing.value = submitter && submitter.hasAttribute('data-kk-publish-without-featuring-action') ? '1' : '0';
+        }
         form.querySelectorAll('button[type="submit"]').forEach(function (button) {
             button.disabled = true;
         });

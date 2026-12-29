@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.49
-**Datum:** 2026-12-28
+**Verzija:** 1.0.52
+**Datum:** 2026-12-29
 
 ---
 
@@ -71,6 +71,9 @@
 | 1.0.47 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS, uključujući navigaciju za neprijavljenog posjetioca. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 | 1.0.48 | 2026-12-28 | **CR-019 lokalno.** Istaknuti i naredni događaji na naslovnoj koriste zajedničku kompaktnu horizontalnu karticu. Fotografija 96 × 96 px, `object-fit: contain`. Kartica ne prikazuje opis. Prazno stanje istaknutih je tekstualno. Limit, sortiranje i upiti ostaju. Nije commitovano. Nije produkcija. |
 | 1.0.49 | 2026-12-28 | **Status only.** Vlasnik je 28.12.2026 potvrdio praktičnu validaciju CR-019: vizuelni prikaz i navigacija — PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 1.0.50 | 2026-12-28 | **CR-020 lokalno.** Javni prikaz istaknutih ostaje najviše tri. Podobnost za slot prati javni kriterijum: objavljen + neisteklo Planirano održavanje. Javne GET rute ne mijenjaju bazu i ne popunjavaju red. CR-019 kartice ostaju. Nije commitovano. Nije produkcija. |
+| 1.0.51 | 2026-12-28 | **CR-020 dopuna.** Javni prikaz ostaje najviše tri istaknuta. Raspodjela mjesta prati dinamički prioritet. Javne GET rute i dalje ne mijenjaju bazu. CR-019 kartice ostaju. Nije commitovano. Nije produkcija. |
+| 1.0.52 | 2026-12-29 | **Status only.** Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 ---
 

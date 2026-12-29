@@ -3,19 +3,28 @@
 namespace App\Services\CulturalEventDomain;
 
 use App\Exceptions\CulturalEventDomainException;
-use App\Exceptions\CulturalFeaturedLimitException;
 use App\Models\CulturalEventEntry;
+use Illuminate\Database\Events\TransactionCommitted;
+use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 
 /**
- * CR-008 — najviše tri javno objavljena i aktuelna istaknuta događaja.
- * Nacrti i neaktuelni događaji ne zauzimaju slot. Nema automatskog skidanja tuđeg isticanja.
+ * CR-008 / CR-020 — najviše tri javno istaknuta događaja.
+ * Slot i podobnost prate javni prikaz: objavljen + neisteklo Planirano održavanje.
+ * Nacrti i nepodobni događaji ne zauzimaju slot. Javna mjesta dodjeljuje dinamičko rangiranje podobnih odluka.
  */
 final class FeaturedLimitGuard
 {
     public const LOCK_NAME = 'kk:cultural-featured-limit';
 
     public const PUBLISHED_LIMIT_MESSAGE = 'Najviše tri događaja mogu biti istaknuta istovremeno.';
+
+    private bool $held = false;
+
+    private bool $releaseWhenOuterTransactionEnds = false;
+
+    private bool $transactionListenersRegistered = false;
 
     public function acquire(): void
     {
@@ -33,36 +42,46 @@ final class FeaturedLimitGuard
     }
 
     /**
+     * Drži zajednički ključ do završetka stvarne transakcije, uključujući commit ili rollback.
+     *
      * @template T
      * @param  callable(): T  $callback
      * @return T
      */
     public function synchronized(callable $callback): mixed
     {
+        if ($this->held) {
+            return $callback();
+        }
+
         $this->acquire();
+        $this->held = true;
+        $this->releaseWhenOuterTransactionEnds = false;
+        $ownsTransaction = DB::transactionLevel() === 0;
 
         try {
+            if ($ownsTransaction) {
+                return DB::transaction($callback);
+            }
+
             return $callback();
         } finally {
-            $this->release();
+            if ($ownsTransaction || DB::transactionLevel() === 0) {
+                $this->releaseHeld();
+            } else {
+                $this->scheduleReleaseWhenOuterTransactionEnds();
+            }
         }
     }
 
     public function occupiesPublicSlot(CulturalEventEntry $entry): bool
     {
-        return $entry->isPublished()
-            && (bool) $entry->featured
-            && $entry->isAktuelan();
-    }
-
-    public function wouldOccupyPublicSlotAfterPublish(CulturalEventEntry $entry): bool
-    {
-        return (bool) $entry->featured && $entry->isAktuelan();
+        return (bool) $entry->featured && $entry->isPubliclyFeatureEligible();
     }
 
     public function currentCount(?int $exceptId = null): int
     {
-        return CulturalEventEntry::currentFeaturedAktuelniCount($exceptId);
+        return CulturalEventEntry::currentPubliclyFeaturedCount($exceptId);
     }
 
     public function hasFreePublicSlot(?int $exceptId = null): bool
@@ -70,25 +89,51 @@ final class FeaturedLimitGuard
         return $this->currentCount($exceptId) < CulturalEventEntry::MAX_FEATURED;
     }
 
-    public function assertCanOccupyPublicSlot(CulturalEventEntry $entry, bool $forPublish): void
+    private function scheduleReleaseWhenOuterTransactionEnds(): void
     {
-        if ($this->hasFreePublicSlot((int) $entry->id)) {
-            return;
-        }
-
-        if ($forPublish) {
-            throw new CulturalFeaturedLimitException(CulturalFeaturedLimitException::PUBLISH_MESSAGE);
-        }
-
-        throw new CulturalEventDomainException(self::PUBLISHED_LIMIT_MESSAGE);
+        $this->releaseWhenOuterTransactionEnds = true;
+        $this->ensureTransactionListeners();
     }
 
-    public function assertPublishWithinLimit(CulturalEventEntry $entry): void
+    private function ensureTransactionListeners(): void
     {
-        if (! $this->wouldOccupyPublicSlotAfterPublish($entry)) {
+        if ($this->transactionListenersRegistered) {
             return;
         }
 
-        $this->assertCanOccupyPublicSlot($entry, true);
+        $this->transactionListenersRegistered = true;
+
+        Event::listen(TransactionCommitted::class, function (TransactionCommitted $event): void {
+            $this->releaseIfOuterTransactionEnded($event->connectionName);
+        });
+        Event::listen(TransactionRolledBack::class, function (TransactionRolledBack $event): void {
+            $this->releaseIfOuterTransactionEnded($event->connectionName);
+        });
+    }
+
+    private function releaseIfOuterTransactionEnded(?string $connectionName): void
+    {
+        if (! $this->held || ! $this->releaseWhenOuterTransactionEnds) {
+            return;
+        }
+
+        if ($connectionName !== null && $connectionName !== DB::connection()->getName()) {
+            return;
+        }
+
+        if (DB::connection()->transactionLevel() === 0) {
+            $this->releaseHeld();
+        }
+    }
+
+    private function releaseHeld(): void
+    {
+        if (! $this->held) {
+            return;
+        }
+
+        $this->held = false;
+        $this->releaseWhenOuterTransactionEnds = false;
+        $this->release();
     }
 }

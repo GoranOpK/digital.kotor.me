@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 
 /**
@@ -127,6 +128,8 @@ class CulturalEventEntry extends Model
         'category_id',
         'cover_media_id',
         'featured',
+        'featured_approved_at',
+        'featured_approved_by',
         'featured_proposal_status',
         'featured_proposal_desired',
         'featured_proposed_by',
@@ -145,6 +148,8 @@ class CulturalEventEntry extends Model
 
     protected $casts = [
         'featured' => 'boolean',
+        'featured_approved_at' => 'datetime',
+        'featured_approved_by' => 'integer',
         'featured_proposal_desired' => 'boolean',
         'featured_proposed_by' => 'integer',
         'featured_decision_by' => 'integer',
@@ -223,20 +228,31 @@ class CulturalEventEntry extends Model
     }
 
     /**
-     * Broj trenutno istaknutih slotova: published + featured + aktuelan.
+     * CR-020 — podobnost za javno isticanje: objavljen + neisteklo Planirano održavanje.
      */
-    public static function currentFeaturedAktuelniCount(?int $exceptId = null, ?\DateTimeInterface $today = null): int
+    public function isPubliclyFeatureEligible(?CarbonInterface $now = null): bool
     {
-        $date = \Illuminate\Support\Carbon::parse($today ?? now())->toDateString();
+        if (! $this->isPublished()) {
+            return false;
+        }
 
+        $occurrences = $this->relationLoaded('occurrences')
+            ? $this->occurrences
+            : $this->occurrences()->get();
+
+        return CulturalPublicCardOccurrenceCriteria::filterAndSortCollection($occurrences, $now)->isNotEmpty();
+    }
+
+    /**
+     * Broj trenutno zauzetih javnih slotova: published + featured + javno podoban.
+     */
+    public static function currentPubliclyFeaturedCount(?int $exceptId = null, ?CarbonInterface $now = null): int
+    {
         $query = static::query()
             ->where('status', self::STATUS_PUBLISHED)
             ->where('featured', true)
-            ->whereHas('occurrences', function ($q) use ($date) {
-                $q->whereIn('status', [
-                    CulturalOccurrence::STATUS_PLANNED,
-                    CulturalOccurrence::STATUS_POSTPONED,
-                ])->whereDate('datum', '>=', $date);
+            ->whereHas('occurrences', function ($q) use ($now) {
+                CulturalPublicCardOccurrenceCriteria::constrain($q, $now);
             });
 
         if ($exceptId !== null) {
@@ -244,6 +260,32 @@ class CulturalEventEntry extends Model
         }
 
         return $query->count();
+    }
+
+    /**
+     * Broj trenutno istaknutih slotova. CR-020: isti kriterijum kao javni prikaz.
+     */
+    public static function currentFeaturedAktuelniCount(?int $exceptId = null, ?\DateTimeInterface $today = null): int
+    {
+        $now = $today !== null
+            ? Carbon::parse($today)->endOfDay()
+            : null;
+
+        return self::currentPubliclyFeaturedCount($exceptId, $now);
+    }
+
+    public function featuredQueueEntry(): HasOne
+    {
+        return $this->hasOne(CulturalFeaturedQueueEntry::class, 'event_entry_id');
+    }
+
+    public function isQueuedForFeaturing(): bool
+    {
+        if ($this->relationLoaded('featuredQueueEntry')) {
+            return $this->featuredQueueEntry !== null;
+        }
+
+        return $this->featuredQueueEntry()->exists();
     }
 
     public function hasEnteredEditorialFlow(): bool
@@ -332,6 +374,16 @@ class CulturalEventEntry extends Model
         return $this->belongsTo(User::class, 'featured_decision_by');
     }
 
+    public function featuredApprover(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'featured_approved_by');
+    }
+
+    public function hasFeaturingApproval(): bool
+    {
+        return $this->featured_approved_at !== null;
+    }
+
     public function rejectedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'rejected_by');
@@ -353,7 +405,28 @@ class CulturalEventEntry extends Model
 
     public function featuredActualLabel(): string
     {
-        return $this->featured ? 'Da' : 'Ne';
+        return $this->featuredDisplayLabel();
+    }
+
+    /**
+     * CR-020 — stvarno javno isticanje, čekanje i odsustvo isticanja.
+     * Odobreno isticanje nacrta ili događaja na odobrenju nije javno isticanje.
+     */
+    public function featuredDisplayLabel(): string
+    {
+        if ($this->isPublished() && $this->featured && $this->isPubliclyFeatureEligible()) {
+            return 'Istaknut';
+        }
+
+        if ($this->isQueuedForFeaturing()) {
+            return 'Na čekanju';
+        }
+
+        if (($this->isDraft() || $this->isPendingApproval()) && $this->featured) {
+            return 'Isticanje odobreno';
+        }
+
+        return 'Nije istaknut';
     }
 
     public function occurrences(): HasMany

@@ -493,7 +493,7 @@ class Cr018DraftEditWorkflowHttpTest extends TestCase
         $this->assertSame('Validacija', $entry->fresh()->naslov);
     }
 
-    public function test_featured_limit_rolls_back_and_allows_retry_without_featuring(): void
+    public function test_featured_limit_publishes_and_queues_without_blocking(): void
     {
         $this->occupyThreePublicSlots();
         $entry = $this->makeEditorDraft('Limit objava');
@@ -501,29 +501,10 @@ class Cr018DraftEditWorkflowHttpTest extends TestCase
         $token = $this->editorToken($entry);
 
         $this->actingAs($this->editor)
-            ->from(route('cultural-event-entries.edit', $entry))
             ->put(route('cultural-event-entries.update', $entry), [
                 'naslov' => 'Limit objava novi',
                 'category_id' => $this->category->id,
                 'featured' => '1',
-                'edit_form_token' => $token,
-                'editor_action' => 'publish',
-            ])
-            ->assertRedirect(route('cultural-event-entries.edit', $entry))
-            ->assertSessionHas('featured_limit', true)
-            ->assertSessionHasErrors('domain');
-
-        $fresh = $entry->fresh();
-        $this->assertTrue($fresh->isDraft());
-        $this->assertSame('Limit objava', $fresh->naslov);
-        $this->assertFalse((bool) $fresh->featured);
-
-        $this->actingAs($this->editor)
-            ->put(route('cultural-event-entries.update', $entry), [
-                'naslov' => 'Limit objava novi',
-                'category_id' => $this->category->id,
-                'featured' => '0',
-                'publish_without_featuring' => '1',
                 'edit_form_token' => $token,
                 'editor_action' => 'publish',
             ])
@@ -533,6 +514,8 @@ class Cr018DraftEditWorkflowHttpTest extends TestCase
         $this->assertTrue($published->isPublished());
         $this->assertSame('Limit objava novi', $published->naslov);
         $this->assertFalse((bool) $published->featured);
+        $this->assertTrue($published->isQueuedForFeaturing());
+        $this->assertSame(3, CulturalEventEntry::currentFeaturedAktuelniCount());
 
         $this->get(route('cultural-calendar.show', $published->id))
             ->assertOk()
@@ -547,14 +530,15 @@ class Cr018DraftEditWorkflowHttpTest extends TestCase
         $html = $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $entry))
             ->assertOk()
-            ->assertSee('data-kk-featured-limit-publish', false)
+            ->assertSee('Objavi bez isticanja', false)
+            ->assertDontSee('data-kk-featured-limit-publish', false)
             ->assertSee('data-kk-draft-action', false)
             ->getContent();
 
-        $this->assertStringContainsString('draftAction.value = \'publish\'', $html);
         $this->assertStringContainsString('data-kk-draft-action-value="publish"', $html);
-        $this->assertStringContainsString('input[type="checkbox"][name="featured"][form="', $html);
-        $this->assertStringContainsString('actionField.value === \'publish\'', $html);
+        $this->assertStringContainsString('data-kk-publish-without-featuring-action', $html);
+        $this->assertStringContainsString('name="featured"', $html);
+        $this->assertStringContainsString('form="kk-draft-edit-form"', $html);
     }
 
     public function test_draft_save_does_not_publish_or_open_public_detail(): void

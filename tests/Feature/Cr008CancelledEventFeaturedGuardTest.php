@@ -237,9 +237,11 @@ class Cr008CancelledEventFeaturedGuardTest extends TestCase
         app(FeaturedProposalService::class)->propose($pending, $this->moderator, true);
         app(EventLifecycle::class)->submitForApproval($pending->fresh(), $this->moderator);
         $this->actingAs($this->editor)
+            ->from(route('cultural-event-entries.edit', $pending))
             ->post(route('cultural-event-entries.featured-proposal.decision', $pending), ['decision' => 'reject'])
-            ->assertRedirect(route('cultural-event-entries.edit', $pending));
-        $this->assertSame(CulturalEventEntry::FEATURED_PROPOSAL_REJECTED, $pending->fresh()->featured_proposal_status);
+            ->assertRedirect(route('cultural-event-entries.edit', $pending))
+            ->assertSessionHasErrors('domain');
+        $this->assertSame(CulturalEventEntry::FEATURED_PROPOSAL_PENDING, $pending->fresh()->featured_proposal_status);
         $this->assertTrue($pending->fresh()->isPendingApproval());
 
         $published = $this->publishedPendingProposal('Objavljen odluka');
@@ -286,9 +288,17 @@ class Cr008CancelledEventFeaturedGuardTest extends TestCase
         $entry = $this->moderatorReadyDraft($naslov);
         app(FeaturedProposalService::class)->propose($entry, $this->moderator, true);
         app(EventLifecycle::class)->submitForApproval($entry->fresh(), $this->moderator);
-        app(EventLifecycle::class)->approve($entry->fresh(), $this->editor);
+        app(EventLifecycle::class)->approve($entry->fresh(), $this->editor, true);
+        $published = $entry->fresh();
+        $published->featured_proposal_status = CulturalEventEntry::FEATURED_PROPOSAL_PENDING;
+        $published->featured_proposal_desired = true;
+        $published->featured_proposed_by = $this->moderator->id;
+        $published->featured_proposed_at = now();
+        $published->featured_decision_by = null;
+        $published->featured_decision_at = null;
+        $published->save();
 
-        return $entry->fresh();
+        return $published->fresh();
     }
 
     private function publishedEvent(string $naslov): CulturalEventEntry

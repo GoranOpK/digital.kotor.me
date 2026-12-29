@@ -4,8 +4,8 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.45
-**Datum:** 2026-12-28
+**Verzija:** 1.1.49
+**Datum:** 2026-12-29
 
 ---
 
@@ -426,6 +426,10 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.43 | 2026-12-28 | Dodat CR-020 kao Planned. Red čekanja za isticanje događaja. CR-019 ostaje Planned. CR-012-BRISANJE-ODOBRENJE: provjera završena, propust nije potvrđen, vlasnik prihvatio postojeće ponašanje. Nije otvoreni zadatak. Bez novih document ID-eva. |
 | 1.1.44 | 2026-12-28 | CR-019 lokalna implementacija i tehnička validacija. Status In Progress. PATCH-114 i PATCH-FS-114. CR-020 ostaje Planned. Bez novih document ID-eva. |
 | 1.1.45 | 2026-12-28 | CR-019 lokalni commit i vlasnička praktična validacija: vizuelni prikaz i navigacija — PASS. Status ostaje In Progress do produkcionog prihvatanja. PATCH-115 i PATCH-FS-115. CR-020 ostaje Planned. Bez novih document ID-eva. |
+| 1.1.46 | 2026-12-28 | CR-020 lokalna implementacija i tehnička validacija. Status In Progress. Dodat BM-PK-47 i BR-392. PATCH-116 i PATCH-FS-116. TS12-EV-27–TS12-EV-30. Bez novih document ID-eva. |
+| 1.1.47 | 2026-12-28 | CR-020 dopuna dinamičkog prioriteta isticanja. Status In Progress. PATCH-117 i PATCH-FS-117. TS12-EV-31. Bez novih document ID-eva. |
+| 1.1.48 | 2026-12-29 | CR-020 završna dopuna objedinjenog odobravanja objave i predloga isticanja. Status In Progress. PATCH-118 i PATCH-FS-118. Bez novih document ID-eva. |
+| 1.1.49 | 2026-12-29 | CR-020 lokalni commit i vlasnička praktična validacija: sva četiri završna scenarija PASS. Status ostaje In Progress do produkcionog prihvatanja. PATCH-119 i PATCH-FS-119. Bez novih document ID-eva. |
 
 ---
 

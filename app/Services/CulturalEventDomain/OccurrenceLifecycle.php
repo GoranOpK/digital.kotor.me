@@ -25,6 +25,8 @@ final class OccurrenceLifecycle
         private readonly NewsletterPriorityChangeRecorder $priorityChangeRecorder,
         private readonly CulturalActivityEmitter $activityEmitter,
         private readonly ManifestationPeriodConsistency $periodConsistency,
+        private readonly FeaturedLimitGuard $featuredLimitGuard,
+        private readonly FeaturedQueueService $featuredQueueService,
     ) {}
 
     public function postpone(
@@ -186,7 +188,22 @@ final class OccurrenceLifecycle
     ): ?CulturalOccurrence {
         $now ??= now((string) config('app.timezone'));
 
-        $finished = DB::transaction(function () use ($occurrence, $now) {
+        $finished = $this->featuredLimitGuard->synchronized(function () use ($occurrence, $now) {
+            return $this->finishIfExpiredAtLocked($occurrence, $now);
+        });
+
+        if ($finished !== null) {
+            $this->emitOccurrenceSystem($finished);
+        }
+
+        return $finished;
+    }
+
+    private function finishIfExpiredAtLocked(
+        CulturalOccurrence $occurrence,
+        CarbonInterface $now,
+    ): ?CulturalOccurrence {
+        return DB::transaction(function () use ($occurrence, $now) {
             /** @var CulturalEventEntry $entry */
             $entry = CulturalEventEntry::query()
                 ->whereKey($occurrence->event_entry_id)
@@ -218,15 +235,10 @@ final class OccurrenceLifecycle
             $locked->status = CulturalOccurrence::STATUS_FINISHED;
             OccurrenceLifecycleFingerprint::bump($locked);
             $locked->save();
+            $this->featuredQueueService->reconcileAndFillLocked();
 
             return $locked->fresh();
         });
-
-        if ($finished !== null) {
-            $this->emitOccurrenceSystem($finished);
-        }
-
-        return $finished;
     }
 
     public function transitionTo(CulturalOccurrence $occurrence, string $target): CulturalOccurrence
@@ -293,29 +305,34 @@ final class OccurrenceLifecycle
         callable $mutator,
         ?array $expectedState = null,
     ): CulturalOccurrence {
-        return DB::transaction(function () use ($occurrence, $targetStatus, $mutator, $expectedState) {
-            /** @var CulturalEventEntry $entry */
-            $entry = CulturalEventEntry::query()
-                ->whereKey($occurrence->event_entry_id)
-                ->lockForUpdate()
-                ->firstOrFail();
+        return $this->featuredLimitGuard->synchronized(function () use ($occurrence, $targetStatus, $mutator, $expectedState) {
+            return DB::transaction(function () use ($occurrence, $targetStatus, $mutator, $expectedState) {
+                /** @var CulturalEventEntry $entry */
+                $entry = CulturalEventEntry::query()
+                    ->whereKey($occurrence->event_entry_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            $this->assertParentAllowsLifecycleFromEntry($entry);
+                $this->assertParentAllowsLifecycleFromEntry($entry);
 
-            /** @var CulturalOccurrence $locked */
-            $locked = CulturalOccurrence::query()
-                ->whereKey($occurrence->id)
-                ->lockForUpdate()
-                ->firstOrFail();
+                /** @var CulturalOccurrence $locked */
+                $locked = CulturalOccurrence::query()
+                    ->whereKey($occurrence->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            if ((int) $locked->event_entry_id !== (int) $entry->id) {
-                throw new CulturalEventDomainException('Održavanje ne pripada Događaju.');
-            }
+                if ((int) $locked->event_entry_id !== (int) $entry->id) {
+                    throw new CulturalEventDomainException('Održavanje ne pripada Događaju.');
+                }
 
-            $this->assertExpectedState($locked, $expectedState);
-            $this->assertTransition($locked, $targetStatus);
+                $this->assertExpectedState($locked, $expectedState);
+                $this->assertTransition($locked, $targetStatus);
 
-            return $mutator($locked);
+                $updated = $mutator($locked);
+                $this->featuredQueueService->reconcileAndFillLocked();
+
+                return $updated;
+            });
         });
     }
 
@@ -346,7 +363,18 @@ final class OccurrenceLifecycle
             ? (int) $occurrence->eventEntry->manifestation_id
             : null;
 
-        $updated = DB::transaction(function () use (
+        $updated = $this->featuredLimitGuard->synchronized(function () use (
+            $occurrence,
+            $newTermin,
+            $reason,
+            $expectedState,
+            $expectedManifestationId,
+            $emitPostpone,
+            &$persistAt,
+            &$postponeAt,
+            &$locationChanged,
+        ) {
+            return DB::transaction(function () use (
             $occurrence,
             $newTermin,
             $reason,
@@ -416,8 +444,10 @@ final class OccurrenceLifecycle
                 $fresh = $locked->fresh(['eventEntry', 'location']);
                 $locationChanged = $this->locationChanged($before, $fresh);
                 $this->recordRescheduleNewsletter($before, $fresh);
+                $this->featuredQueueService->reconcileAndFillLocked();
 
                 return $fresh;
+            });
         });
 
         if ($actor !== null) {

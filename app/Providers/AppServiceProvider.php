@@ -29,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
             return \App\Security\JmbLookupService::fromConfig();
         });
         $this->app->singleton(\App\Security\JmbEncryptedReadService::class);
+        $this->app->singleton(\App\Services\CulturalEventDomain\FeaturedLimitGuard::class);
+        $this->app->singleton(\App\Services\CulturalEventDomain\FeaturedQueueService::class);
     }
 
     /**

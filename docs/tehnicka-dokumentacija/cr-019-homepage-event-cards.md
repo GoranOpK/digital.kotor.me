@@ -13,7 +13,7 @@
 | Lokalna implementacija | Izvršena |
 | Migracija | Nema |
 | Upiti, sortiranje, limit tri istaknuta, statusna pravila, rute, kalendar, statistike, manifestacije i detalj događaja | Nijesu mijenjani |
-| CR-020 | Ostaje Planned. Nije implementiran |
+| CR-020 | Odvojen zahtjev. Kasnije lokalno implementiran na `feature/kk-cr-020-featured-waiting-queue` |
 | Lokalni commit | Izvršen ovim odobrenim lokalnim commitom. Nije na `main` |
 | Tehnička validacija | Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija, isključivo nad `opstinakotor_digital_testing` |
 | Baseline greške | Tri testa `CulturalPatch064HomepagePostponedVisibilityTest` potvrđena na polaznom commitu kao postojeći problem fiksnih datuma |
@@ -50,4 +50,4 @@ Puna kolekcija nije pokretana.
 
 Vlasnik je 28.12.2026 potvrdio: vizuelni prikaz i navigacija — PASS.
 
-Status: lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan. Nije na `main`. Nije produkcija. CR-019 ostaje In Progress do produkcionog prihvatanja. CR-020 ostaje Planned.
+Status: lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan. Nije na `main`. Nije produkcija. CR-019 ostaje In Progress do produkcionog prihvatanja. CR-020 je odvojen zahtjev.

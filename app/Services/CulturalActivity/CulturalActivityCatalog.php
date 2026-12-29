@@ -91,6 +91,16 @@ final class CulturalActivityCatalog
 
     public const EV_26 = 'TS12-EV-26';
 
+    public const EV_27 = 'TS12-EV-27';
+
+    public const EV_28 = 'TS12-EV-28';
+
+    public const EV_29 = 'TS12-EV-29';
+
+    public const EV_30 = 'TS12-EV-30';
+
+    public const EV_31 = 'TS12-EV-31';
+
     public const MF_01 = 'TS12-MF-01';
 
     public const MF_02 = 'TS12-MF-02';
@@ -171,6 +181,11 @@ final class CulturalActivityCatalog
         self::EV_24 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.accept', 'target' => 'event'],
         self::EV_25 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.reject', 'target' => 'event'],
         self::EV_26 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.rejected', 'target' => 'event'],
+        self::EV_27 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_queue.enter', 'target' => 'event'],
+        self::EV_28 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_queue.remove', 'target' => 'event'],
+        self::EV_29 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_queue.promote', 'target' => 'event'],
+        self::EV_30 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_queue.ineligible', 'target' => 'event'],
+        self::EV_31 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_queue.demote', 'target' => 'event'],
         self::MF_01 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.create', 'target' => 'manifestation'],
         self::MF_02 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.submit', 'target' => 'manifestation'],
         self::MF_03 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.return', 'target' => 'manifestation'],
@@ -237,6 +252,11 @@ final class CulturalActivityCatalog
         'event.featured_proposal.accept' => 'Prihvatanje predloga isticanja',
         'event.featured_proposal.reject' => 'Odbijanje predloga isticanja',
         'event.rejected' => 'Odbijanje događaja',
+        'event.featured_queue.enter' => 'Ulazak u red čekanja za isticanje',
+        'event.featured_queue.remove' => 'Uklanjanje iz reda čekanja za isticanje',
+        'event.featured_queue.promote' => 'Automatsko isticanje iz reda čekanja',
+        'event.featured_queue.ineligible' => 'Izlazak iz isticanja ili reda zbog gubitka podobnosti',
+        'event.featured_queue.demote' => 'Automatsko premještanje sa isticanja na čekanje',
         'mf.create' => 'Kreiranje Manifestacije',
         'mf.submit' => 'Slanje na odobrenje',
         'mf.return' => 'Vraćanje na doradu',

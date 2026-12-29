@@ -9,7 +9,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
         <div>
             <h1 style="font-size:28px; font-weight:700; margin:0; color:#111827;">Uredi događaj</h1>
-            <p class="text-sm text-gray-600 mt-1 mb-0">Status: {{ $entry->editorialStatusLabel() }}@if($publishedDirectEdit) · ID {{ $entry->id }}@endif</p>
+            <p class="text-sm text-gray-600 mt-1 mb-0">Status: {{ $entry->editorialStatusLabel() }}@if($publishedDirectEdit) · ID {{ $entry->id }} · Isticanje: {{ $entry->featuredDisplayLabel() }}@endif</p>
         </div>
         <a href="{{ route('cultural-event-entries.index') }}" class="px-3 py-1.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">{{ $publishedDirectEdit ? 'Nazad na listu' : 'Nazad' }}</a>
     </div>
@@ -312,6 +312,7 @@
                     <button type="submit" form="kk-draft-edit-form" class="kk-occ-btn kk-occ-btn-secondary" data-kk-draft-action-value="draft">Sačuvaj izmjene</button>
                     @if($entry->organizer_id === null)
                         <button type="submit" form="kk-draft-edit-form" class="kk-occ-btn kk-occ-btn-primary" data-kk-draft-action-value="publish" @disabled(! $canPublishDraft)>Objavi događaj</button>
+                        <button type="submit" form="kk-draft-edit-form" class="kk-occ-btn kk-occ-btn-secondary" data-kk-draft-action-value="publish" data-kk-publish-without-featuring-action @disabled(! $canPublishDraft)>Objavi bez isticanja</button>
                     @endif
                 </div>
             </div>
@@ -434,9 +435,6 @@
         'draftEditStashUrl' => route('cultural-event-entries.draft-stash', $entry),
         'draftEditActionField' => 'editor_action',
     ])
-@endif
-@if(! $publishedDirectEdit && $entry->isDraft() && $entry->organizer_id === null)
-    @include('cultural-calendar.partials.featured-limit-modal', ['entry' => $entry])
 @endif
 @include('cultural-calendar.partials.occurrence-expiry-ui')
 @endsection

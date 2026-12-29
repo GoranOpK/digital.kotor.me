@@ -8,8 +8,8 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.46
-**Datum:** 2026-12-28
+**Verzija:** 1.0.50
+**Datum:** 2026-12-29
 
 ---
 
@@ -78,6 +78,10 @@
 | 1.0.44 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 | 1.0.45 | 2026-12-28 | **CR-018 lokalno.** Moderatorska i urednička forma izmjene nacrta reorganizovane. Atomsko čuvanje sa slanjem ili objavom. Ovlašćenja ostaju. Nije commitovano. Nije produkcija. |
 | 1.0.46 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-018 U1, U2 i M1: 3/3 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 1.0.47 | 2026-12-28 | **CR-020 lokalno.** Kontrolna tabla Urednika dobija sekciju „Isticanje događaja“ sa brojem popunjenih mjesta, redom čekanja i uklanjanjem iz reda. Lista događaja ima filter „Na čekanju“. Portali razlikuju Istaknut, Na čekanju i Nije istaknut. CR-011 indikator ne obuhvata red. Nije commitovano. Nije produkcija. |
+| 1.0.48 | 2026-12-28 | **CR-020 dopuna.** Vizuelni prikaz kontrolne table, liste i detalja ostaje. Korisničke poruke prate stvarni ishod rangiranja: istaknut ili na čekanju. Nije commitovano. Nije produkcija. |
+| 1.0.49 | 2026-12-29 | **CR-020 završna dopuna.** Pregled i lista događaja na odobrenju sa otvorenim predlogom prikazuju „Odobri sa isticanjem“ i „Odobri bez isticanja“. Poruka poslije objave razlikuje Istaknut i Na čekanju. Nije commitovano. Nije produkcija. |
+| 1.0.50 | 2026-12-29 | **Status only.** Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 ---
 
@@ -964,7 +968,7 @@ Obuhvata dvije usvojene putanje (nije nova grana):
 |--|--|
 | **Ko vidi** | Urednik. |
 | **Guard** | Status **Na odobrenju**; urednička nadležnost (BM-UR-02, BM-ST-06, BR-039). Za Event V1: **bez** preduvjete „Počni pregled“ (PO-DG-10). Završni uslovi objave i dalje važe. |
-| **Rezultat** | Javna verzija postaje odobrena; vidljivost po KK-TS-009. Urednik **ne** uređuje sadržaj Eventa na Na odobrenju prije Odobri (BM-UR-02 / BR-038 VAN V1 za Event). |
+| **Rezultat** | Javna verzija postaje odobrena; vidljivost po KK-TS-009. Urednik **ne** uređuje sadržaj Eventa na Na odobrenju prije Odobri (BM-UR-02 / BR-038 VAN V1 za Event). Ako postoji otvoren predlog isticanja, Odobri sa isticanjem prihvata predlog i rangira kandidate, a Odobri bez isticanja odbija predlog i objavljuje bez isticanja. |
 | **Naredno stanje** | **Objavljen**. |
 
 **B — Direktna objava**

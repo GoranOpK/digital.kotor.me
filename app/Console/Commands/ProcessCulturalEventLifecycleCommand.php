@@ -13,7 +13,7 @@ class ProcessCulturalEventLifecycleCommand extends Command
 {
     protected $signature = 'cultural-calendar:process-event-lifecycle';
 
-    protected $description = 'Završava istekla Planirana Održavanja i arhivira podobne Događaje (Kalendar kulture).';
+    protected $description = 'Završava istekla Planirana Održavanja, arhivira podobne Događaje i usklađuje isticanje (Kalendar kulture).';
 
     public function handle(EventLifecycleMaintenance $maintenance): int
     {

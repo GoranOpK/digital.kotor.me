@@ -6,12 +6,17 @@
         <div>
             <h1 style="font-size:28px; font-weight:700; margin:0; color:#111827;">Događaji</h1>
         </div>
-        <a href="{{ route('cultural-event-entries.create') }}" style="display:inline-block; background:#b91c1c; color:#fff; text-decoration:none; padding:10px 14px; border-radius:8px; font-weight:600;">
-            + Novi događaj
-        </a>
+        <div class="flex gap-2 flex-wrap">
+            <a href="{{ route('cultural-event-entries.index', ['featured_queue' => 1]) }}" class="px-3 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                Na čekanju
+            </a>
+            <a href="{{ route('cultural-event-entries.create') }}" style="display:inline-block; background:#b91c1c; color:#fff; text-decoration:none; padding:10px 14px; border-radius:8px; font-weight:600;">
+                + Novi događaj
+            </a>
+        </div>
     </div>
 
-    @if(!empty($activeFilters['status']) || !empty($activeFilters['organizer']) || !empty($activeFilters['featured_proposal_status']))
+    @if(!empty($activeFilters['status']) || !empty($activeFilters['organizer']) || !empty($activeFilters['featured_proposal_status']) || !empty($activeFilters['featured_queue']))
         <div class="mb-4 rounded-md bg-blue-50 border border-blue-200 text-blue-900 px-4 py-3 text-sm flex flex-wrap gap-3 items-center justify-between">
             <div>
                 Aktivni filter:
@@ -27,6 +32,9 @@
                 @endif
                 @if(!empty($activeFilters['featured_proposal_status']))
                     predlog isticanja = <strong>Čeka odluku</strong>
+                @endif
+                @if(!empty($activeFilters['featured_queue']))
+                    isticanje = <strong>Na čekanju</strong>
                 @endif
             </div>
             <a href="{{ route('cultural-event-entries.index') }}" class="underline">Ukloni filter</a>
@@ -73,7 +81,7 @@
                             <td class="px-4 py-3 text-gray-700">{{ $entry->organizer?->naziv ?? ($entry->organizer_manual_name ?: '—') }}</td>
                             <td class="px-4 py-3 text-gray-700">{{ $entry->category?->naziv ?? '—' }}</td>
                             <td class="px-4 py-3 text-gray-700">{{ $entry->occurrences_count }}</td>
-                            <td class="px-4 py-3 text-gray-700">{{ $entry->featured ? 'Da' : 'Ne' }}</td>
+                            <td class="px-4 py-3 text-gray-700">{{ $entry->featuredDisplayLabel() }}</td>
                             <td class="px-4 py-3 text-gray-700">{{ $entry->featuredProposalStatusLabel() }}</td>
                             <td class="px-4 py-3 text-gray-700">{{ $entry->created_at?->format('d.m.Y H:i') }}</td>
                             <td class="px-4 py-3">
@@ -87,6 +95,13 @@
                                                 @csrf
                                                 <button type="submit" class="px-3 py-1.5 border border-green-600 rounded-md text-green-800 hover:bg-green-50">
                                                     Objavi
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{{ route('cultural-event-entries.publish', $entry) }}">
+                                                @csrf
+                                                <input type="hidden" name="publish_without_featuring" value="1">
+                                                <button type="submit" class="px-3 py-1.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                                                    Objavi bez isticanja
                                                 </button>
                                             </form>
                                             <form method="POST" action="{{ route('cultural-event-entries.destroy', $entry) }}" onsubmit="return confirm('Da li ste sigurni da želite trajno obrisati ovaj događaj? Ova radnja se ne može poništiti.');">
@@ -111,12 +126,10 @@
                                         </a>
                                         @unless($eligibleForRejection)
                                             @if($eligibility->canApprove($entry))
-                                                <form method="POST" action="{{ route('cultural-event-entries.approve', $entry) }}">
-                                                    @csrf
-                                                    <button type="submit" class="px-3 py-1.5 border border-green-300 rounded-md text-green-800 hover:bg-green-50">
-                                                        Odobri
-                                                    </button>
-                                                </form>
+                                                @include('cultural-calendar.admin.event-entries.partials.pending-approve-actions', [
+                                                    'entry' => $entry,
+                                                    'compact' => true,
+                                                ])
                                             @endif
                                             <a href="{{ route('cultural-event-entries.edit', $entry) }}" class="px-3 py-1.5 border border-amber-300 rounded-md text-amber-800 hover:bg-amber-50">
                                                 Vrati na doradu
@@ -155,6 +168,4 @@
         </div>
     </div>
 </div>
-@include('cultural-calendar.partials.modal-standard-styles')
-@include('cultural-calendar.partials.featured-limit-modal')
 @endsection

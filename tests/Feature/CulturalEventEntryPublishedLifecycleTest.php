@@ -166,12 +166,10 @@ class CulturalEventEntryPublishedLifecycleTest extends TestCase
         $this->writer->updateContent($b, $this->editor, ['featured' => true]);
         $this->writer->updateContent($c, $this->editor, ['featured' => true]);
 
-        try {
-            $this->writer->updateContent($d, $this->editor, ['featured' => true]);
-            $this->fail('Expected max featured rejection');
-        } catch (CulturalEventDomainException $e) {
-            $this->assertStringContainsString('tri', mb_strtolower($e->getMessage()));
-        }
+        $this->writer->updateContent($d, $this->editor, ['featured' => true]);
+        $this->assertFalse((bool) $d->fresh()->featured);
+        $this->assertTrue($d->fresh()->isQueuedForFeaturing());
+        $this->assertSame(3, CulturalEventEntry::currentPubliclyFeaturedCount());
 
         $this->actingAs($this->editor)
             ->post(route('cultural-event-entries.featured', $a), ['featured' => '0'])
@@ -179,6 +177,8 @@ class CulturalEventEntryPublishedLifecycleTest extends TestCase
         $this->assertFalse($a->fresh()->featured);
         $this->assertTrue($b->fresh()->featured);
         $this->assertTrue($c->fresh()->featured);
+        $this->assertTrue((bool) $d->fresh()->featured);
+        $this->assertFalse($d->fresh()->isQueuedForFeaturing());
     }
 
     public function test_planned_can_be_postponed(): void
