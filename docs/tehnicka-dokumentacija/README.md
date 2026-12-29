@@ -58,7 +58,7 @@ Centralni folder za svu tehničku dokumentaciju projekta: konvencije, indeks, ar
 | [Moderator-uputstvo-izvor.md](Moderator-uputstvo-izvor.md) | Izvor nove verzije uputstva; javni PDF nije zamijenjen |
 | [database-entities.md](database-entities.md) | Modeli, relacije, statusi |
 | [environment-variables.md](environment-variables.md) | Env varijable |
-| [kk-sec-001-admin-seeders.md](kk-sec-001-admin-seeders.md) | KK-SEC-001, sanacija administratorskih seedera |
+| [kk-sec-001-admin-seeders.md](kk-sec-001-admin-seeders.md) | KK-SEC-001, produkcijski prihvaćen 29.12.2026; Git istorija nije prepravljana |
 | [jmb-encryption.md](jmb-encryption.md) | JMB/JMBG enkripcija: A/B1/B2/C/D, lookup, plaintext retirement closeout (6/6 CLOSED) |
 | [deployment-and-cron.md](deployment-and-cron.md) | Plesk, Git deploy, Toolkit, cron, backup |
 | [stubs-and-future-modules.md](stubs-and-future-modules.md) | Nije implementirano |

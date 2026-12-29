@@ -2,6 +2,18 @@
 
 **Poslednje ažuriranje:** 2026-12-29
 
+## 0r. Produkcijska sanacija testnih podataka i provjera arhiviranja (nije izvršeno)
+
+Vlasnik je 29.12.2026 potvrdio da na produkciji nema stvarnih događaja. KK-PROD-TEST-DATA: jednokratna kontrolisana sanacija. Prije uklanjanja obavezni su READ-ONLY inventar, provjera zavisnosti, backup i posebno odobrenje vlasnika. Manifestacije uklanjati samo uz posebnu potvrdu. Sačuvati korisnike, organizatore, ovlašćenja, kataloge i ostale module. KK-PROD-ARCHIVE: završna produkcijska provjera automatskog arhiviranja završenih događaja. Nijedan od ova dva koraka nije izvršen. Detalj: `deployment-and-cron.md`.
+
+## 0q. Lokalna integracija KK lanca na origin/main (nije produkcija)
+
+Grana `integrate/kk-cr-005-020`. Osnova `origin/main` `c1708509728bdf2d041741912fb1dc6f0c11c4c3`. KK lanac do `12a44fd768b7f481d39c7fe83ec170b72fb0d0db`. Merge `c754a803301dd95b68e269995f64e447d1cee040`. Sačuvane su novije izmjene drugih modula i KK-SEC-001. Jedini konflikt bio je istorijski test nalog u ovoj checklisti; zadržan je KK-SEC-001 tekst bez kredencijala.
+
+Vite build PASS. KK kolekcija nad `opstinakotor_digital_testing`, uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Namjenski KK-SEC-001 testovi u punoj regresiji: 21/21 PASS, 131 asercija.
+
+Stablo `origin/main` identično je već validiranoj sigurnosnoj verziji, pa je korišćen postojeći baseline od 4223 testa: 4168 PASS, 31 failed, 8 errors, 16 skipped, 50021 asercija. Puna regresija integracije: 4530 testova, 4482 PASS, 24 failed, 8 errors, 16 skipped, 53198 asercija. Preostalih 32 neuspješna identiteta i uzroka poklapaju se sa baseline-om. Sedam baseline padova zbog nedostajućeg Vite manifesta nije ponovljeno jer je integracioni build izvršen. Nijedan neuspjeh nije test Kalendara kulture. Poslovna logika nije mijenjana. Nije pushovano. Nije spojeno na `main`. Nije produkcija.
+
 ## 0p. Lokalna ispravka vremenski zavisnih KK testova (lokalno commitovano)
 
 Grana `fix/kk-baseline-time-dependent-tests`, osnova `8cb92f82ea2f4ae481e4659c6f72133eb3ee58a1`. Izolovana baza `opstinakotor_digital_testing`. Poslovna logika i CR-013 pravila nijesu mijenjani. Testovi nijesu uklonjeni, asercije nijesu oslabljene.

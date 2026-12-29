@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.53
+**Verzija:** 1.1.54
 **Datum:** 2026-12-29
 
 ---
@@ -121,6 +121,8 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-PROVJERA-GOST** | Evidencijska oznaka provjere javnog kalendara bez prijave | Nije samostalni Change Request. Lokalno riješen kroz **CR-015**. |
 | **CR-008-NALAZ-OTKAZAN** | Evidencijska oznaka zaštite isticanja otkazanog događaja | Nije samostalni Change Request. Ne otvara CR-008 ponovo. |
 | **CR-012-BRISANJE-ODOBRENJE** | Evidencijska oznaka zapažanja o brisanju događaja na odobrenju sa isteklim održavanjima | Nije samostalni Change Request. Nije dio CR-018. Provjera završena 28.12.2026. Propust nije potvrđen. Vlasnik je prihvatio postojeće ponašanje. Nije otvoreni zadatak. |
+| **KK-PROD-TEST-DATA** | Evidencijska oznaka jednokratne kontrolisane sanacije testnih podataka Kalendara kulture na produkciji | Nije samostalni Change Request. Vlasnik je 29.12.2026 potvrdio da na produkciji nema stvarnih događaja. Prije uklanjanja: READ-ONLY inventar, provjera zavisnosti, backup i posebno odobrenje. Manifestacije samo uz posebnu potvrdu. Nije izvršeno. |
+| **KK-PROD-ARCHIVE** | Evidencijska oznaka završne produkcijske provjere automatskog arhiviranja završenih događaja | Nije samostalni Change Request. Nije izvršeno. |
 | **QA** | Osiguranje kvaliteta (Quality Assurance) | Oznaka QA odluke ili korektivnog prolaza (npr. QA-TS0108-01). |
 | **AC** | Acceptance Criteria | Identifikator acceptance kriterijuma u TS (npr. AC-NL-01). |
 | **GAP** | Gap | Dokumentacioni ili implementacioni jaz; vidi i `G-*`, `G-W*`, `G-NL-*` (§2.4). |
@@ -434,6 +436,7 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.51 | 2026-12-29 | Lokalna ispravka dodatnih vremenski zavisnih KK fixture-a i kompletna KK kolekcija. Preostali pad je zastarjela asercija poslije CR-014. PATCH-121 i PATCH-FS-121. Bez novih document ID-eva. |
 | 1.1.52 | 2026-12-29 | Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalni commit. PATCH-122 i PATCH-FS-122. Bez novih document ID-eva. |
 | 1.1.53 | 2026-12-29 | Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Ta prijava nije PASS. PATCH-123 i PATCH-FS-123. Bez novih document ID-eva. |
+| 1.1.54 | 2026-12-29 | Evidentirane KK-PROD-TEST-DATA i KK-PROD-ARCHIVE. Nisu Change Request. Nije izvršeno. Bez novih document ID-eva. |
 
 ---
 

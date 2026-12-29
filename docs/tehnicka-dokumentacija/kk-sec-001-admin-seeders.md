@@ -6,9 +6,11 @@
 
 **Osnova:** `c367cb51dfce2f28bfae2da2ebad4492d791073f`
 
-**Status:** lokalna sanacija izvornog koda je pripremljena. Propust nije potpuno otklonjen.
+**Status:** produkcijski prihvaćen 29.12.2026. Git istorija nije prepravljana.
 
 **Dokumentaciona korekcija:** 2026-12-21. Iz istorijske checkliste uklonjeni su podrazumijevana lozinka i uputstvo za korišćenje administratorskih kredencijala. Vrijednost nije ponovljena.
+
+**Integracija i produkcija:** KK-SEC-001 je spojen na `main` kroz PR #111. `origin/main` je `c1708509728bdf2d041741912fb1dc6f0c11c4c3`. Produkcijski deploy tog commita izvršen je 29.12.2026. Lokalni skup CR-005–CR-020 nije dio tog deploy-a.
 
 ## Utvrđeni propust
 
@@ -60,17 +62,17 @@ Kompletan paket poslije sanacije: 4206 testova, 49230 asercija, 8 grešaka, 24 n
 
 ## Četiri odvojene aktivnosti
 
-1. Lokalna sanacija izvornog koda. To je predmet ove grane.
-2. Promjena potencijalno izloženih produkcionih lozinki. Nije urađena. Traži posebno odobrenje.
-3. Provjera da li na produkciji postoje demo nalozi. Nije urađena. Traži posebno odobrenje.
-4. Sanacija Git istorije. Nije urađena. Kredencijali ostaju u starijim commitovima na `origin/main`. Traži posebno odobrenje.
+1. Lokalna sanacija izvornog koda. Urađena. Spojena na `main` i produkcijski deployovana 29.12.2026. na `c1708509728bdf2d041741912fb1dc6f0c11c4c3`.
+2. Promjena potencijalno izloženih produkcionih lozinki. Urađena 29.12.2026. za oba relevantna administratorska naloga, ID 22 i ID 13. Vrijednosti se ovdje ne navode.
+3. Provjera da li na produkciji postoje demo nalozi. Urađena 29.12.2026. Demo nalozi nijesu pronađeni.
+4. Sanacija Git istorije. Nije urađena. Kredencijali ostaju u starijim commitovima. Vlasnik je 29.12.2026 prihvatio da istorija nije prepravljana.
 
-Dok aktivnosti 2–4 nijesu završene, KK-SEC-001 nije potpuno otklonjen.
+Vlasnik je 29.12.2026 potvrdio i ciljano poništavanje sesija i remember-me tokena ta dva naloga, te uspješnu ponovnu prijavu. KK-SEC-001 je produkcijski prihvaćen.
 
 ## Preostali rizici
 
-- Produkciona lozinka može i dalje biti ona stara, ako nije ranije promijenjena. To nije provjeravano.
-- Istorija repozitorijuma i dalje sadrži stare vrijednosti.
+- Istorija repozitorijuma i dalje sadrži stare vrijednosti. Git istorija nije prepravljana.
 - Istorijska checklista kalendara više ne sadrži podrazumijevanu lozinku ni uputstvo da se koristi seeder default. Git istorija i dalje sadrži staru vrijednost.
 - `RoleSeeder` i dalje može da uskladi nazive uloga, ali samo kada `DatabaseSeeder` radi u `local` ili `testing`.
 - Slučajan `db:seed` na produkciji sada staje prije upisa. Izričiti `--class` i dalje može da kreira nalog ako email još ne postoji i konfiguracija je postavljena.
+- Promjena lozinke sama po sebi ne poništava tuđe sesije ni remember-me tokene. Za ova dva naloga to je 29.12.2026 urađeno ciljano, van koda.

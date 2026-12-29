@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.57
+**Verzija:** 0.59
 **Datum:** 2026-12-29
 
 ---
@@ -851,3 +851,5 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-29 | Nastavak na `fix/kk-baseline-time-dependent-tests`. `CulturalEditorOccurrenceResumeTest` 15/15 PASS. U kompletnoj KK kolekciji potvrđen isti CR-013 uzrok u `CulturalOccurrenceAutoFinishTest`; fixture ispravljen, 8/8 PASS. KK kolekcija isključivo nad `opstinakotor_digital_testing`: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela PHASE 6B asercija `CulturalPublicContentTypeSearchTest` poslije CR-014; nije CR-013 i nije mijenjan. Poslovna logika nije mijenjana. Nije commitovano. Nije produkcija. KK-BM-001 1.1.42, KK-FS-001 1.1.42. Registar 0.55. |
 | 2026-12-29 | Vlasnik je odobrio usklađivanje zastarjelog PHASE 6B testa sa CR-014. Test preimenovan i usklađen; izolovano 9/9 PASS, 102 asercije. Sedam GD testova preskače se jer podrazumijevani PHP CLI nema učitan GD; procesno učitavanje bez izmjene `php.ini` ih izvršava. Završni rezultat KK kolekcije nad `opstinakotor_digital_testing`, uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. U završnu produkcijsku checklistu dodata je provjera GD sa podrškom za JPEG, PNG i WebP. Poslovna logika nije mijenjana. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. KK-BM-001 1.1.43, KK-FS-001 1.1.43. Registar 0.56. |
 | 2026-12-29 | Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Prava ostaju potvrđena automatskim testovima. Praktičan prikaz ostaje Moderator, Urednik i gost. Nije produkcija. KK-BM-001 1.1.44, KK-FS-001 1.1.44. Registar 0.57. |
+| 2026-12-29 | KK-SEC-001 produkcijski prihvaćen: deploy `c1708509`, rotacija lozinki oba relevantna naloga, odsustvo demo naloga, ciljano poništavanje sesija i remember-me tokena, uspješna ponovna prijava. Git istorija nije prepravljana. Lokalna integracija KK lanca na `integrate/kk-cr-005-020` od `origin/main` `c1708509` do `12a44fd7`. Vite build PASS. KK kolekcija 1421/1421 PASS, 8813 asercija. Puna regresija 4530 testova, 4482 PASS, 24 failed, 8 errors, 16 skipped, 53198 asercija. Nema novih neuspjeha. Nije na `main`. Nije produkcija. CR-005–CR-020 ostaju In Progress do produkcionog prihvatanja. Registar 0.58. |
+| 2026-12-29 | Vlasnik je potvrdio da na produkciji nema stvarnih događaja. U centralnu evidenciju i završnu produkcijsku checklistu dodati KK-PROD-TEST-DATA i KK-PROD-ARCHIVE. Sanacija testnih podataka zahtijeva READ-ONLY inventar, provjeru zavisnosti, backup i posebno odobrenje. Manifestacije samo uz posebnu potvrdu. Sačuvati korisnike, organizatore, ovlašćenja, kataloge i ostale module. Nijedan korak nije izvršen. Nije produkcija. Registar 0.59. |

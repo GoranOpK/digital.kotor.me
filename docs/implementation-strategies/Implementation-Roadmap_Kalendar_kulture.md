@@ -7,7 +7,7 @@
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED**.
-**Verzija:** 1.0.60
+**Verzija:** 1.0.62
 **Datum:** 2026-12-29
 
 ---
@@ -78,6 +78,8 @@
 | 1.0.58 | 2026-12-29 | **Status only.** Lokalno ispravljeni dodatni vremenski zavisni KK fixture-i. KK kolekcija: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela asercija poslije CR-014. Nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.59 | 2026-12-29 | **Status only.** Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.60 | 2026-12-29 | **Status only.** Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.61 | 2026-12-29 | **Status only.** KK-SEC-001 produkcijski prihvaćen. Lokalna integracija KK lanca na `integrate/kk-cr-005-020` tehnički validirana. Nije na `main`. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.62 | 2026-12-29 | **Status only.** Evidentirani KK-PROD-TEST-DATA i KK-PROD-ARCHIVE. Vlasnik je potvrdio da na produkciji nema stvarnih događaja. Nijedan korak nije izvršen. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 
@@ -461,7 +463,7 @@ analiza → implementacija → test → review → merge → deploy
 | **Cilj** | Kontrolni punkt nakon Faze 8 (§8): testovi, review, smoke, posmatranje. |
 | **Rezultat** | **Kalendar kulture V1 = COMPLETE.** **V1 TECHNICAL VERIFICATION = PASS.** **BLOCKS V1 CLOSEOUT = NO.** Runtime closed. Physical B3 DROP = **DEFERRED / POST-V1**. MED = **FORMALLY CLOSED**. MED-I4B = **DEFERRED / NON-BLOCKING**. |
 | **KEEP V1** | **Audit:** failure isolation; no durable replay; no outbox/queue; `repeatable()` uniqueness limitation; no filter/search/export/show; historical rows immutable. **Newsletter:** crash-after-SMTP duplicate window; no queue/outbox; organizer listing URL omitted; legacy physical artifacts remain. **Manifestation:** delete OOS. **Public / legacy:** B3 `cultural_events` physical DROP deferred; day view without badge/detail-link (TD-TS9-01). **Administracija:** ADMIN-AUDIT-02 test gap; ADMIN-AUDIT-04 dead Media remnants. |
-| **Zatim** | Nema numerisane **Faze 9** u ovom KK-IR-001. Post-V1: B3 physical cleanup (uz production read-only recheck); MED-I4B vizueli; obsolete `cultural_media` schema. CR-017 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-018 je lokalno implementiran, tehnički i praktično validiran 3/3 i lokalno commitovan, nije produkcija. CR-019 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-020 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. |
+| **Zatim** | Nema numerisane **Faze 9** u ovom KK-IR-001. Post-V1: B3 physical cleanup (uz production read-only recheck); MED-I4B vizueli; obsolete `cultural_media` schema. CR-017 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-018 je lokalno implementiran, tehnički i praktično validiran 3/3 i lokalno commitovan, nije produkcija. CR-019 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-020 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. Lokalna integracija na `integrate/kk-cr-005-020` je tehnički validirana 29.12.2026. Nije na `main`. Nije produkcija. |
 
 ---
 
