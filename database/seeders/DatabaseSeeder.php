@@ -3,23 +3,28 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
      *
-     * Napomena: SuperAdminSeeder se namjerno NE poziva ovdje.
-     * Na produkciji pokrenuti isključivo:
-     * php artisan db:seed --class=SuperAdminSeeder
+     * Dozvoljen je samo u local i testing okruženju.
+     * SuperAdminSeeder, KkAdministratorSeeder i CompetitionAdminSeeder
+     * pokreću se isključivo izričitim --class.
      */
     public function run(): void
     {
-        // Prvo seeduj roles, pa users
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException(
+                'DatabaseSeeder nije dozvoljen van lokalnog i testnog okruženja. Administrativni nalozi se kreiraju samo izričitim --class.'
+            );
+        }
+
         $this->call([
             RoleSeeder::class,
             UserSeeder::class,
-            KkAdministratorSeeder::class,
         ]);
     }
 }

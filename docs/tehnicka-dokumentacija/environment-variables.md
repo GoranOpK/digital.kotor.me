@@ -190,7 +190,7 @@ Pokretati **samo**:
 php artisan db:seed --class=SuperAdminSeeder
 ```
 
-**Ne** pokretati `php artisan db:seed` na produkciji: `DatabaseSeeder` poziva demo seedere (`UserSeeder`, `KkAdministratorSeeder`) i **ne** uključuje `SuperAdminSeeder`.
+**Ne** pokretati `php artisan db:seed` van lokalnog i testnog okruženja. `DatabaseSeeder` tada prekida prije upisa. Ne kreira superadmina, kalendarskog administratora ni administratora konkursa. Ti nalozi nastaju samo izričitim `--class`.
 
 Koraci:
 
@@ -201,6 +201,26 @@ Koraci:
 5. Ponovo pokrenuti `config:cache` da lozinka ne ostane u `bootstrap/cache/config.php`.
 
 Stvarne vrijednosti se ne commit-uju.
+
+### Kalendarski administrator i administrator konkursa (KK-SEC-001)
+
+Izvor u kodu: `config/provisioning.php`. Seederi nijesu u `DatabaseSeeder` lancu.
+
+| Varijabla | Obavezno | Namjena |
+|-----------|----------|---------|
+| `KK_ADMIN_EMAIL` | da (za izričiti seed) | Email kalendarskog administratora |
+| `KK_ADMIN_PASSWORD` | da (za izričiti seed) | Početna lozinka; ukloniti poslije seeda |
+| `COMPETITION_ADMIN_EMAIL` | da (za izričiti seed) | Email administratora konkursa |
+| `COMPETITION_ADMIN_PASSWORD` | da (za izričiti seed) | Početna lozinka; ukloniti poslije seeda |
+
+U `.env.example` ove vrijednosti ostaju prazne. Lozinka mora imati najmanje 12 karaktera. Ako konfiguracija nedostaje ili email nije ispravan, seeder staje prije upisa. Postojeći nalog se ne mijenja. Lozinka i email se ne ispisuju.
+
+```text
+php artisan db:seed --class=KkAdministratorSeeder
+php artisan db:seed --class=CompetitionAdminSeeder
+```
+
+Detalj i preostale produkcione korake vidi [kk-sec-001-admin-seeders.md](kk-sec-001-admin-seeders.md).
 
 ---
 
