@@ -54,6 +54,13 @@
                 <dd>{{ $entry->statusLabel() }}</dd>
             </div>
         </dl>
+        <div class="mt-4">
+            @include('cultural-calendar.moderator-events.partials.featured-proposal', [
+                'entry' => $entry,
+                'showActions' => false,
+                'showStatus' => true,
+            ])
+        </div>
     </div>
 
     <div class="bg-white rounded-lg border border-gray-200 p-6 max-w-3xl mb-6">
@@ -111,6 +118,24 @@
         <h2 class="text-lg font-semibold mb-3">Održavanja</h2>
         <ul class="space-y-4 text-sm">
             @forelse($entry->occurrences as $occurrence)
+                @php
+                    $timeFrom = $occurrence->vrijeme_od ? \Illuminate\Support\Str::substr($occurrence->vrijeme_od, 0, 5) : '';
+                    $timeTo = $occurrence->vrijeme_do ? \Illuminate\Support\Str::substr($occurrence->vrijeme_do, 0, 5) : '';
+                    if ($occurrence->cjelodnevno) {
+                        $timeLabel = 'Cjelodnevno';
+                    } elseif ($timeFrom !== '' && $timeTo !== '') {
+                        $timeLabel = $timeFrom.' – '.$timeTo;
+                    } elseif ($timeFrom !== '') {
+                        $timeLabel = $timeFrom;
+                    } elseif ($timeTo !== '') {
+                        $timeLabel = $timeTo;
+                    } else {
+                        $timeLabel = '—';
+                    }
+                    $locationLabel = $occurrence->location?->naziv ?? $occurrence->location_manual_name ?? 'bez lokacije';
+                    $datumValue = $occurrence->datum?->toDateString() ?? '';
+                    $datumLabel = $occurrence->datum?->format('d.m.Y') ?? '—';
+                @endphp
                 <li class="border border-gray-100 rounded-md p-3">
                     <div class="text-gray-900 mb-2">
                         {{ $occurrence->datum?->format('d.m.Y') }}
@@ -122,75 +147,44 @@
                                 – {{ \Illuminate\Support\Str::substr($occurrence->vrijeme_do, 0, 5) }}
                             @endif
                         @endif
-                        · {{ $occurrence->location?->naziv ?? $occurrence->location_manual_name ?? 'bez lokacije' }}
+                        · {{ $locationLabel }}
                         · <strong>{{ $occurrence->statusLabel() }}</strong>
                     </div>
+                    @if($occurrence->isPlanned())
+                        @include('cultural-calendar.partials.occurrence-planned-actions', [
+                            'occurrence' => $occurrence,
+                            'postponeAction' => route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence]),
+                            'cancelAction' => route('cultural-moderator-events.occurrences.cancel', [$entry, $occurrence]),
+                            'reasonFieldId' => 'mod-occ-postponement_reason-'.$occurrence->id,
+                            'cancelFieldId' => 'mod-occ-cancellation_reason-'.$occurrence->id,
+                            'datumValue' => $datumValue,
+                            'datumLabel' => $datumLabel,
+                            'timeFrom' => $timeFrom,
+                            'timeTo' => $timeTo,
+                            'timeLabel' => $timeLabel,
+                            'locationLabel' => $locationLabel,
+                        ])
+                    @else
                     <div class="flex flex-wrap gap-3 items-start">
-                        @if($occurrence->isPlanned())
-                            <form method="POST" action="{{ route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence]) }}"
-                                  class="space-y-2 border border-amber-100 rounded-md p-2 bg-amber-50/40 min-w-[14rem]">
-                                @csrf
-                                <div>
-                                    <label for="mod-postponement_reason-{{ $occurrence->id }}" class="block text-xs font-medium text-gray-700 mb-1">
-                                        Razlog odgađanja (opciono)
-                                    </label>
-                                    <textarea id="mod-postponement_reason-{{ $occurrence->id }}" name="postponement_reason" rows="2"
-                                              class="w-full rounded-md border-gray-300 shadow-sm text-sm">{{ old('postponement_reason') }}</textarea>
-                                </div>
-                                <button type="submit" class="px-3 py-1.5 border border-amber-300 rounded-md text-amber-800 hover:bg-amber-50">
-                                    Odgodi
-                                </button>
-                            </form>
-                            <form method="POST" action="{{ route('cultural-moderator-events.occurrences.cancel', [$entry, $occurrence]) }}"
-                                  class="space-y-2 border border-red-100 rounded-md p-2 bg-red-50/40 min-w-[14rem]">
-                                @csrf
-                                <div>
-                                    <label for="mod-occ-cancellation_reason-{{ $occurrence->id }}" class="block text-xs font-medium text-gray-700 mb-1">
-                                        Razlog otkazivanja (opciono)
-                                    </label>
-                                    <textarea id="mod-occ-cancellation_reason-{{ $occurrence->id }}" name="cancellation_reason" rows="2"
-                                              class="w-full rounded-md border-gray-300 shadow-sm text-sm">{{ old('cancellation_reason') }}</textarea>
-                                </div>
-                                <button type="submit" class="px-3 py-1.5 border border-red-300 rounded-md text-red-700 hover:bg-red-50">
-                                    Otkaži održavanje
-                                </button>
-                            </form>
-                        @elseif($occurrence->isPostponed())
-                            <form method="POST" action="{{ route('cultural-moderator-events.occurrences.resume', [$entry, $occurrence]) }}"
-                                  class="w-full border border-gray-200 rounded-md p-3 space-y-2 bg-gray-50">
-                                @csrf
-                                <p class="text-xs font-semibold text-gray-700 mb-1">Novi termin → Planirano</p>
-                                <div class="flex flex-wrap gap-2 items-end">
-                                    <div>
-                                        <label class="block text-xs text-gray-600" for="datum-{{ $occurrence->id }}">Datum</label>
-                                        <input id="datum-{{ $occurrence->id }}" type="date" name="datum" required
-                                               value="{{ old('datum', $occurrence->datum?->toDateString()) }}"
-                                               class="rounded-md border-gray-300 text-sm">
-                                    </div>
-                                    <div>
-                                        <label class="inline-flex items-center gap-1 text-xs text-gray-600 mt-5">
-                                            <input type="checkbox" name="cjelodnevno" value="1"
-                                                   @checked(old('cjelodnevno', $occurrence->cjelodnevno))>
-                                            Cjelodnevno
-                                        </label>
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs text-gray-600" for="vrijeme_od-{{ $occurrence->id }}">Od</label>
-                                        <input id="vrijeme_od-{{ $occurrence->id }}" type="time" name="vrijeme_od"
-                                               value="{{ old('vrijeme_od', $occurrence->vrijeme_od ? \Illuminate\Support\Str::substr($occurrence->vrijeme_od, 0, 5) : '') }}"
-                                               class="rounded-md border-gray-300 text-sm">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs text-gray-600" for="vrijeme_do-{{ $occurrence->id }}">Do</label>
-                                        <input id="vrijeme_do-{{ $occurrence->id }}" type="time" name="vrijeme_do"
-                                               value="{{ old('vrijeme_do', $occurrence->vrijeme_do ? \Illuminate\Support\Str::substr($occurrence->vrijeme_do, 0, 5) : '') }}"
-                                               class="rounded-md border-gray-300 text-sm">
-                                    </div>
-                                    <button type="submit" class="px-3 py-1.5 border border-green-600 rounded-md text-green-800 hover:bg-green-50">
-                                        Vrati u Planirano
-                                    </button>
-                                </div>
-                            </form>
+                        @if($occurrence->isPostponed())
+                            <button type="button"
+                                    class="px-3 py-1.5 border border-green-600 rounded-md text-green-800 hover:bg-green-50"
+                                    data-kk-postpone-open
+                                    data-kk-mode="resume"
+                                    data-kk-action="{{ route('cultural-moderator-events.occurrences.resume', [$entry, $occurrence]) }}"
+                                    data-status="{{ $occurrence->status }}"
+                                    data-datum="{{ $datumValue }}"
+                                    data-datum-label="{{ $datumLabel }}"
+                                    data-vrijeme-od="{{ $timeFrom }}"
+                                    data-vrijeme-do="{{ $timeTo }}"
+                                    data-vrijeme-label="{{ $timeLabel }}"
+                                    data-cjelodnevno="{{ $occurrence->cjelodnevno ? '1' : '0' }}"
+                                    data-location-id="{{ $occurrence->location_id ?? '' }}"
+                                    data-location-manual="{{ $occurrence->location_manual_name ?? '' }}"
+                                    data-lifecycle-version="{{ (int) ($occurrence->lifecycle_version ?? 0) }}"
+                                    data-lokacija-label="{{ $locationLabel }}">
+                                Odredi novi termin
+                            </button>
                             <form method="POST" action="{{ route('cultural-moderator-events.occurrences.cancel', [$entry, $occurrence]) }}"
                                   class="space-y-2 border border-red-100 rounded-md p-2 bg-red-50/40 min-w-[14rem]">
                                 @csrf
@@ -207,6 +201,7 @@
                             </form>
                         @endif
                     </div>
+                    @endif
                 </li>
             @empty
                 <li class="text-gray-500">Nema održavanja.</li>
@@ -214,4 +209,9 @@
         </ul>
     </div>
 </div>
+@include('cultural-calendar.partials.occurrence-postpone-modal', [
+    'locations' => $locations ?? collect(),
+])
+@include('cultural-calendar.partials.occurrence-lifecycle-action-styles')
+@include('cultural-calendar.partials.occurrence-expiry-ui')
 @endsection

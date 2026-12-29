@@ -168,7 +168,7 @@ class CulturalEventEntryPublishedContentLockTest extends TestCase
             'datum' => now()->addDays(10)->toDateString(),
             'cjelodnevno' => true,
         ]);
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $entry->refresh();
         $this->assertSame(CulturalEventEntry::STATUS_PENDING_APPROVAL, $entry->status);
 
@@ -243,7 +243,7 @@ class CulturalEventEntryPublishedContentLockTest extends TestCase
             'datum' => now()->addDays(10)->toDateString(),
             'cjelodnevno' => true,
         ]);
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->lifecycle->approve($entry->fresh(), $this->editor);
 
         return $entry->fresh();

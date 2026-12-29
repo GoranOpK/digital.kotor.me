@@ -64,7 +64,11 @@ class CulturalModeratorOccurrenceUpdateRequest extends FormRequest
             }
 
             try {
-                app(OccurrenceWriter::class)->normalizeAndValidate($this->domainPayload());
+                $normalized = app(OccurrenceWriter::class)->normalizeAndValidate($this->domainPayload());
+                /** @var CulturalOccurrence $occurrence */
+                $occurrence = $this->route('odrzavanje');
+                app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class)
+                    ->assertOccurrenceUpdateAllowed($occurrence, $normalized);
             } catch (CulturalEventDomainException $e) {
                 $validator->errors()->add('occurrence', $e->getMessage());
             }

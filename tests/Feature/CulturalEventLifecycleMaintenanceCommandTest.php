@@ -61,6 +61,7 @@ class CulturalEventLifecycleMaintenanceCommandTest extends TestCase
 
     public function test_command_finishes_expired_then_archives_eligible(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-07-15 12:00:00', config('app.timezone')));
         $entry = $this->makePublished('Maintenance', [
             'datum' => '2026-08-01',
             'cjelodnevno' => true,
@@ -101,6 +102,7 @@ class CulturalEventLifecycleMaintenanceCommandTest extends TestCase
 
     public function test_command_is_idempotent_on_rerun(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-06-15 12:00:00', config('app.timezone')));
         $entry = $this->makePublished('Idempotent', [
             'datum' => '2026-07-01',
             'cjelodnevno' => true,
@@ -122,6 +124,7 @@ class CulturalEventLifecycleMaintenanceCommandTest extends TestCase
 
     public function test_maintenance_service_order_finish_then_archive(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-06-15 12:00:00', config('app.timezone')));
         $entry = $this->makePublished('Order', [
             'datum' => '2026-07-01',
             'vrijeme_od' => '10:00',

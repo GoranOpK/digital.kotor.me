@@ -171,7 +171,9 @@ class CulturalPatch064HomepagePostponedVisibilityTest extends TestCase
 
     public function test_expired_planned_sibling_does_not_increase_additional_count(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-08-08 12:00:00', config('app.timezone')));
         $this->makePublished('Expired planned sibling', ['2026-08-09', '2026-08-20']);
+        Carbon::setTestNow(Carbon::parse('2026-08-10 12:00:00', config('app.timezone')));
 
         $html = $this->actingAs($this->user)
             ->get(route('cultural-calendar.index'))
@@ -207,6 +209,8 @@ class CulturalPatch064HomepagePostponedVisibilityTest extends TestCase
 
     public function test_postponed_today_and_tomorrow_visible_yesterday_not(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-08-08 12:00:00', config('app.timezone')));
+
         $today = $this->makePublished('Info Today', ['2026-08-10']);
         $this->occurrenceLifecycle->postpone($today->occurrences()->firstOrFail());
 
@@ -215,6 +219,8 @@ class CulturalPatch064HomepagePostponedVisibilityTest extends TestCase
 
         $yesterday = $this->makePublished('Info Yesterday', ['2026-08-09']);
         $this->occurrenceLifecycle->postpone($yesterday->occurrences()->firstOrFail());
+
+        Carbon::setTestNow(Carbon::parse('2026-08-10 12:00:00', config('app.timezone')));
 
         $cards = $this->publicQuery->homepageUpcomingCards();
         $titles = $cards->pluck('naslov')->all();
@@ -246,6 +252,7 @@ class CulturalPatch064HomepagePostponedVisibilityTest extends TestCase
 
     public function test_multi_postponed_nearest_then_next_after_expiry_then_none(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-08-08 12:00:00', config('app.timezone')));
         $entry = $this->makePublished('Multi Postponed', [
             '2026-08-09',
             '2026-08-10',
@@ -254,6 +261,7 @@ class CulturalPatch064HomepagePostponedVisibilityTest extends TestCase
         foreach ($entry->occurrences as $occurrence) {
             $this->occurrenceLifecycle->postpone($occurrence);
         }
+        Carbon::setTestNow(Carbon::parse('2026-08-10 12:00:00', config('app.timezone')));
 
         $todayCards = $this->publicQuery->homepageUpcomingCards();
         $todayMatch = $todayCards->firstWhere('id', $entry->id);

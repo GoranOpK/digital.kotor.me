@@ -30,6 +30,7 @@ final class ManifestationWriter
         private readonly ManifestationCatalogGuard $catalogGuard,
         private readonly CulturalActivityEmitter $activityEmitter,
         private readonly EventCoverService $coverService,
+        private readonly ManifestationPeriodConsistency $periodConsistency,
     ) {}
 
     /**
@@ -52,11 +53,15 @@ final class ManifestationWriter
         $organizerId = $data['organizer_id'] ?? null;
         $coverMediaId = $data['cover_media_id'] ?? null;
         $eventIds = array_values(array_unique(array_map('intval', $data['event_entry_ids'] ?? [])));
+        $pair = $this->periodConsistency->pairFromPayload($data) ?? [
+            'period_start' => null,
+            'period_end' => null,
+        ];
 
         $this->catalogGuard->assertOrganizerAllowedForNewLink($organizerId);
         $this->catalogGuard->assertCoverMediaAllowedForNewLink($coverMediaId);
 
-        $created = DB::transaction(function () use ($creator, $data, $naziv, $organizerId, $coverMediaId, $eventIds) {
+        $created = DB::transaction(function () use ($creator, $data, $naziv, $organizerId, $coverMediaId, $eventIds, $pair) {
             $manifestation = CulturalManifestation::create([
                 'naziv' => $naziv,
                 'opis' => $this->normalizeNullableText($data['opis'] ?? null),
@@ -64,6 +69,8 @@ final class ManifestationWriter
                 'organizer_id' => $organizerId,
                 'cover_media_id' => $coverMediaId,
                 'web_stranica' => $this->normalizeNullableText($data['web_stranica'] ?? null),
+                'period_start' => $pair['period_start'],
+                'period_end' => $pair['period_end'],
                 'created_by' => $creator->id,
                 'last_modified_by' => $creator->id,
             ]);
@@ -119,9 +126,10 @@ final class ManifestationWriter
         $webBefore = (string) ($manifestation->web_stranica ?? '');
         $organizerBefore = $manifestation->organizer_id !== null ? (int) $manifestation->organizer_id : null;
         $coverBefore = $manifestation->cover_media_id !== null ? (int) $manifestation->cover_media_id : null;
+        $pair = $this->periodConsistency->pairFromPayload($data);
 
         $actionAt = now();
-        $updated = DB::transaction(function () use ($manifestation, $actor, $data, $organizerId, $coverMediaId) {
+        $updated = DB::transaction(function () use ($manifestation, $actor, $data, $organizerId, $coverMediaId, $pair) {
             /** @var CulturalManifestation $locked */
             $locked = CulturalManifestation::query()
                 ->whereKey($manifestation->id)
@@ -129,6 +137,15 @@ final class ManifestationWriter
                 ->firstOrFail();
 
             $this->assertCanMutateContent($locked);
+
+            if ($pair !== null) {
+                $this->periodConsistency->lockLinkedGraph((int) $locked->id);
+                $locked->period_start = $pair['period_start'];
+                $locked->period_end = $pair['period_end'];
+                if ($locked->isPublished()) {
+                    $this->periodConsistency->assertPublishable($locked);
+                }
+            }
 
             if (array_key_exists('naziv', $data)) {
                 $naziv = trim((string) $data['naziv']);
@@ -292,6 +309,12 @@ final class ManifestationWriter
                 throw new CulturalEventDomainException('Događaj nije povezan sa traženom Manifestacijom.');
             }
 
+            if ($entry->isRejected()) {
+                throw new CulturalEventDomainException(
+                    'Odbijen Događaj zadržava istorijsku vezu sa Manifestacijom.'
+                );
+            }
+
             $this->assertUnlinkKeepsPublishedInvariant($locked, $entry);
 
             $entry->manifestation_id = null;
@@ -334,11 +357,17 @@ final class ManifestationWriter
     ): CulturalManifestation {
         $fromId = 0;
         $actionAt = now();
-        $moved = DB::transaction(function () use ($targetManifestation, $eventEntryId, $actor, &$fromId) {
+        $peek = CulturalEventEntry::query()->whereKey($eventEntryId)->first();
+        $sourceId = $peek?->manifestation_id !== null ? (int) $peek->manifestation_id : null;
+        $moved = DB::transaction(function () use ($targetManifestation, $eventEntryId, $actor, &$fromId, $sourceId) {
+            $this->periodConsistency->lockManifestationsByIds([
+                (int) $targetManifestation->id,
+                $sourceId,
+            ]);
+
             /** @var CulturalManifestation $target */
             $target = CulturalManifestation::query()
                 ->whereKey($targetManifestation->id)
-                ->lockForUpdate()
                 ->firstOrFail();
 
             $this->assertCanMutateLinks($target);
@@ -348,6 +377,11 @@ final class ManifestationWriter
                 ->whereKey($eventEntryId)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            $actualSource = $entry->manifestation_id !== null ? (int) $entry->manifestation_id : null;
+            if ($actualSource !== $sourceId) {
+                throw new CulturalEventDomainException(ManifestationPeriodConsistency::MEMBERSHIP_CHANGED);
+            }
 
             $this->assertEventEligibleForNewLink($entry);
 
@@ -369,6 +403,8 @@ final class ManifestationWriter
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            $this->periodConsistency->lockOccurrencesOfEvents([(int) $entry->id]);
+            $this->periodConsistency->assertEventFits($target, $entry);
             $this->assertUnlinkKeepsPublishedInvariant($source, $entry);
 
             $entry->manifestation_id = $target->id;
@@ -467,12 +503,29 @@ final class ManifestationWriter
      */
     private function linkEventsInternal(CulturalManifestation $manifestation, array $eventIds, int $actorId): void
     {
-        foreach ($eventIds as $eventId) {
-            /** @var CulturalEventEntry $entry */
-            $entry = CulturalEventEntry::query()
-                ->whereKey($eventId)
-                ->lockForUpdate()
-                ->firstOrFail();
+        $ids = array_values(array_unique(array_filter(
+            array_map(static fn ($id): int => (int) $id, $eventIds),
+            static fn (int $id): bool => $id > 0,
+        )));
+        sort($ids, SORT_NUMERIC);
+        if ($ids === []) {
+            return;
+        }
+
+        $entries = CulturalEventEntry::query()
+            ->whereIn('id', $ids)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+        $this->periodConsistency->lockOccurrencesOfEvents($ids);
+
+        foreach ($ids as $eventId) {
+            /** @var CulturalEventEntry|null $entry */
+            $entry = $entries->get($eventId);
+            if (! $entry instanceof CulturalEventEntry) {
+                throw new CulturalEventDomainException('Događaj za povezivanje ne postoji.');
+            }
 
             if ($entry->manifestation_id !== null && (int) $entry->manifestation_id !== (int) $manifestation->id) {
                 throw new CulturalEventDomainException(
@@ -485,6 +538,7 @@ final class ManifestationWriter
             }
 
             $this->assertEventEligibleForNewLink($entry);
+            $this->periodConsistency->assertEventFits($manifestation, $entry);
 
             $entry->manifestation_id = $manifestation->id;
             $entry->last_modified_by = $actorId;

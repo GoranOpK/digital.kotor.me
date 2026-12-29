@@ -383,7 +383,7 @@ class CulturalModeratorEventCancelTest extends TestCase
         $this->assertSame(CulturalOccurrence::STATUS_CANCELLED, $occurrence->fresh()->status);
 
         $this->actingAs($this->modA)
-            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence]))
+            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence))
             ->assertSessionHasErrors('occurrence');
 
         $this->assertSame(CulturalOccurrence::STATUS_CANCELLED, $occurrence->fresh()->status);
@@ -418,7 +418,7 @@ class CulturalModeratorEventCancelTest extends TestCase
             'cjelodnevno' => true,
         ]);
 
-        $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->eventLifecycle->approve($entry->fresh(), $this->editor);
 
         return [$entry->fresh(['occurrences']), $occurrence->fresh()];

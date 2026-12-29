@@ -265,14 +265,16 @@ class CulturalPatch063Phase3DeleteDraftTest extends TestCase
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $direct))
             ->assertOk()
-            ->assertSee('Brisanje događaja', false)
-            ->assertSee('Obriši', false)
+            ->assertSee('Upravljanje nacrtom', false)
+            ->assertDontSee('Brisanje događaja', false)
+            ->assertSee('Obriši nacrt', false)
             ->assertSee($confirm, false);
 
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $modDraft))
             ->assertOk()
-            ->assertDontSee('Brisanje događaja', false);
+            ->assertDontSee('Brisanje događaja', false)
+            ->assertDontSee('Obriši nacrt', false);
     }
 
     /**

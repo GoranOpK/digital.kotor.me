@@ -9,6 +9,7 @@
             @php
                 $occLabel = $occurrence->publicDetailStatusLabel();
                 $occLocation = $occurrence->publicLocationDisplayName();
+                $occNavigationUrl = $occurrence->publicNavigationUrl();
                 $occNotice = $occurrence->publicDetailNotice();
                 $isPostponed = $occurrence->isPostponed();
                 $dateLabel = $isPostponed ? 'Prvobitni termin' : 'Datum';
@@ -37,8 +38,21 @@
                 @endif
 
                 @if($occLocation)
-                    <div class="kk-show-meta">
+                    <div class="kk-show-meta kk-show-location">
                         <strong>Lokacija:</strong> {{ $occLocation }}
+                        @if($occNavigationUrl)
+                            <a
+                                href="{{ $occNavigationUrl }}"
+                                class="kk-show-directions"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <svg class="kk-show-directions-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                    <path fill="currentColor" d="M10 2a5 5 0 0 0-5 5c0 3.5 5 11 5 11s5-7.5 5-11a5 5 0 0 0-5-5zm0 7.2A2.2 2.2 0 1 1 10 4.8a2.2 2.2 0 0 1 0 4.4z"/>
+                                </svg>
+                                Uputstva za dolazak
+                            </a>
+                        @endif
                     </div>
                 @endif
 

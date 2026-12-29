@@ -2,6 +2,7 @@
 
 @section('content')
 <div class="kk-shell mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    @include('cultural-calendar.partials.public-cover-styles')
     <style>
         .kk-show-header {
             display: flex;
@@ -17,25 +18,6 @@
             border-radius: 0.5rem;
             overflow: hidden;
         }
-        .kk-show-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
-            align-items: stretch;
-            min-height: 320px;
-        }
-        .kk-show-photo {
-            background: #f3f4f6;
-            min-height: 280px;
-            aspect-ratio: 1 / 1;
-            max-height: 520px;
-        }
-        .kk-show-photo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
-            display: block;
-        }
         .kk-show-body {
             padding: 1.5rem;
             display: flex;
@@ -49,6 +31,29 @@
         }
         .kk-show-meta strong {
             color: #111827;
+        }
+        .kk-show-location {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem 0.65rem;
+        }
+        .kk-show-directions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: #b91c1c;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .kk-show-directions:hover {
+            text-decoration: underline;
+        }
+        .kk-show-directions-icon {
+            width: 0.9rem;
+            height: 0.9rem;
+            flex: 0 0 auto;
         }
         .kk-show-desc {
             color: #1f2937;
@@ -111,17 +116,6 @@
             cursor: default;
             pointer-events: none;
             user-select: text;
-        }
-        @media (max-width: 768px) {
-            .kk-show-layout {
-                grid-template-columns: 1fr;
-                min-height: 0;
-            }
-            .kk-show-photo {
-                aspect-ratio: 16 / 10;
-                max-height: 280px;
-                min-height: 180px;
-            }
         }
     </style>
 

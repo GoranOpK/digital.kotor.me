@@ -6,6 +6,8 @@ use App\Models\CulturalEventEntry;
 use App\Services\CulturalCalendar\CulturalPublicEventQuery;
 use App\Services\CulturalCalendar\CulturalPublicManifestationQuery;
 use App\Services\CulturalCalendar\CulturalPublicSearchQuery;
+use App\Services\CulturalCalendar\ModeratorCalendarDayPreview;
+use App\Support\CulturalPortalAccess;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,6 +25,9 @@ class CulturalCalendarController extends Controller
 
         $user = auth()->user();
         $isKkAdmin = $user && $user->role && $user->role->name === 'kk_admin';
+        $isModeratorCalendar = $user !== null
+            && ! $isKkAdmin
+            && CulturalPortalAccess::hasActiveModeratorPortalGrant($user);
 
         $selectedMonth = $request->query('month');
         $monthStart = $minMonthStart->copy();
@@ -66,7 +71,8 @@ class CulturalCalendarController extends Controller
             $calendarMonthLabel,
             $monthOptions,
             $selectedDateParam,
-            $isKkAdmin
+            $isKkAdmin,
+            $isModeratorCalendar
         );
     }
 
@@ -85,7 +91,8 @@ class CulturalCalendarController extends Controller
         string $calendarMonthLabel,
         array $monthOptions,
         mixed $selectedDateParam,
-        bool $isKkAdmin
+        bool $isKkAdmin,
+        bool $isModeratorCalendar
     ): View {
         $publicQuery = app(CulturalPublicEventQuery::class);
         $cardEager = ['category', 'coverMedia', 'occurrences.location'];
@@ -108,6 +115,8 @@ class CulturalCalendarController extends Controller
             3,
             $cardEager
         );
+        $homepageManifestations = app(CulturalPublicManifestationQuery::class)
+            ->homepageCurrentAndUpcoming(3);
 
         $selectedDate = null;
         $selectedDateEvents = null;
@@ -140,6 +149,10 @@ class CulturalCalendarController extends Controller
         );
 
         $calendarDays = $this->buildCalendarDays($monthStart, $monthEnd, $today, $eventDayCounts);
+        $showCalendarDayDialog = $isKkAdmin || $isModeratorCalendar;
+        $moderatorDayCards = $showCalendarDayDialog
+            ? app(ModeratorCalendarDayPreview::class)->forRange($monthStart, $monthEnd)
+            : [];
 
         return view('cultural-calendar.index', compact(
             'today',
@@ -149,13 +162,17 @@ class CulturalCalendarController extends Controller
             'monthCount',
             'featuredEvents',
             'upcomingEvents',
+            'homepageManifestations',
             'calendarDays',
             'calendarMonthLabel',
             'monthOptions',
             'selectedMonthValue',
             'selectedDate',
             'selectedDateEvents',
-            'isKkAdmin'
+            'isKkAdmin',
+            'isModeratorCalendar',
+            'showCalendarDayDialog',
+            'moderatorDayCards'
         ));
     }
 
@@ -424,8 +441,7 @@ class CulturalCalendarController extends Controller
         $user = auth()->user();
 
         if ($user && $user->role && $user->role->name === 'kk_admin') {
-            // Entry create ne prima unaprijed datum (OCC se dodaje ručno na edit nacrta).
-            return redirect()->route('cultural-event-entries.create');
+            return redirect()->route('cultural-event-entries.create', ['datum' => $date]);
         }
 
         $dateYmd = $selectedDate->toDateString();

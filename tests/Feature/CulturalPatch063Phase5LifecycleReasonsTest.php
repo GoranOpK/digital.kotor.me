@@ -73,7 +73,7 @@ class CulturalPatch063Phase5LifecycleReasonsTest extends TestCase
         $occurrenceId = $occurrence->id;
 
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]))
+            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence))
             ->assertRedirect(route('cultural-event-entries.edit', $entry))
             ->assertSessionHas('status', 'Održavanje je odgođeno.');
 
@@ -94,9 +94,9 @@ class CulturalPatch063Phase5LifecycleReasonsTest extends TestCase
         $newDate = now()->addDays(40)->toDateString();
 
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]), [
+            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence, [
                 'postponement_reason' => '  Tehnički problemi  ',
-            ])
+            ]))
             ->assertRedirect(route('cultural-event-entries.edit', $entry));
 
         $occurrence->refresh();
@@ -106,10 +106,10 @@ class CulturalPatch063Phase5LifecycleReasonsTest extends TestCase
         $this->assertSame(CulturalEventEntry::STATUS_PUBLISHED, $entry->fresh()->status);
 
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence]), [
+            ->post(route('cultural-event-entries.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => $newDate,
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertRedirect(route('cultural-event-entries.edit', $entry));
 
         $occurrence->refresh();
@@ -127,11 +127,11 @@ class CulturalPatch063Phase5LifecycleReasonsTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
-            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]), [
+            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence, [
                 'postponement_reason' => 'ok',
                 'status' => CulturalOccurrence::STATUS_CANCELLED,
                 'datum' => now()->addYear()->toDateString(),
-            ])
+            ]))
             ->assertSessionHasErrors(['status', 'datum']);
 
         $this->assertSame(CulturalOccurrence::STATUS_PLANNED, $occurrence->fresh()->status);
@@ -247,9 +247,9 @@ class CulturalPatch063Phase5LifecycleReasonsTest extends TestCase
         $occurrence = $entry->occurrences()->firstOrFail();
 
         $this->actingAs($this->regularUser)
-            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]), [
+            ->post(route('cultural-event-entries.occurrences.postpone', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence, [
                 'postponement_reason' => 'ne smije',
-            ])
+            ]))
             ->assertForbidden();
 
         $this->actingAs($this->regularUser)

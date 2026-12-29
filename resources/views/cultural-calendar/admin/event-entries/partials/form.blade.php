@@ -76,6 +76,8 @@
             'coverMedia' => $entry->coverMedia ?? null,
             'coverLocked' => false,
             'coverMode' => 'event',
+            'pendingCoverUrl' => $pendingCoverUrl ?? null,
+            'pendingCoverKeep' => $pendingCoverKeep ?? false,
         ])
     </div>
 
@@ -111,9 +113,7 @@
         @enderror
     </div>
 
-    @unless($entry?->isPublished())
-        <div class="rounded-md bg-gray-50 border border-gray-200 px-3 py-2 text-sm text-gray-600">
-            Isticanje događaja biće dostupno nakon objave.
-        </div>
+    @unless(($includeFeatured ?? true) === false || $entry?->isPublished())
+        @include('cultural-calendar.admin.event-entries.partials.featured-fields', ['entry' => $entry])
     @endunless
 </div>

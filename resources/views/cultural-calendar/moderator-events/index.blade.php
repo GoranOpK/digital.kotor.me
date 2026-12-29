@@ -50,6 +50,8 @@
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3">Kategorija</th>
                     <th class="px-4 py-3">Održavanja</th>
+                    <th class="px-4 py-3">Isticanje</th>
+                    <th class="px-4 py-3">Predlog</th>
                     <th class="px-4 py-3 text-right">Akcije</th>
                 </tr>
             </thead>
@@ -60,8 +62,10 @@
                         <td class="px-4 py-3">{{ $entry->statusLabel() }}</td>
                         <td class="px-4 py-3">{{ $entry->category?->naziv ?? '—' }}</td>
                         <td class="px-4 py-3">{{ $entry->occurrences_count }}</td>
+                        <td class="px-4 py-3">{{ $entry->featuredDisplayLabel() }}</td>
+                        <td class="px-4 py-3">{{ $entry->featuredProposalStatusLabel() }}</td>
                         <td class="px-4 py-3 text-right">
-                            @if($entry->isDraft() || $entry->isPendingApproval())
+                            @if($entry->isDraft() || $entry->isPendingApproval() || $entry->isRejected())
                                 <a href="{{ route('cultural-moderator-events.edit', $entry) }}" class="px-3 py-1.5 border border-gray-300 rounded-md">
                                     {{ $entry->isDraft() ? 'Uredi' : 'Pregled' }}
                                 </a>
@@ -76,7 +80,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-4 py-8 text-center text-gray-500">Nema događaja za ovaj Organizator.</td>
+                        <td colspan="7" class="px-4 py-8 text-center text-gray-500">Nema događaja za ovaj Organizator.</td>
                     </tr>
                 @endforelse
             </tbody>

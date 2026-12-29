@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Newsletter  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** USVOJEN  
-**Verzija:** 1.0.4
+**Verzija:** 1.0.5
 **Datum:** 2026-08-15
 
 ---
@@ -22,6 +22,7 @@
 | 1.0.3 | 2026-08-14 | **NL-03 temporal eligibility + ledger boundary / BM PATCH-074 / FS PATCH-FS-073:** `subscribed_at` = trenutna activation boundary; prva pretplata i reaktivacija nijesu retroaktivne; preference/širenje opsega nijesu retroaktivni; candidate ≠ queued/sent/delivered; `first_include` ledger row samo nakon uspješne isporuke; NL-03 ne piše ledger i ne šalje e-mail. Dokumentovan P1 gap: kanonski timestamp prve objave Event-a i preference effective-time. Bez izmjene implementacije. |
 | 1.0.4 | 2026-08-15 | **Status hygiene (V1 closeout):** §26.2 označen kao **ISTORIJSKI / REPLACED**. Current runtime = `cultural-calendar:send-newsletter` + `cultural-calendar:send-newsletter-priority`; legacy weekly = no-op / nije kanonski invoker. Business contract KEEP. |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
+| 1.0.5 | 2026-12-22 | **CR-010 lokalno.** Odgađanje bez novog termina ostaje okidač Odgođen. Ako se datum ili vrijeme promijene, ostaje datetime_changed. Ako se promijeni samo lokacija, ostaje location_changed. Ako se ni datum, ni vrijeme, ni lokacija ne promijene, newsletter ne tvrdi izmjenu termina. Nije produkcija. |
 
 Napomena:
 
@@ -661,6 +662,7 @@ Blagovremeno informisanje pretplatnika kojima je događaj **već** bio dostavlje
 | Otkazivanje događaja (→ Otkazan) | Otkaz događaja | Kompletan događaj |
 | Odlaganje održavanja (→ Odgođen) | Odlaganje | Termin |
 | Novi termin nakon Odgođen | Promjena datuma/vremena | Termin |
+| CR-010: odgađanje sa novim terminom ili naknadni novi termin | Ako se datum ili vrijeme promijene: datetime_changed. Ako se promijeni samo lokacija: location_changed. Ako se ništa od toga ne promijeni: nema tvrdnje o izmjeni termina | Termin |
 | Promjena datuma/vremena/lokacije | Promjena datuma/vremena / lokacije | Termin |
 | Otkaz pojedinačnog održavanja | Otkaz održavanja | Termin (nije otkaz cijelog događaja) |
 

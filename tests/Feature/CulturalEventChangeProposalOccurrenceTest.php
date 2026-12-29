@@ -582,7 +582,7 @@ class CulturalEventChangeProposalOccurrenceTest extends TestCase
 
         $this->occurrenceWriter->create($entry, $occurrencePayload);
 
-        $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->eventLifecycle->approve($entry->fresh(), $this->editor);
 
         return $entry->fresh(['tags', 'occurrences']);

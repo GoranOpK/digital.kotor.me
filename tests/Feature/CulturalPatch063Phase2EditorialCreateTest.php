@@ -72,11 +72,13 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
         $html = $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.create'))
             ->assertOk()
-            ->assertSee('Sačuvaj i nastavi', false)
+            ->assertSee('Sačuvaj nacrt', false)
+            ->assertSee('Objavi događaj', false)
+            ->assertDontSee('Sačuvaj i nastavi', false)
             ->assertSee('Organizator', false)
             ->assertSee('Opciono — unesite naziv organizatora', false)
             ->assertDontSee('naziv ako nije u katalogu', false)
-            ->assertSee('Isticanje događaja biće dostupno nakon objave.', false)
+            ->assertSee('Istakni događaj', false)
             ->assertDontSee('Featured: nije dostupno u pripremi', false)
             ->assertDontSee('— bez organizatora —', false)
             ->getContent();
@@ -87,11 +89,11 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
 
     public function test_urednik_can_save_optional_manual_organizer_and_update_before_publish(): void
     {
-        $response = $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), [
+        $response = $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
             'naslov' => 'Priprema',
             'organizer_manual_name' => '  Ansambl Kotor  ',
             'category_id' => $this->category->id,
-        ]);
+        ], $this->editor));
 
         $entry = CulturalEventEntry::query()->firstOrFail();
         $response->assertRedirect(route('cultural-event-entries.edit', $entry));
@@ -116,9 +118,9 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
 
     public function test_urednik_manual_organizer_nullable_and_rejects_organizer_id_tamper(): void
     {
-        $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), [
+        $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
             'naslov' => 'Bez org',
-        ])->assertRedirect();
+        ], $this->editor))->assertRedirect();
 
         $entry = CulturalEventEntry::query()->firstOrFail();
         $this->assertNull($entry->organizer_id);
@@ -126,11 +128,11 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'Tamper',
                 'organizer_id' => $this->organizer->id,
                 'organizer_manual_name' => 'I oba',
-            ])
+            ], $this->editor))
             ->assertRedirect(route('cultural-event-entries.create'))
             ->assertSessionHasErrors('organizer_id');
 
@@ -184,17 +186,17 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $modDraft))
             ->assertOk()
-            ->assertSee('Pošalji na odobrenje', false)
-            ->assertDontSee('Objavi', false);
+            ->assertDontSee('Pošalji na odobrenje', false)
+            ->assertDontSee('/publish', false);
     }
 
     public function test_save_is_not_public(): void
     {
 
-        $response = $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), [
+        $response = $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
             'naslov' => 'Ne javno',
             'organizer_manual_name' => 'X',
-        ]);
+        ], $this->editor));
 
         $entry = CulturalEventEntry::query()->firstOrFail();
         $response->assertRedirect(route('cultural-event-entries.edit', $entry));
@@ -217,19 +219,19 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
 
         $this->actingAs($this->moderator)
             ->from(route('cultural-moderator-events.create'))
-            ->post(route('cultural-moderator-events.store'), [
+            ->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
                 'naslov' => 'Mod hak',
                 'organizer_manual_name' => 'Ne smije',
-            ])
+            ], $this->moderator))
             ->assertRedirect(route('cultural-moderator-events.create'))
             ->assertSessionHasErrors('organizer_manual_name');
 
         $this->assertDatabaseCount('cultural_event_entries', 0);
 
-        $ok = $this->actingAs($this->moderator)->post(route('cultural-moderator-events.store'), [
+        $ok = $this->actingAs($this->moderator)->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
             'naslov' => 'Mod OK',
             'category_id' => $this->category->id,
-        ]);
+        ], $this->moderator));
 
         $entry = CulturalEventEntry::query()->firstOrFail();
         $ok->assertRedirect(route('cultural-moderator-events.edit', $entry));
@@ -250,7 +252,7 @@ class CulturalPatch063Phase2EditorialCreateTest extends TestCase
             ->get(route('cultural-moderator-events.edit', $entry))
             ->assertOk()
             ->assertSee('Pošalji na odobrenje', false)
-            ->assertDontSee('Objavi', false);
+            ->assertDontSee('/publish', false);
     }
 
     public function test_editorial_status_label_helper(): void

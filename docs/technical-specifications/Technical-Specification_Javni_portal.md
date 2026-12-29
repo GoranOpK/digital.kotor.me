@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.24
-**Datum:** 2026-08-17
+**Verzija:** 1.0.52
+**Datum:** 2026-12-29
 
 ---
 
@@ -46,6 +46,34 @@
 | 1.0.23 | 2026-08-16 | **FINAL V1 DOCUMENTATION CLOSEOUT (status only):** Javni portal final audit = **PASS / ACCEPTED FOR V1 CLOSEOUT**. Full-system cross-validation = **PASS**. Final full regression = **GREEN** (1286/6224/0/0/12 skipped). **BLOCKS V1 CLOSEOUT = NO**. B3 DROP = **DEFERRED / POST-V1 / NON-BLOCKING**. MED-I4B KEEP deferred. Business contract KEEP. Production deploy HEAD `4595a14` **NOT CONFIRMED**. |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 1.0.24 | 2026-08-17 | **CR-004B administrative closeout (status only):** §7.2 Status — razdvojeno **CR-004B = Implemented** od kasnije odluke PO-6A09 / BR-286 (Faza 6A CLOSED). Poslovna pravila, BR-270–274, BR-286 i PO-6A09 nijesu sadržajno mijenjani. |
+| 1.0.25 | 2026-12-18 | **KK-BUG-003 / KK-BUG-005 / CR-005 javni period / KK-UX-NAV.** Važeći §4 više ne opisuje klik Urednika kao prelaz na rutu dana. Zajednički dnevni dijalog, prenos datuma, prioritet `kk_admin`, gost i običan korisnik, te važeći period Manifestacije su u §4.3. Ćelija „Canonical read“ u §4.2 označena je kao istorijski read stranice dana, ne kao ugovor klika. Istorijski redovi 1.0.17 i 1.0.18 ostaju istorija Package A. V1 closeout se ne mijenja. Lokalno stanje nije produkciono. |
+| 1.0.26 | 2026-12-21 | **KK-BUG-005.** Moderatorski prenos datuma nudi izabrani datum pri dodavanju održavanja. Održavanje se ne kreira automatski. Nije produkcija. |
+| 1.0.27 | 2026-12-22 | **Status only.** Naslovni kalendar ostaje originalni izgled; datum dijaloga stoji samo u naslovu. CR-008 nije implementiran; javni istaknuti prikaz i dalje čeka objavu. Nije produkcija. |
+| 1.0.28 | 2026-12-22 | **CR-010 lokalno.** Odgađanje bez novog termina ostaje Odgođeno sa prvobitnim terminom. Odgađanje sa novim terminom završava u Planiran i javni kalendar prikazuje novi datum. Nije produkcija. |
+| 1.0.29 | 2026-12-23 | **Vizuelni standard modala.** Dijalog dana kod Urednika i Moderatora koristi zajednički prikaz iz KK-TS-004 §18. Sadržaj dijaloga ostaje. Nije produkcija. |
+| 1.0.30 | 2026-12-23 | **CR-010 završna lokalna evidencija.** Javni prikaz ostaje: bez novog termina Odgođeno sa prvobitnim terminom; sa novim terminom Planiran i novi datum. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora. To nije kompletna praktična validacija svih scenarija CR-010. Nije produkcija. |
+| 1.0.31 | 2026-12-23 | **CR-009 lokalno.** Poslije „Sačuvaj nacrt“ urednik ide na izmjenu. Poslije „Objavi događaj“ Događaj je javan. Nacrt ostaje nejavan. Nije produkcija. |
+| 1.0.32 | 2026-12-24 | **Status only.** CR-009 lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. KK-BUG-003 i KK-BUG-005 su lokalno commitovani. Nije na `main`. Nije produkcija. |
+| 1.0.33 | 2026-12-24 | **CR-008 lokalno.** Javni istaknuti prikaz i dalje zahtijeva objavu, aktuelnost i najviše tri događaja. Nacrt označen za isticanje nije javan. Prazno stanje ostaje neutralno. Nije produkcija. |
+| 1.0.34 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. Javni istaknuti prikaz se ne mijenja. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.35 | 2026-12-25 | **CR-011 lokalno.** Pored „Urednički portal“ Urednik vidi ukupan broj predmeta koji čekaju postupanje. KK-UX-NAV ostaje. Nije produkcija. |
+| 1.0.36 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Cijeli red kategorije vodi na filtriranu listu. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.37 | 2026-12-25 | **CR-012 lokalno.** Odbijeni događaj nije javan i ne ulazi u javnu arhivu. Javni statusi published/cancelled ostaju. Nije produkcija. |
+| 1.0.38 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Javni prikaz se ne mijenja. CR-012 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.39 | 2026-12-25 | **CR-013 lokalno.** Javni prikaz se ne mijenja. Zabrana isteklog termina važi na uredničkim ulazima prije objave. Nije produkcija. |
+| 1.0.40 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Javni prikaz se ne mijenja. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.41 | 2026-12-25 | **CR-014 lokalno.** Početna stranica prikazuje najviše tri objavljene manifestacije u toku ili predstojeće, ispod statistika i iznad kalendara i istaknutih. Period koristi CR-005. Praktična validacija nije izvršena. Nije produkcija. |
+| 1.0.42 | 2026-12-25 | **Status only.** Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Prazna sekcija potvrđena automatskim testom. Završni testovi 6/6 PASS, 73 asercije. Povezana regresija 47/47 PASS. CR-014 lokalno commitovan. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.43 | 2026-12-25 | **KK-COVER-IMAGE-PRESENTATION.** Javni frame-ovi koriste `object-fit: contain`. Detalji Događaja i Manifestacije: 440 × 330 px, 4:3, proporcionalan mobilni prikaz. Kartice zadržavaju postojeće dimenzije. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. Fallback test 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan. RG-001 = UPDATE. Nije KK-BUG-001. Nije produkcija. |
+| 1.0.44 | 2026-12-25 | **CR-015.** Sedam javnih GET ruta Kalendara kulture izdvojeno je iz obavezne autentifikacije. Vidljivost ostaje u `CulturalPublicEventQuery` i `CulturalPublicManifestationQuery`. Gost dobija javnu navigaciju i prijavu, bez uredničkih i moderatorskih akcija i bez CR-011 indikatora. Zaštićene rute ostaju u grupi `auth` + `verified`. Nije commitovano. Nije produkcija. |
+| 1.0.45 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. CR-015 lokalno commitovan. RG-001 = UPDATE. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
+| 1.0.46 | 2026-12-28 | **CR-017 lokalno.** Javni detalj Događaja uz naziv Lokacije konkretnog održavanja prikazuje „Uputstva za dolazak“ samo za katalošku Lokaciju sa kompletnim parom koordinata. Link je dostupan gostu. Nema ugrađene javne mape. Nije commitovano. Nije produkcija. |
+| 1.0.47 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS, uključujući navigaciju za neprijavljenog posjetioca. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 1.0.48 | 2026-12-28 | **CR-019 lokalno.** Istaknuti i naredni događaji na naslovnoj koriste zajedničku kompaktnu horizontalnu karticu. Fotografija 96 × 96 px, `object-fit: contain`. Kartica ne prikazuje opis. Prazno stanje istaknutih je tekstualno. Limit, sortiranje i upiti ostaju. Nije commitovano. Nije produkcija. |
+| 1.0.49 | 2026-12-28 | **Status only.** Vlasnik je 28.12.2026 potvrdio praktičnu validaciju CR-019: vizuelni prikaz i navigacija — PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 1.0.50 | 2026-12-28 | **CR-020 lokalno.** Javni prikaz istaknutih ostaje najviše tri. Podobnost za slot prati javni kriterijum: objavljen + neisteklo Planirano održavanje. Javne GET rute ne mijenjaju bazu i ne popunjavaju red. CR-019 kartice ostaju. Nije commitovano. Nije produkcija. |
+| 1.0.51 | 2026-12-28 | **CR-020 dopuna.** Javni prikaz ostaje najviše tri istaknuta. Raspodjela mjesta prati dinamički prioritet. Javne GET rute i dalje ne mijenjaju bazu. CR-019 kartice ostaju. Nije commitovano. Nije produkcija. |
+| 1.0.52 | 2026-12-29 | **Status only.** Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 
 ---
 
@@ -612,8 +640,10 @@ Filter matrica (§3.3.11 / PO-6B-04) i MF `q` polja (§3.3.12 / PO-6B-05) ostaju
 Ruta `cultural-calendar.day` (`GET /kalendar-kulture/dan/{date}`):
 
 * **nije** dio referentne informacione arhitekture javnog portala;
-* predstavlja **internu tehničku podršku** administratorskom toku (`kk_admin` / Urednik: klik na dan u kalendaru → redirect na kreiranje događaja);
-* **ne** tretira se kao poslovna funkcionalnost niti kao dio javnog korisničkog toka.
+* **nije** cilj klika Moderatora ni Urednika na dan u kalendaru (KK-BUG-003; §4.3);
+* za `kk_admin` direktan poziv i dalje preusmjerava na kreiranje događaja i u adresi zadržava datum;
+* gost i običan korisnik i dalje dobijaju stranicu dana; gost je od CR-015 može otvoriti bez prijave;
+* **ne** tretira se kao poslovna funkcionalnost javnog korisničkog toka.
 
 ## 4.2 Činjenice iz postojeće implementacije (referenca)
 
@@ -622,9 +652,9 @@ Ruta `cultural-calendar.day` (`GET /kalendar-kulture/dan/{date}`):
 | Definicija | `routes/web.php` — `cultural-calendar.day` |
 | Handler | `CulturalCalendarController@day` |
 | View | `resources/views/cultural-calendar/day.blade.php` |
-| Javni tok | Građanin sa kalendara ide na `cultural-calendar.index?date=…`, ne na `.day` |
-| Admin tok | Link sa kalendara na `.day` → redirect `cultural-event-entries.create` (`kk_admin`) |
-| Canonical read | `CulturalPublicEventQuery::filterByDate` + `CulturalEventEntry::occurrenceOnDate`; jedan Entry po danu; bez badge / bez detail link; **jedini runtime path** |
+| Javni tok | Gost i običan prijavljeni korisnik sa kalendara idu na `cultural-calendar.index?date=…`, ne na dijalog i ne na `.day` kao primarni klik. CR-015 uklanja obaveznu prijavu sa javnih GET ruta. |
+| Admin i Moderator tok | Klik na dan otvara dijalog iz §4.3. Direktan poziv `.day` za `kk_admin` i dalje vodi na `cultural-event-entries.create` uz `datum`. |
+| Canonical read stranice dana | Istorijski Package A read rute `.day` za gosta i običnog korisnika: `CulturalPublicEventQuery::filterByDate` + `CulturalEventEntry::occurrenceOnDate`. Nije ugovor klika Moderatora i Urednika i nije jedini kalendarski prikaz. Taj ugovor je §4.3. |
 | Legacy read (rollback) | **REMOVED** (Phase B1+B2) |
 | Package A status | **CLOSED** — **PRODUCTION VERIFIED — EMPTY-DATE SCENARIO CONFIRMED** (`f35cb2e`) |
 | Phase B1+B2 | Flag + dual-read + legacy CRUD runtime — **PRODUCTION VERIFIED / CLOSED** |
@@ -632,13 +662,56 @@ Ruta `cultural-calendar.day` (`GET /kalendar-kulture/dan/{date}`):
 
 Ova napomena ne nalaže B3 table DROP niti redesign `day` UI-ja.
 
+## 4.3 Kalendarski dijalog i prenos datuma (KK-BUG-003, KK-BUG-005)
+
+Sljedivost: KK-BM-001 BM-PK-41, BM-DG-15, BM-UR-17, BM-MOD-28, BM-MF-27, BM-MF-28 → KK-FS-001 BR-371, BR-372, BR-373, BR-378 → ovaj paragraf.
+
+**Stanje:** lokalno implementirano, lokalno validirano i lokalno commitovano kao `37968373a75d3f117d55ab97a70892a3e6cb6491`. Nije na `main`. Nije produkciono implementirano. Istorijski V1 closeout ostaje.
+
+### Prikaz
+
+`CulturalCalendarController@index` postavlja dijalog kada je korisnik `kk_admin` ili moderator sa aktivnim ovlašćenjem. Ako je korisnik `kk_admin`, važi urednički dijalog i kada postoji i moderatorsko ovlašćenje.
+
+Sadržaj dana daje `App\Services\CulturalCalendar\ModeratorCalendarDayPreview`. U dijalog ulaze:
+
+* objavljeni događaji sa aktivnim održavanjem na taj datum, bez obzira na organizatora: naziv, vrijeme, lokacija i link ka javnom detalju;
+* objavljene manifestacije čiji efektivni javni period obuhvata datum, uključivo: naziv, period i link ka javnom programu.
+
+Otkazano i odgođeno održavanje, nacrt, sadržaj na odobrenju i nepotpun ručni par ne ulaze. Ručni par ima prednost kada su oba datuma upisana; inače se koristi izvedeni period.
+
+Prazan datum to saopštava. Izabrani datum prikazuje se samo u naslovu dijaloga. „Kreiraj događaj“ i „Kreiraj manifestaciju“ postoje samo kada je datum današnji ili budući u `APP_TIMEZONE`. Prošli datum je samo pregled.
+
+Broj na datumu naslovnog kalendara predstavlja isključivo broj javno vidljivih događaja sa aktivnim održavanjem tog dana. Događaj koji pripada manifestaciji ulazi u taj broj ravnopravno sa samostalnim događajem i ne uračunava se dvaput. Manifestacija se ne uračunava u broj događaja. Izgled kalendara ostaje originalni prikaz. Kod Moderatora i Urednika klik otvara postojeći dijalog sa odvojenim pregledom događaja i manifestacija. Izabrani datum prikazuje se samo u naslovu dijaloga.
+
+Moderatorske akcije vode na `cultural-moderator-events.create` i `cultural-moderator-manifestations.create`. Uredničke akcije vode na `cultural-event-entries.create` i `cultural-manifestations.create`.
+
+Gost i običan korisnik zadržavaju `index?date=` i ne dobijaju dijalog. Javne GET rute ne traže prijavu. Kreiranje, izmjena, moderiranje, uredničko odlučivanje i zahtjevi ostaju u grupi `auth` + `verified`.
+
+Dijalog je centriran horizontalno i vertikalno u vidljivom prostoru preglednika. Naslov je lijevo, zatvaranje gore desno, a akcije kreiranja desno na dnu. Duži sadržaj skroluje unutar dijaloga. Zajednički vizuelni standard svih modalnih prozora Kalendara kulture je KK-TS-004 §18. Sadržaj dijaloga ostaje.
+
+### Prenos datuma
+
+`App\Support\CalendarCreateDatum::accepted()` vraća `Y-m-d` samo za današnji ili budući kalendarski dan. Prošla ili neispravna vrijednost vraća `null` i ne puni polja.
+
+Moderator: datum se nudi pri dodavanju održavanja novog događaja i puni oba polja perioda manifestacije. Povratak izbora konteksta prihvata samo `event-create` i `manifestation-create`, uz ponovnu provjeru datuma.
+
+Urednik, događaj: skriveno `prefill_datum` na formi kreiranja. Poslije „Sačuvaj nacrt“ `store` preusmjerava na izmjenu sa `datum` samo ako je prihvaćen. Poslije „Objavi događaj“ Događaj je javan. Polje „Dodaj termin“ (`new_datum`) dobija taj datum samo dok nema održavanja. `old()` ima prednost poslije neuspješne validacije. Održavanje se ne kreira automatski.
+
+Urednik, manifestacija: isti datum puni `period_start` i `period_end`. Oba se mogu izmijeniti ili obrisati. Važe pravila CR-005.
+
+### Navigacija (KK-UX-NAV)
+
+Ispravka je samo u `resources/views/layouts/navigation.blade.php`, unutar `nav[data-kk-nav-context]`. Jedan red, razmak 4 px, bez smanjenja fonta. Naziv organizatora ima najveću širinu i trotačku; pun naziv je u `title` i u mobilnom meniju. Skripta poredi `scrollWidth` i `clientWidth` i uključuje postojeći mobilni meni. Navigacija drugih modula se ne dira.
+
+CR-011 dodaje indikator broja pored „Urednički portal“ i, u uredničkom kontekstu, pored „Kontrolna tabla“. Pregled kategorija je kompaktan i ne širi navigacioni red. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Indikator se prikazuje samo Uredniku i samo kada je zbir veći od nule.
+
 ---
 
 # 5. Početna stranica — faza 2 (PO-TS9-06A–06D)
 
 Referentni view: `resources/views/cultural-calendar/index.blade.php`  
 Referentni handler: `CulturalCalendarController@index`  
-Raspored sekcija (postojeći, zadržava se): Hero → statistike → (kalendar + lista ispod | istaknuti) → newsletter/kontakt.
+Raspored sekcija: Hero → statistike → aktuelne i najavljene manifestacije (CR-014 / §5.6, samo ako postoji podobna manifestacija) → (kalendar + lista ispod | istaknuti) → newsletter/kontakt.
 
 ## 5.1 PO-TS9-06A — Hero sekcija
 
@@ -669,8 +742,8 @@ Raspored sekcija (postojeći, zadržava se): Hero → statistike → (kalendar +
 | Maksimum | 3 istaknuta u jednom trenutku |
 | Uslov | Javno objavljeni **i** aktuelni |
 | Izbor | Urednik; bez automatske selekcije sistema |
-| Kartica | Postojeći izgled: naslovna fotografija (ili fallback; `object-fit: cover` u definisanom frame-u), datum, vrijeme, lokacija (ako postoji), naslov, kratak opis, link na detalj |
-| Prazno stanje | Neutralno; **bez** administrativnih poruka na javnom portalu |
+| Kartica | Zajednička kompaktna horizontalna kartica sa narednim događajima (CR-019): fotografija lijevo 96 × 96 px, `object-fit: contain`; desno datum, vrijeme, lokacija (ako postoji) i naslov; statusna oznaka; bez opisa; cijela kartica vodi na javni detalj |
+| Prazno stanje | Diskretno tekstualno obavještenje; **bez** velike fotografije i **bez** administrativnih poruka na javnom portalu |
 
 ## 5.3 PO-TS9-06C — Statistike
 
@@ -707,7 +780,7 @@ Dodatno:
 
 | Stavka | Vrijednost |
 |--------|------------|
-| Kartice | Postojeći izgled; `postponed_info` mode prikazuje „Odgođeno“ / „Prvobitni termin" (§5.5 / §7.3.4) |
+| Kartice | Ista kompaktna horizontalna kartica kao istaknuti događaji (CR-019); `postponed_info` mode prikazuje „Odgođeno“ / „Prvobitni termin" (§5.5 / §7.3.4) |
 | Dugme | „Prikaži sve događaje" na kraju liste |
 | Dugme bez datuma | → „Pretraga i pregled“ **bez** datumskog filtera |
 | Dugme sa datumom | → „Pretraga i pregled" **sa** istim datumskim filterom |
@@ -805,6 +878,19 @@ Meta zona kartice mora jasno prikazati:
 
 **Performance:** kandidatski set je ograničen published Entry-jima sa open planned/postponed OCC; homepage prikazuje 3. Prefilter po `whereHas`/`whereDoesntHave` je obavezan — **ne** učitavati sve published Entry-je bez OCC filtera.
 
+## 5.6 CR-014 — Aktuelne i najavljene manifestacije na početnoj
+
+| Zahtjev | Vrijednost |
+|---------|------------|
+| Položaj | Neposredno ispod tri statističke kartice, iznad kalendara i istaknutih događaja |
+| Skup | Samo `published`; u toku ili predstojeće prema `ManifestationPeriodCalculator` / CR-005 |
+| Maksimum | 3 |
+| Redoslijed | U toku, zatim najbliži početak; tie naziv pa id |
+| Kartica | Kompaktan horizontalni prikaz: naslovna ili postojeći MF fallback, oznaka U toku / Predstoji, naziv, period, organizator; klik na javni detalj i program |
+| Link | „Sve manifestacije“ → postojeća lista |
+| Prazno | Cijela sekcija skrivena |
+| Van obuhvata | Isticanje manifestacija, novi statusi, izmjena dijaloga dana, kalendara, statistika i navigacije |
+
 Alternativa A (jedan SQL sa computed ranking) dozvoljena ako ostane čitljiva i ne dira search/calendar; nije obavezna.
 
 ### 5.5.8 View model
@@ -862,7 +948,7 @@ Nova metoda SSOT (npr. `homepageNextEventsForPublicIndex(): Collection` kandidat
 | Vidljivost | Aktivna lista prikazuje javno dostupne Manifestacije koje nijesu Arhivirane: Objavljene, te Otkazane do isteka izvedenog perioda (PO-6B-08 / §6.7) |
 | Sortiranje | (1) datum početka, (2) naziv |
 | Paginacija | 12 po stranici, standardna |
-| Kartica | Naslovna fotografija ili statički MF placeholder (`object-fit: cover` u definisanom frame-u); naziv; period; kratak opis; broj objavljenih događaja u programu; link „Detalji manifestacije“; za Otkazanu — jasna oznaka „Otkazana“ |
+| Kartica | Naslovna fotografija ili statički MF placeholder (`object-fit: contain` u postojećem frame-u); naziv; period; kratak opis; broj objavljenih događaja u programu; link „Detalji manifestacije“; za Otkazanu — jasna oznaka „Otkazana“ |
 | V1 | Bez pretrage; bez filtera |
 | Prazno | Neutralna poruka |
 
@@ -988,7 +1074,7 @@ Portalni obuhvat (referenca, ne nova pravila):
 * fotografija / fallback (BM-PK-12 / BR-113 / MED-08; **ne** KK-TS-008 kao aktivni SSOT; **ne** `CulturalEvent.slika`);
   * Događaj: (1) naslovna; (2) statička Git fotografija kanonske kategorije **ako dedicated fajl postoji (READY)**; (3) globalni event placeholder;
   * Manifestacija: (1) naslovna; (2) MF fallback resolver (zaseban ugovor; finalni dedicated MF placeholder = **MED-I4B DEFERRED**; privremeni compatibility path na globalni Event PNG);
-  * definisani image frame-ovi: `object-fit: cover` (MED-14);
+  * definisani image frame-ovi: `object-fit: contain` (MED-14); detalji 440 × 330 px, 4:3; kartice zadržavaju postojeće dimenzije;
   * fallback nisu `CulturalMedia` / `category_default` zapisi;
   * **MED-I4B:** MISSING/AMBIGUOUS dedicated kategorijski fajlovi nisu fizički kompletirani; padaju na globalni Event placeholder. Nije funkcionalni blocker.
 * Održavanja sa terminima i lokacijama (BM-PK-09–10 / BR-110–111 / KK-TS-004);
@@ -1278,7 +1364,7 @@ Za **Detalj Događaja** — **javno relevantna** Održavanja uključuju Planiran
 * Prikazuje se **prvo naredno relevantno Planirano** Održavanje (datum/vrijeme/lokacija tog Održavanja).
 * Ako postoje dodatna kartično relevantna **Planirana** Održavanja: oznaka **„+ još N termina"**.
 * Kartica **ne** prikazuje kompletnu listu Održavanja.
-* Minimalne vizuelne izmjene; bez redizajna kartice (IA-01 / PO-TS9-08A).
+* Naslovna koristi zajedničku kompaktnu horizontalnu karticu za istaknute i naredne događaje (CR-019). Lista, arhiva i detalj zadržavaju postojeći prikaz.
 
 **Informativni režim (`mode = postponed_info`) — samo naslovna „Naredni događaji" (§5.5):**
 
@@ -1291,6 +1377,8 @@ Za **Detalj Događaja** — **javno relevantna** Održavanja uključuju Planiran
 ### 7.3.3 Detalj Događaja
 
 Prikazuju se **sva** javno relevantna Održavanja (BM-PK-09 / BR-110).
+
+CR-017: uz naziv Lokacije konkretnog održavanja, kada je Lokacija kataloška i ima kompletan par koordinata, prikazuju se diskretna ikonica i link „Uputstva za dolazak“ na Google Maps navigacioni URL. Link je dostupan i gostu. Ručni naziv i Lokacija bez koordinata nemaju link. Javni detalj ne učitava Leaflet niti ugrađenu mapu.
 
 ### 7.3.4 Odgođeno Održavanje (PO-TS9-08D / PATCH-063)
 
@@ -1329,7 +1417,7 @@ Prikazuju se **sva** javno relevantna Održavanja (BM-PK-09 / BR-110).
 Portalni obuhvat (referenca):
 
 * **Princip (PO-6A09):** Arhiviran = interni lifecycle; Javna Arhiva = istorijski pogled (BM-PK-35 / BR-286) — nije lista svih `archived`.
-* Aktivne površine: samo `published`|`cancelled` — `archived` se **ne** dodaje u `base()` / `PUBLICLY_VISIBLE_STATUSES`.
+* Aktivne površine: samo `published`|`cancelled` — `archived` se **ne** dodaje u `base()` / `PUBLICLY_VISIBLE_STATUSES`. Status `rejected` (CR-012) nije javan i ne ulazi u javnu arhivu.
 * Javna Arhiva: **poseban** archive-only query; može uključiti `published`|`cancelled` (prošli) i `archived` sa sačuvanim izvornim statusom ∈ {published, cancelled}.
 * Ulazak u Javnu Arhivu zahtijeva **i** dokazano prethodno javno stanje **i** istorijski kriterijum Održavanja; samo `archived_from_status` nije dovoljan.
 * Očuvanje izvornog statusa pri arhiviranju (radni naziv: `archived_from_status`); zabranjen SSOT: `cancellation_reason`, OCC status, audit parsing.

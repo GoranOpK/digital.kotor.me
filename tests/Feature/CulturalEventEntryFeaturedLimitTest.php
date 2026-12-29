@@ -115,7 +115,7 @@ class CulturalEventEntryFeaturedLimitTest extends TestCase
         $this->assertSame(CulturalEventEntry::MAX_FEATURED, 3);
     }
 
-    public function test_fourth_featured_is_rejected_without_clearing_others(): void
+    public function test_fourth_featured_is_queued_without_clearing_others(): void
     {
         $featured = [
             $this->makePublishedAktuelni('A'),
@@ -127,43 +127,41 @@ class CulturalEventEntryFeaturedLimitTest extends TestCase
         }
 
         $fourth = $this->makePublishedAktuelni('D');
-
-        try {
-            $this->writer->updateContent($fourth, $this->editor, ['featured' => true]);
-            $this->fail('Expected featured capacity exception');
-        } catch (CulturalEventDomainException $e) {
-            $this->assertSame('Najviše tri događaja mogu biti istaknuta istovremeno.', $e->getMessage());
-        }
+        $this->writer->updateContent($fourth, $this->editor, ['featured' => true]);
 
         $this->assertFalse($fourth->fresh()->featured);
+        $this->assertTrue($fourth->fresh()->isQueuedForFeaturing());
         foreach ($featured as $entry) {
             $this->assertTrue($entry->fresh()->featured, 'Sistem ne smije skidati postojeća isticanja.');
         }
         $this->assertSame(3, CulturalEventEntry::currentFeaturedAktuelniCount());
     }
 
-    public function test_draft_cannot_be_featured(): void
+    public function test_draft_can_be_featured_without_occupying_public_slot(): void
     {
         $draft = $this->writer->createDraft($this->editor, [
             'naslov' => 'Nacrt',
             'category_id' => $this->category->id,
+            'featured' => true,
         ]);
 
-        $this->expectException(CulturalEventDomainException::class);
-        $this->writer->updateContent($draft, $this->editor, ['featured' => true]);
+        $this->assertTrue($draft->fresh()->featured);
+        $this->assertSame(0, CulturalEventEntry::currentFeaturedAktuelniCount());
     }
 
-    public function test_pending_cannot_be_featured(): void
+    public function test_pending_can_be_featured_without_occupying_public_slot(): void
     {
         $entry = $this->makeReadyDraft('Pending');
         $entry->organizer_id = $this->organizer->id;
         $entry->save();
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $entry->refresh();
         $this->assertSame(CulturalEventEntry::STATUS_PENDING_APPROVAL, $entry->status);
 
-        $this->expectException(CulturalEventDomainException::class);
         $this->writer->updateContent($entry, $this->editor, ['featured' => true]);
+        $this->assertTrue($entry->fresh()->featured);
+        $this->assertSame(CulturalEventEntry::STATUS_PENDING_APPROVAL, $entry->fresh()->status);
+        $this->assertSame(0, CulturalEventEntry::currentFeaturedAktuelniCount());
     }
 
     public function test_cancelled_is_not_featured(): void

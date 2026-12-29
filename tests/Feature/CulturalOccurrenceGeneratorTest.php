@@ -84,6 +84,14 @@ class CulturalOccurrenceGeneratorTest extends TestCase
         $this->writer = app(OccurrenceWriter::class);
         $this->eventWriter = app(EventWriter::class);
         $this->eventLifecycle = app(EventLifecycle::class);
+
+        Carbon::setTestNow(Carbon::parse('2025-12-15 12:00:00', config('app.timezone')));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     // ─── TM-GEN-01 ───────────────────────────────────────────────
@@ -486,26 +494,25 @@ class CulturalOccurrenceGeneratorTest extends TestCase
     public function test_generator_rejected_for_non_draft_statuses_domain_and_http(): void
     {
         $pending = $this->makeReadyDraft('Pending', $this->organizer);
-        $this->eventLifecycle->submitForApproval($pending, $this->editor);
+        $this->eventLifecycle->submitForApproval($pending, \Tests\Support\CulturalEventSubmitActor::forEntry($pending));
         $pending = $pending->fresh();
 
         $this->assertDomainRejectsNonDraft($pending);
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.occurrences.generate', $pending), $this->httpPayload())
-            ->assertRedirect(route('cultural-event-entries.index'))
-            ->assertSessionHasErrors('domain');
+            ->postJson(route('cultural-event-entries.occurrences.generate', $pending), $this->httpPayload())
+            ->assertStatus(422);
 
         $published = $this->makeReadyDraft('Pub', $this->organizer);
-        $this->eventLifecycle->submitForApproval($published, $this->editor);
+        $this->eventLifecycle->submitForApproval($published, \Tests\Support\CulturalEventSubmitActor::forEntry($published));
         $this->eventLifecycle->approve($published->fresh(), $this->editor);
         $published = $published->fresh();
         $this->assertDomainRejectsNonDraft($published);
         $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.occurrences.generate', $published), $this->httpPayload())
-            ->assertSessionHasErrors('domain');
+            ->postJson(route('cultural-event-entries.occurrences.generate', $published), $this->httpPayload())
+            ->assertStatus(422);
 
         $cancelled = $this->makeReadyDraft('Can', $this->organizer);
-        $this->eventLifecycle->submitForApproval($cancelled, $this->editor);
+        $this->eventLifecycle->submitForApproval($cancelled, \Tests\Support\CulturalEventSubmitActor::forEntry($cancelled));
         $this->eventLifecycle->approve($cancelled->fresh(), $this->editor);
         $this->eventLifecycle->cancel($cancelled->fresh(), $this->editor, 'Otkaz');
         $cancelled = $cancelled->fresh();
@@ -539,7 +546,7 @@ class CulturalOccurrenceGeneratorTest extends TestCase
     public function test_returned_draft_allows_generator(): void
     {
         $entry = $this->makeReadyDraft('Return', $this->organizer);
-        $this->eventLifecycle->submitForApproval($entry, $this->editor);
+        $this->eventLifecycle->submitForApproval($entry, \Tests\Support\CulturalEventSubmitActor::forEntry($entry));
         $this->eventLifecycle->returnToDraft($entry->fresh(), $this->editor, 'Dorada');
         $entry = $entry->fresh();
         $this->assertTrue($entry->isDraft());
@@ -563,17 +570,27 @@ class CulturalOccurrenceGeneratorTest extends TestCase
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $entry))
             ->assertOk()
-            ->assertSee('Generiši Održavanja', false);
+            ->assertSee('Dodaj više termina', false)
+            ->assertSee('Raspored održavanja', false);
 
-        $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.occurrences.generate', $entry), [
+        $preview = $this->actingAs($this->editor)
+            ->postJson(route('cultural-event-entries.occurrences.generate', $entry), [
                 'recurrence_type' => 'weekly',
                 'start_date' => '2026-08-10',
                 'count' => 3,
                 'cjelodnevno' => '1',
             ])
-            ->assertRedirect(route('cultural-event-entries.edit', $entry))
-            ->assertSessionHas('status');
+            ->assertOk()
+            ->json();
+
+        $this->assertSame(3, $preview['count']);
+        $this->assertSame(0, $entry->occurrences()->count());
+
+        $this->actingAs($this->editor)
+            ->postJson(route('cultural-event-entries.occurrences.confirm', $entry), [
+                'occurrences' => $preview['rows'],
+            ])
+            ->assertOk();
 
         $this->assertSame(3, $entry->occurrences()->count());
     }
@@ -605,16 +622,26 @@ class CulturalOccurrenceGeneratorTest extends TestCase
         $this->actingAs($this->moderator)
             ->get(route('cultural-moderator-events.edit', $entry))
             ->assertOk()
-            ->assertSee('Generiši Održavanja', false);
+            ->assertSee('Dodaj više termina', false)
+            ->assertSee('Raspored održavanja', false);
 
-        $this->actingAs($this->moderator)
-            ->post(route('cultural-moderator-events.occurrences.generate', $entry), [
+        $preview = $this->actingAs($this->moderator)
+            ->postJson(route('cultural-moderator-events.occurrences.generate', $entry), [
                 'recurrence_type' => 'daily',
                 'start_date' => '2026-08-10',
                 'count' => 2,
                 'cjelodnevno' => '1',
             ])
-            ->assertRedirect(route('cultural-moderator-events.edit', $entry));
+            ->assertOk()
+            ->json();
+
+        $this->assertSame(0, $entry->occurrences()->count());
+
+        $this->actingAs($this->moderator)
+            ->postJson(route('cultural-moderator-events.occurrences.confirm', $entry), [
+                'occurrences' => $preview['rows'],
+            ])
+            ->assertOk();
 
         $this->assertSame(2, $entry->occurrences()->count());
     }

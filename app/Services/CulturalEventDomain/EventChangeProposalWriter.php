@@ -21,6 +21,7 @@ final class EventChangeProposalWriter
         private readonly EventCatalogGuard $catalogGuard,
         private readonly OccurrenceWriter $occurrenceWriter,
         private readonly EventCoverService $coverService,
+        private readonly OccurrenceExpiryGuard $expiryGuard,
     ) {}
 
     public function createFromPublished(CulturalEventEntry $entry, User $actor): CulturalEventChangeProposal
@@ -224,6 +225,7 @@ final class EventChangeProposalWriter
         $this->assertCanEditProposalContent($proposal, $actor, $asEditor);
 
         $normalized = $this->occurrenceWriter->normalizeAndValidate($data);
+        $this->expiryGuard->assertNewTerminAllowed($normalized);
 
         return DB::transaction(function () use ($proposal, $actor, $normalized, $asEditor) {
             /** @var CulturalEventChangeProposal $locked */
@@ -233,6 +235,7 @@ final class EventChangeProposalWriter
                 ->firstOrFail();
 
             $this->assertCanEditProposalContent($locked, $actor, $asEditor);
+            $this->expiryGuard->assertNewTerminAllowed($normalized);
 
             $op = CulturalEventChangeProposalOccurrence::create([
                 'proposal_id' => $locked->id,
@@ -282,6 +285,7 @@ final class EventChangeProposalWriter
         $locationChanging = array_key_exists('location_id', $data)
             && (int) ($data['location_id'] ?? 0) !== (int) $source->location_id;
         $normalized = $this->occurrenceWriter->normalizeAndValidate($data, validateNewLocation: $locationChanging);
+        $this->expiryGuard->assertOccurrenceUpdateAllowed($source, $normalized);
 
         return DB::transaction(function () use ($proposal, $actor, $source, $normalized, $asEditor) {
             /** @var CulturalEventChangeProposal $locked */
@@ -314,6 +318,8 @@ final class EventChangeProposalWriter
                     'Održavanje ne pripada Događaju ovog prijedloga.'
                 );
             }
+
+            $this->expiryGuard->assertOccurrenceUpdateAllowed($lockedSource, $normalized);
 
             /** @var CulturalEventChangeProposalOccurrence|null $existing */
             $existing = CulturalEventChangeProposalOccurrence::query()
@@ -386,6 +392,13 @@ final class EventChangeProposalWriter
         }
 
         $normalized = $this->occurrenceWriter->normalizeAndValidate($data, validateNewLocation: $validateNewLocation);
+        if ($op->isAdd()) {
+            $this->expiryGuard->assertNewTerminAllowed($normalized);
+        } elseif ($source !== null) {
+            $this->expiryGuard->assertOccurrenceUpdateAllowed($source, $normalized);
+        } else {
+            $this->expiryGuard->assertNewTerminAllowed($normalized);
+        }
 
         return DB::transaction(function () use ($op, $actor, $normalized, $asEditor) {
             /** @var CulturalEventChangeProposalOccurrence $lockedOp */
@@ -401,6 +414,17 @@ final class EventChangeProposalWriter
                 ->firstOrFail();
 
             $this->assertCanEditProposalContent($locked, $actor, $asEditor);
+
+            if ($lockedOp->isAdd()) {
+                $this->expiryGuard->assertNewTerminAllowed($normalized);
+            } else {
+                $lockedOp->loadMissing('sourceOccurrence');
+                if ($lockedOp->sourceOccurrence !== null) {
+                    $this->expiryGuard->assertOccurrenceUpdateAllowed($lockedOp->sourceOccurrence, $normalized);
+                } else {
+                    $this->expiryGuard->assertNewTerminAllowed($normalized);
+                }
+            }
 
             $lockedOp->fill([
                 'proposed_datum' => $normalized['datum'],

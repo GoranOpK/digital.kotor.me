@@ -70,6 +70,7 @@ class CulturalOccurrence extends Model
         'location_manual_name',
         'postponement_reason',
         'cancellation_reason',
+        'lifecycle_version',
     ];
 
     protected $casts = [
@@ -77,6 +78,7 @@ class CulturalOccurrence extends Model
         'cjelodnevno' => 'boolean',
         'event_entry_id' => 'integer',
         'location_id' => 'integer',
+        'lifecycle_version' => 'integer',
     ];
 
     public function isPlanned(): bool
@@ -195,6 +197,19 @@ class CulturalOccurrence extends Model
         }
 
         return null;
+    }
+
+    /**
+     * CR-017: Google Maps navigacija samo za katalošku Lokaciju sa kompletnim parom.
+     * Ručni naziv i Lokacija bez koordinata nemaju link.
+     */
+    public function publicNavigationUrl(): ?string
+    {
+        if (! $this->hasCatalogLocation()) {
+            return null;
+        }
+
+        return $this->location?->googleMapsDirectionsUrl();
     }
 
     public function scopeOpen(Builder $query): Builder

@@ -16,7 +16,30 @@ final class ManifestationPeriodCalculator
      */
     public function calculate(CulturalManifestation $manifestation): ?array
     {
+        if ($this->hasCompleteManualPeriod($manifestation)) {
+            return $this->manualWindow($manifestation);
+        }
+
         return $this->periodFromOccurrences($this->relevantOccurrences($manifestation));
+    }
+
+    public function hasCompleteManualPeriod(CulturalManifestation $manifestation): bool
+    {
+        return $this->dateOnly($manifestation->period_start) !== null
+            && $this->dateOnly($manifestation->period_end) !== null;
+    }
+
+    /**
+     * @param  Collection<int, CulturalOccurrence>  $derivedOccurrences
+     * @return array{start: CarbonInterface, end: CarbonInterface}|null
+     */
+    public function calculateFromPrefetch(CulturalManifestation $manifestation, Collection $derivedOccurrences): ?array
+    {
+        if ($this->hasCompleteManualPeriod($manifestation)) {
+            return $this->manualWindow($manifestation);
+        }
+
+        return $this->periodFromOccurrences($derivedOccurrences);
     }
 
     /**
@@ -124,6 +147,36 @@ final class ManifestationPeriodCalculator
     {
         return $this->relevantOccurrencesGroupedByManifestation([(int) $manifestation->id])
             ->get((int) $manifestation->id, collect());
+    }
+
+    /**
+     * @return array{start: CarbonInterface, end: CarbonInterface}
+     */
+    private function manualWindow(CulturalManifestation $manifestation): array
+    {
+        $timezone = (string) config('app.timezone');
+        $start = Carbon::parse((string) $this->dateOnly($manifestation->period_start), $timezone)->startOfDay();
+        $end = Carbon::parse((string) $this->dateOnly($manifestation->period_end), $timezone)->endOfDay();
+
+        return [
+            'start' => $start,
+            'end' => $end,
+        ];
+    }
+
+    private function dateOnly(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if ($value instanceof CarbonInterface) {
+            return $value->format('Y-m-d');
+        }
+
+        $text = trim((string) $value);
+
+        return $text === '' ? null : Carbon::parse($text)->toDateString();
     }
 
     private function dateKey(CulturalOccurrence $occurrence): string

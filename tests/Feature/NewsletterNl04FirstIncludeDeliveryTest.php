@@ -598,7 +598,7 @@ class NewsletterNl04FirstIncludeDeliveryTest extends TestCase
             'datum' => now()->addDays(10)->toDateString(),
             'cjelodnevno' => true,
         ]);
-        $submitted = $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $submitted = $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
 
         return $this->eventLifecycle->approve($submitted, $this->editor);
     }

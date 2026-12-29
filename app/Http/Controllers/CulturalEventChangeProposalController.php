@@ -41,7 +41,10 @@ class CulturalEventChangeProposalController extends Controller
             ->with(['eventEntry', 'organizer', 'creator']);
 
         if ($request->query('proposal_status') === CulturalEventChangeProposal::STATUS_PENDING_REVIEW) {
-            $query->where('status', CulturalEventChangeProposal::STATUS_PENDING_REVIEW);
+            $query->where('status', CulturalEventChangeProposal::STATUS_PENDING_REVIEW)
+                ->whereHas('eventEntry', function ($eventQuery) {
+                    $eventQuery->where('status', \App\Models\CulturalEventEntry::STATUS_PUBLISHED);
+                });
         }
 
         $proposals = $query

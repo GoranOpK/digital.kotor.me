@@ -63,6 +63,17 @@ Route::get('/', [HomeController::class, 'index'])->name('home'); // Prikaz poče
 Route::get('/obavjestenja/{notice}/sadrzaj', [PublicNoticeContentController::class, 'show'])
     ->name('notices.public-content');
 
+// CR-015 — javni pregled Kalendara kulture bez prijave. Samo GET pregled.
+// Postojeća javna vidljivost ostaje u CulturalPublic*Query. Kreiranje, izmjene,
+// moderiranje, uredničko odlučivanje i zahtjevi ostaju u auth + verified grupi.
+Route::get('/kalendar-kulture', [CulturalCalendarController::class, 'index'])->name('cultural-calendar.index');
+Route::get('/kalendar-kulture/pregled-dogadjaja', [CulturalCalendarController::class, 'events'])->name('cultural-calendar.events');
+Route::get('/kalendar-kulture/arhiva-dogadjaja', [CulturalCalendarController::class, 'archive'])->name('cultural-calendar.archive');
+Route::get('/kalendar-kulture/manifestacije', [CulturalCalendarController::class, 'manifestations'])->name('cultural-calendar.manifestations');
+Route::get('/kalendar-kulture/manifestacije/{manifestacija}', [CulturalCalendarController::class, 'manifestationShow'])->name('cultural-calendar.manifestation');
+Route::get('/kalendar-kulture/dogadjaj/{event}', [CulturalCalendarController::class, 'show'])->name('cultural-calendar.show');
+Route::get('/kalendar-kulture/dan/{date}', [CulturalCalendarController::class, 'day'])->name('cultural-calendar.day');
+
 // Kanonski MMSP — javni rezultat: samo potpisani primjerak formalne Odluke (KN-SYNC-009)
 Route::get('/pozivi/{competition}/rezultat', [CanonicalPublicResultController::class, 'show'])
     ->name('competitions.canonical-result');
@@ -214,15 +225,6 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
     Route::get('/tenders/{id}', [TendersController::class, 'show'])->name('tenders.show'); // Detalji tendera
     Route::post('/tenders/purchase', [TendersController::class, 'purchase'])->name('tenders.purchase'); // Otkup tenderske dokumentacije
 
-    // Modul za kalendar kulturnih događaja (pregled za sve prijavljene korisnike)
-    Route::get('/kalendar-kulture', [CulturalCalendarController::class, 'index'])->name('cultural-calendar.index');
-    Route::get('/kalendar-kulture/pregled-dogadjaja', [CulturalCalendarController::class, 'events'])->name('cultural-calendar.events');
-    Route::get('/kalendar-kulture/arhiva-dogadjaja', [CulturalCalendarController::class, 'archive'])->name('cultural-calendar.archive');
-    Route::get('/kalendar-kulture/manifestacije', [CulturalCalendarController::class, 'manifestations'])->name('cultural-calendar.manifestations');
-    Route::get('/kalendar-kulture/manifestacije/{manifestacija}', [CulturalCalendarController::class, 'manifestationShow'])->name('cultural-calendar.manifestation');
-    Route::get('/kalendar-kulture/dogadjaj/{event}', [CulturalCalendarController::class, 'show'])->name('cultural-calendar.show');
-    Route::get('/kalendar-kulture/dan/{date}', [CulturalCalendarController::class, 'day'])->name('cultural-calendar.day');
-
     // TS-001 — zahtjev za kreiranje Organizatora (registrovani korisnik; ne kreira entitet)
     Route::get('/kalendar-kulture/zahtjev-organizator', [CulturalOrganizerCreationRequestController::class, 'create'])
         ->name('cultural-organizer-creation-requests.create');
@@ -254,12 +256,24 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-moderator-events.create');
         Route::post('/kalendar-kulture/moderatorski-dogadjaji', [CulturalModeratorEventEntryController::class, 'store'])
             ->name('cultural-moderator-events.store');
+        Route::post('/kalendar-kulture/moderatorski-dogadjaji/raspored/pregled', [CulturalModeratorEventEntryController::class, 'previewSchedule'])
+            ->name('cultural-moderator-events.schedule.preview');
+        Route::post('/kalendar-kulture/moderatorski-dogadjaji/raspored/potvrdi', [CulturalModeratorEventEntryController::class, 'confirmSchedule'])
+            ->name('cultural-moderator-events.schedule.confirm');
         Route::get('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/edit', [CulturalModeratorEventEntryController::class, 'edit'])
             ->name('cultural-moderator-events.edit');
+        Route::match(['post', 'put'], '/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/draft-stash', [CulturalModeratorEventEntryController::class, 'stashDraftEdit'])
+            ->name('cultural-moderator-events.draft-stash');
+        Route::get('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/draft-stash/cover', [CulturalModeratorEventEntryController::class, 'previewDraftEditCover'])
+            ->name('cultural-moderator-events.draft-stash.cover');
         Route::put('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}', [CulturalModeratorEventEntryController::class, 'update'])
             ->name('cultural-moderator-events.update');
         Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/submit', [CulturalModeratorEventEntryController::class, 'submit'])
             ->name('cultural-moderator-events.submit');
+        Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/featured-proposal', [CulturalModeratorEventEntryController::class, 'proposeFeatured'])
+            ->name('cultural-moderator-events.featured-proposal');
+        Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/featured-proposal/withdraw', [CulturalModeratorEventEntryController::class, 'withdrawFeaturedProposal'])
+            ->name('cultural-moderator-events.featured-proposal.withdraw');
         Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/cancel', [CulturalModeratorEventEntryController::class, 'cancel'])
             ->name('cultural-moderator-events.cancel');
 
@@ -289,6 +303,8 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-moderator-events.occurrences.store');
         Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/odrzavanja/generisi', [CulturalModeratorEventEntryOccurrenceController::class, 'generate'])
             ->name('cultural-moderator-events.occurrences.generate');
+        Route::post('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/odrzavanja/potvrdi', [CulturalModeratorEventEntryOccurrenceController::class, 'confirm'])
+            ->name('cultural-moderator-events.occurrences.confirm');
         Route::put('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/odrzavanja/{odrzavanje}', [CulturalModeratorEventEntryOccurrenceController::class, 'update'])
             ->name('cultural-moderator-events.occurrences.update');
         Route::delete('/kalendar-kulture/moderatorski-dogadjaji/{moderator_dogadjaj}/odrzavanja/{odrzavanje}', [CulturalModeratorEventEntryOccurrenceController::class, 'destroy'])
@@ -367,8 +383,16 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-event-entries.create');
         Route::post('/kalendar-kulture/kanonski-dogadjaji', [CulturalEventEntryController::class, 'store'])
             ->name('cultural-event-entries.store');
+        Route::post('/kalendar-kulture/kanonski-dogadjaji/raspored/pregled', [CulturalEventEntryController::class, 'previewSchedule'])
+            ->name('cultural-event-entries.schedule.preview');
+        Route::post('/kalendar-kulture/kanonski-dogadjaji/raspored/potvrdi', [CulturalEventEntryController::class, 'confirmSchedule'])
+            ->name('cultural-event-entries.schedule.confirm');
         Route::get('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/edit', [CulturalEventEntryController::class, 'edit'])
             ->name('cultural-event-entries.edit');
+        Route::match(['post', 'put'], '/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/draft-stash', [CulturalEventEntryController::class, 'stashDraftEdit'])
+            ->name('cultural-event-entries.draft-stash');
+        Route::get('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/draft-stash/cover', [CulturalEventEntryController::class, 'previewDraftEditCover'])
+            ->name('cultural-event-entries.draft-stash.cover');
         Route::put('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}', [CulturalEventEntryController::class, 'update'])
             ->name('cultural-event-entries.update');
         Route::delete('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}', [CulturalEventEntryController::class, 'destroy'])
@@ -381,18 +405,26 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-event-entries.publish');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/return', [CulturalEventEntryController::class, 'returnToDraft'])
             ->name('cultural-event-entries.return');
+        Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/reject', [CulturalEventEntryController::class, 'reject'])
+            ->name('cultural-event-entries.reject');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/cancel', [CulturalEventEntryController::class, 'cancel'])
             ->name('cultural-event-entries.cancel');
         Route::put('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/cancellation-reason', [CulturalEventEntryController::class, 'updateCancellationReason'])
             ->name('cultural-event-entries.cancellation-reason');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/featured', [CulturalEventEntryController::class, 'updateFeatured'])
             ->name('cultural-event-entries.featured');
+        Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/featured-queue/remove', [CulturalEventEntryController::class, 'removeFromFeaturedQueue'])
+            ->name('cultural-event-entries.featured-queue.remove');
+        Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/featured-proposal/decision', [CulturalEventEntryController::class, 'decideFeaturedProposal'])
+            ->name('cultural-event-entries.featured-proposal.decision');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/link-organizer', [CulturalEventEntryController::class, 'linkOrganizer'])
             ->name('cultural-event-entries.link-organizer');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/odrzavanja', [CulturalEventEntryOccurrenceController::class, 'store'])
             ->name('cultural-event-entries.occurrences.store');
         Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/odrzavanja/generisi', [CulturalEventEntryOccurrenceController::class, 'generate'])
             ->name('cultural-event-entries.occurrences.generate');
+        Route::post('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/odrzavanja/potvrdi', [CulturalEventEntryOccurrenceController::class, 'confirm'])
+            ->name('cultural-event-entries.occurrences.confirm');
         Route::put('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/odrzavanja/{odrzavanje}', [CulturalEventEntryOccurrenceController::class, 'update'])
             ->name('cultural-event-entries.occurrences.update');
         Route::delete('/kalendar-kulture/kanonski-dogadjaji/{kanonski_dogadjaj}/odrzavanja/{odrzavanje}', [CulturalEventEntryOccurrenceController::class, 'destroy'])

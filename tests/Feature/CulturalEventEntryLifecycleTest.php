@@ -70,11 +70,11 @@ class CulturalEventEntryLifecycleTest extends TestCase
 
         $this->actingAs($this->editor)
             ->post(route('cultural-event-entries.submit', $entry))
-            ->assertRedirect(route('cultural-event-entries.index'));
+            ->assertForbidden();
 
         $entry->refresh();
-        $this->assertSame(CulturalEventEntry::STATUS_PENDING_APPROVAL, $entry->status);
-        $this->assertNotNull($entry->first_submitted_at);
+        $this->assertSame(CulturalEventEntry::STATUS_DRAFT, $entry->status);
+        $this->assertNull($entry->first_submitted_at);
         $this->assertSame('Za odobrenje', $entry->naslov);
         $this->assertDatabaseCount('cultural_events', 0);
     }
@@ -86,8 +86,7 @@ class CulturalEventEntryLifecycleTest extends TestCase
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
             ->post(route('cultural-event-entries.submit', $entry))
-            ->assertRedirect(route('cultural-event-entries.edit', $entry))
-            ->assertSessionHasErrors('domain');
+            ->assertForbidden();
 
         $this->assertSame(CulturalEventEntry::STATUS_DRAFT, $entry->fresh()->status);
         $this->assertNull($entry->fresh()->first_submitted_at);
@@ -97,16 +96,17 @@ class CulturalEventEntryLifecycleTest extends TestCase
     {
         $organizer = $this->makeActiveOrganizer();
         $entry = $this->makeReadyDraft('Ponovo', ['organizer_id' => $organizer->id]);
-        $this->lifecycle->submitForApproval($entry, $this->editor);
+        $this->lifecycle->submitForApproval($entry, \Tests\Support\CulturalEventSubmitActor::forEntry($entry));
         $entry->refresh();
         $first = $entry->first_submitted_at->copy();
 
         $this->travel(2)->hours();
 
         $this->lifecycle->returnToDraft($entry->fresh(), $this->editor, 'Doradi opis');
-        $this->actingAs($this->editor)
-            ->post(route('cultural-event-entries.submit', $entry->fresh()))
-            ->assertRedirect(route('cultural-event-entries.index'));
+        $this->lifecycle->submitForApproval(
+            $entry->fresh(),
+            \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh())
+        );
 
         $entry->refresh();
         $this->assertSame(CulturalEventEntry::STATUS_PENDING_APPROVAL, $entry->status);
@@ -123,8 +123,7 @@ class CulturalEventEntryLifecycleTest extends TestCase
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
             ->post(route('cultural-event-entries.submit', $entry))
-            ->assertRedirect(route('cultural-event-entries.edit', $entry))
-            ->assertSessionHasErrors('domain');
+            ->assertForbidden();
 
         $this->assertSame(CulturalEventEntry::STATUS_DRAFT, $entry->fresh()->status);
         $this->assertNull($entry->fresh()->first_submitted_at);
@@ -138,7 +137,7 @@ class CulturalEventEntryLifecycleTest extends TestCase
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
             ->post(route('cultural-event-entries.submit', $entry))
-            ->assertSessionHasErrors('domain');
+            ->assertForbidden();
 
         $this->assertSame(CulturalEventEntry::STATUS_DRAFT, $entry->fresh()->status);
     }
@@ -152,7 +151,7 @@ class CulturalEventEntryLifecycleTest extends TestCase
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.edit', $entry))
             ->post(route('cultural-event-entries.submit', $entry))
-            ->assertSessionHasErrors('domain');
+            ->assertForbidden();
 
         $this->assertSame(CulturalEventEntry::STATUS_DRAFT, $entry->fresh()->status);
     }
@@ -185,7 +184,7 @@ class CulturalEventEntryLifecycleTest extends TestCase
 
         $this->actingAs($this->editor)
             ->post(route('cultural-event-entries.occurrences.store', $entry), [
-                'datum' => '2026-12-01',
+                'datum' => '2027-01-15',
                 'cjelodnevno' => '1',
             ])
             ->assertRedirect(route('cultural-event-entries.index'))
@@ -195,7 +194,7 @@ class CulturalEventEntryLifecycleTest extends TestCase
 
         $this->expectException(CulturalEventDomainException::class);
         $this->occurrenceWriter->create($entry->fresh(), [
-            'datum' => '2026-12-01',
+            'datum' => '2027-01-15',
             'cjelodnevno' => true,
         ]);
     }
@@ -208,7 +207,7 @@ class CulturalEventEntryLifecycleTest extends TestCase
 
         $this->actingAs($this->editor)
             ->put(route('cultural-event-entries.occurrences.update', [$entry, $occurrence]), [
-                'datum' => '2026-12-15',
+                'datum' => '2027-01-16',
                 'cjelodnevno' => '1',
             ])
             ->assertNotFound();
@@ -217,7 +216,7 @@ class CulturalEventEntryLifecycleTest extends TestCase
 
         $this->expectException(CulturalEventDomainException::class);
         $this->occurrenceWriter->update($occurrence->fresh(), [
-            'datum' => '2026-12-15',
+            'datum' => '2027-01-16',
             'cjelodnevno' => true,
         ]);
     }
@@ -308,7 +307,7 @@ class CulturalEventEntryLifecycleTest extends TestCase
             ->post(route('cultural-event-entries.submit', $entry))
             ->assertForbidden();
 
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $pending = $entry->fresh();
 
         $this->actingAs($this->regularUser)
@@ -364,7 +363,7 @@ class CulturalEventEntryLifecycleTest extends TestCase
     {
         $organizer = $this->makeActiveOrganizer();
         $entry = $this->makeReadyDraft($naslov, ['organizer_id' => $organizer->id]);
-        $this->lifecycle->submitForApproval($entry, $this->editor);
+        $this->lifecycle->submitForApproval($entry, \Tests\Support\CulturalEventSubmitActor::forEntry($entry));
 
         return $entry->fresh();
     }

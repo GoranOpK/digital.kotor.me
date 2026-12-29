@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\HandlesEventCoverUpload;
 use App\Http\Requests\Concerns\ValidatesCulturalCatalogItem;
+use App\Http\Requests\Concerns\ValidatesManifestationManualPeriod;
 use App\Models\CulturalManifestation;
 use App\Support\CulturalModeratorManifestationAccess;
 use Illuminate\Foundation\Http\FormRequest;
@@ -12,6 +13,7 @@ class CulturalModeratorManifestationUpdateRequest extends FormRequest
 {
     use HandlesEventCoverUpload;
     use ValidatesCulturalCatalogItem;
+    use ValidatesManifestationManualPeriod;
 
     public function authorize(): bool
     {
@@ -52,6 +54,8 @@ class CulturalModeratorManifestationUpdateRequest extends FormRequest
             }
         }
 
+        $this->mergeManualPeriod($merge);
+
         if ($merge !== []) {
             $this->merge($merge);
         }
@@ -70,7 +74,18 @@ class CulturalModeratorManifestationUpdateRequest extends FormRequest
             'cancelled_at' => ['prohibited'],
             'archived_at' => ['prohibited'],
             'first_submitted_at' => ['prohibited'],
-        ] + $this->eventCoverUploadRules();
+        ] + $this->manualPeriodRules() + $this->eventCoverUploadRules();
+    }
+
+    public function withValidator(\Illuminate\Validation\Validator $validator): void
+    {
+        $validator->after(function (\Illuminate\Validation\Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $this->assertManualPeriod($validator);
+        });
     }
 
     /**
@@ -90,6 +105,6 @@ class CulturalModeratorManifestationUpdateRequest extends FormRequest
             }
         }
 
-        return $payload;
+        return $this->appendManualPeriod($payload);
     }
 }

@@ -21,6 +21,8 @@ final class EventWriter
         private readonly EventCatalogGuard $catalogGuard,
         private readonly CulturalActivityEmitter $activityEmitter,
         private readonly EventCoverService $coverService,
+        private readonly FeaturedLimitGuard $featuredLimitGuard,
+        private readonly FeaturedQueueService $featuredQueueService,
     ) {}
 
     /**
@@ -35,7 +37,7 @@ final class EventWriter
      *     tag_ids?: list<int>
      * }  $data
      */
-    public function createDraft(User $creator, array $data): CulturalEventEntry
+    public function createDraft(User $creator, array $data, bool $emitActivity = true): CulturalEventEntry
     {
         $organizerId = $data['organizer_id'] ?? null;
         $organizerManualName = $this->normalizeManualOrganizerName($data['organizer_manual_name'] ?? null);
@@ -50,10 +52,6 @@ final class EventWriter
         $this->catalogGuard->assertCoverMediaAllowedForNewLink($coverMediaId);
         $this->catalogGuard->assertTagsAllowedForNewLinks($tagIds);
 
-        if ($featured) {
-            $this->assertCanSetFeatured(CulturalEventEntry::STATUS_DRAFT, null, hasAktuelnoOccurrence: false);
-        }
-
         $created = DB::transaction(function () use ($creator, $data, $organizerId, $organizerManualName, $categoryId, $coverMediaId, $tagIds, $featured) {
             $entry = CulturalEventEntry::create([
                 'naslov' => $data['naslov'] ?? null,
@@ -64,6 +62,8 @@ final class EventWriter
                 'category_id' => $categoryId,
                 'cover_media_id' => $coverMediaId,
                 'featured' => $featured,
+                'featured_approved_at' => $featured ? now() : null,
+                'featured_approved_by' => $featured ? $creator->id : null,
                 'created_by' => $creator->id,
                 'last_modified_by' => $creator->id,
             ]);
@@ -75,6 +75,15 @@ final class EventWriter
             return $entry->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences']);
         });
 
+        if ($emitActivity) {
+            $this->emitCreated($created, $creator);
+        }
+
+        return $created;
+    }
+
+    public function emitCreated(CulturalEventEntry $created, User $creator): void
+    {
         $this->activityEmitter->emitUser(
             CulturalActivityCatalog::EV_01,
             CulturalActivityEventId::once(CulturalActivityCatalog::EV_01, (int) $created->id),
@@ -84,8 +93,6 @@ final class EventWriter
             ['entry_id' => (int) $created->id],
             $created->organizer_id !== null ? (int) $created->organizer_id : null,
         );
-
-        return $created;
     }
 
     /**
@@ -103,11 +110,30 @@ final class EventWriter
      *     cancellation_reason?: ?string
      * }  $data
      */
-    public function updateContent(CulturalEventEntry $entry, User $actor, array $data): CulturalEventEntry
+    public function updateContent(
+        CulturalEventEntry $entry,
+        User $actor,
+        array $data,
+        bool $emitActivity = true,
+        bool $cleanupReplacedCover = true,
+    ): CulturalEventEntry
     {
+        if (array_key_exists('featured', $data)
+            && count($data) === 1
+            && ($entry->isDraft() || $entry->isPendingApproval() || $entry->isPublished())
+        ) {
+            return $this->applyFeaturedOnly($entry, $actor, (bool) $data['featured']);
+        }
+
         if ($entry->isPendingApproval()) {
             throw new CulturalEventDomainException(
                 'Događaj na odobrenju je zaključan; sadržaj se ne može mijenjati.'
+            );
+        }
+
+        if ($entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis i ne može se mijenjati.'
             );
         }
 
@@ -144,14 +170,6 @@ final class EventWriter
 
         if ($entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
             throw new CulturalEventDomainException('Arhiviran Događaj se ne može uređivati.');
-        }
-
-        // Featured-only izuzetak ostaje za sve Objavljene (urednička radnja van sadržajnog toka).
-        if ($entry->isPublished()
-            && array_key_exists('featured', $data)
-            && count($data) === 1
-        ) {
-            return $this->applyFeaturedOnly($entry, $actor, (bool) $data['featured']);
         }
 
         // PATCH-063 §4.13: ordinary content edit samo za published + organizer_id null.
@@ -212,13 +230,7 @@ final class EventWriter
         );
 
         $featured = array_key_exists('featured', $data) ? (bool) $data['featured'] : $entry->featured;
-        if ($featured && ! $entry->featured) {
-            $this->assertCanSetFeatured(
-                $entry->status,
-                $entry->id,
-                hasAktuelnoOccurrence: $entry->isAktuelan()
-            );
-        }
+        $enablingFeatured = $featured && ! $entry->featured;
 
         $wasPublishedDirect = $entry->isPublished() && $entry->organizer_id === null;
         $featuredBefore = (bool) $entry->featured;
@@ -226,7 +238,12 @@ final class EventWriter
         $previousCoverId = $entry->cover_media_id !== null ? (int) $entry->cover_media_id : null;
 
         $persistAt = now();
-        $updated = DB::transaction(function () use ($entry, $actor, $data, $featured, $nextManualName, &$persistAt) {
+        $write = function () use ($entry, $actor, $data, $featured, $nextManualName, $enablingFeatured, &$persistAt) {
+            if ($enablingFeatured) {
+                $this->assertEditorMayEnableFeatured($entry);
+            }
+
+            return DB::transaction(function () use ($entry, $actor, $data, $featured, $nextManualName, &$persistAt) {
             /** @var CulturalEventEntry $locked */
             $locked = CulturalEventEntry::query()
                 ->whereKey($entry->id)
@@ -239,9 +256,9 @@ final class EventWriter
                 );
             }
 
-            if ($locked->isCancelled() || $locked->status === CulturalEventEntry::STATUS_ARCHIVED) {
+            if ($locked->isCancelled() || $locked->isRejected() || $locked->status === CulturalEventEntry::STATUS_ARCHIVED) {
                 throw new CulturalEventDomainException(
-                    'Sadržaj se ne može mijenjati na otkazanom ili arhiviranom događaju.'
+                    'Sadržaj se ne može mijenjati na otkazanom, odbijenom ili arhiviranom događaju.'
                 );
             }
 
@@ -280,6 +297,11 @@ final class EventWriter
 
             if (array_key_exists('featured', $data)) {
                 $locked->featured = $featured;
+                if ($featured) {
+                    $this->featuredQueueService->stampApprovalLocked($locked, $actor);
+                } else {
+                    $this->featuredQueueService->clearApprovalLocked($locked);
+                }
             }
 
             $locked->last_modified_by = $actor->id;
@@ -291,14 +313,19 @@ final class EventWriter
             }
 
             return $locked->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences']);
-        });
+            });
+        };
+
+        $updated = $enablingFeatured && $entry->isPublished()
+            ? $this->featuredLimitGuard->synchronized($write)
+            : $write();
 
         $nextCoverId = $updated->cover_media_id !== null ? (int) $updated->cover_media_id : null;
-        if ($previousCoverId !== null && $previousCoverId !== $nextCoverId) {
+        if ($cleanupReplacedCover && $previousCoverId !== null && $previousCoverId !== $nextCoverId) {
             $this->coverService->deleteUnreferenced($previousCoverId);
         }
 
-        if ($wasPublishedDirect) {
+        if ($emitActivity && $wasPublishedDirect) {
             $this->activityEmitter->emitUser(
                 CulturalActivityCatalog::EV_20,
                 CulturalActivityEventId::repeatable(
@@ -312,12 +339,21 @@ final class EventWriter
                 $updated->updated_at ?? now(),
                 ['entry_id' => (int) $updated->id],
             );
-            if (array_key_exists('featured', $data) && $featuredBefore !== (bool) $updated->featured) {
-                $this->emitFeaturedChange($updated, $actor, (bool) $updated->featured, $persistAt);
-            }
+        }
+
+        if ($emitActivity && array_key_exists('featured', $data) && $featuredBefore !== (bool) $updated->featured) {
+            $this->emitFeaturedChange($updated, $actor, (bool) $updated->featured, $persistAt);
         }
 
         return $updated;
+    }
+
+    public function cleanupReplacedCover(?int $previousCoverId, CulturalEventEntry $updated): void
+    {
+        $nextCoverId = $updated->cover_media_id !== null ? (int) $updated->cover_media_id : null;
+        if ($previousCoverId !== null && $previousCoverId !== $nextCoverId) {
+            $this->coverService->deleteUnreferenced($previousCoverId);
+        }
     }
 
     /**
@@ -485,37 +521,63 @@ final class EventWriter
     }
 
     /**
-     * Uredničko isticanje na Objavljenom (BR-117) — nije sadržajna izmjena.
+     * Uredničko isticanje — nije sadržajna izmjena. Na nacrtu i na odobrenju ne zauzima javni slot.
      */
     private function applyFeaturedOnly(CulturalEventEntry $entry, User $actor, bool $featured): CulturalEventEntry
     {
-        if ($featured && ! $entry->featured) {
-            $this->assertCanSetFeatured(
-                $entry->status,
-                $entry->id,
-                hasAktuelnoOccurrence: $entry->isAktuelan()
-            );
-        }
-
         $previous = (bool) $entry->featured;
+        $hadApproval = $entry->hasFeaturingApproval();
         $persistAt = now();
-        $updated = DB::transaction(function () use ($entry, $actor, $featured, &$persistAt) {
-            $entry->featured = $featured;
-            $entry->last_modified_by = $actor->id;
-            $entry->save();
-            $persistAt = $entry->updated_at?->copy() ?? now();
+        $write = function () use ($entry, $actor, $featured, &$persistAt) {
+            if ($featured && ! $entry->featured) {
+                $this->assertEditorMayEnableFeatured($entry);
+            }
 
-            return $entry->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences']);
-        });
+            return DB::transaction(function () use ($entry, $actor, $featured, &$persistAt) {
+                /** @var CulturalEventEntry $locked */
+                $locked = CulturalEventEntry::query()
+                    ->whereKey($entry->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        if ($previous !== (bool) $updated->featured) {
-            $this->emitFeaturedChange($updated, $actor, (bool) $updated->featured, $persistAt);
+                if ($locked->isCancelled()) {
+                    throw new CulturalEventDomainException(
+                        'Isticanje nije dostupno za otkazan događaj.'
+                    );
+                }
+
+                $locked->load('occurrences');
+                if (app(PendingEventRejectionEligibility::class)->blocksFeaturingDecisions($locked)) {
+                    throw new CulturalEventDomainException(
+                        'Isticanje nije dostupno za događaj podoban za odbijanje ili već odbijen.'
+                    );
+                }
+
+                if ($featured && ! $locked->featured) {
+                    $this->assertEditorMayEnableFeatured($locked);
+                }
+
+                $updated = $this->featuredQueueService->applyEditorFeaturingDecisionLocked($locked, $actor, $featured);
+                $persistAt = $updated->updated_at?->copy() ?? now();
+
+                return $updated->fresh(['organizer', 'category', 'coverMedia', 'tags', 'occurrences', 'featuredQueueEntry']);
+            });
+        };
+
+        $updated = $this->featuredLimitGuard->synchronized($write);
+
+        if (! $hadApproval && $updated->hasFeaturingApproval()) {
+            $this->emitFeaturedChange($updated, $actor, true, $persistAt);
+        } elseif ($previous && ! $updated->featured && ! $updated->isQueuedForFeaturing()) {
+            $this->emitFeaturedChange($updated, $actor, false, $persistAt);
+        } elseif ($hadApproval && ! $updated->hasFeaturingApproval() && ! $previous) {
+            $this->emitFeaturedChange($updated, $actor, false, $persistAt);
         }
 
         return $updated;
     }
 
-    private function emitFeaturedChange(
+    public function emitFeaturedChange(
         CulturalEventEntry $entry,
         User $actor,
         bool $featured,
@@ -559,29 +621,38 @@ final class EventWriter
     }
 
     /**
-     * Isticanje: samo Objavljen + aktuelan; max 3; bez auto-clear drugih (BM-PK-15 / BR-117).
+     * CR-008: Urednik može označiti nacrt i događaj na odobrenju.
+     * Javni slot i aktuelnost važe tek za objavljeni događaj.
      */
-    private function assertCanSetFeatured(
-        string $status,
-        ?int $exceptId,
-        bool $hasAktuelnoOccurrence,
-    ): void {
-        if ($status !== CulturalEventEntry::STATUS_PUBLISHED) {
+    public function assertEditorMayEnableFeatured(CulturalEventEntry $entry): void
+    {
+        if ($entry->isCancelled() || $entry->isRejected() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
+            throw new CulturalEventDomainException(
+                'Isticanje nije dostupno za otkazan, odbijen ili arhiviran događaj.'
+            );
+        }
+
+        if ($entry->isPendingApproval()
+            && app(PendingEventRejectionEligibility::class)->blocksFeaturingDecisions($entry)
+        ) {
+            throw new CulturalEventDomainException(
+                'Isticanje nije dostupno za događaj podoban za odbijanje.'
+            );
+        }
+
+        if ($entry->isDraft() || $entry->isPendingApproval()) {
+            return;
+        }
+
+        if (! $entry->isPublished()) {
             throw new CulturalEventDomainException(
                 'Istaknut može biti samo javno objavljen Događaj.'
             );
         }
 
-        if (! $hasAktuelnoOccurrence) {
+        if (! $entry->isPubliclyFeatureEligible()) {
             throw new CulturalEventDomainException(
-                'Istaknut može biti samo aktuelan Događaj.'
-            );
-        }
-
-        $current = CulturalEventEntry::currentFeaturedAktuelniCount($exceptId);
-        if ($current >= CulturalEventEntry::MAX_FEATURED) {
-            throw new CulturalEventDomainException(
-                'Najviše tri događaja mogu biti istaknuta istovremeno.'
+                'Istaknut može biti samo objavljen događaj sa neisteklim planiranim održavanjem.'
             );
         }
     }

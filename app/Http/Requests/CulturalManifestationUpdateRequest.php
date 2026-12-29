@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Exceptions\CulturalEventDomainException;
 use App\Http\Requests\Concerns\HandlesEventCoverUpload;
 use App\Http\Requests\Concerns\ValidatesCulturalCatalogItem;
+use App\Http\Requests\Concerns\ValidatesManifestationManualPeriod;
 use App\Services\CulturalManifestationDomain\ManifestationCatalogGuard;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -13,6 +14,7 @@ class CulturalManifestationUpdateRequest extends FormRequest
 {
     use HandlesEventCoverUpload;
     use ValidatesCulturalCatalogItem;
+    use ValidatesManifestationManualPeriod;
 
     public function authorize(): bool
     {
@@ -48,6 +50,8 @@ class CulturalManifestationUpdateRequest extends FormRequest
             $merge['organizer_id'] = $this->filled('organizer_id') ? (int) $this->input('organizer_id') : null;
         }
 
+        $this->mergeManualPeriod($merge);
+
         if ($merge !== []) {
             $this->merge($merge);
         }
@@ -66,7 +70,7 @@ class CulturalManifestationUpdateRequest extends FormRequest
             'archived_at' => ['prohibited'],
             'first_submitted_at' => ['prohibited'],
             'event_entry_ids' => ['prohibited'],
-        ] + $this->eventCoverUploadRules();
+        ] + $this->manualPeriodRules() + $this->eventCoverUploadRules();
     }
 
     public function withValidator(Validator $validator): void
@@ -94,6 +98,8 @@ class CulturalManifestationUpdateRequest extends FormRequest
             } catch (CulturalEventDomainException $e) {
                 $validator->errors()->add('domain', $e->getMessage());
             }
+
+            $this->assertManualPeriod($validator);
         });
     }
 
@@ -115,6 +121,6 @@ class CulturalManifestationUpdateRequest extends FormRequest
             }
         }
 
-        return $payload;
+        return $this->appendManualPeriod($payload);
     }
 }

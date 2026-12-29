@@ -4,8 +4,8 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.15
-**Datum:** 2026-08-17
+**Verzija:** 1.1.53
+**Datum:** 2026-12-29
 
 ---
 
@@ -84,7 +84,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-IR** | Implementacioni roadmap Kalendara kulture | Dokumentacioni prefiks IR. Kanonski dokument: **KK-IR-001**. |
 | **KK-RG** | Registar skraćenica i oznaka dokumentacije Kalendara kulture | Ovaj dokument. Kanonski dokument: **KK-RG-001**. |
 | **KK-FR** | Feature Registry dokument Kalendara kulture | Dokumentacioni ID registra funkcionalnosti. Kanonski dokument: **KK-FR-001**. **Nije** Feature ID (`FT-*`) i **nije** Functional Requirement (`FR-*`). |
-| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-004B`. |
+| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-020`, uključujući `CR-004A` i `CR-004B`. |
 | **BM** | Poslovni model (Business Model) | Tip dokumenta: poslovni model (pravila i koncepti), bez implementacije. Poslovne oznake ostaju `BM-01`…`BM-17`, `BM-ORG-*` itd. (bez KK prefiksa). |
 | **FS** | Funkcionalna specifikacija (Functional Specification) | Tip dokumenta: šta sistem radi za korisnika. |
 | **TS** | Tehnička specifikacija (Technical Specification) | Tip dokumenta: tehnička razrada usvojenog BM/FS. Dokumentacioni ID koristi `KK-TS-*`. |
@@ -109,9 +109,18 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **CRUD** | Create, Read, Update, Delete | Osnovne operacije nad zapisima (u TS / CRUD poglavljima). |
 | **OFD** | Otvoreni nalaz (Open Finding) | Neriješena dokumentaciona stavka. |
 | **M-TS** | Metodologija — Technical Specification | Pravilo metodologije za TS dokumente (npr. M-TS-001). |
-| **PATCH** | Dokumentaciona zakrpa (Patch) | Identifikator usklađivanja dokumentacije (npr. PATCH-053 u BM). Postojeći `PATCH-001` … `PATCH-077` ostaju legacy/stabilni identifikatori Kalendara kulture; **nema** retroaktivnog `KK-PATCH-*`. |
+| **PATCH** | Dokumentaciona zakrpa (Patch) | Identifikator usklađivanja dokumentacije (npr. PATCH-053 u BM). Postojeći `PATCH-001` … `PATCH-084` ostaju legacy/stabilni identifikatori Kalendara kulture; **nema** retroaktivnog `KK-PATCH-*`. |
 | **HF** | Hotfix / hitna korektivna ispravka | Generička oznaka hitnog produkcionog korektiva u paketnim oznakama (npr. **MOD-UX-01-HF1**, **MOD-UX-01-HF2**). Ordinal (`HF1`, `HF2`…) nije zasebna skraćenica. |
-| **PATCH-FS** | Zakrpa FS (Patch — Functional Specification) | Identifikator zakrpe FS dokumenta (npr. PATCH-FS-053, PATCH-FS-001 … PATCH-FS-077). PATCH-FS namespace ostaje nepromijenjen. |
+| **PATCH-FS** | Zakrpa FS (Patch — Functional Specification) | Identifikator zakrpe FS dokumenta (npr. PATCH-FS-053, PATCH-FS-001 … PATCH-FS-084). PATCH-FS namespace ostaje nepromijenjen. |
+| **KK-BUG** | Evidencija greške Kalendara kulture | Identifikator nalaza, nije Change Request. Aktivni primjeri: KK-BUG-003, KK-BUG-005. KK-BUG-001 i KK-BUG-004 ostaju van zatvorenog obuhvata. |
+| **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktično: Moderator, Urednik i gost. Običan registrovani korisnik ima automatske testove, bez praktične prijave. Ta prijava nije PASS. |
+| **KK-PAST-OCC** | Evidencijska oznaka zabrane održavanja u prošlosti | Nije samostalni Change Request. Povezana sa **CR-013**. |
+| **KK-AUTH-EDITOR-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorskog nacrta | Nije samostalni Change Request. |
+| **KK-AUTH-MF-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorske manifestacije na odobrenje | Nije samostalni Change Request. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. |
+| **KK-COVER-IMAGE-PRESENTATION** | Evidencijska oznaka ujednačenog javnog prikaza naslovnih fotografija događaja i manifestacija | Nije samostalni Change Request. Nije KK-BUG-001. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. |
+| **KK-PROVJERA-GOST** | Evidencijska oznaka provjere javnog kalendara bez prijave | Nije samostalni Change Request. Lokalno riješen kroz **CR-015**. |
+| **CR-008-NALAZ-OTKAZAN** | Evidencijska oznaka zaštite isticanja otkazanog događaja | Nije samostalni Change Request. Ne otvara CR-008 ponovo. |
+| **CR-012-BRISANJE-ODOBRENJE** | Evidencijska oznaka zapažanja o brisanju događaja na odobrenju sa isteklim održavanjima | Nije samostalni Change Request. Nije dio CR-018. Provjera završena 28.12.2026. Propust nije potvrđen. Vlasnik je prihvatio postojeće ponašanje. Nije otvoreni zadatak. |
 | **QA** | Osiguranje kvaliteta (Quality Assurance) | Oznaka QA odluke ili korektivnog prolaza (npr. QA-TS0108-01). |
 | **AC** | Acceptance Criteria | Identifikator acceptance kriterijuma u TS (npr. AC-NL-01). |
 | **GAP** | Gap | Dokumentacioni ili implementacioni jaz; vidi i `G-*`, `G-W*`, `G-NL-*` (§2.4). |
@@ -276,6 +285,8 @@ Isti princip važi za ostale postojeće runtime `source_module` vrijednosti:
 | **DU-03** | Nacrti bez Organizatora |
 | **DU-04** | Zahtjevi za Organizatora |
 | **DU-05** | Zahtjevi za Moderatore |
+| **DU-06** | Manifestacije na odobrenju |
+| **DU-07** | Predlozi isticanja |
 
 **DM** = Dashboard Moderatora (KK-TS-010.6).
 
@@ -385,7 +396,45 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.13 | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Registrovani `KK-BM` / `KK-FS` / `KK-TS` / `KK-IS` / `KK-IR` / `KK-RG` / `KK-FR` / `KK-CR-REG`. Runtime dual-key (`source_module`). `KK-TS-002` nije dodijeljen. FT-004 / Obavještenja uklonjeni iz aktivnog KK kataloga. PATCH / PATCH-FS KEEP. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 1.1.14 | 2026-08-17 | FT-004 / Obavještenja: finalna granica prema platformskom namespace-u (`DK-RG-001` / `DK-FR-001`). `TS-013` evidentiran kao istorijski document ID zamijenjen sa `DK-TS-001`. BM-OB nije KK prefiks. Istorijski changelog KEEP. Bez izmjene implementacije. |
 | 1.1.15 | 2026-08-17 | Granica namespace-a: pointer na `DK-DS-001`; `KN-*` rezervisan za Konkurse (dokumenti nijesu kreirani). Tenderi bez namespace-a. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
+| 1.1.16 | 2026-12-18 | Dodati CR-005, CR-006, CR-007, KK-BUG i KK-UX-NAV. PATCH do PATCH-078 i PATCH-FS do PATCH-FS-078. Bez novih document ID-eva. |
+| 1.1.17 | 2026-12-21 | Status CR-007: lokalna implementacija. PATCH-079 i PATCH-FS-079. Bez novih document ID-eva. |
+| 1.1.18 | 2026-12-21 | Moderatorska forma novog događaja. PATCH-080 i PATCH-FS-080. Bez novih document ID-eva. |
+| 1.1.19 | 2026-12-22 | Dodati CR-008, CR-009 i CR-010. PATCH-081 i PATCH-FS-081. Bez novih document ID-eva. |
+| 1.1.20 | 2026-12-22 | CR-009: upisana usvojena poslovna pravila. PATCH-082 i PATCH-FS-082. Bez novih document ID-eva. |
+| 1.1.21 | 2026-12-22 | CR-010 lokalna implementacija. PATCH-083 i PATCH-FS-083. Bez novih document ID-eva. |
+| 1.1.22 | 2026-12-23 | CR-010 završna lokalna evidencija i vizuelni standard modala. PATCH-084 i PATCH-FS-084. Bez novih document ID-eva. |
+| 1.1.23 | 2026-12-23 | CR-009 lokalna implementacija. PATCH-085 i PATCH-FS-085. CR-010 lokalno commitovan. Bez novih document ID-eva. |
+| 1.1.24 | 2026-12-25 | Dodat CR-011, DU-06 i DU-07. PATCH-090 i PATCH-FS-090. Bez novih document ID-eva. |
+| 1.1.25 | 2026-12-25 | Dodat CR-012. PATCH-092 i PATCH-FS-092. Bez novih document ID-eva. TS12-EV-26 ostaje tehnički identifikator kataloga Evidencije. |
+| 1.1.26 | 2026-12-25 | Dodat CR-013. KK-PAST-OCC evidentiran kao evidencijska oznaka povezana sa CR-013. PATCH-094 i PATCH-FS-094. Bez novih document ID-eva. |
+| 1.1.27 | 2026-12-25 | KK-AUTH-EDITOR-SUBMIT evidentiran kao evidencijska oznaka. Nije Change Request. PATCH-096 i PATCH-FS-096. Bez novih document ID-eva. |
+| 1.1.28 | 2026-12-25 | CR-008-NALAZ-OTKAZAN evidentiran kao evidencijska oznaka. Nije Change Request. PATCH-098 i PATCH-FS-098. Bez novih document ID-eva. |
+| 1.1.29 | 2026-12-25 | Dodat CR-014. PATCH-100 i PATCH-FS-100. Bez novih document ID-eva. |
+| 1.1.30 | 2026-12-25 | CR-014 lokalni commit i validacija. KK-AUTH-MF-SUBMIT evidentiran kao evidencijska oznaka. Nije Change Request. PATCH-101 i PATCH-FS-101. Bez novih document ID-eva. |
+| 1.1.31 | 2026-12-25 | KK-AUTH-MF-SUBMIT lokalna implementacija i tehnička validacija. Nije Change Request. PATCH-102 i PATCH-FS-102. Bez novih document ID-eva. |
+| 1.1.32 | 2026-12-25 | KK-AUTH-MF-SUBMIT lokalni commit i prihvatanje. Vlasnik je praktično potvrdio urednički prikaz i direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija automatski provjereni. Nije Change Request. PATCH-103 i PATCH-FS-103. Bez novih document ID-eva. |
+| 1.1.33 | 2026-12-25 | KK-COVER-IMAGE-PRESENTATION evidentiran kao evidencijska oznaka. Nije Change Request. Nije KK-BUG-001. Vlasnik je prihvatio ujednačeni prikaz. PATCH-104 i PATCH-FS-104. Bez novih document ID-eva. |
+| 1.1.34 | 2026-12-25 | Dodat CR-015. KK-PROVJERA-GOST evidentiran kao evidencijska oznaka povezana sa CR-015. Nije samostalni Change Request. PATCH-105 i PATCH-FS-105. Bez novih document ID-eva. |
+| 1.1.35 | 2026-12-25 | CR-015 lokalni commit i vlasnička praktična potvrda. KK-PROVJERA-GOST lokalno riješen kroz CR-015. KK-UX-NAV ažuriran prema stvarno izvršenim provjerama. PATCH-106 i PATCH-FS-106. Bez novih document ID-eva. |
+| 1.1.36 | 2026-12-25 | Dodat CR-016. PATCH-107 i PATCH-FS-107. Bez novih document ID-eva. |
+| 1.1.37 | 2026-12-25 | CR-016 lokalni commit i vlasnička praktična validacija 2/2. Dodat CR-017 kao Planned. PATCH-108, PATCH-109, PATCH-FS-108 i PATCH-FS-109. Bez novih document ID-eva. |
+| 1.1.38 | 2026-12-28 | CR-017 KEEP kao postojeći Planned unos. Dodati CR-018 i CR-019 kao Planned. Bez novih document ID-eva. |
+| 1.1.39 | 2026-12-28 | CR-017 lokalna implementacija i tehnička validacija. Status In Progress. PATCH-110 i PATCH-FS-110. CR-018 i CR-019 ostaju Planned. Bez novih document ID-eva. |
+| 1.1.40 | 2026-12-28 | CR-017 lokalni commit i vlasnička praktična validacija 4/4. Status ostaje In Progress do produkcionog prihvatanja. PATCH-111 i PATCH-FS-111. CR-018 i CR-019 ostaju Planned. Bez novih document ID-eva. |
+| 1.1.41 | 2026-12-28 | CR-018 lokalna implementacija i tehnička validacija. Status In Progress. PATCH-112 i PATCH-FS-112. Dodati BM-MOD-30, BM-UR-19 i BR-391. CR-019 ostaje Planned. Bez novih document ID-eva. |
+| 1.1.42 | 2026-12-28 | CR-018 lokalni commit i vlasnička praktična validacija U1, U2 i M1: 3/3 PASS. Status ostaje In Progress do produkcionog prihvatanja. PATCH-113 i PATCH-FS-113. Evidentirana evidencijska oznaka CR-012-BRISANJE-ODOBRENJE. CR-019 ostaje Planned. Bez novih document ID-eva. |
+| 1.1.43 | 2026-12-28 | Dodat CR-020 kao Planned. Red čekanja za isticanje događaja. CR-019 ostaje Planned. CR-012-BRISANJE-ODOBRENJE: provjera završena, propust nije potvrđen, vlasnik prihvatio postojeće ponašanje. Nije otvoreni zadatak. Bez novih document ID-eva. |
+| 1.1.44 | 2026-12-28 | CR-019 lokalna implementacija i tehnička validacija. Status In Progress. PATCH-114 i PATCH-FS-114. CR-020 ostaje Planned. Bez novih document ID-eva. |
+| 1.1.45 | 2026-12-28 | CR-019 lokalni commit i vlasnička praktična validacija: vizuelni prikaz i navigacija — PASS. Status ostaje In Progress do produkcionog prihvatanja. PATCH-115 i PATCH-FS-115. CR-020 ostaje Planned. Bez novih document ID-eva. |
+| 1.1.46 | 2026-12-28 | CR-020 lokalna implementacija i tehnička validacija. Status In Progress. Dodat BM-PK-47 i BR-392. PATCH-116 i PATCH-FS-116. TS12-EV-27–TS12-EV-30. Bez novih document ID-eva. |
+| 1.1.47 | 2026-12-28 | CR-020 dopuna dinamičkog prioriteta isticanja. Status In Progress. PATCH-117 i PATCH-FS-117. TS12-EV-31. Bez novih document ID-eva. |
+| 1.1.48 | 2026-12-29 | CR-020 završna dopuna objedinjenog odobravanja objave i predloga isticanja. Status In Progress. PATCH-118 i PATCH-FS-118. Bez novih document ID-eva. |
+| 1.1.49 | 2026-12-29 | CR-020 lokalni commit i vlasnička praktična validacija: sva četiri završna scenarija PASS. Status ostaje In Progress do produkcionog prihvatanja. PATCH-119 i PATCH-FS-119. Bez novih document ID-eva. |
+| 1.1.50 | 2026-12-29 | Vlasnik prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. PATCH-120 i PATCH-FS-120. Bez novih document ID-eva. |
+| 1.1.51 | 2026-12-29 | Lokalna ispravka dodatnih vremenski zavisnih KK fixture-a i kompletna KK kolekcija. Preostali pad je zastarjela asercija poslije CR-014. PATCH-121 i PATCH-FS-121. Bez novih document ID-eva. |
+| 1.1.52 | 2026-12-29 | Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalni commit. PATCH-122 i PATCH-FS-122. Bez novih document ID-eva. |
+| 1.1.53 | 2026-12-29 | Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Ta prijava nije PASS. PATCH-123 i PATCH-FS-123. Bez novih document ID-eva. |
 
 ---
 
-**Kraj dokumenta KK-RG-001 v1.1.15 (Stable)**
+**Kraj dokumenta KK-RG-001 v1.1.43 (Stable)**

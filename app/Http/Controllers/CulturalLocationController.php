@@ -27,12 +27,16 @@ class CulturalLocationController extends Controller
         return view('cultural-calendar.admin.locations.create', [
             'statuses' => CulturalLocation::STATUSES,
             'statusLabels' => CulturalLocation::STATUS_LABELS,
+            'map' => config('cultural_map'),
         ]);
     }
 
     public function store(CulturalLocationRequest $request): RedirectResponse
     {
-        CulturalLocation::create($request->validated());
+        CulturalLocation::create(array_merge(
+            $request->catalogAttributes(),
+            $request->coordinatesForPersist(false) ?? []
+        ));
 
         return redirect()
             ->route('cultural-locations.index')
@@ -45,12 +49,19 @@ class CulturalLocationController extends Controller
             'location' => $lokacije,
             'statuses' => CulturalLocation::STATUSES,
             'statusLabels' => CulturalLocation::STATUS_LABELS,
+            'map' => config('cultural_map'),
         ]);
     }
 
     public function update(CulturalLocationRequest $request, CulturalLocation $lokacije): RedirectResponse
     {
-        $lokacije->update($request->validated());
+        $payload = $request->catalogAttributes();
+        $coordinates = $request->coordinatesForPersist(true);
+        if ($coordinates !== null) {
+            $payload = array_merge($payload, $coordinates);
+        }
+
+        $lokacije->update($payload);
 
         return redirect()
             ->route('cultural-locations.index')

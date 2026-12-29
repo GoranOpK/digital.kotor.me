@@ -77,11 +77,6 @@
                                             @csrf
                                             <button type="submit" class="px-3 py-1.5 border border-green-300 rounded-md text-green-800 hover:bg-green-50">Objavi</button>
                                         </form>
-                                    @elseif(($manifestation->isDraft() || $manifestation->isReturnedForRevision()) && $manifestation->isModeratorCreated())
-                                        <form method="POST" action="{{ route('cultural-manifestations.submit', $manifestation) }}">
-                                            @csrf
-                                            <button type="submit" class="px-3 py-1.5 border border-blue-300 rounded-md text-blue-800 hover:bg-blue-50">Pošalji na odobrenje</button>
-                                        </form>
                                     @elseif($manifestation->isPendingApproval())
                                         <form method="POST" action="{{ route('cultural-manifestations.publish', $manifestation) }}">
                                             @csrf

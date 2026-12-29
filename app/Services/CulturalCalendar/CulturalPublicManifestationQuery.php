@@ -61,6 +61,77 @@ final class CulturalPublicManifestationQuery
     }
 
     /**
+     * Naslovna sekcija: najviše tri objavljene manifestacije koje su u toku ili predstoje.
+     * Period i istek dolaze iz ManifestationPeriodCalculator (CR-005). Istekle, bez perioda
+     * i sve koje nijesu objavljene ne ulaze. Redoslijed: u toku, zatim najbliži početak.
+     *
+     * @return Collection<int, CulturalManifestation>
+     */
+    public function homepageCurrentAndUpcoming(int $limit = 3, ?CarbonInterface $now = null): Collection
+    {
+        $now ??= now((string) config('app.timezone'));
+        $manifestations = $this->withDerivedPeriodSelect(
+            CulturalManifestation::query()->where('status', CulturalManifestation::STATUS_PUBLISHED)
+        )->with(['coverMedia', 'organizer'])->get();
+
+        $derivedIds = $manifestations
+            ->filter(fn (CulturalManifestation $manifestation): bool => ! $this->periodCalculator->hasCompleteManualPeriod($manifestation))
+            ->map(fn (CulturalManifestation $manifestation): int => (int) $manifestation->id)
+            ->all();
+        $grouped = $this->periodCalculator->relevantOccurrencesGroupedByManifestation($derivedIds);
+
+        $rows = [];
+        foreach ($manifestations as $manifestation) {
+            $period = $this->periodCalculator->calculateFromPrefetch(
+                $manifestation,
+                $grouped->get((int) $manifestation->id, collect())
+            );
+            if ($period === null || $this->periodCalculator->hasExpiredPeriod($period, $now)) {
+                continue;
+            }
+
+            $start = Carbon::parse($period['start']);
+            $end = Carbon::parse($period['end']);
+            $moment = Carbon::parse($now);
+            $inProgress = $moment->greaterThanOrEqualTo($start) && $moment->lessThanOrEqualTo($end);
+            $upcoming = $start->greaterThan($moment);
+            if (! $inProgress && ! $upcoming) {
+                continue;
+            }
+
+            $manifestation->setAttribute('homepage_period_label', $this->formatPeriodLabel($period));
+            $manifestation->setAttribute('homepage_period_start', $start->toDateTimeString());
+            $manifestation->setAttribute('homepage_in_progress', $inProgress);
+            $rows[] = $manifestation;
+        }
+
+        return collect($rows)
+            ->sort(function (CulturalManifestation $left, CulturalManifestation $right): int {
+                $phase = ((int) $right->getAttribute('homepage_in_progress')) <=> ((int) $left->getAttribute('homepage_in_progress'));
+                if ($phase !== 0) {
+                    return $phase;
+                }
+
+                $start = strcmp(
+                    (string) $left->getAttribute('homepage_period_start'),
+                    (string) $right->getAttribute('homepage_period_start')
+                );
+                if ($start !== 0) {
+                    return $start;
+                }
+
+                $name = strcmp(mb_strtolower((string) $left->naziv), mb_strtolower((string) $right->naziv));
+                if ($name !== 0) {
+                    return $name;
+                }
+
+                return $left->id <=> $right->id;
+            })
+            ->take($limit)
+            ->values();
+    }
+
+    /**
      * Aktivna lista sort: (1) datum početka, (2) naziv, (3) id.
      *
      * derived_period_start / derived_period_end: read-only MIN/MAX(datum) sa
@@ -119,7 +190,7 @@ final class CulturalPublicManifestationQuery
     {
         $mfTable = (new CulturalManifestation)->getTable();
         $query ??= $this->base();
-        [$periodStartSql, $periodStartBindings] = $this->derivedPeriodAggregateSql('MIN');
+        [$periodStartSql, $periodStartBindings] = $this->effectivePeriodSelectSql('MIN');
 
         return $query
             ->select([
@@ -147,8 +218,8 @@ final class CulturalPublicManifestationQuery
     {
         $mfTable = (new CulturalManifestation)->getTable();
 
-        [$periodStartSql, $periodStartBindings] = $this->derivedPeriodAggregateSql('MIN');
-        [$periodEndSql, $periodEndBindings] = $this->derivedPeriodAggregateSql('MAX');
+        [$periodStartSql, $periodStartBindings] = $this->effectivePeriodSelectSql('MIN');
+        [$periodEndSql, $periodEndBindings] = $this->effectivePeriodSelectSql('MAX');
 
         return $query
             ->select("{$mfTable}.*")
@@ -291,26 +362,29 @@ final class CulturalPublicManifestationQuery
      */
     private function expiredCancelledManifestationIds(?CarbonInterface $now = null): array
     {
-        $cancelledIds = CulturalManifestation::query()
+        $cancelled = CulturalManifestation::query()
             ->where('status', CulturalManifestation::STATUS_CANCELLED)
-            ->pluck('id')
-            ->map(fn ($id): int => (int) $id)
-            ->all();
+            ->get(['id', 'period_start', 'period_end']);
 
-        if ($cancelledIds === []) {
+        if ($cancelled->isEmpty()) {
             return [];
         }
 
-        $grouped = $this->periodCalculator->relevantOccurrencesGroupedByManifestation($cancelledIds);
+        $derivedIds = $cancelled
+            ->filter(fn (CulturalManifestation $manifestation): bool => ! $this->periodCalculator->hasCompleteManualPeriod($manifestation))
+            ->map(fn (CulturalManifestation $manifestation): int => (int) $manifestation->id)
+            ->all();
+        $grouped = $this->periodCalculator->relevantOccurrencesGroupedByManifestation($derivedIds);
 
         $expired = [];
-        foreach ($cancelledIds as $id) {
-            $period = $this->periodCalculator->periodFromOccurrences(
-                $grouped->get($id, collect())
+        foreach ($cancelled as $manifestation) {
+            $period = $this->periodCalculator->calculateFromPrefetch(
+                $manifestation,
+                $grouped->get((int) $manifestation->id, collect())
             );
 
             if ($this->periodCalculator->hasExpiredPeriod($period, $now)) {
-                $expired[] = $id;
+                $expired[] = (int) $manifestation->id;
             }
         }
 
@@ -343,6 +417,24 @@ final class CulturalPublicManifestationQuery
                 CulturalOccurrence::STATUS_CANCELLED,
                 CulturalOccurrence::STATUS_POSTPONED,
             ],
+        ];
+    }
+
+    /**
+     * Ručni par, kada su oba datuma upisana, ima prednost nad izvedenim MIN/MAX.
+     * Nepotpun par ne pravi hibridni period.
+     *
+     * @return array{0: string, 1: list<string>}
+     */
+    private function effectivePeriodSelectSql(string $aggregate): array
+    {
+        [$subquery, $bindings] = $this->derivedPeriodAggregateSql($aggregate);
+        $mfTable = (new CulturalManifestation)->getTable();
+        $column = strtoupper($aggregate) === 'MAX' ? 'period_end' : 'period_start';
+
+        return [
+            "CASE WHEN {$mfTable}.period_start IS NOT NULL AND {$mfTable}.period_end IS NOT NULL THEN {$mfTable}.{$column} ELSE {$subquery} END",
+            $bindings,
         ];
     }
 

@@ -1,0 +1,97 @@
+.kk-location-map-panel {
+    margin-top: 0.5rem;
+    padding: 0.875rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    background: #fff;
+}
+
+.kk-location-map-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+}
+
+.kk-location-map-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.kk-location-map-help {
+    margin: 0.25rem 0 0;
+    font-size: 0.8125rem;
+    color: #4b5563;
+    line-height: 1.45;
+}
+
+.kk-location-map-clear {
+    display: inline-block;
+    background: #fff;
+    color: #b91c1c;
+    border: 1px solid #b91c1c;
+    border-radius: 8px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kk-location-map-clear:hover {
+    background: #fef2f2;
+}
+
+.kk-location-map {
+    width: 100%;
+    height: 320px;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: #f3f4f6;
+}
+
+.kk-location-map.is-unavailable {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    height: auto;
+    padding: 1rem;
+    color: #6b7280;
+    font-size: 0.875rem;
+}
+
+.kk-location-map-status {
+    margin: 0.625rem 0 0;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #fcd34d;
+    border-radius: 0.375rem;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.kk-location-coordinate-readout {
+    margin: 0.625rem 0 0;
+    font-size: 0.8125rem;
+    color: #374151;
+}
+
+.kk-location-map .leaflet-control-attribution {
+    font-size: 11px;
+}
+
+@media (max-width: 640px) {
+    .kk-location-map {
+        height: 260px;
+    }
+
+    .kk-location-map-heading {
+        flex-direction: column;
+    }
+}

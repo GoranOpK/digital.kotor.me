@@ -95,7 +95,7 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
         [$entry, $occurrence] = $this->makePublishedWithOccurrence();
 
         $this->actingAs($this->modA)
-            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence]))
+            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence))
             ->assertRedirect(route('cultural-moderator-events.edit', $entry));
 
         $occurrence->refresh();
@@ -142,10 +142,10 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
         $newDatum = now()->addDays(40)->toDateString();
 
         $this->actingAs($this->modA)
-            ->post(route('cultural-moderator-events.occurrences.resume', [$entry, $occurrence->fresh()]), [
+            ->post(route('cultural-moderator-events.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => $newDatum,
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertRedirect(route('cultural-moderator-events.edit', $entry));
 
         $occurrence->refresh();
@@ -155,7 +155,7 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
         $this->assertSame(CulturalEventEntry::STATUS_PUBLISHED, $entry->fresh()->status);
     }
 
-    public function test_resume_rejects_location_fields(): void
+    public function test_resume_rejects_unknown_location(): void
     {
         CulturalOrganizerContext::set($this->modA, $this->orgA->id);
         [$entry, $occurrence] = $this->makePublishedWithOccurrence();
@@ -163,11 +163,11 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
 
         $this->actingAs($this->modA)
             ->from(route('cultural-moderator-events.edit', $entry))
-            ->post(route('cultural-moderator-events.occurrences.resume', [$entry, $occurrence->fresh()]), [
+            ->post(route('cultural-moderator-events.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => now()->addDays(50)->toDateString(),
                 'cjelodnevno' => '1',
                 'location_id' => 999,
-            ])
+            ]))
             ->assertRedirect(route('cultural-moderator-events.edit', $entry))
             ->assertSessionHasErrors('occurrence');
 
@@ -181,15 +181,15 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
         $this->occurrenceLifecycle->cancel($occurrence);
 
         $this->actingAs($this->modA)
-            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence->fresh()]))
+            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh()))
             ->assertRedirect(route('cultural-moderator-events.edit', $entry))
             ->assertSessionHasErrors('occurrence');
 
         $this->actingAs($this->modA)
-            ->post(route('cultural-moderator-events.occurrences.resume', [$entry, $occurrence->fresh()]), [
+            ->post(route('cultural-moderator-events.occurrences.resume', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh(), [
                 'datum' => now()->addDays(60)->toDateString(),
                 'cjelodnevno' => '1',
-            ])
+            ]))
             ->assertRedirect(route('cultural-moderator-events.edit', $entry))
             ->assertSessionHasErrors('occurrence');
 
@@ -203,7 +203,7 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
         $this->eventLifecycle->cancel($entry, $this->editor, 'Stop');
 
         $this->actingAs($this->modA)
-            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry->fresh(), $occurrence]))
+            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry->fresh(), $occurrence]), $this->occurrenceActionPayload($occurrence))
             ->assertSessionHasErrors('occurrence');
 
         $this->expectException(CulturalEventDomainException::class);
@@ -217,7 +217,7 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
         $entry->update(['status' => CulturalEventEntry::STATUS_ARCHIVED]);
 
         $this->actingAs($this->modA)
-            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry->fresh(), $occurrence]))
+            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry->fresh(), $occurrence]), $this->occurrenceActionPayload($occurrence))
             ->assertSessionHasErrors('occurrence');
 
         $this->assertSame(CulturalOccurrence::STATUS_PLANNED, $occurrence->fresh()->status);
@@ -231,7 +231,7 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
         CulturalOrganizerContext::set($this->modA, $this->orgA->id);
 
         $this->actingAs($this->modA)
-            ->post(route('cultural-moderator-events.occurrences.postpone', [$entryB, $occurrenceB]))
+            ->post(route('cultural-moderator-events.occurrences.postpone', [$entryB, $occurrenceB]), $this->occurrenceActionPayload($occurrenceB))
             ->assertForbidden();
     }
 
@@ -243,7 +243,7 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
         CulturalOrganizerContext::set($this->modA, $this->orgB->id);
 
         $this->actingAs($this->modA)
-            ->post(route('cultural-moderator-events.occurrences.postpone', [$entryA, $occurrenceA]))
+            ->post(route('cultural-moderator-events.occurrences.postpone', [$entryA, $occurrenceA]), $this->occurrenceActionPayload($occurrenceA))
             ->assertForbidden();
     }
 
@@ -261,7 +261,7 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
             ]);
 
         $this->actingAs($this->modA)
-            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence]))
+            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence))
             ->assertForbidden();
     }
 
@@ -271,12 +271,12 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
         [$entry, $occurrence] = $this->makePublishedWithOccurrence();
 
         $this->actingAs($this->modA)
-            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence]))
+            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence]), $this->occurrenceActionPayload($occurrence))
             ->assertRedirect();
 
         CulturalOrganizerContext::set($this->modA2, $this->orgA->id);
         $this->actingAs($this->modA2)
-            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence->fresh()]))
+            ->post(route('cultural-moderator-events.occurrences.postpone', [$entry, $occurrence->fresh()]), $this->occurrenceActionPayload($occurrence->fresh()))
             ->assertRedirect(route('cultural-moderator-events.edit', $entry))
             ->assertSessionHasErrors('occurrence');
 
@@ -320,7 +320,7 @@ class CulturalModeratorOccurrenceStatusTest extends TestCase
         ], $occurrencePayload);
 
         $occurrence = $this->occurrenceWriter->create($entry, $payload);
-        $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->eventLifecycle->approve($entry->fresh(), $this->editor);
 
         return [$entry->fresh(['occurrences']), $occurrence->fresh()];

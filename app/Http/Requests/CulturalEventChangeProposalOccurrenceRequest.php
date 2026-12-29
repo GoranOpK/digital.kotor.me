@@ -58,10 +58,27 @@ class CulturalEventChangeProposalOccurrenceRequest extends FormRequest
             }
 
             try {
-                app(OccurrenceWriter::class)->normalizeAndValidate(
+                $normalized = app(OccurrenceWriter::class)->normalizeAndValidate(
                     $this->domainPayload(),
                     validateNewLocation: $this->shouldValidateNewLocation()
                 );
+                $guard = app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class);
+                $source = $this->route('odrzavanje');
+                if ($source instanceof CulturalOccurrence) {
+                    $guard->assertOccurrenceUpdateAllowed($source, $normalized);
+                } else {
+                    $op = $this->route('operacija');
+                    if ($op instanceof \App\Models\CulturalEventChangeProposalOccurrence && $op->isUpdate()) {
+                        $op->loadMissing('sourceOccurrence');
+                        if ($op->sourceOccurrence !== null) {
+                            $guard->assertOccurrenceUpdateAllowed($op->sourceOccurrence, $normalized);
+                        } else {
+                            $guard->assertNewTerminAllowed($normalized);
+                        }
+                    } else {
+                        $guard->assertNewTerminAllowed($normalized);
+                    }
+                }
             } catch (CulturalEventDomainException $e) {
                 $validator->errors()->add('occurrence', $e->getMessage());
             }
