@@ -17,6 +17,7 @@ use App\Services\CulturalEventDomain\OccurrenceLifecycle;
 use App\Services\CulturalEventDomain\OccurrenceWriter;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
@@ -51,6 +52,14 @@ class CulturalOccurrenceDomainTest extends TestCase
         $this->eventLifecycle = app(EventLifecycle::class);
         $this->writer = app(OccurrenceWriter::class);
         $this->lifecycle = app(OccurrenceLifecycle::class);
+
+        Carbon::setTestNow(Carbon::parse('2026-08-15 12:00:00', config('app.timezone')));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_event_has_one_to_many_occurrences(): void

@@ -23,6 +23,7 @@ use App\Services\CulturalOrganizer\OrganizerCreationRequestSubmissionService;
 use App\Support\CulturalOrganizerContext;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -70,6 +71,12 @@ class CulturalActivityEmitterEventTest extends TestCase
         $this->lifecycle = app(EventLifecycle::class);
         $this->occurrenceWriter = app(OccurrenceWriter::class);
         $this->occurrenceLifecycle = app(OccurrenceLifecycle::class);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_event_create_submit_return_resubmit_approve(): void
@@ -185,10 +192,11 @@ class CulturalActivityEmitterEventTest extends TestCase
             'category_id' => $this->category->id,
         ]);
         $occ = $this->occurrenceWriter->create($expired, [
-            'datum' => now()->subDays(3)->toDateString(),
+            'datum' => now()->addDays(3)->toDateString(),
             'cjelodnevno' => true,
         ]);
         $this->lifecycle->publishDirectly($expired->fresh(), $this->editor);
+        Carbon::setTestNow(now()->addDays(5));
         $finished = $this->occurrenceLifecycle->finishIfExpiredAt($occ->fresh(), now());
         $this->assertNotNull($finished);
         $auto = $this->assertActivity('occ.auto_finish', ['target_id' => $occ->id]);

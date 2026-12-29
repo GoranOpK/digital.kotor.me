@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.40
+**Verzija:** 1.1.43
 **Datum:** 2026-12-29
 
 ---
@@ -142,6 +142,9 @@
 | PATCH-FS-117 | 2026-12-28 | **BM PATCH-117 / CR-020 dopuna.** BR-392: dinamički prioritet isticanja. Svi podobni događaji sa važećom uredničkom odlukom rangiraju se zajedno. Prva tri su istaknuta. Raniji kandidat može premjestiti događaj nižeg prioriteta na čekanje. Nije commitovano. Nije produkcija. Verzija 1.1.38. |
 | PATCH-FS-118 | 2026-12-29 | **BM PATCH-118 / CR-020 završna dopuna.** BR-381 i BR-392: objedinjeno odobravanje objave i predloga isticanja na događaju na odobrenju. Nije commitovano. Nije produkcija. Verzija 1.1.39. |
 | PATCH-FS-119 | 2026-12-29 | **Status only.** BR-381 i BR-392 nijesu mijenjani. Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. Verzija 1.1.40. |
+| PATCH-FS-120 | 2026-12-29 | **Status only.** BR-380 i BR-383 nijesu mijenjani. Vlasnik je prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. Nije commitovano. Nije produkcija. Verzija 1.1.41. |
+| PATCH-FS-121 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Lokalno ispravljeni vremenski zavisni KK fixture-i. KK kolekcija: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela asercija poslije CR-014, nije CR-013. Nije commitovano. Nije produkcija. Verzija 1.1.42. |
+| PATCH-FS-122 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. Verzija 1.1.43. |
 
 Napomena:
 
@@ -5641,13 +5644,13 @@ Skup za usklađenost čine datumi održavanja povezanih događaja u nacrtu, na o
 
 #### BR-380 – Unaprijeđeni generator (CR-007)
 
-**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkcija.
+**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkcija.
 
 Jedan generator zadržava dnevno, sedmično i mjesečno ponavljanje. Dozvoljava više termina po danu, proizvoljan period, uključujući jedan dan, pojedinačne lokacije i jednostavno kopiranje lokacije, cjelodnevna održavanja i datum bez vremena. Prije čuvanja postoji pregled, pojedinačna izmjena, dodavanje i uklanjanje. Jedna operacija ima najviše 100 održavanja. Zabrana identičnih održavanja u generatoru ostaje. Dostupan je pri kreiranju i izmjeni kod Moderatora i Urednika. Događaj i generisana održavanja čuvaju se transakcijski. Prethodno sačuvana održavanja ostaju. Korisnik može odustati od pripremljenog rasporeda i ponovo pokrenuti generator, bez dodatnih opcija zamjene i dopune.
 
 Kada je završetak broj održavanja, generator proizvodi tačno taj broj pojedinačnih održavanja. Ako broj nije djeljiv brojem dnevnih termina, posljednji datum sadrži samo potreban broj termina, redom definisanih termina. Djeljivost se ne zahtijeva. Pravilo važi za dnevno, sedmično i mjesečno ponavljanje. Kada je završetak krajnji datum, prave se sva odgovarajuća održavanja u periodu, najviše 100. Prelazak preko 100 odbija cijelu operaciju.
 
-**Kriterijum prihvatanja:** tehnički kriterijum je lokalno provjeren. Praktični kriterijum je djelimično potvrđen u evidentiranom obuhvatu. Kompletna praktična validacija nije završena.
+**Kriterijum prihvatanja:** tehnički kriterijum je lokalno provjeren. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS.
 
 **Status:** Approved
 
@@ -5687,11 +5690,11 @@ Prethodno čuvanje nacrta i prelazak na stranicu izmjene nijesu obavezni za obja
 
 #### BR-383 – Odgađanje sa određivanjem novog termina (CR-010)
 
-**Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BR-131 i postojeće odvojene akcije odgađanja i povratka u Planiran. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010.
+**Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BR-131 i postojeće odvojene akcije odgađanja i povratka u Planiran. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS.
 
 Odgađanje bez novog termina prevodi isto održavanje u Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju na isto održavanje i završava u Planiran. Naknadno „Odredi novi termin“ ažurira isto odgođeno održavanje. Izmjena lokacije je dozvoljena. Radnja je jedna transakcija. Novo održavanje se ne kreira. Ovlašćenja, istorija, newsletter i CR-005 ostaju. Otkazivanje se ne mijenja. EV-14 se evidentira kada se lokacija stvarno promijeni. Naknadna akcija koristi isti modal bez razloga odgađanja. Tehnička kolona `lifecycle_version` ne mijenja ova poslovna pravila.
 
-**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. Produkcija i dalje slijedi BR-131.
+**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. Produkcija i dalje slijedi BR-131.
 
 **Status:** Approved / In Progress
 
@@ -5893,3 +5896,6 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-28 | FS-001 v1.1.38 (PATCH-FS-117): BR-392 usklađen sa dinamičkim prioritetom isticanja. CR-020 ostaje In Progress. Nije commitovano. Nije produkcija. |
 | 2026-12-29 | FS-001 v1.1.39 (PATCH-FS-118): BR-381 i BR-392 usklađeni sa objedinjenim odobravanjem objave i predloga isticanja. CR-020 ostaje In Progress. Nije commitovano. Nije produkcija. |
 | 2026-12-29 | FS-001 v1.1.40 (PATCH-FS-119): status only. Vlasnik je potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 2026-12-29 | FS-001 v1.1.41 (PATCH-FS-120): status only. Vlasnik je prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. Nije commitovano. Nije produkcija. |
+| 2026-12-29 | FS-001 v1.1.42 (PATCH-FS-121): status only. Lokalno ispravljeni vremenski zavisni KK fixture-i. KK kolekcija: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela asercija poslije CR-014. Nije commitovano. Nije produkcija. |
+| 2026-12-29 | FS-001 v1.1.43 (PATCH-FS-122): status only. Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. |

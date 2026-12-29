@@ -345,6 +345,98 @@ class Cr007OccurrenceGeneratorHttpTest extends TestCase
         $this->assertSame(4, $entry->fresh()->occurrences()->count());
     }
 
+    public function test_editor_and_moderator_preview_cinema_counts_nine_ten_and_twenty_one(): void
+    {
+        $editorEntry = app(EventWriter::class)->createDraft($this->editor, [
+            'naslov' => 'Urednik bioskop',
+            'category_id' => $this->category->id,
+        ]);
+        $moderatorEntry = app(EventWriter::class)->createDraft($this->editor, [
+            'naslov' => 'Moderator bioskop',
+            'category_id' => $this->category->id,
+            'organizer_id' => $this->organizer->id,
+        ]);
+
+        foreach ([9, 10, 21] as $count) {
+            $editorPreview = $this->actingAs($this->editor)
+                ->postJson(route('cultural-event-entries.occurrences.generate', $editorEntry), $this->cinema(['count' => $count]))
+                ->assertOk()
+                ->json();
+            $moderatorPreview = $this->actingAs($this->moderator)
+                ->postJson(route('cultural-moderator-events.occurrences.generate', $moderatorEntry), $this->cinema(['count' => $count]))
+                ->assertOk()
+                ->json();
+
+            $this->assertSame($count, $editorPreview['count']);
+            $this->assertCount($count, $editorPreview['rows']);
+            $this->assertSame($count, $moderatorPreview['count']);
+            $this->assertCount($count, $moderatorPreview['rows']);
+        }
+
+        $ten = $this->actingAs($this->editor)
+            ->postJson(route('cultural-event-entries.occurrences.generate', $editorEntry), $this->cinema(['count' => 10]))
+            ->assertOk()
+            ->json('rows');
+        $this->assertSame('16:00:00', $ten[9]['vrijeme_od']);
+        $this->assertNotSame($ten[8]['datum'], $ten[9]['datum']);
+        $this->assertSame(0, $editorEntry->occurrences()->count());
+        $this->assertSame(0, $moderatorEntry->occurrences()->count());
+    }
+
+    public function test_preview_can_be_regenerated_after_discard_without_writing(): void
+    {
+        $editorEntry = app(EventWriter::class)->createDraft($this->editor, [
+            'naslov' => 'Urednik ponovo',
+            'category_id' => $this->category->id,
+        ]);
+        app(\App\Services\CulturalEventDomain\OccurrenceWriter::class)->create($editorEntry, [
+            'datum' => '2027-08-01',
+            'cjelodnevno' => true,
+        ]);
+
+        $this->actingAs($this->editor)
+            ->postJson(route('cultural-event-entries.occurrences.generate', $editorEntry), $this->cinema(['count' => 3]))
+            ->assertOk()
+            ->assertJsonPath('count', 3);
+        $this->assertSame(1, $editorEntry->occurrences()->count());
+
+        $regenerated = $this->actingAs($this->editor)
+            ->postJson(route('cultural-event-entries.occurrences.generate', $editorEntry), $this->cinema(['count' => 9]))
+            ->assertOk()
+            ->json();
+        $this->assertSame(9, $regenerated['count']);
+        $this->assertCount(9, $regenerated['rows']);
+        $this->assertSame(1, $editorEntry->occurrences()->count());
+
+        $this->actingAs($this->editor)
+            ->postJson(route('cultural-event-entries.occurrences.confirm', $editorEntry), [
+                'occurrences' => $regenerated['rows'],
+            ])
+            ->assertOk();
+        $this->assertSame(10, $editorEntry->fresh()->occurrences()->count());
+        $this->assertTrue($editorEntry->occurrences()->whereDate('datum', '2027-08-01')->exists());
+
+        $moderatorEntry = app(EventWriter::class)->createDraft($this->editor, [
+            'naslov' => 'Moderator ponovo',
+            'category_id' => $this->category->id,
+            'organizer_id' => $this->organizer->id,
+        ]);
+        $this->actingAs($this->moderator)
+            ->postJson(route('cultural-moderator-events.occurrences.generate', $moderatorEntry), $this->cinema(['count' => 3]))
+            ->assertOk()
+            ->assertJsonPath('count', 3);
+        $this->assertSame(0, $moderatorEntry->occurrences()->count());
+
+        $moderatorRegenerated = $this->actingAs($this->moderator)
+            ->postJson(route('cultural-moderator-events.occurrences.generate', $moderatorEntry), $this->cinema(['count' => 10]))
+            ->assertOk()
+            ->json();
+        $this->assertSame(10, $moderatorRegenerated['count']);
+        $this->assertCount(10, $moderatorRegenerated['rows']);
+        $this->assertSame('16:00:00', $moderatorRegenerated['rows'][9]['vrijeme_od']);
+        $this->assertSame(0, $moderatorEntry->occurrences()->count());
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>

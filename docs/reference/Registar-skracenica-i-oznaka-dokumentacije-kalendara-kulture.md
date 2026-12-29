@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.49
+**Verzija:** 1.1.52
 **Datum:** 2026-12-29
 
 ---
@@ -430,6 +430,9 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.47 | 2026-12-28 | CR-020 dopuna dinamičkog prioriteta isticanja. Status In Progress. PATCH-117 i PATCH-FS-117. TS12-EV-31. Bez novih document ID-eva. |
 | 1.1.48 | 2026-12-29 | CR-020 završna dopuna objedinjenog odobravanja objave i predloga isticanja. Status In Progress. PATCH-118 i PATCH-FS-118. Bez novih document ID-eva. |
 | 1.1.49 | 2026-12-29 | CR-020 lokalni commit i vlasnička praktična validacija: sva četiri završna scenarija PASS. Status ostaje In Progress do produkcionog prihvatanja. PATCH-119 i PATCH-FS-119. Bez novih document ID-eva. |
+| 1.1.50 | 2026-12-29 | Vlasnik prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. PATCH-120 i PATCH-FS-120. Bez novih document ID-eva. |
+| 1.1.51 | 2026-12-29 | Lokalna ispravka dodatnih vremenski zavisnih KK fixture-a i kompletna KK kolekcija. Preostali pad je zastarjela asercija poslije CR-014. PATCH-121 i PATCH-FS-121. Bez novih document ID-eva. |
+| 1.1.52 | 2026-12-29 | Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalni commit. PATCH-122 i PATCH-FS-122. Bez novih document ID-eva. |
 
 ---
 

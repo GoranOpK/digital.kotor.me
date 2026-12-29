@@ -11,7 +11,7 @@
 | --- | --- |
 | Lokalna implementacija | Izvršena i lokalno commitovana kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb` |
 | Tehnička validacija | Izvršena 2026-12-22 |
-| Praktična poslovna validacija | Djelimično izvršena u evidentiranom obuhvatu; kompletna validacija nije završena |
+| Praktična poslovna validacija | Vlasnik je 29.12.2026 prihvatio dosadašnji obuhvat. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS |
 | Produkcija | Nije implementirano |
 
 ## Ponašanje
@@ -30,4 +30,4 @@ Nema migracije. Javni PDF nije zamijenjen.
 - `tests/Feature/Cr007CalendarGeneratorStartDateTest.php`
 - `tests/Support/cr007_occurrence_concurrency.php`
 
-Praktični scenariji su u `cultural-calendar-test-checklist.md`. Potvrđeni koraci su evidentirani u stvarnom obuhvatu. Kompletna praktična validacija nije završena. CR-007 ostaje In Progress. Lokalno je commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkcija. CR-008 nije implementiran. CR-009 je lokalno implementiran i lokalno commitovan. CR-010 je lokalno implementiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`.
+Praktični scenariji su u `cultural-calendar-test-checklist.md`. Potvrđeni koraci ostaju u stvarnom obuhvatu. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji: urednička izmjena, bioskopski 9/10/21, pregled i korekcija, ponovno generisanje — pokriveni automatskim testovima, uključujući nova HTTP pokrića. Desktop i mobilni prikaz u poslovnom toku nije praktično provjeren i nije PASS. CR-007 ostaje In Progress. Lokalno je commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkcija. CR-008 nije implementiran. CR-009 je lokalno implementiran i lokalno commitovan. CR-010 je lokalno implementiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`.

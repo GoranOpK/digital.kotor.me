@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.40
+**Verzija:** 1.1.43
 **Datum:** 2026-12-29
 
 ---
@@ -136,6 +136,9 @@
 | PATCH-117 | 2026-12-28 | **CR-020 dopuna.** BM-PK-47: dinamički prioritet isticanja. Svi podobni događaji sa važećom uredničkom odlukom rangiraju se zajedno. Prva tri su istaknuta, ostali na čekanju. Raniji kandidat može premjestiti događaj nižeg prioriteta sa isticanja na čekanje. Originalna urednička odluka ostaje. Nije commitovano. Nije produkcija. |
 | PATCH-118 | 2026-12-29 | **CR-020 završna dopuna.** Na događaju na odobrenju sa otvorenim predlogom isticanja Urednik odobrava sa isticanjem ili bez isticanja, u istoj transakciji sa objavom i rangiranjem. Naknadna odluka na objavljenom događaju ostaje. Nije commitovano. Nije produkcija. |
 | PATCH-119 | 2026-12-29 | **Status only.** Poslovna pravila CR-020 nijesu mijenjana. Vlasnik je 29.12.2026 potvrdio praktičnu validaciju: sva četiri završna scenarija PASS. Obje lokalne CR-020 migracije uspješno izvršene, uz backup i očuvanje postojećih uredničkih odluka. Dva activity testa potvrđena na polaznom commitu kao postojeći baseline problem CR-013. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. Nije na `main`. Nije produkcija. |
+| PATCH-120 | 2026-12-29 | **Status only.** Poslovna pravila CR-007 i CR-010 nijesu mijenjana. Vlasnik je prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. Nije commitovano. Nije produkcija. |
+| PATCH-121 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Lokalno ispravljeni vremenski zavisni KK fixture-i, uključujući `CulturalEditorOccurrenceResumeTest` i `CulturalOccurrenceAutoFinishTest`. KK kolekcija: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela asercija poslije CR-014, nije CR-013. Nije commitovano. Nije produkcija. |
+| PATCH-122 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. |
 
 Napomena:
 
@@ -903,7 +906,7 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 
 ### BM-TR-22 — Odgađanje sa određivanjem novog termina (CR-010)
 
-> **Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BM-TR-15 i postojeće odvojene akcije odgađanja i povratka u Planiran. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010.
+> **Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BM-TR-15 i postojeće odvojene akcije odgađanja i povratka u Planiran. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS.
 >
 > Odgađanje bez novog termina ostavlja isto Održavanje u statusu Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju na isto Održavanje i završava u statusu Planiran. Naknadno određivanje novog termina ažurira isto Odgođeno Održavanje. Izmjena lokacije je dozvoljena. Cijela radnja je jedna transakcija. Novo Održavanje se ne kreira. Ovlašćenja, istorija akcija, newsletter i CR-005 validacije ostaju. Pravila otkazivanja se ne mijenjaju. Tehnička kolona `lifecycle_version` ne mijenja ova poslovna pravila.
 
@@ -948,7 +951,7 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 
 ### BM-TR-21 — Unaprijeđeni generator (CR-007)
 
-> **Lokalno stanje:** implementirano i tehnički validirano 2026-12-22. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkciono stanje.
+> **Lokalno stanje:** implementirano i tehnički validirano 2026-12-22. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkciono stanje.
 >
 > Jedan unaprijeđeni generator:
 >
@@ -975,7 +978,7 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 
 ## 5. Otvorena pitanja
 
-Za poglavlje BM-06 trenutno nema otvorenih poslovnih pitanja. Pravila BM-TR-21 su usvojena i lokalno implementirana. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkciono stanje. BM-TR-22 je usvojen i lokalno implementiran. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. BM-TR-23 je usvojen i lokalno implementiran. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Preostali scenariji su automatski, a ne praktično provjereni.
+Za poglavlje BM-06 trenutno nema otvorenih poslovnih pitanja. Pravila BM-TR-21 su usvojena i lokalno implementirana. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju CR-007. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS. Nije produkciono stanje. BM-TR-22 je usvojen i lokalno implementiran. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju CR-010. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. BM-TR-23 je usvojen i lokalno implementiran. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Preostali scenariji su automatski, a ne praktično provjereni.
 
 Teme koje nijesu obuhvaćene ovim poglavljem ne treba dodavati bez nove, izričito usvojene poslovne odluke i narednog numerisanog PATCH-a.
 

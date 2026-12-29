@@ -19,6 +19,7 @@ use App\Services\CulturalEventDomain\OccurrenceWriter;
 use App\Support\CulturalOrganizerContext;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
@@ -83,6 +84,14 @@ class CulturalEditorOccurrenceResumeTest extends TestCase
         $this->eventLifecycle = app(EventLifecycle::class);
         $this->occurrenceWriter = app(OccurrenceWriter::class);
         $this->occurrenceLifecycle = app(OccurrenceLifecycle::class);
+
+        Carbon::setTestNow(Carbon::parse('2026-08-15 12:00:00', config('app.timezone')));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_tm_occ_17_editor_resumes_org_null_published_postponed(): void

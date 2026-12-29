@@ -1,6 +1,16 @@
 # Kalendar kulture — testna evidencija i checklista
 
-**Poslednje ažuriranje:** 2026-12-25
+**Poslednje ažuriranje:** 2026-12-29
+
+## 0p. Lokalna ispravka vremenski zavisnih KK testova (lokalno commitovano)
+
+Grana `fix/kk-baseline-time-dependent-tests`, osnova `8cb92f82ea2f4ae481e4659c6f72133eb3ee58a1`. Izolovana baza `opstinakotor_digital_testing`. Poslovna logika i CR-013 pravila nijesu mijenjani. Testovi nijesu uklonjeni, asercije nijesu oslabljene.
+
+Lokalno ispravljeni fixture-i: `CulturalOccurrenceDomainTest`, `CulturalOccurrenceGeneratorTest`, tri testa `CulturalPatch064HomepagePostponedVisibilityTest`, dva activity testa, `CulturalEditorOccurrenceResumeTest` 15/15 PASS, 65 asercija, i `CulturalOccurrenceAutoFinishTest` 8/8 PASS. Kod scenarija isteka prvo se kreira važeće održavanje, zatim se simulira prolazak vremena, ili se vrijeme zamrzava prije fiksnih datuma.
+
+Kompletna KK kolekcija 29.12.2026, prvi prolaz: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad tada: zastarjela PHASE 6B asercija `CulturalPublicContentTypeSearchTest`. Vlasnik je odobrio usklađivanje sa CR-014. Test je preimenovan u `test_homepage_shows_eligible_manifestations_and_hides_ineligible` i potvrđuje prikaz podobne i neprikazivanje nepodobnih manifestacija. Ostale asercije fajla ostaju. Izolovano: 9/9 PASS, 102 asercije.
+
+Sedam GD testova preskače se jer podrazumijevani PHP CLI nema učitan GD (`;extension=gd` u `php.ini`). `php_gd.dll` postoji. Procesno `php -d extension=gd` učitava JPEG/PNG/WebP bez trajne izmjene konfiguracije; `php artisan test` to ne nasljeđuje. Završni rezultat KK kolekcije nad `opstinakotor_digital_testing`, uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. 54 baseline testa van KK obuhvata nijesu dirana. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija.
 
 ## 0o. CR-016 direktno slanje sa moderatorske forme kreiranja (lokalno)
 
@@ -82,7 +92,7 @@ Namjenski i povezani testovi 2026-12-22: 99/99 PASS, 826 asercija. Obuhvat: `Cr0
 
 Puna kolekcija 2026-12-22: 4257 testova, 4180 PASS, 54 BASELINE FAIL (12 errors i 42 failures), 23 preskočena, 49340 asercija. Nijedan neuspjeli test nije iz Kalendara kulture. U odnosu na prethodnu evidenciju od 4248 testova dodato je 9 testova i nema novih regresija Kalendara kulture.
 
-Praktična poslovna validacija CR-007 je **djelimično izvršena**. Kompletna praktična validacija **nije završena** i nije PASS.
+Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju CR-007. Već izvršeni poslovni scenariji se ne ponavljaju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu evidentirane kao PASS.
 
 Vlasnik je 2026-12-22 praktično potvrdio, u stvarnom obuhvatu:
 
@@ -114,7 +124,7 @@ Vlasnik je praktično potvrdio, u stvarnom obuhvatu:
 2. Ispravan rad CR-010 kod Moderatora — PASS u tom obuhvatu.
 3. Usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja — PASS u tom obuhvatu.
 
-To **nije** kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora iz §0g je usvojen i lokalno primijenjen. Vlasnička praktična potvrda svakog pojedinačnog modala nije evidentirana.
+Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju CR-010. Već izvršeni poslovni scenariji se ne ponavljaju. Preostali funkcionalni scenariji pokriveni su postojećim automatskim testovima. Zajednički vizuelni standard modalnih prozora iz §0g je usvojen i lokalno primijenjen. Vlasnička praktična potvrda svakog pojedinačnog modala nije izvršena i nije evidentirana kao PASS.
 
 ## 0h. CR-009 tehnička validacija (izvršeno) i praktična validacija (potvrđeno za nacrt i objavu)
 
@@ -128,11 +138,11 @@ Vlasnik je 2026-12-24 praktično potvrdio uspješan rad „Sačuvaj nacrt“ i �
 
 Ne ponavljaju se potvrđeni scenariji iz §0a, §0b, §0d i raniji 20/20 skup CR-005/CR-006.
 
-1. Urednik — izmjena događaja sa generatorom.
-2. Bioskopski raspored: 9, 10 i 21 održavanje.
-3. Pregled i korekcija rasporeda.
-4. Ponovno generisanje.
-5. Desktop i mobilni prikaz generatora u poslovnom toku Moderatora i Urednika.
+1. Urednik — izmjena događaja sa generatorom: funkcionalno pokriveno automatskim testovima. Praktična provjera nije izvršena i nije PASS.
+2. Bioskopski raspored: 9, 10 i 21 održavanje: funkcionalno pokriveno automatskim testovima. Praktična provjera nije izvršena i nije PASS.
+3. Pregled i korekcija rasporeda: funkcionalno pokriveno automatskim testovima. Praktična provjera nije izvršena i nije PASS.
+4. Ponovno generisanje: funkcionalno pokriveno automatskim testovima. Praktična provjera nije izvršena i nije PASS.
+5. Desktop i mobilni prikaz generatora u poslovnom toku Moderatora i Urednika: praktična provjera nije izvršena i nije PASS.
 6. Vlasnička vizuelna provjera naslovnog kalendara iz §0c.
 7. Prikaz javnog kalendara za gosta: pregledački potvrđen u CR-015 na desktopu i mobilnom prikazu. Vlasnička praktična provjera: PASS.
 8. Pregledački prikaz navigacije za običnog registrovanog korisnika: praktična prijava nije izvršena. Prava su potvrđena automatskim testovima.
@@ -294,6 +304,7 @@ Tekst ispod je ručna checklista iz jula 2026, prije kanonskog modela i prije ov
 | I3 | SMTP radi (newsletter) | ☐ | |
 | I4 | Cron: regular 6h + priority 5 min u Toolkit Scheduled Tasks; legacy weekly **nije** zakazan | ☐ | |
 | I5 | Hero slika i logo kalendara (`img/heroKK.jpg`, `KKLOGOC.png`) | ☐ | |
+| I6 | GD dostupan u odgovarajućem PHP okruženju, sa podrškom za JPEG, PNG i WebP | ☐ | |
 
 ---
 

@@ -84,6 +84,14 @@ class CulturalOccurrenceGeneratorTest extends TestCase
         $this->writer = app(OccurrenceWriter::class);
         $this->eventWriter = app(EventWriter::class);
         $this->eventLifecycle = app(EventLifecycle::class);
+
+        Carbon::setTestNow(Carbon::parse('2025-12-15 12:00:00', config('app.timezone')));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     // ─── TM-GEN-01 ───────────────────────────────────────────────

@@ -7,7 +7,7 @@
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED**.
-**Verzija:** 1.0.56
+**Verzija:** 1.0.59
 **Datum:** 2026-12-29
 
 ---
@@ -74,6 +74,9 @@
 | 1.0.54 | 2026-12-28 | **CR-020 dopuna.** Dinamički prioritet isticanja implementiran. Status ostaje In Progress. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.55 | 2026-12-29 | **CR-020 završna dopuna.** Objedinjeno odobravanje objave i predloga isticanja implementirano. Status ostaje In Progress. Praktična validacija završne dopune nije izvršena. Nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.56 | 2026-12-29 | **Status only.** CR-020 lokalno implementiran, tehnički i praktično validiran i lokalno commitovan. Vlasnik je 29.12.2026 potvrdio: sva četiri završna scenarija PASS. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.57 | 2026-12-29 | **Status only.** Vlasnik je prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. Potvrđeni vremenski zavisni testovi lokalno ispravljeni, nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.58 | 2026-12-29 | **Status only.** Lokalno ispravljeni dodatni vremenski zavisni KK fixture-i. KK kolekcija: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela asercija poslije CR-014. Nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.59 | 2026-12-29 | **Status only.** Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 

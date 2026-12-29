@@ -1077,7 +1077,7 @@ Izmjena nacrta: kompaktna tabela, centrirani modal za dodavanje i izmjenu, i zaj
 
 # 16. Unaprijeđeni generator (CR-007)
 
-**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22 na grani `feature/kk-cr-007-occurrence-generator`, od commita `37968373`. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkcija. CR-010 je opisan u §17.
+**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22 na grani `feature/kk-cr-007-occurrence-generator`, od commita `37968373`. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkcija. CR-010 je opisan u §17.
 
 Sljedivost: BM-TR-21 → BR-380. §3.5 ostaje opis ranijeg generatora bez pregleda.
 
@@ -1091,7 +1091,7 @@ Moderator zadržava aktivni organizatorski kontekst. Na kreiranju i izmjeni „D
 
 # 17. Odgađanje sa određivanjem novog termina (CR-010)
 
-**Lokalno stanje:** implementirano i tehnički validirano na grani `feature/kk-cr-010-postpone-modal`, od commita `26f1ca4`. Završna tehnička kontrola 2026-12-23. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Lokalno commitovano kao `7fd0c1a870b164717a339f356d938851d9c80503`. Nije produkcija. CR-010 ostaje In Progress.
+**Lokalno stanje:** implementirano i tehnički validirano na grani `feature/kk-cr-010-postpone-modal`, od commita `26f1ca4`. Završna tehnička kontrola 2026-12-23. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. Lokalno commitovano kao `7fd0c1a870b164717a339f356d938851d9c80503`. Nije produkcija. CR-010 ostaje In Progress.
 
 Sljedivost: BM-TR-22 → BR-383. §4.7 ostaje opis ranijeg i produkcionog mehanizma.
 

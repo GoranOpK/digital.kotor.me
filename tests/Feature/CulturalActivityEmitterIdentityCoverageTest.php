@@ -288,7 +288,7 @@ class CulturalActivityEmitterIdentityCoverageTest extends TestCase
             'category_id' => $this->category->id,
         ]);
         $this->occurrenceWriter->create($expired, [
-            'datum' => '2020-01-01',
+            'datum' => now()->addDays(3)->toDateString(),
             'cjelodnevno' => true,
         ]);
         $this->lifecycle->publishDirectly($expired->fresh(), $this->editor);
@@ -298,6 +298,7 @@ class CulturalActivityEmitterIdentityCoverageTest extends TestCase
             'event_entry_ids' => [$expired->id],
         ]);
         app(ManifestationLifecycle::class)->publishDirectly($mf->fresh(), $this->editor);
+        Carbon::setTestNow(now()->addDays(5));
         $archived = app(ManifestationLifecycle::class)->archiveIfEligible($mf->fresh());
 
         $row = CulturalActivityRecord::query()->where('event_type', 'mf.auto_archive')->sole();

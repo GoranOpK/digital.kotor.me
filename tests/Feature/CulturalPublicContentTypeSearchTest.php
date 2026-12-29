@@ -380,13 +380,31 @@ class CulturalPublicContentTypeSearchTest extends TestCase
         );
     }
 
-    public function test_homepage_still_has_no_manifestation_cards(): void
+    public function test_homepage_shows_eligible_manifestations_and_hides_ineligible(): void
     {
-        $this->makePublishedManifestation('HOME_MF_SHOULD_NOT_APPEAR', '2026-08-20');
+        $this->makePublishedManifestation('HOME_MF_ELIGIBLE', '2026-08-20');
+        $this->makePublishedManifestation('HOME_MF_EXPIRED', '2026-07-01');
+        $this->makeManifestation(CulturalManifestation::STATUS_DRAFT, 'HOME_MF_DRAFT');
+        $cancelled = $this->makePublishedManifestation('HOME_MF_CANCELLED', '2026-08-21');
+        $cancelled->update([
+            'status' => CulturalManifestation::STATUS_CANCELLED,
+            'cancelled_at' => now(),
+        ]);
+        $archived = $this->makePublishedManifestation('HOME_MF_ARCHIVED', '2026-08-22');
+        $archived->update([
+            'status' => CulturalManifestation::STATUS_ARCHIVED,
+            'archived_at' => now(),
+        ]);
 
         $home = $this->actingAs($this->user)->get(route('cultural-calendar.index'));
         $home->assertOk();
-        $home->assertDontSee('HOME_MF_SHOULD_NOT_APPEAR', false);
+        $home->assertSee('Aktuelne i najavljene manifestacije', false);
+        $home->assertSee('HOME_MF_ELIGIBLE', false);
+        $home->assertSee('class="kk-mf-home-card"', false);
+        $home->assertDontSee('HOME_MF_EXPIRED', false);
+        $home->assertDontSee('HOME_MF_DRAFT', false);
+        $home->assertDontSee('HOME_MF_CANCELLED', false);
+        $home->assertDontSee('HOME_MF_ARCHIVED', false);
         $home->assertDontSee('Detalji manifestacije', false);
         $home->assertSee('tip=dogadjaji', false);
     }
