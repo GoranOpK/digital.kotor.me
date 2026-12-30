@@ -1,9 +1,11 @@
 # CR-018 — Reorganizacija forme za uređivanje nacrta događaja
 
+> **Važeći status (30.12.2026): Closed.** Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-28
 **Grana:** `feature/kk-cr-018-draft-edit-workflow`
 **Osnova:** `df0849b4aa53f78ba518eff1a7c7425a20b926ca` (`feature/kk-cr-017-location-geospatial-registry`)
-**Status:** In Progress
+**Status:** Closed (do 30.12.2026: In Progress)
 **Normativno:** KK-BM-001 v1.1.34 BM-MOD-30 i BM-UR-19; KK-FS-001 v1.1.34 BR-391; KK-TS-003 v0.1.41; KK-TS-010 v1.0.46; KK-RG-001 v1.1.42 UPDATE
 
 ## Stanje

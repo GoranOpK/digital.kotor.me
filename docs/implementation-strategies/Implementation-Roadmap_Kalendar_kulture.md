@@ -6,9 +6,9 @@
 **Naziv:** Implementation Roadmap — Kalendar kulture V1  
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
-**Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED**.
-**Verzija:** 1.0.62
-**Datum:** 2026-12-29
+**Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED** (istorijski). Post-V1 paket CR-005–CR-020 = **PRODUCTION ACCEPTED 2026-12-30** (`f3545420`).
+**Verzija:** 1.0.63
+**Datum:** 2026-12-30
 
 ---
 
@@ -80,6 +80,7 @@
 | 1.0.60 | 2026-12-29 | **Status only.** Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.61 | 2026-12-29 | **Status only.** KK-SEC-001 produkcijski prihvaćen. Lokalna integracija KK lanca na `integrate/kk-cr-005-020` tehnički validirana. Nije na `main`. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.62 | 2026-12-29 | **Status only.** Evidentirani KK-PROD-TEST-DATA i KK-PROD-ARCHIVE. Vlasnik je potvrdio da na produkciji nema stvarnih događaja. Nijedan korak nije izvršen. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.63 | 2026-12-30 | **Status only.** Produkcijsko prihvatanje CR-005–CR-020 (PR #112, `f3545420`, batch 116). KK-PROD-TEST-DATA izvršeno. KK-PROD-ARCHIVE uspješno potvrđen. Dodat odjeljak o post-V1 paketu. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 
@@ -463,7 +464,23 @@ analiza → implementacija → test → review → merge → deploy
 | **Cilj** | Kontrolni punkt nakon Faze 8 (§8): testovi, review, smoke, posmatranje. |
 | **Rezultat** | **Kalendar kulture V1 = COMPLETE.** **V1 TECHNICAL VERIFICATION = PASS.** **BLOCKS V1 CLOSEOUT = NO.** Runtime closed. Physical B3 DROP = **DEFERRED / POST-V1**. MED = **FORMALLY CLOSED**. MED-I4B = **DEFERRED / NON-BLOCKING**. |
 | **KEEP V1** | **Audit:** failure isolation; no durable replay; no outbox/queue; `repeatable()` uniqueness limitation; no filter/search/export/show; historical rows immutable. **Newsletter:** crash-after-SMTP duplicate window; no queue/outbox; organizer listing URL omitted; legacy physical artifacts remain. **Manifestation:** delete OOS. **Public / legacy:** B3 `cultural_events` physical DROP deferred; day view without badge/detail-link (TD-TS9-01). **Administracija:** ADMIN-AUDIT-02 test gap; ADMIN-AUDIT-04 dead Media remnants. |
-| **Zatim** | Nema numerisane **Faze 9** u ovom KK-IR-001. Post-V1: B3 physical cleanup (uz production read-only recheck); MED-I4B vizueli; obsolete `cultural_media` schema. CR-017 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-018 je lokalno implementiran, tehnički i praktično validiran 3/3 i lokalno commitovan, nije produkcija. CR-019 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. CR-020 je lokalno implementiran, tehnički i praktično validiran i lokalno commitovan, nije produkcija. Lokalna integracija na `integrate/kk-cr-005-020` je tehnički validirana 29.12.2026. Nije na `main`. Nije produkcija. |
+| **Zatim** | Nema numerisane **Faze 9** u ovom KK-IR-001. Post-V1: B3 physical cleanup (uz production read-only recheck); MED-I4B vizueli; obsolete `cultural_media` schema. Paket CR-005–CR-020 produkcijski je prihvaćen 30.12.2026 (vidi naredni odjeljak). |
+
+### Post-V1 paket CR-005–CR-020
+
+Ovaj paket nije numerisana Faza 9.
+
+| Stavka | Opis |
+|--------|------|
+| **Status** | **PRODUCTION ACCEPTED 2026-12-30.** CR-005–CR-020 = Closed. |
+| **Integracija** | KK-SEC-001 kroz PR #111. Lokalna integracija `integrate/kk-cr-005-020` validirana 29.12.2026 i spojena kroz PR #112. Prihvaćeni HEAD `f35454202174b11b62865590f328eac655b206b9`. |
+| **Migracije** | Svih sedam novih migracija izvršeno u batchu 116. |
+| **Testovi** | KK 1421/1421 PASS, 8813 asercija. Puna regresija: 4530 testova, 4482 PASS, 24 failed, 8 errors, 16 skipped; nema novih regresija u odnosu na prethodno validirani baseline. Neizvršene praktične provjere nijesu PASS. |
+| **KK-PROD-TEST-DATA** | Izvršeno i kontrolno validirano 30.12.2026: uklonjena 92 testna reda (13 legacy događaja, 17 događaja, 35 održavanja, 2 manifestacije, 2 medijska zapisa, 9 veza oznaka, 14 testnih newsletter zapisa) i dvije fizičke testne fotografije. Završna kontrola: 106 tabela, 92 korisnika, 4 konkursa, 35 prijava. Svih osam prethodno pauziranih zakazanih zadataka ponovo je aktivno. Nakon prvog pokušaja čišćenja vlasnik je prijavio nestanak svih podataka iz produkcione baze. Tačan uzrok nije utvrđen; naknadna provjera pokazala je `general_log = OFF` i `log_bin = OFF`. Baza je vraćena importom postojećeg backupa i provjerena, a vlasnik je praktično potvrdio funkcionalnost konkursa i Kalendara kulture. Ponovljeno čišćenje izvršeno je pojedinačnim ciljanim `DELETE` naredbama, uz međukontrole. Završna kontrola potvrdila je nepromijenjene kontrolne brojeve zaštićenih podataka i uklanjanje svih 92 odobrena testna reda. |
+| **KK-PROD-ARCHIVE** | Vlasnik je 30.12.2026 potvrdio uspješnu produkcijsku provjeru automatskog arhiviranja. |
+| **GD** | Vlasnik je potvrdio da GD na produkciji podržava JPEG, PNG i WebP. |
+| **KK-BUG-001** | Funkcionalni javni pristup uploadovanoj fotografiji na produkciji potvrdio je vlasnik 30.12.2026. Tehnički tip i odredište simboličkog linka nijesu potvrđeni, jer Tinker provjera nije dala upotrebljiv rezultat. Izostanak rezultata ne znači da je link neispravan. |
+| **Preostalo** | B3, MED-I4B, zastarjele `cultural_media` kolone, ADMIN-AUDIT-02, ADMIN-AUDIT-04 i KK-PDF-MODERATOR. Detalji: `docs/tehnicka-dokumentacija/kk-production-close-20261230.md`. |
 
 ---
 

@@ -1,6 +1,6 @@
 # Status projekta i indeks dokumentacije
 
-**Poslednje ažuriranje:** 2026-12-29
+**Poslednje ažuriranje:** 2026-12-30
 
 Portal **digital.kotor.me** — Laravel 12 aplikacija Opštine Kotor. **Konceptualni model:** [platforma + cjeline](architecture-overview.md#konceptualni-model-projekta-važeće) — trenutno produkcija: biblioteka dokumenata (platforma), kalendar kulture, Podrška ženskom preduzetništvu. Hosting: Plesk.
 
@@ -17,7 +17,7 @@ Pregled po **cjelinama** (v. [architecture-overview.md](architecture-overview.md
 | **Platforma** | JMB/JMBG enkripcija | **6/6 CLOSED / PRODUCTION ACCEPTED.** Plaintext retired na NULL (72). Encrypted autoritativan. Lookup uniqueness. `JMB_PLAINTEXT_RETIREMENT_ENABLED=true` obavezan produkcijski runtime. Fizički DROP kolona izvan closeout-a. | [jmb-encryption.md](jmb-encryption.md) |
 | **Platforma** | Biblioteka dokumenata + MEGA | **Produkcija** | [document-library-and-mega.md](document-library-and-mega.md) |
 | **Kalendar kulture** | V1 pregled, admin, newsletter | **Produkcija (V1 baseline)** | [cultural-calendar.md](cultural-calendar.md) |
-| **Kalendar kulture** | Lokalni skup CR-005–CR-020 i povezani nalazi | **Lokalno integrisan na `integrate/kk-cr-005-020`. Nije na `main`; nije produkcija.** KK-SEC-001 je na `origin/main` i produkcijski prihvaćen 29.12.2026. Jedinstvena evidencija otvorenih, odloženih i djelimično validiranih zadataka je u odjeljku ispod. | [cultural-calendar.md](cultural-calendar.md), [Change-Request-Register.md](../change-requests/Change-Request-Register.md), [kk-sec-001-admin-seeders.md](kk-sec-001-admin-seeders.md) |
+| **Kalendar kulture** | Paket CR-005–CR-020 i povezane korekcije | **Produkcija.** Vlasnik je 30.12.2026 prihvatio paket na `f3545420` (PR #112). KK-SEC-001 (PR #111) prihvaćen je 29.12.2026. | [kk-production-close-20261230.md](kk-production-close-20261230.md), [cultural-calendar.md](cultural-calendar.md), [Change-Request-Register.md](../change-requests/Change-Request-Register.md), [kk-sec-001-admin-seeders.md](kk-sec-001-admin-seeders.md) |
 | **Podrška ženskom preduzetništvu** | Prijave (1a/1b, biznis plan) | **Produkcija** | [application-lifecycle.md](application-lifecycle.md) |
 | **Podrška ženskom preduzetništvu** | Evaluacija i komisija | **Produkcija** | [application-lifecycle.md](application-lifecycle.md) |
 | **Podrška ženskom preduzetništvu** | Ugovori i izvještaji | **Produkcija** (osnovni tok) | [application-lifecycle.md](application-lifecycle.md) |
@@ -33,6 +33,31 @@ Pregled po **cjelinama** (v. [architecture-overview.md](architecture-overview.md
 ---
 
 ## Kalendar kulture — jedinstvena evidencija otvorenih, odloženih i djelimično validiranih zadataka
+
+**Datum evidencije:** 2026-12-30
+**Prihvaćeni HEAD:** `f35454202174b11b62865590f328eac655b206b9`. Lokalni `main`, GitHub i produkcija bili su usklađeni.
+**Integracija:** KK-SEC-001 kroz PR #111; CR-005–CR-020 kroz PR #112.
+**Detalji:** [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
+### Važeće stanje 30.12.2026
+
+| Oznaka | Važeći status | Preostali korak |
+| --- | --- | --- |
+| **KK-INT-PROD** | **Završeno.** Vlasnik je izričito prihvatio produkcijski paket. Deploy izvršen. Sedam migracija u batchu 116. KK testovi 1421/1421 PASS, 8813 asercija, bez novih regresija. | Nema. |
+| **CR-005–CR-020** | **Closed.** Produkcijski prihvaćeni. | Nema. Neizvršene praktične provjere, uključujući CR-007, CR-010 i CR-013, ostaju neizvršene i nijesu PASS. |
+| **KK-BUG-003, KK-BUG-005, KK-UX-NAV, KK-PAST-OCC, KK-AUTH-EDITOR-SUBMIT, CR-008-NALAZ-OTKAZAN, KK-AUTH-MF-SUBMIT, KK-COVER-IMAGE-PRESENTATION** | **U produkciji** kroz isti prihvaćeni paket. | Nema. Stvarni obuhvat provjera ostaje onaj iz istorijske evidencije ispod. |
+| **Ispravke KK testova** | Uključene u `main` kroz PR #112. | Nema. |
+| **GD testovi medija** | Vlasnik je potvrdio da GD na produkciji podržava JPEG, PNG i WebP. Lokalni CLI i dalje koristi procesno učitavanje GD. | Lokalno pokretanje uz procesno učitan GD. |
+| **KK-BUG-001** | **Funkcionalno potvrđeno.** Vlasnik je potvrdio funkcionalni javni pristup uploadovanoj fotografiji na produkciji. | Vidi KK-BUG-001-OKRUZENJE. |
+| **KK-BUG-001-OKRUZENJE** | Tehnički tip i odredište simboličkog linka nijesu potvrđeni, jer Tinker provjera nije dala upotrebljiv rezultat. Izostanak rezultata ne znači da je link neispravan. | Po odluci vlasnika. |
+| **KK-PROD-TEST-DATA** | **Završeno.** Izvršeno i kontrolno validirano 30.12.2026: uklonjena 92 testna reda (13 legacy događaja, 17 događaja, 35 održavanja, 2 manifestacije, 2 medijska zapisa, 9 veza oznaka, 14 testnih newsletter zapisa) i dvije fizičke testne fotografije. Završna kontrola: 106 tabela, 92 korisnika, 4 konkursa, 35 prijava. Svih osam prethodno pauziranih zakazanih zadataka ponovo je aktivno. Nakon prvog pokušaja čišćenja vlasnik je prijavio nestanak svih podataka iz produkcione baze. Tačan uzrok nije utvrđen; naknadna provjera pokazala je `general_log = OFF` i `log_bin = OFF`. Baza je vraćena importom postojećeg backupa i provjerena, a vlasnik je praktično potvrdio funkcionalnost konkursa i Kalendara kulture. Ponovljeno čišćenje izvršeno je pojedinačnim ciljanim `DELETE` naredbama, uz međukontrole. Završna kontrola potvrdila je nepromijenjene kontrolne brojeve zaštićenih podataka i uklanjanje svih 92 odobrena testna reda. | Tačan uzrok prijavljenog nestanka svih podataka ostaje neutvrđen. Poznate činjenice i kontrole nakon oporavka su u kk-production-close-20261230.md §2.2. |
+| **KK-PROD-ARCHIVE** | **Završeno.** Vlasnik je 30.12.2026 potvrdio uspješnu produkcijsku provjeru automatskog arhiviranja. | Nema. |
+| **B3, MED-I4B, `cultural_media` cleanup, ADMIN-AUDIT-02, ADMIN-AUDIT-04, KK-PDF-MODERATOR** | Nepromijenjeno, prema odjeljku E. Uklanjanje 13 legacy događaja ne zatvara B3. | Prema odjeljku E. |
+| **V1-HEAD-PROD** | Potvrđeni produkcijski HEAD je `f3545420`, koji u istoriji sadrži `4595a14`. Zaseban deploy samog `4595a14` nije potvrđen. | Nema. |
+
+### Istorijska evidencija od 29.12.2026
+
+Odjeljci A–G ispod čuvaju stanje prije produkcijskog prihvatanja i stvarne rezultate testiranja. Za važeći status mjerodavna je tabela iznad. Odložene stavke iz odjeljka E i dalje važe.
 
 **Datum evidencije:** 2026-12-29
 **Grana:** `integrate/kk-cr-005-020`
@@ -136,6 +161,10 @@ Ovi zahtjevi nijesu ponovo otvoreni. Ostaju In Progress samo zato što nijesu na
 
 ### H. Preporučeni redoslijed preostalog rada
 
+1. Paket CR-005–CR-020 je zatvoren. Nema otvorenog razvojnog zahtjeva Kalendara kulture. Odložene stavke iz odjeljka E pokreću se samo po odluci vlasnika.
+
+Istorijski redoslijed od 29.12.2026:
+
 1. KK-INT-PROD: lokalna integracija je tehnički validirana 29.12.2026. na `integrate/kk-cr-005-020`. Preostaju push, merge na `main`, produkcijski deploy, produkcijske migracije i prihvatanje, samo uz odluku vlasnika. KK-SEC-001 je produkcijski prihvaćen 29.12.2026. Vlasnik je 29.12.2026 potvrdio da na produkciji nema stvarnih događaja. KK-PROD-TEST-DATA: jednokratna kontrolisana sanacija testnih podataka, tek poslije READ-ONLY inventara, provjere zavisnosti, backupa i posebnog odobrenja vlasnika. Manifestacije samo uz posebnu potvrdu. Sačuvati korisnike, organizatore, ovlašćenja, kataloge i ostale module. KK-PROD-ARCHIVE: završna produkcijska provjera automatskog arhiviranja završenih događaja. Vlasnik je 29.12.2026 prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Ta praktična prijava nije izvršena i nije PASS. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS. U završnoj kontrolnoj listi deploy-a: produkcijska provjera KK-BUG-001 / `public/storage` i eventualno uspostavljanje linka; provjera dostupnosti GD sa podrškom za JPEG, PNG i WebP u odgovarajućem PHP okruženju. CR-012, CR-013, KK-AUTH-EDITOR-SUBMIT, CR-008-NALAZ-OTKAZAN, CR-014, KK-AUTH-MF-SUBMIT, KK-COVER-IMAGE-PRESENTATION, CR-015, CR-016, CR-017, CR-018, CR-019 i CR-020 ostaju do tog prihvatanja. KK-BUG-001 ostaje produkcijski otvoren i nije zatvoren vizuelnom korekcijom. CR-018 je lokalno implementiran, praktično potvrđen 3/3 i lokalno commitovan. CR-019 je lokalno implementiran, praktično potvrđen i lokalno commitovan. CR-020 je lokalno implementiran, praktično potvrđen i lokalno commitovan. CR-012-BRISANJE-ODOBRENJE nije otvoreni zadatak: provjera je završena, propust nije potvrđen i vlasnik je prihvatio postojeće ponašanje.
 
 ---
@@ -167,6 +196,7 @@ Ovi zahtjevi nijesu ponovo otvoreni. Ostaju In Progress samo zato što nijesu na
 | [document-library-and-mega.md](document-library-and-mega.md) | Upload, MEGA, kvota, istek |
 | [cultural-calendar.md](cultural-calendar.md) | Događaji, newsletter, kk_admin |
 | [cultural-calendar-test-checklist.md](cultural-calendar-test-checklist.md) | Checklista prije objave |
+| [kk-production-close-20261230.md](kk-production-close-20261230.md) | Završno produkcijsko prihvatanje CR-005–CR-020 |
 
 ### Operativa
 
@@ -206,7 +236,7 @@ Indeks: [README.md](README.md) — Plesk, MEGA setup, cleanup, code review izvje
 Vidi [project-todo.md](project-todo.md) za platformski spisak. Otvoreni, odloženi i djelimično validirani zadaci Kalendara kulture vode se u odjeljku iznad. **Redoslijed tima:**
 
 1. **e-Plaćanje** — trenutni razvojni prioritet. Aplikacioni kod se razvija lokalno; produkcioni deploy aplikacionog koda nije odobren.
-2. **Kalendar kulture** — lokalni skup CR-005–CR-013 nije na `main` i nije produkcija. Preostali koraci su u evidenciji Kalendara kulture u ovom dokumentu.
+2. **Kalendar kulture** — paket CR-005–CR-020 produkcijski je prihvaćen 30.12.2026. Preostale odložene stavke su u evidenciji Kalendara kulture u ovom dokumentu.
 3. **Konkurs za mlade u preduzetništvu** (`omladinsko`) — odložen za sada
 4. **Tenderi** — stub / future module (namespace nije usvojen)
 5. Uputstva za Predsjednika i članove komisije (dokumentacija)

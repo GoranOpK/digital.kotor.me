@@ -1,6 +1,6 @@
 # Tehnička dokumentacija — digital.kotor.me
 
-**Poslednje ažuriranje:** 2026-12-18
+**Poslednje ažuriranje:** 2026-12-30
 
 Centralni folder za svu tehničku dokumentaciju projekta: konvencije, indeks, arhitektura, moduli, deploy i operativni zapisi.
 
@@ -41,19 +41,20 @@ Centralni folder za svu tehničku dokumentaciju projekta: konvencije, indeks, ar
 | [business-rules.md](business-rules.md) | Adresa, JMB/PIB, bodovi, dokumenti |
 | [document-library-and-mega.md](document-library-and-mega.md) | Biblioteka, MEGA / server-side arhiva, kvota, limiti, duplikati, fingerprint dijagnostika |
 | [cultural-calendar.md](cultural-calendar.md) | Kalendar kulture — pregled stanja |
-| [cr-005-manifestation-period.md](cr-005-manifestation-period.md) | CR-005, lokalno commitovan |
-| [cr-012-reject-expired-events.md](cr-012-reject-expired-events.md) | CR-012, lokalno commitovan, praktično 5/5, nije produkcija |
-| [cr-013-occurrence-expiry-guard.md](cr-013-occurrence-expiry-guard.md) | CR-013, lokalno commitovan, praktično 3/3, nije produkcija |
-| [cr-014-homepage-manifestations.md](cr-014-homepage-manifestations.md) | CR-014, lokalno commitovan, kompaktan prikaz prihvaćen, nije produkcija |
-| [kk-auth-editor-submit.md](kk-auth-editor-submit.md) | KK-AUTH-EDITOR-SUBMIT, lokalno commitovan, praktično 2/2, nije produkcija |
-| [kk-auth-mf-submit.md](kk-auth-mf-submit.md) | KK-AUTH-MF-SUBMIT, lokalno commitovan, prihvaćen, nije produkcija |
-| [kk-cover-image-presentation.md](kk-cover-image-presentation.md) | KK-COVER-IMAGE-PRESENTATION, lokalno commitovan, prihvaćen, nije produkcija |
-| [cr-015-guest-public-access.md](cr-015-guest-public-access.md) | CR-015, lokalno commitovan, praktično potvrđen, nije produkcija |
-| [cr-016-moderator-direct-submit.md](cr-016-moderator-direct-submit.md) | CR-016, lokalno commitovan, praktično 2/2, nije produkcija |
-| [cr-017-location-map.md](cr-017-location-map.md) | CR-017, lokalno commitovan, praktično 4/4, nije produkcija |
-| [cr-008-nalaz-otkazan.md](cr-008-nalaz-otkazan.md) | CR-008-NALAZ-OTKAZAN, lokalno commitovan, tehnički prihvaćen, nije produkcija |
-| [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) | KK-BUG-003, KK-BUG-005 i CR-006 |
-| [kk-ux-navigacija.md](kk-ux-navigacija.md) | KK-UX-NAV |
+| [kk-production-close-20261230.md](kk-production-close-20261230.md) | Završno produkcijsko prihvatanje CR-005–CR-020, 30.12.2026 |
+| [cr-005-manifestation-period.md](cr-005-manifestation-period.md) | CR-005, produkcijski prihvaćen 30.12.2026 |
+| [cr-012-reject-expired-events.md](cr-012-reject-expired-events.md) | CR-012, produkcijski prihvaćen 30.12.2026, praktično 5/5 |
+| [cr-013-occurrence-expiry-guard.md](cr-013-occurrence-expiry-guard.md) | CR-013, produkcijski prihvaćen 30.12.2026, praktično 3/3 |
+| [cr-014-homepage-manifestations.md](cr-014-homepage-manifestations.md) | CR-014, produkcijski prihvaćen 30.12.2026, kompaktan prikaz prihvaćen |
+| [kk-auth-editor-submit.md](kk-auth-editor-submit.md) | KK-AUTH-EDITOR-SUBMIT, produkcijski prihvaćen 30.12.2026, praktično 2/2 |
+| [kk-auth-mf-submit.md](kk-auth-mf-submit.md) | KK-AUTH-MF-SUBMIT, produkcijski prihvaćen 30.12.2026, prihvaćen |
+| [kk-cover-image-presentation.md](kk-cover-image-presentation.md) | KK-COVER-IMAGE-PRESENTATION, produkcijski prihvaćen 30.12.2026, prihvaćen |
+| [cr-015-guest-public-access.md](cr-015-guest-public-access.md) | CR-015, produkcijski prihvaćen 30.12.2026, praktično potvrđen |
+| [cr-016-moderator-direct-submit.md](cr-016-moderator-direct-submit.md) | CR-016, produkcijski prihvaćen 30.12.2026, praktično 2/2 |
+| [cr-017-location-map.md](cr-017-location-map.md) | CR-017, produkcijski prihvaćen 30.12.2026, praktično 4/4 |
+| [cr-008-nalaz-otkazan.md](cr-008-nalaz-otkazan.md) | CR-008-NALAZ-OTKAZAN, produkcijski prihvaćen 30.12.2026, tehnički prihvaćen |
+| [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) | KK-BUG-003, KK-BUG-005 i CR-006, produkcijski prihvaćeni 30.12.2026 |
+| [kk-ux-navigacija.md](kk-ux-navigacija.md) | KK-UX-NAV, u produkciji od 30.12.2026 |
 | [cultural-calendar-test-checklist.md](cultural-calendar-test-checklist.md) | Testna evidencija i istorijska checklista |
 | [Moderator-uputstvo-izvor.md](Moderator-uputstvo-izvor.md) | Izvor nove verzije uputstva; javni PDF nije zamijenjen |
 | [database-entities.md](database-entities.md) | Modeli, relacije, statusi |

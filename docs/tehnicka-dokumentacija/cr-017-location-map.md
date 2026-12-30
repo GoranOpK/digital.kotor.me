@@ -1,9 +1,11 @@
 # CR-017 — Geografski registar lokacija
 
+> **Važeći status (30.12.2026): Closed.** Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-28
 **Grana:** `feature/kk-cr-017-location-geospatial-registry`
 **Osnova:** `df14fd6649941e7062b1eabffcb68de34cdbbd52` (`feature/kk-cr-016-moderator-direct-submit`)
-**Status:** In Progress
+**Status:** Closed (do 30.12.2026: In Progress)
 **Normativno:** KK-BM-001 v1.1.32 BM-LK-13; KK-FS-001 v1.1.32 BR-390; KK-TS-006 v0.1.4; KK-RG-001 v1.1.40 UPDATE
 
 ## Stanje

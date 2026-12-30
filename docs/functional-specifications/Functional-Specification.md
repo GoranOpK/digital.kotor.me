@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.44
-**Datum:** 2026-12-29
+**Verzija:** 1.1.45
+**Datum:** 2026-12-30
 
 ---
 
@@ -146,6 +146,7 @@
 | PATCH-FS-121 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Lokalno ispravljeni vremenski zavisni KK fixture-i. KK kolekcija: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela asercija poslije CR-014, nije CR-013. Nije commitovano. Nije produkcija. Verzija 1.1.42. |
 | PATCH-FS-122 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. Verzija 1.1.43. |
 | PATCH-FS-123 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Prava ostaju potvrđena automatskim testovima. Nije produkcija. Verzija 1.1.44. |
+| PATCH-FS-124 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. Verzija 1.1.45. |
 
 Napomena:
 
@@ -710,7 +711,7 @@ Lokacija pripada održavanju i prikazuje se samo ako je unesena.
 
 U V1 lokacija je tekstualni podatak.
 
-Sistem ne prikazuje ugrađenu javnu mapu niti obavezan GPS prikaz lokacije. CR-017 je lokalno implementiran: uz naziv kataloške Lokacije konkretnog održavanja, kada postoji kompletan par koordinata, prikazuju se diskretna ikonica i link „Uputstva za dolazak“ ka Google Maps navigaciji. Link je dostupan i gostu. Lokacija bez koordinata i ručni naziv ostaju tekstualni prikaz.
+Sistem ne prikazuje ugrađenu javnu mapu niti obavezan GPS prikaz lokacije. CR-017 je implementiran i produkcijski prihvaćen 30.12.2026: uz naziv kataloške Lokacije konkretnog održavanja, kada postoji kompletan par koordinata, prikazuju se diskretna ikonica i link „Uputstva za dolazak“ ka Google Maps navigaciji. Link je dostupan i gostu. Lokacija bez koordinata i ručni naziv ostaju tekstualni prikaz.
 
 Napomena: Trenutna implementacija može čuvati datum, vrijeme i lokaciju direktno na događaju bez zasebnog modela održavanja. To je implementaciono odstupanje i evidentira se u Technical Overview-u; funkcionalni zahtjev ostaje usklađen sa Business Modelom.
 
@@ -955,7 +956,7 @@ Navedene sistemske vrijednosti korisnik ne može ručno mijenjati.
 
 **Moderator:** Sistem mora omogućiti čuvanje događaja kao **Nacrta** u bilo kojem trenutku, bez slanja na odobrenje. Događaj u statusu Nacrt može biti sačuvan bez svih podataka potrebnih za objavljivanje, uključujući bez održavanja (BR-375). Ako su održavanja dodata na formu, „Sačuvaj nacrt“ čuva događaj i sva dodata održavanja.
 
-**Urednik:** Akcija **Sačuvaj nacrt** (BR-382) čuva započeti Događaj bez objave i bez slanja na odobrenje. Događaj **U pripremi** može biti sačuvan bez svih podataka potrebnih za objavljivanje (uključujući bez Održavanja). Produkcija i dalje koristi **Sačuvaj i nastavi** (BR-289).
+**Urednik:** Akcija **Sačuvaj nacrt** (BR-382) čuva započeti Događaj bez objave i bez slanja na odobrenje. Događaj **U pripremi** može biti sačuvan bez svih podataka potrebnih za objavljivanje (uključujući bez Održavanja). Prije produkcijskog prihvatanja 30.12.2026 produkcija je koristila **Sačuvaj i nastavi** (BR-289).
 
 ---
 
@@ -1902,7 +1903,7 @@ Serija / pravilo ponavljanja nije trajni poslovni objekat: generator završava r
 
 **Atomičnost:** sva N ili nijedno. Trenutni generator nema fazu pregleda i odmah upisuje održavanja. Serverski ponovo provjeriti da je Događaj i dalje Nacrt prije kreiranja (usklađeno sa PO-DG-10).
 
-**CR-007 / BR-380:** lokalni unaprijeđeni generator uvodi pregled prije čuvanja i pravilo tačnog broja održavanja. BR-060 ostaje opis ranijeg generatora bez pregleda i produkcionog stanja.
+**CR-007 / BR-380:** unaprijeđeni generator uvodi pregled prije čuvanja i pravilo tačnog broja održavanja. BR-060 ostaje opis ranijeg generatora bez pregleda, koji je bio u produkciji do produkcijskog prihvatanja 30.12.2026.
 
 Van V1: RRULE, beskonačne serije, intervali (npr. svake dvije sedmice), napredna kalendarska pravila, trajna pravila ponavljanja, Edit entire series, Regenerate, generator na Objavljenom / Proposal toku.
 
@@ -2200,7 +2201,7 @@ Naziv lokacije je obavezan.
 
 Ostali podaci o lokaciji mogu biti definisani.
 
-CR-017: geografske koordinate kataloške Lokacije su opcione. Dozvoljen je samo kompletan validan par ili oba polja prazna. Lokacija bez koordinata ostaje dozvoljena. Lokalno implementirano. Nije produkcija.
+CR-017: geografske koordinate kataloške Lokacije su opcione. Dozvoljen je samo kompletan validan par ili oba polja prazna. Lokacija bez koordinata ostaje dozvoljena. Implementirano i produkcijski prihvaćeno 30.12.2026.
 
 ---
 
@@ -3808,17 +3809,17 @@ Moderator nema direktnu objavu. Postojeća forma izmjene nacrta i njena akcija �
 
 **Kriterijum prihvatanja:** ispravan događaj može se poslati sa forme kreiranja; neuspješno slanje ne ostavlja djelimičan zapis; čuvanje nacrta, izmjena nacrta i urednički tok CR-009 ostaju.
 
-**Status:** In Progress. Lokalno implementirano, tehnički validirano i lokalno commitovano. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS. Nije produkcija. Nije formalno zatvoren.
+**Status:** Approved / CR Closed. Implementirano, tehnički validirano i lokalno commitovano. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS. Produkcijski prihvaćeno i zatvoreno 30.12.2026.
 
 ---
 
 #### BR-390 – Geografski registar lokacija (CR-017)
 
-**Status In Progress. Lokalno implementirano, tehnički i praktično validirano i lokalno commitovano. Nije produkcija.** Kataloška Lokacija može imati opcione geografske koordinate. Dozvoljen je samo kompletan validan par ili oba polja prazna. Urednik bira, pomjera i eksplicitno uklanja marker na mapi zasnovanoj na Leaflet/OpenStreetMap. Izostavljena polja i nedostupna mapa ne brišu postojeće koordinate. Posjetilac, uključujući gosta, može otvoriti „Uputstva za dolazak“ za katalošku Lokaciju konkretnog održavanja sa koordinatama. Javni detalj ne učitava mapu. Automatska pretraga adresa, geokodiranje, Google Maps API i geolokacija posjetioca nijesu u obuhvatu prve verzije. Postojeća pravila kataloga, ručnog naziva i opcionih koordinata ostaju: Lokacija bez koordinata i dalje može postojati.
+**CR status Closed. Implementirano, tehnički i praktično validirano i produkcijski prihvaćeno 30.12.2026.** Kataloška Lokacija može imati opcione geografske koordinate. Dozvoljen je samo kompletan validan par ili oba polja prazna. Urednik bira, pomjera i eksplicitno uklanja marker na mapi zasnovanoj na Leaflet/OpenStreetMap. Izostavljena polja i nedostupna mapa ne brišu postojeće koordinate. Posjetilac, uključujući gosta, može otvoriti „Uputstva za dolazak“ za katalošku Lokaciju konkretnog održavanja sa koordinatama. Javni detalj ne učitava mapu. Automatska pretraga adresa, geokodiranje, Google Maps API i geolokacija posjetioca nijesu u obuhvatu prve verzije. Postojeća pravila kataloga, ručnog naziva i opcionih koordinata ostaju: Lokacija bez koordinata i dalje može postojati.
 
 **Kriterijum prihvatanja:** Urednik čuva Lokaciju bez koordinata ili sa kompletnim parom; nepotpun par se odbija; postojeće koordinate ostaju bez eksplicitnog uklanjanja; javni detalj nudi navigaciju samo kada koordinate postoje.
 
-**Status:** In Progress. Lokalno implementirano, tehnički i praktično validirano 4/4 i lokalno commitovano. Nije produkcija. Formalno zatvaranje slijedi poslije produkcionog prihvatanja.
+**Status:** Approved / CR Closed. Implementirano, tehnički i praktično validirano 4/4 i lokalno commitovano. Produkcijski prihvaćeno i zatvoreno 30.12.2026.
 
 ---
 
@@ -3828,7 +3829,7 @@ Forma izmjene nacrta za Urednika i Moderatora ima redosljed: podaci događaja, v
 
 **Kriterijum prihvatanja:** redosljed sekcija je usvojen; čuvanje ostaje; Moderator šalje, a Urednik objavljuje prema postojećim ovlašćenjima, bez obaveznog prethodnog čuvanja.
 
-**Status:** In Progress. Lokalno implementirano, tehnički validirano, praktično potvrđeno 3/3 i lokalno commitovano. Nije produkcija. Formalni status ostaje In Progress do produkcionog prihvatanja.
+**Status:** Approved / CR Closed. Implementirano, tehnički validirano, praktično potvrđeno 3/3 i lokalno commitovano. Produkcijski prihvaćeno i zatvoreno 30.12.2026.
 
 ---
 
@@ -3844,7 +3845,7 @@ Kada događaj na odobrenju ima moderatorski predlog isticanja koji čeka odluku,
 
 **Kriterijum prihvatanja:** objava sa isticanjem uspijeva i pri punom limitu; podobni kandidati rangiraju se zajedno; prva tri su istaknuta; raniji kandidat može premjestiti događaj nižeg prioriteta na čekanje; javni prikaz ostaje najviše tri istaknuta; otvoreni predlog na odobrenju odlučuje se zajedno sa objavom.
 
-**Status:** In Progress. Lokalno implementirano, tehnički validirano, praktično potvrđeno i lokalno commitovano. Vlasnik je 29.12.2026 potvrdio praktičnu validaciju: sva četiri završna scenarija PASS. Nije produkcija.
+**Status:** Approved / CR Closed. Implementirano, tehnički validirano, praktično potvrđeno i lokalno commitovano. Vlasnik je 29.12.2026 potvrdio praktičnu validaciju: sva četiri završna scenarija PASS. Produkcijski prihvaćeno i zatvoreno 30.12.2026.
 
 ---
 
@@ -3854,17 +3855,17 @@ Gost bez registracije i prijave može otvoriti naslovnu stranu Kalendara kulture
 
 Gost vidi javnu navigaciju i mogućnost prijave. Ne vidi moderatorske i uredničke akcije ni indikator predmeta za Urednika. Kreiranje, izmjena, moderiranje, uredničko odlučivanje i podnošenje zahtjeva ostaju zaštićeni autentifikacijom i odgovarajućim ovlašćenjima. Prijavljeni običan korisnik, Moderator i Urednik zadržavaju postojeća prava. Rute drugih modula Digital Kotora se ne otvaraju.
 
-KK-PROVJERA-GOST je evidencijska oznaka ove provjere i lokalno je riješena kroz CR-015.
+KK-PROVJERA-GOST je evidencijska oznaka ove provjere i riješena je kroz CR-015.
 
 **Kriterijum prihvatanja:** gost otvara dozvoljene javne stranice bez preusmjeravanja na prijavu; nejavni sadržaj i zaštićene radnje ostaju nedostupni; postojeća prava prijavljenih korisnika ostaju.
 
-**Status:** In Progress. Lokalno implementirano, tehnički validirano i lokalno commitovano. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Nije produkcija. Nije formalno zatvoren.
+**Status:** Approved / CR Closed. Implementirano, tehnički validirano i lokalno commitovano. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Produkcijski prihvaćeno i zatvoreno 30.12.2026.
 
 ---
 
 #### BR-387 – Naslovni prikaz aktuelnih i najavljenih manifestacija (CR-014)
 
-**Usvojeno 2026-12-17, lokalno implementirano i lokalno validirano.** Početna stranica Kalendara kulture prikazuje sekciju aktuelnih i najavljenih manifestacija neposredno ispod tri statističke kartice, iznad kalendara i istaknutih događaja.
+**Usvojeno 2026-12-17, implementirano, lokalno validirano i produkcijski prihvaćeno 30.12.2026.** Početna stranica Kalendara kulture prikazuje sekciju aktuelnih i najavljenih manifestacija neposredno ispod tri statističke kartice, iznad kalendara i istaknutih događaja.
 
 U sekciju ulaze samo objavljene manifestacije koje su u toku ili predstoje prema postojećem efektivnom periodu iz CR-005. Najviše tri. Prvo manifestacije u toku, zatim najbliže predstojeće. Istekle, nacrti, otkazane i arhivirane ne ulaze.
 
@@ -3872,9 +3873,9 @@ Kartica prikazuje naslovnu fotografiju ili postojeću podrazumijevanu fotografij
 
 Ako nema odgovarajućih manifestacija, cijela sekcija je skrivena. Prikaz događaja, kalendar, statistika, navigacija i dijalog dana ostaju. Nema isticanja manifestacija ni novih statusa.
 
-**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno je automatskim testom. To nije produkciono prihvatanje.
+**Kriterijum prihvatanja:** implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno je automatskim testom. Produkcijsko prihvatanje evidentirano je 30.12.2026.
 
-**Status:** Approved / In Progress
+**Status:** Approved / CR Closed
 
 ---
 
@@ -4166,7 +4167,7 @@ Urednik može opciono unijeti polje **Organizator** kao tekstualni naziv neregis
 
 #### BR-289 – Sačuvaj i nastavi / U pripremi
 
-**Produkciono ponašanje.** Lokalno uredničko kreiranje prati BR-382.
+**Produkcijsko ponašanje prije 30.12.2026.** Od produkcijskog prihvatanja 30.12.2026 uredničko kreiranje prati BR-382.
 
 Akcija **Sačuvaj i nastavi** (Urednik):
 
@@ -5563,7 +5564,7 @@ Pored BR-176, BR-181, BR-183 i BR-186, u centralnu Evidenciju **ne ulaze**:
 
 ### 5.17 Kalendar, kreiranje i period
 
-Poglavlje razrađuje BM PATCH-078 i PATCH-079. CR-007 je lokalno implementiran, tehnički validiran i lokalno commitovan. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Nije produkcija. CR-009 je lokalno implementiran i lokalno commitovan; uredničko kreiranje prati BR-382. Vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Produkcija i dalje slijedi BR-289.
+Poglavlje razrađuje BM PATCH-078 i PATCH-079. CR-007 je implementiran, tehnički validiran i lokalno commitovan. Praktična poslovna validacija je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. Produkcijski prihvaćen 30.12.2026. CR-009 je implementiran i lokalno commitovan; uredničko kreiranje prati BR-382. Vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Od produkcijskog prihvatanja 30.12.2026 produkcija slijedi BR-382; ranije je slijedila BR-289.
 
 #### BR-371 – Kalendarski pregled izabranog dana
 
@@ -5589,7 +5590,7 @@ Izabrani današnji ili budući datum ostaje izmjenjiv.
 
 Kod Moderatora izabrani datum se nudi pri dodavanju održavanja novog događaja i kao početni datum generatora, i ostaje izmjenjiv. Isti datum puni oba polja perioda nove manifestacije. Održavanje se ne kreira automatski. Ako organizator nije izabran, povratak iz izbora konteksta vodi samo na kreiranje događaja ili manifestacije i ponovo provjerava datum.
 
-Kod Urednika izabrani datum se nudi pri dodavanju termina novog događaja i kao početni datum generatora, i ostaje izmjenjiv. Neuspješna validacija čuva predloženi ili naknadno izmijenjeni datum. Održavanje se ne kreira automatski. Uredničko kreiranje koristi isti raspored pripremljenih termina kao Moderator. Lokalno važe „Otkaži“, „Sačuvaj nacrt“ i „Objavi događaj“ (BR-382). Produkcija ostaje „Sačuvaj i nastavi“. Postojeća urednička ovlašćenja ostaju. Kod uredničke manifestacije isti datum puni oba polja perioda, a pravila BR-096 ostaju na snazi.
+Kod Urednika izabrani datum se nudi pri dodavanju termina novog događaja i kao početni datum generatora, i ostaje izmjenjiv. Neuspješna validacija čuva predloženi ili naknadno izmijenjeni datum. Održavanje se ne kreira automatski. Uredničko kreiranje koristi isti raspored pripremljenih termina kao Moderator. Važe „Otkaži“, „Sačuvaj nacrt“ i „Objavi događaj“ (BR-382). Prije produkcijskog prihvatanja 30.12.2026 produkcija je koristila „Sačuvaj i nastavi“. Postojeća urednička ovlašćenja ostaju. Kod uredničke manifestacije isti datum puni oba polja perioda, a pravila BR-096 ostaju na snazi.
 
 **Kriterijum prihvatanja:** datum stigne u predviđeno polje, može se izmijeniti, a prošli datum ne bude upisan.
 
@@ -5645,7 +5646,7 @@ Skup za usklađenost čine datumi održavanja povezanih događaja u nacrtu, na o
 
 #### BR-380 – Unaprijeđeni generator (CR-007)
 
-**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkcija.
+**Stanje:** implementirano i tehnički validirano 2026-12-22. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Produkcijski prihvaćeno 30.12.2026. CR status Closed.
 
 Jedan generator zadržava dnevno, sedmično i mjesečno ponavljanje. Dozvoljava više termina po danu, proizvoljan period, uključujući jedan dan, pojedinačne lokacije i jednostavno kopiranje lokacije, cjelodnevna održavanja i datum bez vremena. Prije čuvanja postoji pregled, pojedinačna izmjena, dodavanje i uklanjanje. Jedna operacija ima najviše 100 održavanja. Zabrana identičnih održavanja u generatoru ostaje. Dostupan je pri kreiranju i izmjeni kod Moderatora i Urednika. Događaj i generisana održavanja čuvaju se transakcijski. Prethodno sačuvana održavanja ostaju. Korisnik može odustati od pripremljenog rasporeda i ponovo pokrenuti generator, bez dodatnih opcija zamjene i dopune.
 
@@ -5659,21 +5660,21 @@ Kada je završetak broj održavanja, generator proizvodi tačno taj broj pojedin
 
 #### BR-381 – Predlaganje i određivanje isticanja (CR-008)
 
-**Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BR-117.
+**Usvojeno, implementirano i produkcijski prihvaćeno 30.12.2026.** Prije produkcijskog prihvatanja 30.12.2026 produkcijsko ponašanje bilo je BR-117.
 
 Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta ili događaja vraćenog na doradu može predložiti isticanje ili uklanjanje isticanja i ne može samostalno odrediti isticanje. Moderator može povući predlog koji čeka odluku i ponovo podnijeti odbijeni predlog. Na događaju na odobrenju i na objavljenom događaju Moderator vidi stanje isticanja i status predloga. Urednik vidi predlog. Na nacrtu ga prihvata ili odbija prije slanja. Na događaju na odobrenju sa otvorenim predlogom odlučuje zajedno sa objavom. Naknadna odluka na već objavljenom događaju ostaje dostupna. Odbijanje isticanja nije odbijanje događaja. Razlog odbijanja nije obavezan. Otvoreni predlog na događaju na odobrenju zahtijeva objedinjenu odluku prije objave. Vraćanje na doradu samo po sebi ne poništava predlog. Događaj može biti odobren i objavljen bez isticanja. Najviše tri javno objavljena i podobna istaknuta događaja ostaje. Nacrt i događaj na odobrenju ne zauzimaju javno mjesto i ne ulaze u red čekanja. Ako objava sa isticanjem nema slobodnog mjesta, događaj se objavljuje i ulazi u red čekanja (CR-020). Ostaje eksplicitna objava bez isticanja. Sistem ne skida tuđe isticanje radi prioriteta.
 
 Status predloga: Nije predloženo; Čeka odluku; Prihvaćeno; Odbijeno. Čuvanje moderatorske izmjene ne poništava postojeću uredničku odluku o isticanju. Moderator ne može direktno promijeniti isticanje, uključujući manipulaciju HTTP zahtjeva. Ista pravila važe za uredničke događaje sa registrovanim Organizatorom i bez njega. Otkazan događaj je istorijski zapis. Urednik ne prihvata i ne odbija predlog isticanja otkazanog događaja i ne određuje njegovo isticanje. Istorija predloga ostaje.
 
-**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila CR-008. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Produkcija i dalje slijedi BR-117. CR-008 nije formalno zatvoren.
+**Kriterijum prihvatanja:** implementacija prati usvojena pravila CR-008. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Produkcijsko prihvatanje i zatvaranje CR-008 evidentirani su 30.12.2026.
 
-**Status:** Approved / In Progress
+**Status:** Approved / CR Closed
 
 ---
 
 #### BR-382 – Direktno objavljivanje događaja kod Urednika (CR-009)
 
-**Usvojeno, lokalno implementirano i lokalno commitovano.** Produkciono ponašanje ostaje BR-289 i BR-015.
+**Usvojeno, implementirano i produkcijski prihvaćeno 30.12.2026.** Prije produkcijskog prihvatanja 30.12.2026 produkcijsko ponašanje bilo je BR-289 i BR-015.
 
 Na uredničkoj formi kreiranja Događaja postoje tri akcije:
 
@@ -5683,39 +5684,39 @@ Na uredničkoj formi kreiranja Događaja postoje tri akcije:
 
 Prethodno čuvanje nacrta i prelazak na stranicu izmjene nijesu obavezni za objavljivanje. Kod Moderatora nema promjene ovlašćenja.
 
-**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Vlasnik je 2026-12-24 praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“ poslije korekcije `editor_action`. Produkcija i dalje slijedi BR-289 i BR-015.
+**Kriterijum prihvatanja:** implementacija prati usvojena pravila. Vlasnik je 2026-12-24 praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“ poslije korekcije `editor_action`. Produkcijsko prihvatanje evidentirano je 30.12.2026.
 
-**Status:** Approved / In Progress
+**Status:** Approved / CR Closed
 
 ---
 
 #### BR-383 – Odgađanje sa određivanjem novog termina (CR-010)
 
-**Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BR-131 i postojeće odvojene akcije odgađanja i povratka u Planiran. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS.
+**Usvojeno, implementirano i produkcijski prihvaćeno 30.12.2026.** Prije produkcijskog prihvatanja 30.12.2026 produkcijsko ponašanje bilo je BR-131 i ranije odvojene akcije odgađanja i povratka u Planiran. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS.
 
 Odgađanje bez novog termina prevodi isto održavanje u Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju na isto održavanje i završava u Planiran. Naknadno „Odredi novi termin“ ažurira isto odgođeno održavanje. Izmjena lokacije je dozvoljena. Radnja je jedna transakcija. Novo održavanje se ne kreira. Ovlašćenja, istorija, newsletter i CR-005 ostaju. Otkazivanje se ne mijenja. EV-14 se evidentira kada se lokacija stvarno promijeni. Naknadna akcija koristi isti modal bez razloga odgađanja. Tehnička kolona `lifecycle_version` ne mijenja ova poslovna pravila.
 
-**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. Produkcija i dalje slijedi BR-131.
+**Kriterijum prihvatanja:** implementacija prati usvojena pravila. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. Produkcijsko prihvatanje evidentirano je 30.12.2026.
 
-**Status:** Approved / In Progress
+**Status:** Approved / CR Closed
 
 ---
 
 #### BR-384 – Indikator predmeta za Urednika (CR-011)
 
-**Usvojeno i lokalno implementirano.** Urednik vidi ukupan broj predmeta koji čekaju njegovo postupanje pored „Urednički portal“ i „Kontrolna tabla“, uključujući mobilni meni. Indikator je vidljiv samo Uredniku i skriva se kada je zbir nula. Klik na broj otvara pregled kategorija sa direktnim linkovima. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Kategorije sa nulom se ne prikazuju. Klik na naziv stavke zadržava postojeću funkcionalnost.
+**Usvojeno, implementirano i produkcijski prihvaćeno 30.12.2026.** Urednik vidi ukupan broj predmeta koji čekaju njegovo postupanje pored „Urednički portal“ i „Kontrolna tabla“, uključujući mobilni meni. Indikator je vidljiv samo Uredniku i skriva se kada je zbir nula. Klik na broj otvara pregled kategorija sa direktnim linkovima. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Kategorije sa nulom se ne prikazuju. Klik na naziv stavke zadržava postojeću funkcionalnost.
 
 Zbir obuhvata događaje na odobrenju, manifestacije na odobrenju, podnesene zahtjeve za organizatora, podnesene zahtjeve za moderatora, predloge izmjena na pregledu kod objavljenih događaja i predloge isticanja koji čekaju odluku na nacrtu, događaju na odobrenju ili objavljenom događaju. Isti događaj koji čeka dvije nezavisne odluke računa se dva puta. Kontrolna tabla zadržava postojeće kartice i prikazuje manifestacije na odobrenju i predloge isticanja. Broj kategorije odgovara ukupnom broju zapisa na filtriranoj listi. CR-012: predlog isticanja na događaju na odobrenju podobnom za odbijanje ne ulazi u zbir; odbijeni događaj više nije na odobrenju.
 
-**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 4/4. To nije produkciono prihvatanje i nije formalno zatvaranje.
+**Kriterijum prihvatanja:** implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 4/4. Produkcijsko prihvatanje i zatvaranje evidentirani su 30.12.2026.
 
-**Status:** Approved / In Progress
+**Status:** Approved / CR Closed
 
 ---
 
 #### BR-385 – Odbijanje događaja kojem je isteklo vrijeme održavanja (CR-012)
 
-**Usvojeno i lokalno implementirano.** Urednik može odbiti događaj na odobrenju kada su sva relevantna održavanja istekla ili kada su sva održavanja otkazana. Odgođeno održavanje blokira odbijanje. Najmanje jedno buduće ili tekuće održavanje zadržava postojeće akcije. Događaj bez održavanja može se vratiti na doradu; objava i odbijanje nijesu dozvoljeni.
+**Usvojeno, implementirano i produkcijski prihvaćeno 30.12.2026.** Urednik može odbiti događaj na odobrenju kada su sva relevantna održavanja istekla ili kada su sva održavanja otkazana. Odgođeno održavanje blokira odbijanje. Najmanje jedno buduće ili tekuće održavanje zadržava postojeće akcije. Događaj bez održavanja može se vratiti na doradu; objava i odbijanje nijesu dozvoljeni.
 
 Istek se računa prema postojećem pravilu isteka održavanja, bez čekanja na automatski proces. Na listi isteklog događaja prikazuje se oznaka „Istekli termini“ i dugme Pregled. Na pregledu, u sekciji „Odlučivanje o događaju“, prikazuju se upozorenje, obavezno izmjenjivo polje razloga i jedno dugme „Odbij događaj“. Za sva otkazana održavanja upozorenje i ponuđeni razlog prate stvarno stanje. Ponuđeni razlog za istek je „Vrijeme održavanja događaja je isteklo.“
 
@@ -5723,15 +5724,15 @@ Odbijanje je konačno. Nema fizičkog brisanja, ponovnog aktiviranja, automatsko
 
 Ovo pravilo mijenja raniji BR-044 za opisani slučaj. Pravila za objavljene, otkazane i arhivirane događaje ostaju.
 
-**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 5/5. To nije produkciono prihvatanje i nije formalno zatvaranje.
+**Kriterijum prihvatanja:** implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 5/5. Produkcijsko prihvatanje i zatvaranje evidentirani su 30.12.2026.
 
-**Status:** Approved / In Progress
+**Status:** Approved / CR Closed
 
 ---
 
 #### BR-386 – Zabrana održavanja u prošlosti (CR-013)
 
-**Usvojeno i lokalno implementirano.** Pravilo važi jednako za Urednika i Moderatora. Zabranjeno je kreiranje održavanja kojem je vrijeme isteklo. Tekuća i buduća održavanja su dozvoljena. Zabranjeno je pomjeranje ili ponovno zakazivanje na istekli termin. Isteklo održavanje ne može se naknadno mijenjati dok zadržava istekli termin. Na nacrtu se istekli planirani termin može pomjeriti na dozvoljeni budući termin.
+**Usvojeno, implementirano i produkcijski prihvaćeno 30.12.2026.** Pravilo važi jednako za Urednika i Moderatora. Zabranjeno je kreiranje održavanja kojem je vrijeme isteklo. Tekuća i buduća održavanja su dozvoljena. Zabranjeno je pomjeranje ili ponovno zakazivanje na istekli termin. Isteklo održavanje ne može se naknadno mijenjati dok zadržava istekli termin. Na nacrtu se istekli planirani termin može pomjeriti na dozvoljeni budući termin.
 
 Istek se računa prema postojećem pravilu isteka održavanja, bez čekanja na automatski proces. Odgođeni termin se ne smatra isteklim. Postojeća pravila za završena, otkazana i odgođena održavanja ostaju. Izmjena opštih podataka događaja ne mijenja istorijska održavanja. Ako generator ili objedinjena forma kreiranja sadrži makar jedan istekli novi termin, cijela operacija se odbija bez djelimičnih upisa.
 
@@ -5739,9 +5740,9 @@ Slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održ
 
 Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek današnjeg termina prema vremenu završetka. Poruke su na crnogorskom. Serverska validacija ostaje mjerodavna.
 
-**Kriterijum prihvatanja:** lokalna implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 3/3. Preostali scenariji su automatski, a ne praktično provjereni. To nije produkciono prihvatanje i nije formalno zatvaranje.
+**Kriterijum prihvatanja:** implementacija prati usvojena pravila. Tehnička validacija je izvršena. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 3/3. Preostali scenariji su automatski, a ne praktično provjereni. Produkcijsko prihvatanje i zatvaranje evidentirani su 30.12.2026.
 
-**Status:** Approved / In Progress
+**Status:** Approved / CR Closed
 
 ---
 
@@ -5901,3 +5902,4 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-29 | FS-001 v1.1.42 (PATCH-FS-121): status only. Lokalno ispravljeni vremenski zavisni KK fixture-i. KK kolekcija: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela asercija poslije CR-014. Nije commitovano. Nije produkcija. |
 | 2026-12-29 | FS-001 v1.1.43 (PATCH-FS-122): status only. Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. |
 | 2026-12-29 | FS-001 v1.1.44 (PATCH-FS-123): status only. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Prava ostaju potvrđena automatskim testovima. Nije produkcija. |
+| 2026-12-30 | FS-001 v1.1.45 (PATCH-FS-124): status only. CR-005–CR-020 produkcijski prihvaćeni (PR #112) i Closed. Važeće statusne napomene usklađene. Funkcionalni zahtjevi i prethodni rezultati testiranja nijesu mijenjani. |

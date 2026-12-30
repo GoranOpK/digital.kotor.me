@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.59
-**Datum:** 2026-12-29
+**Verzija:** 0.60
+**Datum:** 2026-12-30
 
 ---
 
@@ -60,22 +60,35 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-003 | KK-IS-001 Faza 2 — Filteri Pretrage i pregleda (`q` / `category` / `location`) | KK-FS-001 → BR-257 / BR-107–108; KK-TS-009 §3.3 | Medium | UI, Backend | Implemented |
 | CR-004A | KK-IS-001 Faza 3 — Javni status badge (Predstoji / U toku / Završen / Otkazan) | KK-FS-001 → BR-114; KK-TS-009 §7.1; PO-CR4A-01…05 | Medium | UI, Backend | Implemented |
 | CR-004B | KK-IS-001 Faza 3 — Javni prikaz otkazanih događaja | KK-FS-001 → BR-270–BR-274; BR-001/114/116; KK-TS-009 §7.2; PO-CR4B-01…10 | Medium | UI, Backend | Implemented |
-| CR-005 | Kombinovani period manifestacije | KK-BM-001 v1.1.0 BM-MF-05, BM-MF-24–BM-MF-28; KK-FS-001 v1.1.0 BR-096, BR-378, BR-379; KK-TS-005 v0.1.8. Lokalno commitovan kao `658bfc5da32d48251e2a1ff751bc1b01c77a9e8d`. Nije na `main`. Nije produkcija | High | UI, Backend, Database | In Progress |
-| CR-006 | Objedinjena moderatorska forma događaja i održavanja | KK-BM-001 v1.1.3 BM-DG-14; KK-FS-001 v1.1.3 BR-374–BR-376; KK-TS-003 v0.1.18; KK-TS-004 v0.1.13. Kreiranje koristi tabelu, modal i jedno dugme „Sačuvaj nacrt“. Lokalno commitovan kao `37968373a75d3f117d55ab97a70892a3e6cb6491`. Nije na `main`. Nije produkcija | High | UI, Backend | In Progress |
-| CR-007 | Unapređenje generatora održavanja | KK-BM-001 v1.1.41 BM-TR-21; KK-FS-001 v1.1.41 BR-380; KK-TS-004 v0.1.14 §16. Lokalno implementiran, tehnički validiran i lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. Nije na `main`. Nije produkcija | High | UI, Backend | In Progress |
-| CR-008 | Predlaganje i određivanje isticanja događaja | KK-BM-001 v1.1.11 BM-PK-43; KK-FS-001 v1.1.11 BR-381. Lokalno implementiran, tehnički validiran, praktično potvrđen 13/13 i lokalno commitovan na `feature/kk-cr-008-featured-proposal`. Nije na `main`. Nije produkcija. Nije formalno zatvoren. Produkcija ostaje BM-PK-15 / BR-117 | High | UI, Backend, Permissions, Database | In Progress |
-| CR-009 | Direktno objavljivanje događaja kod Urednika | KK-BM-001 v1.1.8 BM-UR-18; KK-FS-001 v1.1.8 BR-382. Lokalno implementiran, tehnički validiran, praktično potvrđen za „Sačuvaj nacrt“ i „Objavi događaj“ i lokalno commitovan. Nije na `main`. Nije produkcija. Nije formalno zatvoren. Produkcija ostaje BM-UR-14 / BR-289 | High | UI, Backend | In Progress |
-| CR-010 | Odgađanje održavanja sa određivanjem novog termina | KK-BM-001 v1.1.41 BM-TR-22; KK-FS-001 v1.1.41 BR-383; KK-TS-004 v0.1.19 §17. Lokalno implementiran, tehnički validiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni postojećim automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. Nije na `main`. Nije produkcija | High | UI, Backend, Database | In Progress |
-| CR-011 | Indikator predmeta za Urednika | KK-BM-001 v1.1.13 BM-PK-44; KK-FS-001 v1.1.13 BR-384. Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-011-editor-pending-inbox`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
-| CR-012 | Odbijanje događaja kojima je isteklo vrijeme održavanja | KK-BM-001 v1.1.15 BM-ST-12; KK-FS-001 v1.1.15 BR-385. Lokalno implementiran, tehnički validiran, praktično potvrđen 5/5 i lokalno commitovan na `feature/kk-cr-012-reject-expired-events`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend, Database | In Progress |
-| CR-013 | Zabrana održavanja u prošlosti | KK-BM-001 v1.1.17 BM-TR-23, BM-ST-13; KK-FS-001 v1.1.17 BR-386. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-013-occurrence-expiry-guard`. Preostali scenariji su automatski, a ne praktično provjereni. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
-| CR-014 | Naslovni prikaz aktuelnih i najavljenih manifestacija | KK-BM-001 v1.1.23 BM-PK-45; KK-FS-001 v1.1.23 BR-387. Poslovno usvojeno 2026-12-17. Lokalno implementiran, tehnički validiran i lokalno commitovan na `feature/kk-cr-014-homepage-manifestations`. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
-| CR-015 | Javni pregled Kalendara kulture bez prijave | KK-BM-001 v1.1.28 BM-PK-46; KK-FS-001 v1.1.28 BR-388. KK-PROVJERA-GOST je lokalno riješen kroz ovaj zahtjev. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-015-guest-public-access`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend, Permissions | In Progress |
-| CR-016 | Direktno slanje događaja na odobrenje sa moderatorske forme kreiranja | KK-BM-001 v1.1.30 BM-MOD-29; KK-FS-001 v1.1.30 BR-389. Lokalno implementiran, tehnički validiran, praktično potvrđen 2/2 i lokalno commitovan na `feature/kk-cr-016-moderator-direct-submit`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend | In Progress |
-| CR-017 | Geografski registar lokacija | KK-BM-001 v1.1.32 BM-LK-13; KK-FS-001 v1.1.32 BR-390. Leaflet/OpenStreetMap, opcione koordinate postojećih lokacija, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-017-location-geospatial-registry`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI, Backend, Database | In Progress |
-| CR-018 | Reorganizacija forme za uređivanje nacrta događaja | KK-BM-001 v1.1.34 BM-MOD-30, BM-UR-19; KK-FS-001 v1.1.34 BR-391. Za Urednika i Moderatora. Redosljed: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, bez nepotrebnih međukoraka. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-018-draft-edit-workflow`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI, Backend, Permissions | In Progress |
-| CR-019 | Ujednačavanje kartica događaja na naslovnoj strani | KK-BM-001 v1.1.36 BM-PK-15; KK-FS-001 v1.1.36 BR-117, BR-262. Istaknuti događaji koriste isti kompaktni horizontalni prikaz kao naredni događaji. Zajednička komponenta. Limit, sortiranje i poslovna logika ostaju. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-019-homepage-event-cards`. Nije na `main`. Nije produkcija. Nije formalno zatvoren | Medium | UI | In Progress |
-| CR-020 | Red čekanja za isticanje događaja | KK-BM-001 v1.1.40 BM-PK-47; KK-FS-001 v1.1.40 BR-392. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-020-featured-waiting-queue`. Vlasnik je 29.12.2026 potvrdio: sva četiri završna scenarija PASS. Obje lokalne migracije uspješne. Nije na `main`. Nije produkcija. Nije formalno zatvoren | High | UI, Backend, Database | In Progress |
+| CR-005 | Kombinovani period manifestacije | KK-BM-001 v1.1.0 BM-MF-05, BM-MF-24–BM-MF-28; KK-FS-001 v1.1.0 BR-096, BR-378, BR-379; KK-TS-005 v0.1.8. Lokalno commitovan kao `658bfc5da32d48251e2a1ff751bc1b01c77a9e8d`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend, Database | Closed |
+| CR-006 | Objedinjena moderatorska forma događaja i održavanja | KK-BM-001 v1.1.3 BM-DG-14; KK-FS-001 v1.1.3 BR-374–BR-376; KK-TS-003 v0.1.18; KK-TS-004 v0.1.13. Kreiranje koristi tabelu, modal i jedno dugme „Sačuvaj nacrt“. Lokalno commitovan kao `37968373a75d3f117d55ab97a70892a3e6cb6491`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend | Closed |
+| CR-007 | Unapređenje generatora održavanja | KK-BM-001 v1.1.41 BM-TR-21; KK-FS-001 v1.1.41 BR-380; KK-TS-004 v0.1.14 §16. Lokalno implementiran, tehnički validiran i lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend | Closed |
+| CR-008 | Predlaganje i određivanje isticanja događaja | KK-BM-001 v1.1.11 BM-PK-43; KK-FS-001 v1.1.11 BR-381. Lokalno implementiran, tehnički validiran, praktično potvrđen 13/13 i lokalno commitovan na `feature/kk-cr-008-featured-proposal`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend, Permissions, Database | Closed |
+| CR-009 | Direktno objavljivanje događaja kod Urednika | KK-BM-001 v1.1.8 BM-UR-18; KK-FS-001 v1.1.8 BR-382. Lokalno implementiran, tehnički validiran, praktično potvrđen za „Sačuvaj nacrt“ i „Objavi događaj“ i lokalno commitovan. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend | Closed |
+| CR-010 | Odgađanje održavanja sa određivanjem novog termina | KK-BM-001 v1.1.41 BM-TR-22; KK-FS-001 v1.1.41 BR-383; KK-TS-004 v0.1.19 §17. Lokalno implementiran, tehnički validiran i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni postojećim automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend, Database | Closed |
+| CR-011 | Indikator predmeta za Urednika | KK-BM-001 v1.1.13 BM-PK-44; KK-FS-001 v1.1.13 BR-384. Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-011-editor-pending-inbox`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend | Closed |
+| CR-012 | Odbijanje događaja kojima je isteklo vrijeme održavanja | KK-BM-001 v1.1.15 BM-ST-12; KK-FS-001 v1.1.15 BR-385. Lokalno implementiran, tehnički validiran, praktično potvrđen 5/5 i lokalno commitovan na `feature/kk-cr-012-reject-expired-events`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend, Database | Closed |
+| CR-013 | Zabrana održavanja u prošlosti | KK-BM-001 v1.1.17 BM-TR-23, BM-ST-13; KK-FS-001 v1.1.17 BR-386. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-013-occurrence-expiry-guard`. Preostali scenariji su automatski, a ne praktično provjereni. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend | Closed |
+| CR-014 | Naslovni prikaz aktuelnih i najavljenih manifestacija | KK-BM-001 v1.1.23 BM-PK-45; KK-FS-001 v1.1.23 BR-387. Poslovno usvojeno 2026-12-17. Lokalno implementiran, tehnički validiran i lokalno commitovan na `feature/kk-cr-014-homepage-manifestations`. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend | Closed |
+| CR-015 | Javni pregled Kalendara kulture bez prijave | KK-BM-001 v1.1.28 BM-PK-46; KK-FS-001 v1.1.28 BR-388. KK-PROVJERA-GOST je riješen kroz ovaj zahtjev. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-015-guest-public-access`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend, Permissions | Closed |
+| CR-016 | Direktno slanje događaja na odobrenje sa moderatorske forme kreiranja | KK-BM-001 v1.1.30 BM-MOD-29; KK-FS-001 v1.1.30 BR-389. Lokalno implementiran, tehnički validiran, praktično potvrđen 2/2 i lokalno commitovan na `feature/kk-cr-016-moderator-direct-submit`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend | Closed |
+| CR-017 | Geografski registar lokacija | KK-BM-001 v1.1.32 BM-LK-13; KK-FS-001 v1.1.32 BR-390. Leaflet/OpenStreetMap, opcione koordinate postojećih lokacija, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-017-location-geospatial-registry`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | Medium | UI, Backend, Database | Closed |
+| CR-018 | Reorganizacija forme za uređivanje nacrta događaja | KK-BM-001 v1.1.34 BM-MOD-30, BM-UR-19; KK-FS-001 v1.1.34 BR-391. Za Urednika i Moderatora. Redosljed: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, bez nepotrebnih međukoraka. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-018-draft-edit-workflow`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | Medium | UI, Backend, Permissions | Closed |
+| CR-019 | Ujednačavanje kartica događaja na naslovnoj strani | KK-BM-001 v1.1.36 BM-PK-15; KK-FS-001 v1.1.36 BR-117, BR-262. Istaknuti događaji koriste isti kompaktni horizontalni prikaz kao naredni događaji. Zajednička komponenta. Limit, sortiranje i poslovna logika ostaju. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-019-homepage-event-cards`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | Medium | UI | Closed |
+| CR-020 | Red čekanja za isticanje događaja | KK-BM-001 v1.1.40 BM-PK-47; KK-FS-001 v1.1.40 BR-392. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-020-featured-waiting-queue`. Vlasnik je 29.12.2026 potvrdio: sva četiri završna scenarija PASS. Obje lokalne migracije uspješne. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend, Database | Closed |
+
+## Produkcijsko prihvatanje CR-005–CR-020
+
+Vlasnik je 30.12.2026 izričito prihvatio produkcijski paket CR-005–CR-020. Status svih šesnaest zahtjeva: **In Progress → Closed**.
+
+* Integracija kroz PR #112; prihvaćeni HEAD `f35454202174b11b62865590f328eac655b206b9`. KK-SEC-001 je prethodno integrisan kroz PR #111.
+* Svih sedam novih migracija izvršeno je u batchu 116.
+* KK testovi 1421/1421 PASS, 8813 asercija. Nema novih regresija u odnosu na prethodno validirani baseline.
+* KK-PROD-TEST-DATA: Izvršeno i kontrolno validirano 30.12.2026: uklonjena 92 testna reda (13 legacy događaja, 17 događaja, 35 održavanja, 2 manifestacije, 2 medijska zapisa, 9 veza oznaka, 14 testnih newsletter zapisa) i dvije fizičke testne fotografije. Završna kontrola: 106 tabela, 92 korisnika, 4 konkursa, 35 prijava. Svih osam prethodno pauziranih zakazanih zadataka ponovo je aktivno. Nakon prvog pokušaja čišćenja vlasnik je prijavio nestanak svih podataka iz produkcione baze. Tačan uzrok nije utvrđen; naknadna provjera pokazala je `general_log = OFF` i `log_bin = OFF`. Baza je vraćena importom postojećeg backupa i provjerena, a vlasnik je praktično potvrdio funkcionalnost konkursa i Kalendara kulture. Ponovljeno čišćenje izvršeno je pojedinačnim ciljanim `DELETE` naredbama, uz međukontrole. Završna kontrola potvrdila je nepromijenjene kontrolne brojeve zaštićenih podataka i uklanjanje svih 92 odobrena testna reda.
+* KK-PROD-ARCHIVE: Vlasnik je 30.12.2026 potvrdio uspješnu produkcijsku provjeru automatskog arhiviranja.
+* GD: Vlasnik je potvrdio da GD na produkciji podržava JPEG, PNG i WebP.
+* KK-BUG-001: Funkcionalni javni pristup uploadovanoj fotografiji na produkciji potvrdio je vlasnik 30.12.2026. Tehnički tip i odredište simboličkog linka nijesu potvrđeni, jer Tinker provjera nije dala upotrebljiv rezultat. Izostanak rezultata ne znači da je link neispravan.
+* Neizvršene praktične provjere ostaju neizvršene i nijesu PASS. Detalji: `docs/tehnicka-dokumentacija/kk-production-close-20261230.md`.
 
 ---
 
@@ -356,7 +369,9 @@ Jedan generator za Moderatora i Urednika, na kreiranju i izmjeni nacrta. Pregled
 
 ### Status
 
-**In Progress.** Lokalno implementiran, tehnički validiran i lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu evidentirane kao PASS. Nije na `main`. Nije produkcija. Nije zatvoren.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran, tehnički validiran i lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu evidentirane kao PASS. Nije na `main`. Nije produkcija. Nije zatvoren.
 
 ---
 
@@ -376,7 +391,9 @@ Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili
 
 ### Status
 
-**In Progress.** Lokalno implementiran na grani `feature/kk-cr-008-featured-proposal` od `284d113cb56aa14cd94c68a496cece8c780ec20c` i lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Terminološka korekcija preglednički potvrđena. Lokalna migracija uspješna. RG-001 = KEEP. Nije na `main`. Nije produkcija. Nije zatvoren. Produkcija ostaje BM-PK-15 / BR-117. Odvojena korekcija CR-008-NALAZ-OTKAZAN lokalno je implementirana, tehnički prihvaćena i lokalno commitovana; CR-008 obuhvat 13/13 nije ponovo otvoren. Praktična validacija te korekcije nije izvršena i nije evidentirana kao PASS.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran na grani `feature/kk-cr-008-featured-proposal` od `284d113cb56aa14cd94c68a496cece8c780ec20c` i lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. Terminološka korekcija preglednički potvrđena. Lokalna migracija uspješna. RG-001 = KEEP. Nije na `main`. Nije produkcija. Nije zatvoren. Produkcija ostaje BM-PK-15 / BR-117. Odvojena korekcija CR-008-NALAZ-OTKAZAN lokalno je implementirana, tehnički prihvaćena i lokalno commitovana; CR-008 obuhvat 13/13 nije ponovo otvoren. Praktična validacija te korekcije nije izvršena i nije evidentirana kao PASS.
 
 ### Kriterijumi prihvatanja (CR-008)
 
@@ -415,7 +432,9 @@ Na uredničkoj formi kreiranja Događaja postoje tri akcije: „Sačuvaj nacrt�
 
 ### Status
 
-**In Progress.** Lokalno implementiran na grani `feature/kk-cr-009-direct-publish` od `7fd0c1a870b164717a339f356d938851d9c80503` i lokalno commitovan. Tehnička validacija izvršena. Ciljana korekcija slanja `editor_action` izvršena 2026-12-23: preglednik je slao formu bez parametra jer je JS isključio dugmad, a server je nedostajuću vrijednost tretirao kao nacrt. Vlasnik je 2026-12-24 praktično potvrdio uspješan rad „Sačuvaj nacrt“ i „Objavi događaj“ poslije te korekcije. Nije na `main`. Nije produkcija. Nije zatvoren.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran na grani `feature/kk-cr-009-direct-publish` od `7fd0c1a870b164717a339f356d938851d9c80503` i lokalno commitovan. Tehnička validacija izvršena. Ciljana korekcija slanja `editor_action` izvršena 2026-12-23: preglednik je slao formu bez parametra jer je JS isključio dugmad, a server je nedostajuću vrijednost tretirao kao nacrt. Vlasnik je 2026-12-24 praktično potvrdio uspješan rad „Sačuvaj nacrt“ i „Objavi događaj“ poslije te korekcije. Nije na `main`. Nije produkcija. Nije zatvoren.
 
 ---
 
@@ -435,7 +454,9 @@ Isto održavanje ostaje zapis. Odgađanje bez novog termina vodi u Odgođen. Odg
 
 ### Status
 
-**In Progress.** Lokalno implementiran na grani `feature/kk-cr-010-postpone-modal` i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503` sa porukom `feat(kk): implement atomic occurrence rescheduling and standardize modals`. Tehnička validacija izvršena. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su postojećim automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. Nije produkcija. Nije zatvoren.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran na grani `feature/kk-cr-010-postpone-modal` i lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503` sa porukom `feat(kk): implement atomic occurrence rescheduling and standardize modals`. Tehnička validacija izvršena. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su postojećim automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. Nije produkcija. Nije zatvoren.
 
 ---
 
@@ -455,7 +476,9 @@ Urednik vidi ukupan broj predmeta koji čekaju njegovo postupanje. Indikator obu
 
 ### Status
 
-**In Progress.** Lokalno implementiran na grani `feature/kk-cr-011-editor-pending-inbox` od `6b98902c3d57ceb0f494f29753f710ffdc842259` i lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija CR-011 10/10 PASS, 89 asercija nakon navigacione korekcije. Povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 4/4. Praktična validacija vlasnika odvojena je od automatskih i pregledničkih provjera. RG-001 = KEEP. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran na grani `feature/kk-cr-011-editor-pending-inbox` od `6b98902c3d57ceb0f494f29753f710ffdc842259` i lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija CR-011 10/10 PASS, 89 asercija nakon navigacione korekcije. Povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju 4/4. Praktična validacija vlasnika odvojena je od automatskih i pregledničkih provjera. RG-001 = KEEP. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
 
 ### Kriterijumi prihvatanja (CR-011)
 
@@ -483,7 +506,9 @@ Urednik može konačno odbiti događaj na odobrenju kada su sva relevantna održ
 
 ### Status
 
-**In Progress.** Lokalno implementiran na grani `feature/kk-cr-012-reject-expired-events` od `0896fa7994817605bd2d44fe42d593ae0f60c8fe` i lokalno commitovan ovim odobrenim lokalnim commitom. Aditivna migracija izvršena nad izolovanom testnom bazom i, uz odobrenje vlasnika, nad lokalnom aplikacionom bazom. Tehnička validacija CR-012 19/19 PASS, 163 asercije. Povezana regresija 124/124 PASS, 585 asercija. Vlasnik je potvrdio praktičnu poslovnu validaciju 5/5. Terminološka korekcija pregleda odbijenog događaja izvršena. RG-001 = KEEP. Nije na `main`. Nije produkcija. Nije formalno zatvoren. Ostaje In Progress do produkcionog prihvatanja.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran na grani `feature/kk-cr-012-reject-expired-events` od `0896fa7994817605bd2d44fe42d593ae0f60c8fe` i lokalno commitovan ovim odobrenim lokalnim commitom. Aditivna migracija izvršena nad izolovanom testnom bazom i, uz odobrenje vlasnika, nad lokalnom aplikacionom bazom. Tehnička validacija CR-012 19/19 PASS, 163 asercije. Povezana regresija 124/124 PASS, 585 asercija. Vlasnik je potvrdio praktičnu poslovnu validaciju 5/5. Terminološka korekcija pregleda odbijenog događaja izvršena. RG-001 = KEEP. Nije na `main`. Nije produkcija. Nije formalno zatvoren. Ostaje In Progress do produkcionog prihvatanja.
 
 ### Kriterijumi prihvatanja (CR-012)
 
@@ -512,7 +537,9 @@ Urednik i Moderator ne mogu kreirati održavanje kojem je vrijeme isteklo, niti 
 
 ### Status
 
-**In Progress.** Lokalno implementiran na grani `feature/kk-cr-013-occurrence-expiry-guard` od `d95b7e4c2554325af915bfe45c4a90f8fbd1295b` i lokalno commitovan ovim odobrenim lokalnim commitom. Nema migracije. Tehnička validacija CR-013 12/12 PASS, 151 asercija. Povezana regresija 203/203 PASS, 1471 asercija. Vlasnik je potvrdio praktičnu poslovnu validaciju 3/3. Preostali scenariji su automatski, a ne praktično provjereni. RG-001 = KEEP. Nije na `main`. Nije produkcija. Nije formalno zatvoren. Ostaje In Progress do produkcionog prihvatanja.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran na grani `feature/kk-cr-013-occurrence-expiry-guard` od `d95b7e4c2554325af915bfe45c4a90f8fbd1295b` i lokalno commitovan ovim odobrenim lokalnim commitom. Nema migracije. Tehnička validacija CR-013 12/12 PASS, 151 asercija. Povezana regresija 203/203 PASS, 1471 asercija. Vlasnik je potvrdio praktičnu poslovnu validaciju 3/3. Preostali scenariji su automatski, a ne praktično provjereni. RG-001 = KEEP. Nije na `main`. Nije produkcija. Nije formalno zatvoren. Ostaje In Progress do produkcionog prihvatanja.
 
 ### Kriterijumi prihvatanja (CR-013)
 
@@ -543,7 +570,9 @@ Početna stranica prikazuje najviše tri objavljene manifestacije koje su u toku
 
 ### Status
 
-**In Progress.** Lokalno implementiran na grani `feature/kk-cr-014-homepage-manifestations` od `6be0e2299d8f15202f8b1c2f622fe3b0489b7b4a` i lokalno commitovan ovim odobrenim lokalnim commitom. Nema migracije. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. Završni CR-014 testovi 6/6 PASS, 73 asercije. Prethodna povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-AUTH-MF-SUBMIT nije dio CR-014.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran na grani `feature/kk-cr-014-homepage-manifestations` od `6be0e2299d8f15202f8b1c2f622fe3b0489b7b4a` i lokalno commitovan ovim odobrenim lokalnim commitom. Nema migracije. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. Završni CR-014 testovi 6/6 PASS, 73 asercije. Prethodna povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Nije na `main`. Nije produkcija. Nije formalno zatvoren. KK-AUTH-MF-SUBMIT nije dio CR-014.
 
 ### Kriterijumi prihvatanja (CR-014)
 
@@ -573,7 +602,9 @@ Gost bez registracije i prijave pregleda naslovnu stranu, kalendar i javne doga�
 
 ### Status
 
-**In Progress.** Lokalno implementiran na grani `feature/kk-cr-015-guest-public-access` od `f11cf7f112d5b3fe9eb8f8bd5542289c39c135f1` i lokalno commitovan ovim odobrenim lokalnim commitom. Nema migracije. Javne GET rute izdvojene su iz obavezne autentifikacije. Ostatak grupe `auth` + `verified` ostaje. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. RG-001 = UPDATE. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran na grani `feature/kk-cr-015-guest-public-access` od `f11cf7f112d5b3fe9eb8f8bd5542289c39c135f1` i lokalno commitovan ovim odobrenim lokalnim commitom. Nema migracije. Javne GET rute izdvojene su iz obavezne autentifikacije. Ostatak grupe `auth` + `verified` ostaje. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. RG-001 = UPDATE. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
 
 ### Kriterijumi prihvatanja (CR-015)
 
@@ -604,7 +635,9 @@ Na dnu moderatorske forme novog događaja stoje „Otkaži“, „Sačuvaj nacrt
 
 ### Status
 
-**In Progress.** Lokalno implementiran na grani `feature/kk-cr-016-moderator-direct-submit` od `b1669657ce0c32c43b3599be0e06372a90e2f148`. Nema migracije. Namjenski HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS: „Sačuvaj nacrt“ zadržava postojeći tok; „Pošalji na odobrenje“ omogućava direktno slanje sa forme kreiranja. Lokalno commitovan ovim odobrenim lokalnim commitom. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran na grani `feature/kk-cr-016-moderator-direct-submit` od `b1669657ce0c32c43b3599be0e06372a90e2f148`. Nema migracije. Namjenski HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS: „Sačuvaj nacrt“ zadržava postojeći tok; „Pošalji na odobrenje“ omogućava direktno slanje sa forme kreiranja. Lokalno commitovan ovim odobrenim lokalnim commitom. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
 
 ### Kriterijumi prihvatanja (CR-016)
 
@@ -636,7 +669,9 @@ Geografski registar lokacija pomoću Leaflet/OpenStreetMap. Koordinate postojeć
 
 ### Status
 
-**In Progress.** Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-017-location-geospatial-registry`. Kontrolisana migracija lokalne aplikacione baze uspješna. Nije na `main`. Nije produkcija. Nije formalno zatvoren. Formalni status ostaje In Progress do produkcionog prihvatanja.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran, tehnički validiran, praktično potvrđen 4/4 i lokalno commitovan na `feature/kk-cr-017-location-geospatial-registry`. Kontrolisana migracija lokalne aplikacione baze uspješna. Nije na `main`. Nije produkcija. Nije formalno zatvoren. Formalni status ostaje In Progress do produkcionog prihvatanja.
 
 ### Kriterijumi prihvatanja (CR-017)
 
@@ -665,7 +700,9 @@ Forma za uređivanje nacrta događaja za Urednika i Moderatora reorganizuje se o
 
 ### Status
 
-**In Progress.** Poslovno usvojeno. Lokalno implementirano, tehnički validirano, praktično potvrđeno 3/3 i lokalno commitovano. Nema migracije. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Poslovno usvojeno. Lokalno implementirano, tehnički validirano, praktično potvrđeno 3/3 i lokalno commitovano. Nema migracije. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
 
 ### Kriterijumi prihvatanja (CR-018)
 
@@ -694,7 +731,9 @@ Istaknuti događaji na naslovnoj strani koriste isti kompaktni horizontalni prik
 
 ### Status
 
-**In Progress.** Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-019-homepage-event-cards`. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Tri testa `CulturalPatch064HomepagePostponedVisibilityTest` potvrđena su na polaznom commitu kao postojeći baseline problem fiksnih datuma; nijesu regresija CR-019. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju: vizuelni prikaz i navigacija — PASS. Nema migracije. Nije na `main`. Nije produkcija. Nije formalno zatvoren. CR-020 je odvojen zahtjev.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-019-homepage-event-cards`. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Tri testa `CulturalPatch064HomepagePostponedVisibilityTest` potvrđena su na polaznom commitu kao postojeći baseline problem fiksnih datuma; nijesu regresija CR-019. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju: vizuelni prikaz i navigacija — PASS. Nema migracije. Nije na `main`. Nije produkcija. Nije formalno zatvoren. CR-020 je odvojen zahtjev.
 
 ### Kriterijumi prihvatanja (CR-019)
 
@@ -729,7 +768,9 @@ Završna dopuna 2026-12-29: kada događaj na odobrenju ima moderatorski predlog 
 
 ### Status
 
-**In Progress.** Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-020-featured-waiting-queue`, uključujući dopunu dinamičkog prioriteta i završnu dopunu objedinjenog odobravanja. Namjenski testovi završne dopune 11/11 PASS, 88 asercija. Povezana regresija 189/189 PASS, 1544 asercije. Obje lokalne CR-020 migracije uspješno izvršene, uz backup i očuvanje postojećih uredničkih odluka. Vlasnik je 29.12.2026 potvrdio praktičnu validaciju: sva četiri završna scenarija PASS. Prethodno: automatska preraspodjela i naknadno prihvatanje moderatorskog predloga PASS. Dva activity testa potvrđena na polaznom commitu kao postojeći baseline problem CR-013. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
+**Closed** (2026-12-30). Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026.
+
+*Istorijski zapis prije prihvatanja (In Progress):* Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-020-featured-waiting-queue`, uključujući dopunu dinamičkog prioriteta i završnu dopunu objedinjenog odobravanja. Namjenski testovi završne dopune 11/11 PASS, 88 asercija. Povezana regresija 189/189 PASS, 1544 asercije. Obje lokalne CR-020 migracije uspješno izvršene, uz backup i očuvanje postojećih uredničkih odluka. Vlasnik je 29.12.2026 potvrdio praktičnu validaciju: sva četiri završna scenarija PASS. Prethodno: automatska preraspodjela i naknadno prihvatanje moderatorskog predloga PASS. Dva activity testa potvrđena na polaznom commitu kao postojeći baseline problem CR-013. Nije na `main`. Nije produkcija. Nije formalno zatvoren.
 
 ### Kriterijumi prihvatanja (CR-020)
 
@@ -853,3 +894,4 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-29 | Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Prava ostaju potvrđena automatskim testovima. Praktičan prikaz ostaje Moderator, Urednik i gost. Nije produkcija. KK-BM-001 1.1.44, KK-FS-001 1.1.44. Registar 0.57. |
 | 2026-12-29 | KK-SEC-001 produkcijski prihvaćen: deploy `c1708509`, rotacija lozinki oba relevantna naloga, odsustvo demo naloga, ciljano poništavanje sesija i remember-me tokena, uspješna ponovna prijava. Git istorija nije prepravljana. Lokalna integracija KK lanca na `integrate/kk-cr-005-020` od `origin/main` `c1708509` do `12a44fd7`. Vite build PASS. KK kolekcija 1421/1421 PASS, 8813 asercija. Puna regresija 4530 testova, 4482 PASS, 24 failed, 8 errors, 16 skipped, 53198 asercija. Nema novih neuspjeha. Nije na `main`. Nije produkcija. CR-005–CR-020 ostaju In Progress do produkcionog prihvatanja. Registar 0.58. |
 | 2026-12-29 | Vlasnik je potvrdio da na produkciji nema stvarnih događaja. U centralnu evidenciju i završnu produkcijsku checklistu dodati KK-PROD-TEST-DATA i KK-PROD-ARCHIVE. Sanacija testnih podataka zahtijeva READ-ONLY inventar, provjeru zavisnosti, backup i posebno odobrenje. Manifestacije samo uz posebnu potvrdu. Sačuvati korisnike, organizatore, ovlašćenja, kataloge i ostale module. Nijedan korak nije izvršen. Nije produkcija. Registar 0.59. |
+| 2026-12-30 | CR-005–CR-020 status **In Progress → Closed**. Vlasnik je izričito prihvatio produkcijski paket. PR #112, HEAD `f35454202174b11b62865590f328eac655b206b9`, sedam migracija u batchu 116, KK testovi 1421/1421 PASS (8813 asercija), bez novih regresija. KK-PROD-TEST-DATA izvršeno i kontrolno validirano (92 reda). KK-PROD-ARCHIVE uspješno potvrđen. GD podrška potvrđena. KK-BUG-001 funkcionalno potvrđen od vlasnika; tehnički tip i odredište simboličkog linka nijesu potvrđeni. Neizvršene praktične provjere nijesu PASS. Usklađene statusne napomene: KK-BM-001 1.1.45, KK-FS-001 1.1.45. Bez novih CR oznaka. Registar 0.60. |

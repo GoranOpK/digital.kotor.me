@@ -2,6 +2,8 @@
 
 **Datum:** 2026-12-24
 
+> **Napomena 30.12.2026:** opisani skup je u produkciji kroz prihvaćeni paket CR-005–CR-020. Navodi o lokalnom stanju ispod su istorijski. Izvor ne obuhvata kasnije zahtjeve, a zamjena javnog PDF-a i dalje čeka odobrenje vlasnika. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Stanje koje opisuje:** lokalni skup CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV, CR-007, CR-009 i CR-010.
 
 **Javni PDF:** `public/pdf/Moderator uputstvo.pdf` nije zamijenjen. Ovaj fajl je izvor za kasniju verziju, ako je vlasnik projekta posebno odobri.

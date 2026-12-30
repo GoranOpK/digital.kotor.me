@@ -1,5 +1,7 @@
 # CR-012 — Odbijanje događaja kojima je isteklo vrijeme održavanja
 
+> **Važeći status (30.12.2026): Closed.** Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-25
 **Grana:** `feature/kk-cr-012-reject-expired-events`
 **Osnova:** `0896fa7994817605bd2d44fe42d593ae0f60c8fe` (`feature/kk-cr-011-editor-pending-inbox`)

@@ -1,5 +1,7 @@
 # CR-010 — Odgađanje održavanja sa određivanjem novog termina
 
+> **Važeći status (30.12.2026): Closed.** Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-23
 **Grana:** `feature/kk-cr-010-postpone-modal`
 **Osnova:** `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`
