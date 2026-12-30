@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Održavanje događaja  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.28
-**Datum:** 2026-12-28
+**Verzija:** 0.1.29
+**Datum:** 2026-12-30
 
 ---
 
@@ -46,6 +46,7 @@
 | 0.1.26 | 2026-12-25 | **CR-017 Planned.** Evidentirano da mapa i GPS ostaju van V1 dok se CR-017 posebno ne odobri za implementaciju. Nije implementirano. Nije produkcija. |
 | 0.1.27 | 2026-12-28 | **CR-017 lokalno.** GPS ostaje van atributa Održavanja. Koordinate pripadaju kataloškoj Lokaciji (KK-TS-006). Generator i ručni naziv se ne mijenjaju. Nije commitovano. Nije produkcija. |
 | 0.1.28 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 0.1.29 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. |
 
 Napomena:
 
@@ -403,7 +404,7 @@ Ne postoji:
 * Edit entire series;
 * Regenerate;
 * ponovno pokretanje generatora nad postojećim održavanjima;
-* preview / privremeni skup termina u ranijem generatoru iz §3.5; lokalni CR-007 pregled je u §16;
+* preview / privremeni skup termina u ranijem generatoru iz §3.5; CR-007 pregled je u §16;
 * interval > 1, RRULE, beskonačno ponavljanje, multi-day-of-week.
 
 ### Ulaz (šablon)
@@ -611,7 +612,7 @@ Statusni prelazi Planiran ↔ Odgođen / Otkazan su zasebna ovlašćenja (§5).
 4. Odgođen → Planiran tek nakon određivanja **novog termina**; isti zapis; istorija (uključujući prvobitni termin i razlog) sačuvana; novo održavanje se ne kreira (BR-130, BR-131, BM-TR-15). Implementaciono: `resumeWithNewTermin` — upis novog datuma/vremena + status Planiran; **ne** briše `postponement_reason` po defaultu.
 5. Odgođen → Otkazan dozvoljeno; druge tranzicije iz Odgođen nisu dozvoljene (BR-130).
 6. Javni prikaz Odgođenog bez novog termina: status „Odgođeno“, „Prvobitni termin“, originalni datum, opcion razlog — **KK-TS-009**.
-7. Lokalni CR-010 tok je §17. Tačke 1–6 ostaju opis ranijeg i produkcionog mehanizma.
+7. CR-010 tok je §17. Tačke 1–6 ostaju opis ranijeg mehanizma, koji je bio u produkciji do produkcijskog prihvatanja 30.12.2026.
 
 ## 4.8 Automatski završetak
 
@@ -1002,7 +1003,7 @@ Usvojene granice V1 za KK-TS-004:
 1. Nema implementacionog dizajna (SQL, API, Laravel, migracije).
 2. Ulaznice i cijena nisu dio V1 (BM-TR-11).
 3. Napredni RRULE / iCalendar / proizvoljni recurrence izrazi, beskonačne serije, intervali i trajna pravila ponavljanja nisu dio V1 (N-TR-02 zatvoren — §3.5).
-4. Obavezni GPS / mapa prikaza lokacije nisu dio V1 (§5.4.3 / §5.4.9). CR-017 lokalno dodaje opcione koordinate na katalošku Lokaciju; Održavanje i dalje nema sopstvene GPS atribute.
+4. Obavezni GPS / mapa prikaza lokacije nisu dio V1 (§5.4.3 / §5.4.9). CR-017 dodaje opcione koordinate na katalošku Lokaciju; Održavanje i dalje nema sopstvene GPS atribute.
 5. Puni model Lokacije nije dio KK-TS-004 (KK-TS-006).
 6. Puni model Događaja nije dio KK-TS-004 (KK-TS-003).
 7. Ručno postavljanje statusa Završen nije usvojeno — samo Sistem (BR-068).
@@ -1069,7 +1070,7 @@ Ovo poglavlje je strogo nenormativno.
 
 Sljedivost: BM-DG-14, BM-TR-06 → BR-374, BR-375, BR-376, BR-060.
 
-**Stanje:** lokalno implementirano i validirano. Nije produkciono implementirano. Lokalni generator je §16. §3.5 ostaje opis ranijeg i produkcionog generatora.
+**Stanje:** implementirano, validirano i produkcijski prihvaćeno 30.12.2026. Važeći generator je §16. §3.5 ostaje opis ranijeg generatora, koji je bio u produkciji do tog prihvatanja.
 
 Forma kreiranja: `resources/views/cultural-calendar/moderator-events/create.blade.php` i `partials/occurrence-rows.blade.php`. Sekcija je „Vrijeme održavanja (N)“. Dok nema termina, tabela se ne prikazuje, a centrirana poruka glasi „Nijesu uneseni termini održavanja“. „Dodaj termin“ i „Dodaj više termina“ stoje jedno pored drugog. „Dodaj termin“ otvara centrirani modal. Potvrda dodaje red u privremenu tabelu, bez upisa. Izmjena otvara isti modal sa postojećim vrijednostima. Uklanjanje traži potvrdu. Lokacija objedinjuje katalog i „Druga lokacija“. Dodati red prolazi `OccurrenceWriter::normalizeAndValidate` pri čuvanju.
 
@@ -1077,7 +1078,7 @@ Izmjena nacrta: kompaktna tabela, centrirani modal za dodavanje i izmjenu, i zaj
 
 # 16. Unaprijeđeni generator (CR-007)
 
-**Lokalno stanje:** implementirano i tehnički validirano 2026-12-22 na grani `feature/kk-cr-007-occurrence-generator`, od commita `37968373`. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkcija. CR-010 je opisan u §17.
+**Stanje:** implementirano i tehnički validirano 2026-12-22 na grani `feature/kk-cr-007-occurrence-generator`, od commita `37968373`. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Produkcijski prihvaćeno 30.12.2026. CR-007 je Closed. CR-010 je opisan u §17.
 
 Sljedivost: BM-TR-21 → BR-380. §3.5 ostaje opis ranijeg generatora bez pregleda.
 
@@ -1091,9 +1092,9 @@ Moderator zadržava aktivni organizatorski kontekst. Na kreiranju i izmjeni „D
 
 # 17. Odgađanje sa određivanjem novog termina (CR-010)
 
-**Lokalno stanje:** implementirano i tehnički validirano na grani `feature/kk-cr-010-postpone-modal`, od commita `26f1ca4`. Završna tehnička kontrola 2026-12-23. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. Lokalno commitovano kao `7fd0c1a870b164717a339f356d938851d9c80503`. Nije produkcija. CR-010 ostaje In Progress.
+**Stanje:** implementirano i tehnički validirano na grani `feature/kk-cr-010-postpone-modal`, od commita `26f1ca4`. Završna tehnička kontrola 2026-12-23. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. Lokalno commitovano kao `7fd0c1a870b164717a339f356d938851d9c80503`. Produkcijski prihvaćeno 30.12.2026. CR-010 je Closed.
 
-Sljedivost: BM-TR-22 → BR-383. §4.7 ostaje opis ranijeg i produkcionog mehanizma.
+Sljedivost: BM-TR-22 → BR-383. §4.7 ostaje opis ranijeg mehanizma, koji je bio u produkciji do produkcijskog prihvatanja 30.12.2026.
 
 Urednik i Moderator koriste isti raspored sekcija i isti modal „Odgodi održavanje“. Na Planiranom Održavanju lijeva sekcija ima polje „Razlog odgađanja (opciono)“ i dugme „Odgodi“, vizuelno usklađena sa desnom sekcijom otkazivanja uz žutu boju. Klik na „Odgodi“ otvara modal i prenosi uneseni razlog, koji u modalu ostaje izmjenjiv. Na uskom prikazu sekcije stoje jedna ispod druge. Razlog odgađanja je opcioni. Checkbox „Odredi novi termin“ prikazuje novi datum, vrijeme, cjelodnevnost i lokaciju. Vrijeme i lokacija se unaprijed popunjavaju. Bez novog termina isto Održavanje prelazi u Odgođen. Sa novim terminom isto Održavanje dobija novi datum, vrijeme i lokaciju i završava u Planiran. Naknadna akcija na Odgođenom Održavanju je „Odredi novi termin“ i koristi isti modal bez razloga odgađanja. Novo Održavanje se ne kreira. Cijela radnja je jedna transakcija. CR-005 ostaje. EV-14 se evidentira kada se lokacija stvarno promijeni. Newsletter ne tvrdi izmjenu datuma ili vremena ako se oni nijesu promijenili.
 
@@ -1101,7 +1102,7 @@ Kolona `cultural_occurrences.lifecycle_version` je `unsignedBigInteger` sa podra
 
 # 18. Vizuelni standard modalnih prozora
 
-**Stanje:** usvojeno i lokalno primijenjeno 2026-12-23. Nije produkcija. CR-007 ostaje otvoren. CR-008 je lokalno implementiran; modal limita isticanja koristi ovaj standard. CR-009 je lokalno implementiran i ne mijenja modalni standard. Vlasnička praktična potvrda svakog pojedinačnog modala nije evidentirana, osim već potvrđenog prikaza sekcija odgađanja i otkazivanja Održavanja.
+**Stanje:** usvojeno i lokalno primijenjeno 2026-12-23. U produkciji od 30.12.2026. CR-007 je Closed. CR-008 je Closed; modal limita isticanja koristi ovaj standard. CR-009 je Closed i ne mijenja modalni standard. Vlasnička praktična potvrda svakog pojedinačnog modala nije evidentirana, osim već potvrđenog prikaza sekcija odgađanja i otkazivanja Održavanja.
 
 Ovaj standard je obavezno pravilo za sve postojeće i buduće modalne prozore Kalendara kulture kod Urednika i Moderatora.
 
@@ -1121,7 +1122,7 @@ Standard ne mijenja sadržaj modala, poslovnu logiku, funkcionalnosti, ovlašće
 
 # 19. Zabrana održavanja u prošlosti (CR-013)
 
-**Lokalno stanje:** implementirano, tehnički validirano, praktično potvrđeno 3/3 i lokalno commitovano na grani `feature/kk-cr-013-occurrence-expiry-guard`, od commita `d95b7e4`. Preostali scenariji su automatski, a ne praktično provjereni. Nije produkcija. CR-013 ostaje In Progress.
+**Stanje:** implementirano, tehnički validirano, praktično potvrđeno 3/3 i lokalno commitovano na grani `feature/kk-cr-013-occurrence-expiry-guard`, od commita `d95b7e4`. Preostali scenariji su automatski, a ne praktično provjereni. Produkcijski prihvaćeno 30.12.2026. CR-013 je Closed.
 
 Sljedivost: BM-TR-23, BM-ST-13 → BR-386.
 

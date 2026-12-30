@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Newsletter  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** USVOJEN  
-**Verzija:** 1.0.5
-**Datum:** 2026-08-15
+**Verzija:** 1.0.6
+**Datum:** 2026-12-30
 
 ---
 
@@ -23,6 +23,7 @@
 | 1.0.4 | 2026-08-15 | **Status hygiene (V1 closeout):** §26.2 označen kao **ISTORIJSKI / REPLACED**. Current runtime = `cultural-calendar:send-newsletter` + `cultural-calendar:send-newsletter-priority`; legacy weekly = no-op / nije kanonski invoker. Business contract KEEP. |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
 | 1.0.5 | 2026-12-22 | **CR-010 lokalno.** Odgađanje bez novog termina ostaje okidač Odgođen. Ako se datum ili vrijeme promijene, ostaje datetime_changed. Ako se promijeni samo lokacija, ostaje location_changed. Ako se ni datum, ni vrijeme, ni lokacija ne promijene, newsletter ne tvrdi izmjenu termina. Nije produkcija. |
+| 1.0.6 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Ranije napomene u istoriji verzija da izmjene iz tog paketa nijesu produkcija ostaju istorijski zapis. Sadržaj specifikacije i prethodni rezultati testiranja nijesu mijenjani. |
 
 Napomena:
 

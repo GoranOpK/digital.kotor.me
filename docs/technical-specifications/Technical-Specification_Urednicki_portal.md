@@ -8,8 +8,8 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.50
-**Datum:** 2026-12-29
+**Verzija:** 1.0.51
+**Datum:** 2026-12-30
 
 ---
 
@@ -82,6 +82,7 @@
 | 1.0.48 | 2026-12-28 | **CR-020 dopuna.** Vizuelni prikaz kontrolne table, liste i detalja ostaje. Korisničke poruke prate stvarni ishod rangiranja: istaknut ili na čekanju. Nije commitovano. Nije produkcija. |
 | 1.0.49 | 2026-12-29 | **CR-020 završna dopuna.** Pregled i lista događaja na odobrenju sa otvorenim predlogom prikazuju „Odobri sa isticanjem“ i „Odobri bez isticanja“. Poruka poslije objave razlikuje Istaknut i Na čekanju. Nije commitovano. Nije produkcija. |
 | 1.0.50 | 2026-12-29 | **Status only.** Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 1.0.51 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. |
 
 ---
 
@@ -1453,14 +1454,14 @@ Sve ključne provjere izvršavaju se **serverski**. Vidljivost UI kontrole nije 
 
 | Stavka | Pravilo |
 |--------|---------|
-| UI akcije | **„Otkaži“**, **„Sačuvaj nacrt“**, **„Objavi događaj“**. Produkcija ostaje **„Sačuvaj i nastavi“**. |
+| UI akcije | **„Otkaži“**, **„Sačuvaj nacrt“**, **„Objavi događaj“**. Prije produkcijskog prihvatanja 30.12.2026 produkcija je koristila **„Sačuvaj i nastavi“**. |
 | `editor_action` | Forma šalje tačno jednu vrijednost: `draft` ili `publish`. JS prije isključivanja dugmadi kopira `event.submitter` u skriveno polje i skida `name` sa dugmadi. Server zahtijeva eksplicitnu vrijednost. Nedostajući ili nevažeći parametar je greška validacije i ne čuva Događaj. |
 | Sačuvaj nacrt | Kreira `CulturalEventEntry`; status tehnički `draft`; UI label **„U pripremi“**; redirect na edit |
 | Objavi događaj | Ista transakcija: create, pripremljena Održavanja, `publishDirectly`; redirect na objavljeni Događaj |
 | Organizator | `organizer_id = null`; opcion `organizer_manual_name`; **nema** Org dropdown; **ne** kreira `CulturalOrganizer` |
 | Fail-closed | Request sa `organizer_id` → odbijanje. Neuspjela objava ne ostavlja Događaj. |
 | Token forme | Jednokratni token, database cache i `cache_locks`; ponovljeni zahtjev iste forme ne kreira drugi Događaj |
-| Moderator | Ne koristi ovu uredničku akciju. Lokalno na kreiranju ima „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“ (CR-016). Nema direktnu objavu. |
+| Moderator | Ne koristi ovu uredničku akciju. Na kreiranju ima „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“ (CR-016). Nema direktnu objavu. |
 
 ### 10.7.1 Sačuvaj Nacrt
 
@@ -1823,7 +1824,7 @@ Opseg: globalni, prema uredničkim ovlašćenjima.
 |----|------------|-------------------------------------------|---------------------|--------------|
 | DU-01 | Čeka pregled (događaji) | Status **Na odobrenju** | Urednička odluka / pregled | Lista događaja + filter Na odobrenju |
 | DU-02 | Prijedlozi izmjene na pregledu | Status **Objavljen** + prijedlog u fazi pregleda / čeka odluku Urednika | Odobrenje / vraćanje / uređivanje prijedloga | Lista događaja + filter prijedlog na pregledu |
-| DU-03 | Događaji u pripremi | Status tehnički **draft** (UI: **U pripremi**); ``organizer_id`` null | Aktivni rad Urednika (lokalno Sačuvaj nacrt / Objavi događaj; produkcija Sačuvaj i nastavi / Objavi) | Lista događaja + filter U pripremi / bez Org. |
+| DU-03 | Događaji u pripremi | Status tehnički **draft** (UI: **U pripremi**); ``organizer_id`` null | Aktivni rad Urednika (Sačuvaj nacrt / Objavi događaj; prije 30.12.2026 u produkciji Sačuvaj i nastavi / Objavi) | Lista događaja + filter U pripremi / bez Org. |
 | DU-04 | Zahtjevi za Organizatora | Otvoreni zahtjevi za kreiranje Organizatora (KK-TS-001) | Odobrenje / odbijanje zahtjeva | Lista zahtjeva + filter otvoreno |
 | DU-05 | Zahtjevi za Moderatore | Otvoreni zahtjevi za dodjelu / uklanjanje Moderatora (KK-TS-001 / KK-TS-010.3) | Odluka Urednika | Lista zahtjeva Moderatora + filter otvoreno |
 | DU-06 | Manifestacije na odobrenju | Status **Na odobrenju** | Urednička odluka | Lista manifestacija + filter Na odobrenju |
@@ -2421,11 +2422,11 @@ Preostale zavisnosti **KK-TS-005**, **KK-TS-009** i **KK-TS-012** nijesu dio KK-
 
 * L-05 / L-06 (npr. Event submit/approve putanje bez `lockForUpdate`) — težina MEDIUM; **KK-TS-010 blocker = NE**. Ne rješava se u ovom closeout-u.
 
-# 15. Lokalni kalendarski tok poslije V1 closeout-a
+# 15. Kalendarski tok poslije V1 closeout-a
 
 Sljedivost: BM-EP-12, BM-UR-17, BM-MOD-28, BM-PK-41, BM-PK-42 → BR-371, BR-373, BR-377.
 
-V1 urednički closeout ostaje istorijski i produkcioni baseline. Ovo poglavlje opisuje lokalno validirano stanje koje nije produkciono implementirano.
+V1 urednički closeout ostaje istorijski baseline. Ovo poglavlje opisuje lokalno validirano stanje koje je integrisano kroz PR #112 i produkcijski prihvaćeno 30.12.2026.
 
 Autorizacija se ne mijenja. Uredničke rute ostaju `role:kk_admin`. Moderatorske rute ostaju `cultural.portal` i `cultural.moderator`. `kk_admin` i dalje može tehnički otvoriti moderatorsku rutu jer portal uključuje tu ulogu, ali kalendar ga tamo ne vodi. Ako korisnik ima oba svojstva, dijalog bira uredničke rute.
 
@@ -2433,7 +2434,7 @@ Organizatorski kontekst moderatora ostaje aktivan grant. Izbor konteksta pri pov
 
 Zajednička navigacija Kalendara kulture je u jednom redu kada širina dozvoljava. Font se ne smanjuje. Mobilni meni ostaje postojeći. Navigacija drugih modula nije dio ovog poglavlja.
 
-CR-007 lokalno dodaje isti generator na uredničko i moderatorsko kreiranje i izmjenu. Uredničke rute ostaju `role:kk_admin`. Moderatorske rute ostaju u postojećem kontekstu organizatora. Moderatorsko kreiranje prikazuje tabelu održavanja i, od CR-016, „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Uredničko kreiranje i izmjena nacrta prikazuju istu tabelu termina. Na kreiranju stoje „Otkaži“, „Sačuvaj nacrt“ i „Objavi događaj“. Poslije nacrta urednik ide na izmjenu. Poslije objave ide na objavljeni Događaj. Objavljene uredničke stranice, sa organizatorom i bez organizatora, koriste kontejner od 960 px. Formulacija vlasništva nacrta ne uvodi novo uredničko ograničenje. Tehnička validacija je izvršena. Praktična validacija CR-007 je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. CR-007 je lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. CR-008 je lokalno implementiran i lokalno commitovan; vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. CR-009 je lokalno implementiran i lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-010 je lokalno implementiran i lokalno commitovan: isti modal za Urednika i Moderatora, postojeća ovlašćenja. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. CR-018 lokalno: forma izmjene nacrta ima redosljed podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Moderator ima „Nazad“, „Sačuvaj izmjene“ i „Pošalji na odobrenje“. Urednik ima „Nazad“, „Sačuvaj izmjene“ i, samo za nacrt bez Organizatora, „Objavi događaj“. Ovlašćeno brisanje stoji u istoj kartici kao „Obriši nacrt“, lijevo od ostalih akcija, uz postojeću potvrdu. Upozorenje se prikazuje samo kada nedostaje odgovarajuće održavanje. Slanje i objava čuvaju trenutne izmjene u istoj transakciji. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije na `main`. Nije produkcija. Detalj: KK-TS-004 §16, §17 i §18.
+CR-007 dodaje isti generator na uredničko i moderatorsko kreiranje i izmjenu. Uredničke rute ostaju `role:kk_admin`. Moderatorske rute ostaju u postojećem kontekstu organizatora. Moderatorsko kreiranje prikazuje tabelu održavanja i, od CR-016, „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Uredničko kreiranje i izmjena nacrta prikazuju istu tabelu termina. Na kreiranju stoje „Otkaži“, „Sačuvaj nacrt“ i „Objavi događaj“. Poslije nacrta urednik ide na izmjenu. Poslije objave ide na objavljeni Događaj. Objavljene uredničke stranice, sa organizatorom i bez organizatora, koriste kontejner od 960 px. Formulacija vlasništva nacrta ne uvodi novo uredničko ograničenje. Tehnička validacija je izvršena. Praktična validacija CR-007 je djelimično izvršena u evidentiranom obuhvatu. Kompletna praktična validacija nije završena. CR-007 je lokalno commitovan kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. CR-008 je implementiran i lokalno commitovan; vlasnik je potvrdio praktičnu poslovnu validaciju 13/13. CR-009 je implementiran i lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. CR-010 je implementiran i lokalno commitovan: isti modal za Urednika i Moderatora, postojeća ovlašćenja. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja. To nije kompletna praktična validacija svih scenarija CR-010. CR-018: forma izmjene nacrta ima redosljed podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Moderator ima „Nazad“, „Sačuvaj izmjene“ i „Pošalji na odobrenje“. Urednik ima „Nazad“, „Sačuvaj izmjene“ i, samo za nacrt bez Organizatora, „Objavi događaj“. Ovlašćeno brisanje stoji u istoj kartici kao „Obriši nacrt“, lijevo od ostalih akcija, uz postojeću potvrdu. Upozorenje se prikazuje samo kada nedostaje odgovarajuće održavanje. Slanje i objava čuvaju trenutne izmjene u istoj transakciji. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Lokalno commitovan. CR-007, CR-008, CR-009, CR-010 i CR-018 integrisani su kroz PR #112, produkcijski prihvaćeni 30.12.2026 i imaju status Closed. Detalj: KK-TS-004 §16, §17 i §18.
 
 Svi postojeći i budući modalni prozori Kalendara kulture kod Urednika i Moderatora koriste obavezni vizuelni standard iz KK-TS-004 §18. Standard obuhvata centriranje u vidljivom prostoru, lijevi naslov, zatvaranje gore desno, zajedničke razmake i polja, desno poravnate akcije na dnu, unutrašnje skrolovanje i mobilni prikaz. Sadržaj, poslovna logika, ovlašćenja i validacije ostaju.
 

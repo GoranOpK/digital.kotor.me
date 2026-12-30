@@ -1,5 +1,7 @@
 # KK-AUTH-MF-SUBMIT — Zabrana uredničkog slanja moderatorske manifestacije
 
+> **Važeći status (30.12.2026): u produkciji.** Isporučeno kroz PR #112 na `f3545420`, u paketu CR-005–CR-020 koji je vlasnik produkcijski prihvatio. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-25
 **Grana:** `fix/kk-manifestation-submit-authorization`
 **Osnova:** `59f5fd552ba2dc9f94ddf27884e887425ed660be` (`feature/kk-cr-014-homepage-manifestations`)

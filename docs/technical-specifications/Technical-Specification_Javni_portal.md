@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.52
-**Datum:** 2026-12-29
+**Verzija:** 1.0.53
+**Datum:** 2026-12-30
 
 ---
 
@@ -74,6 +74,7 @@
 | 1.0.50 | 2026-12-28 | **CR-020 lokalno.** Javni prikaz istaknutih ostaje najviše tri. Podobnost za slot prati javni kriterijum: objavljen + neisteklo Planirano održavanje. Javne GET rute ne mijenjaju bazu i ne popunjavaju red. CR-019 kartice ostaju. Nije commitovano. Nije produkcija. |
 | 1.0.51 | 2026-12-28 | **CR-020 dopuna.** Javni prikaz ostaje najviše tri istaknuta. Raspodjela mjesta prati dinamički prioritet. Javne GET rute i dalje ne mijenjaju bazu. CR-019 kartice ostaju. Nije commitovano. Nije produkcija. |
 | 1.0.52 | 2026-12-29 | **Status only.** Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 1.0.53 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. |
 
 ---
 
@@ -666,7 +667,7 @@ Ova napomena ne nalaže B3 table DROP niti redesign `day` UI-ja.
 
 Sljedivost: KK-BM-001 BM-PK-41, BM-DG-15, BM-UR-17, BM-MOD-28, BM-MF-27, BM-MF-28 → KK-FS-001 BR-371, BR-372, BR-373, BR-378 → ovaj paragraf.
 
-**Stanje:** lokalno implementirano, lokalno validirano i lokalno commitovano kao `37968373a75d3f117d55ab97a70892a3e6cb6491`. Nije na `main`. Nije produkciono implementirano. Istorijski V1 closeout ostaje.
+**Stanje:** lokalno implementirano, lokalno validirano i lokalno commitovano kao `37968373a75d3f117d55ab97a70892a3e6cb6491`. Integrisano kroz PR #112 i produkcijski prihvaćeno 30.12.2026. Istorijski V1 closeout ostaje.
 
 ### Prikaz
 

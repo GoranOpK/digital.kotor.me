@@ -1,6 +1,8 @@
 # CR-005 — Kombinovani period manifestacije
 
-**Status:** lokalno commitovano (`658bfc5`), In Progress, nije produkciono implementiran i nije formalno zatvoren CR.
+> **Važeći status (30.12.2026): Closed.** Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
+**Istorijski status prije prihvatanja:** lokalno commitovano (`658bfc5`), In Progress, nije produkciono implementiran i nije formalno zatvoren CR.
 
 Normativni opis je KK-BM-001 v1.1.0 (BM-MF-05, BM-MF-24–BM-MF-28), KK-FS-001 v1.1.0 (BR-096, BR-378) i KK-TS-005 v0.1.8. Ovaj dokument je operativna evidencija. Brojevi 77/77 i 17/17 odnose se na raniju provjeru samog CR-005. Kasnija puna kolekcija, 4150 PASS i 54 BASELINE FAIL, zapisana je u `cultural-calendar-test-checklist.md` i ne zamjenjuje ovu raniju evidenciju.
 

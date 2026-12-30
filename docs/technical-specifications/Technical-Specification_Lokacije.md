@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Lokacije  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.4
-**Datum:** 2026-12-28
+**Verzija:** 0.1.5
+**Datum:** 2026-12-30
 
 ---
 
@@ -22,6 +22,7 @@
 | 0.1.2 | 2026-12-25 | **CR-017 Planned.** Evidentirano poslovno usvojeno pravilo BM-LK-13 / BR-390: geografski registar lokacija, opcione koordinate, izbor markera od strane Urednika i Google Maps navigacija za posjetioce. Automatska pretraga adresa nije u obuhvatu prve verzije. Tehnička razrada i implementacija nijesu započete. Nije produkcija. |
 | 0.1.3 | 2026-12-28 | **CR-017 lokalno.** Tehnička razrada i lokalna implementacija: opcioni `latitude`/`longitude` na kataloškoj Lokaciji, serverska validacija kompletnog para, Leaflet/OpenStreetMap samo na uredničkim formama, očuvanje koordinata i eksplicitno uklanjanje. Nije commitovano. Nije produkcija. |
 | 0.1.4 | 2026-12-28 | **Status only.** Vlasnik je potvrdio praktičnu validaciju CR-017 4/4 PASS. Kontrolisana migracija lokalne aplikacione baze uspješna. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 0.1.5 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. |
 
 ---
 
@@ -95,7 +96,7 @@ KK-TS-006 obuhvata:
 * referencijalni integritet kataloških veza i atomski merge kataloških Lokacija;
 * audit za poslovno značajne radnje nad Lokacijom;
 * V1 granicu: isključivo fizičke Lokacije;
-* CR-017 In Progress: geografski registar lokacija. Lokalno implementiran, tehnički i praktično validiran i lokalno commitovan. Nije produkcija.
+* CR-017 Closed: geografski registar lokacija. Implementiran, tehnički i praktično validiran i produkcijski prihvaćen 30.12.2026.
 
 ## 1.3 Zavisnosti
 

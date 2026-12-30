@@ -1,12 +1,32 @@
 # Kalendar kulture — testna evidencija i checklista
 
-**Poslednje ažuriranje:** 2026-12-29
+**Poslednje ažuriranje:** 2026-12-30
 
-## 0r. Produkcijska sanacija testnih podataka i provjera arhiviranja (nije izvršeno)
+## 0s. Završno produkcijsko prihvatanje 30.12.2026
+
+| Provjera | Rezultat |
+| --- | --- |
+| Prihvatanje CR-005–CR-020 | Vlasnik je izričito prihvatio paket. Status: Closed. |
+| Integracija i deploy | PR #111 (KK-SEC-001) i PR #112 (CR-005–CR-020). HEAD `f35454202174b11b62865590f328eac655b206b9`. Deploy izvršen. |
+| Migracije | Svih sedam novih migracija izvršeno u batchu 116. |
+| KK testovi | 1421/1421 PASS, 8813 asercija. Rezultat od 29.12.2026; testovi nijesu ponavljani. |
+| Regresija | Nema novih regresija u odnosu na prethodno validirani baseline. |
+| KK-PROD-TEST-DATA | Izvršeno i kontrolno validirano 30.12.2026: uklonjena 92 testna reda (13 legacy događaja, 17 događaja, 35 održavanja, 2 manifestacije, 2 medijska zapisa, 9 veza oznaka, 14 testnih newsletter zapisa) i dvije fizičke testne fotografije. Završna kontrola: 106 tabela, 92 korisnika, 4 konkursa, 35 prijava. Svih osam prethodno pauziranih zakazanih zadataka ponovo je aktivno. |
+| Incident čišćenja | Nakon prvog pokušaja čišćenja vlasnik je prijavio nestanak svih podataka iz produkcione baze. Pregledani SQL fajl sadržao je aktivni poziv režima `TRAJNO_OBRISI`, iako je zaglavlje opisivalo podrazumijevani režim provjere sa `ROLLBACK`-om. Direktna naredba za brisanje kompletne baze, korisnika ili prijava na konkurse nije pronađena. Tačan uzrok nije utvrđen. Naknadna provjera: `general_log = OFF`, `log_bin = OFF`. |
+| Oporavak poslije incidenta | Baza vraćena importom postojećeg backupa. Potvrđeno: 106 tabela, 92 korisnika, 4 konkursa, 35 prijava, 17 aktuelnih događaja, 35 održavanja, 2 manifestacije. Provjereno 14 referencijalnih veza, bez utvrđenih nepravilnosti u provjerenom obuhvatu. Vlasnik je praktično potvrdio funkcionalnost konkursa i Kalendara kulture. |
+| Ponovljeno čišćenje | Pojedinačne ciljane `DELETE` naredbe, uz međukontrole broja redova i provjere zavisnosti. Završna kontrola: nepromijenjeni kontrolni brojevi zaštićenih podataka i uklonjena sva 92 odobrena testna reda. |
+| KK-PROD-ARCHIVE | Vlasnik je 30.12.2026 potvrdio uspješnu produkcijsku provjeru automatskog arhiviranja. |
+| GD | Vlasnik je potvrdio da GD na produkciji podržava JPEG, PNG i WebP. |
+| KK-BUG-001, javni pristup | Funkcionalni javni pristup uploadovanoj fotografiji potvrdio je vlasnik. |
+| KK-BUG-001, tehnički tip i odredište simboličkog linka | Nijesu potvrđeni, jer Tinker provjera nije dala upotrebljiv rezultat. Izostanak rezultata ne znači da je link neispravan. |
+
+Prihvatanje ne pretvara neizvršene praktične provjere u PASS. Odjeljci od 0r naniže čuvaju istorijsko stanje i stvarne rezultate iz vremena provjere. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
+## 0r. Produkcijska sanacija testnih podataka i provjera arhiviranja (istorijski plan od 29.12.2026; završeno u §0s)
 
 Vlasnik je 29.12.2026 potvrdio da na produkciji nema stvarnih događaja. KK-PROD-TEST-DATA: jednokratna kontrolisana sanacija. Prije uklanjanja obavezni su READ-ONLY inventar, provjera zavisnosti, backup i posebno odobrenje vlasnika. Manifestacije uklanjati samo uz posebnu potvrdu. Sačuvati korisnike, organizatore, ovlašćenja, kataloge i ostale module. KK-PROD-ARCHIVE: završna produkcijska provjera automatskog arhiviranja završenih događaja. Nijedan od ova dva koraka nije izvršen. Detalj: `deployment-and-cron.md`.
 
-## 0q. Lokalna integracija KK lanca na origin/main (nije produkcija)
+## 0q. Lokalna integracija KK lanca na origin/main (istorijski zapis prije spajanja)
 
 Grana `integrate/kk-cr-005-020`. Osnova `origin/main` `c1708509728bdf2d041741912fb1dc6f0c11c4c3`. KK lanac do `12a44fd768b7f481d39c7fe83ec170b72fb0d0db`. Merge `c754a803301dd95b68e269995f64e447d1cee040`. Sačuvane su novije izmjene drugih modula i KK-SEC-001. Jedini konflikt bio je istorijski test nalog u ovoj checklisti; zadržan je KK-SEC-001 tekst bez kredencijala.
 

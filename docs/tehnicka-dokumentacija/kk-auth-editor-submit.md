@@ -1,5 +1,7 @@
 # KK-AUTH-EDITOR-SUBMIT — Zabrana uredničkog slanja moderatorskog nacrta
 
+> **Važeći status (30.12.2026): u produkciji.** Isporučeno kroz PR #112 na `f3545420`, u paketu CR-005–CR-020 koji je vlasnik produkcijski prihvatio. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-25
 **Grana:** `fix/kk-editor-moderator-submit-authorization`
 **Osnova:** `9a2cc4e46d62d93ec05b40118dbc84854119ea97` (`feature/kk-cr-013-occurrence-expiry-guard`)

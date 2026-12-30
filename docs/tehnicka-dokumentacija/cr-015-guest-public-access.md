@@ -1,5 +1,7 @@
 # CR-015 — Javni pregled Kalendara kulture bez prijave
 
+> **Važeći status (30.12.2026): Closed.** Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-25
 **Grana:** `feature/kk-cr-015-guest-public-access`
 **Osnova:** `f11cf7f112d5b3fe9eb8f8bd5542289c39c135f1` (`fix/kk-cover-image-presentation`)

@@ -4,8 +4,8 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.54
-**Datum:** 2026-12-29
+**Verzija:** 1.1.55
+**Datum:** 2026-12-30
 
 ---
 
@@ -84,7 +84,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-IR** | Implementacioni roadmap Kalendara kulture | Dokumentacioni prefiks IR. Kanonski dokument: **KK-IR-001**. |
 | **KK-RG** | Registar skraćenica i oznaka dokumentacije Kalendara kulture | Ovaj dokument. Kanonski dokument: **KK-RG-001**. |
 | **KK-FR** | Feature Registry dokument Kalendara kulture | Dokumentacioni ID registra funkcionalnosti. Kanonski dokument: **KK-FR-001**. **Nije** Feature ID (`FT-*`) i **nije** Functional Requirement (`FR-*`). |
-| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-020`, uključujući `CR-004A` i `CR-004B`. |
+| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-020`, uključujući `CR-004A` i `CR-004B`. `CR-005`–`CR-020` su Closed od 30.12.2026. |
 | **BM** | Poslovni model (Business Model) | Tip dokumenta: poslovni model (pravila i koncepti), bez implementacije. Poslovne oznake ostaju `BM-01`…`BM-17`, `BM-ORG-*` itd. (bez KK prefiksa). |
 | **FS** | Funkcionalna specifikacija (Functional Specification) | Tip dokumenta: šta sistem radi za korisnika. |
 | **TS** | Tehnička specifikacija (Technical Specification) | Tip dokumenta: tehnička razrada usvojenog BM/FS. Dokumentacioni ID koristi `KK-TS-*`. |
@@ -112,17 +112,17 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **PATCH** | Dokumentaciona zakrpa (Patch) | Identifikator usklađivanja dokumentacije (npr. PATCH-053 u BM). Postojeći `PATCH-001` … `PATCH-084` ostaju legacy/stabilni identifikatori Kalendara kulture; **nema** retroaktivnog `KK-PATCH-*`. |
 | **HF** | Hotfix / hitna korektivna ispravka | Generička oznaka hitnog produkcionog korektiva u paketnim oznakama (npr. **MOD-UX-01-HF1**, **MOD-UX-01-HF2**). Ordinal (`HF1`, `HF2`…) nije zasebna skraćenica. |
 | **PATCH-FS** | Zakrpa FS (Patch — Functional Specification) | Identifikator zakrpe FS dokumenta (npr. PATCH-FS-053, PATCH-FS-001 … PATCH-FS-084). PATCH-FS namespace ostaje nepromijenjen. |
-| **KK-BUG** | Evidencija greške Kalendara kulture | Identifikator nalaza, nije Change Request. Aktivni primjeri: KK-BUG-003, KK-BUG-005. KK-BUG-001 i KK-BUG-004 ostaju van zatvorenog obuhvata. |
-| **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktično: Moderator, Urednik i gost. Običan registrovani korisnik ima automatske testove, bez praktične prijave. Ta prijava nije PASS. |
-| **KK-PAST-OCC** | Evidencijska oznaka zabrane održavanja u prošlosti | Nije samostalni Change Request. Povezana sa **CR-013**. |
-| **KK-AUTH-EDITOR-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorskog nacrta | Nije samostalni Change Request. |
-| **KK-AUTH-MF-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorske manifestacije na odobrenje | Nije samostalni Change Request. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. |
-| **KK-COVER-IMAGE-PRESENTATION** | Evidencijska oznaka ujednačenog javnog prikaza naslovnih fotografija događaja i manifestacija | Nije samostalni Change Request. Nije KK-BUG-001. Lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. |
-| **KK-PROVJERA-GOST** | Evidencijska oznaka provjere javnog kalendara bez prijave | Nije samostalni Change Request. Lokalno riješen kroz **CR-015**. |
-| **CR-008-NALAZ-OTKAZAN** | Evidencijska oznaka zaštite isticanja otkazanog događaja | Nije samostalni Change Request. Ne otvara CR-008 ponovo. |
+| **KK-BUG** | Evidencija greške Kalendara kulture | Identifikator nalaza, nije Change Request. KK-BUG-003 i KK-BUG-005 isporučeni su u paketu prihvaćenom 30.12.2026. KK-BUG-001: Funkcionalni javni pristup uploadovanoj fotografiji na produkciji potvrdio je vlasnik 30.12.2026. Tehnički tip i odredište simboličkog linka nijesu potvrđeni, jer Tinker provjera nije dala upotrebljiv rezultat. Izostanak rezultata ne znači da je link neispravan. KK-BUG-004 je pokriven kroz CR-011. |
+| **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktično: Moderator, Urednik i gost. Običan registrovani korisnik ima automatske testove, bez praktične prijave. Ta prijava nije PASS. Isporučeno u paketu CR-005–CR-020, produkcijski prihvaćenom 30.12.2026. |
+| **KK-PAST-OCC** | Evidencijska oznaka zabrane održavanja u prošlosti | Nije samostalni Change Request. Povezana sa **CR-013**. Isporučeno u paketu CR-005–CR-020, produkcijski prihvaćenom 30.12.2026. |
+| **KK-AUTH-EDITOR-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorskog nacrta | Nije samostalni Change Request. Isporučeno u paketu CR-005–CR-020, produkcijski prihvaćenom 30.12.2026. |
+| **KK-AUTH-MF-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorske manifestacije na odobrenje | Nije samostalni Change Request. Lokalno implementiran i prihvaćen. Isporučeno u paketu CR-005–CR-020, produkcijski prihvaćenom 30.12.2026. |
+| **KK-COVER-IMAGE-PRESENTATION** | Evidencijska oznaka ujednačenog javnog prikaza naslovnih fotografija događaja i manifestacija | Nije samostalni Change Request. Nije KK-BUG-001. Lokalno implementiran i prihvaćen. Isporučeno u paketu CR-005–CR-020, produkcijski prihvaćenom 30.12.2026. |
+| **KK-PROVJERA-GOST** | Evidencijska oznaka provjere javnog kalendara bez prijave | Nije samostalni Change Request. Riješen kroz **CR-015**, produkcijski prihvaćen 30.12.2026. |
+| **CR-008-NALAZ-OTKAZAN** | Evidencijska oznaka zaštite isticanja otkazanog događaja | Nije samostalni Change Request. Ne otvara CR-008 ponovo. Isporučeno u paketu CR-005–CR-020, produkcijski prihvaćenom 30.12.2026. Praktična validacija nije izvršena i nije PASS. |
 | **CR-012-BRISANJE-ODOBRENJE** | Evidencijska oznaka zapažanja o brisanju događaja na odobrenju sa isteklim održavanjima | Nije samostalni Change Request. Nije dio CR-018. Provjera završena 28.12.2026. Propust nije potvrđen. Vlasnik je prihvatio postojeće ponašanje. Nije otvoreni zadatak. |
-| **KK-PROD-TEST-DATA** | Evidencijska oznaka jednokratne kontrolisane sanacije testnih podataka Kalendara kulture na produkciji | Nije samostalni Change Request. Vlasnik je 29.12.2026 potvrdio da na produkciji nema stvarnih događaja. Prije uklanjanja: READ-ONLY inventar, provjera zavisnosti, backup i posebno odobrenje. Manifestacije samo uz posebnu potvrdu. Nije izvršeno. |
-| **KK-PROD-ARCHIVE** | Evidencijska oznaka završne produkcijske provjere automatskog arhiviranja završenih događaja | Nije samostalni Change Request. Nije izvršeno. |
+| **KK-PROD-TEST-DATA** | Evidencijska oznaka jednokratne kontrolisane sanacije testnih podataka Kalendara kulture na produkciji | Nije samostalni Change Request. Vlasnik je 29.12.2026 potvrdio da na produkciji nema stvarnih događaja. Izvršeno i kontrolno validirano 30.12.2026: uklonjena 92 testna reda (13 legacy događaja, 17 događaja, 35 održavanja, 2 manifestacije, 2 medijska zapisa, 9 veza oznaka, 14 testnih newsletter zapisa) i dvije fizičke testne fotografije. Završna kontrola: 106 tabela, 92 korisnika, 4 konkursa, 35 prijava. Svih osam prethodno pauziranih zakazanih zadataka ponovo je aktivno. Nakon prvog pokušaja čišćenja vlasnik je prijavio nestanak svih podataka iz produkcione baze. Tačan uzrok nije utvrđen; naknadna provjera pokazala je `general_log = OFF` i `log_bin = OFF`. Baza je vraćena importom postojećeg backupa i provjerena, a vlasnik je praktično potvrdio funkcionalnost konkursa i Kalendara kulture. Ponovljeno čišćenje izvršeno je pojedinačnim ciljanim `DELETE` naredbama, uz međukontrole. Završna kontrola potvrdila je nepromijenjene kontrolne brojeve zaštićenih podataka i uklanjanje svih 92 odobrena testna reda. |
+| **KK-PROD-ARCHIVE** | Evidencijska oznaka završne produkcijske provjere automatskog arhiviranja završenih događaja | Nije samostalni Change Request. Vlasnik je 30.12.2026 potvrdio uspješnu produkcijsku provjeru automatskog arhiviranja. |
 | **QA** | Osiguranje kvaliteta (Quality Assurance) | Oznaka QA odluke ili korektivnog prolaza (npr. QA-TS0108-01). |
 | **AC** | Acceptance Criteria | Identifikator acceptance kriterijuma u TS (npr. AC-NL-01). |
 | **GAP** | Gap | Dokumentacioni ili implementacioni jaz; vidi i `G-*`, `G-W*`, `G-NL-*` (§2.4). |
@@ -437,6 +437,7 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.52 | 2026-12-29 | Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalni commit. PATCH-122 i PATCH-FS-122. Bez novih document ID-eva. |
 | 1.1.53 | 2026-12-29 | Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Ta prijava nije PASS. PATCH-123 i PATCH-FS-123. Bez novih document ID-eva. |
 | 1.1.54 | 2026-12-29 | Evidentirane KK-PROD-TEST-DATA i KK-PROD-ARCHIVE. Nisu Change Request. Nije izvršeno. Bez novih document ID-eva. |
+| 1.1.55 | 2026-12-30 | Ažuriran status oznaka poslije produkcijskog prihvatanja CR-005–CR-020, uključujući KK-PROD-TEST-DATA, KK-PROD-ARCHIVE i KK-BUG. PATCH-124 i PATCH-FS-124. Bez novih oznaka i document ID-eva. |
 
 ---
 

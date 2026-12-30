@@ -1,6 +1,8 @@
 # KK-UX-NAV — Navigacija Kalendara kulture u jednom redu
 
-**Status:** lokalno commitovano kao `37968373a75d3f117d55ab97a70892a3e6cb6491`, nije na `main` i nije produkcioni deploy. Ovo je zaseban UX zadatak i nije dio CR-006. Praktično je validiran prikaz Moderatora i Urednika. CR-015 je preglednički potvrdio gostujuću desktop i mobilnu navigaciju. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Običan registrovani korisnik: prava potvrđena automatskim testovima, bez praktične prijave. Vlasnik je 29.12.2026 prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Ta praktična prijava nije izvršena i nije PASS.
+> **Važeći status (30.12.2026): u produkciji.** Isporučeno kroz PR #112 na `f3545420`, u paketu CR-005–CR-020 koji je vlasnik produkcijski prihvatio. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
+**Istorijski status prije prihvatanja:** lokalno commitovano kao `37968373a75d3f117d55ab97a70892a3e6cb6491`, nije na `main` i nije produkcioni deploy. Ovo je zaseban UX zadatak i nije dio CR-006. Praktično je validiran prikaz Moderatora i Urednika. CR-015 je preglednički potvrdio gostujuću desktop i mobilnu navigaciju. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Običan registrovani korisnik: prava potvrđena automatskim testovima, bez praktične prijave. Vlasnik je 29.12.2026 prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Ta praktična prijava nije izvršena i nije PASS.
 
 Normativni opis je KK-BM-001 v1.1.0 BM-PK-42 i KK-FS-001 v1.1.0 BR-377. Tehnička realizacija je KK-TS-009 v1.0.25 §4.3, odjeljak Navigacija.
 

@@ -1,16 +1,24 @@
 # Project done — digital.kotor.me
 
-**Poslednje ažuriranje:** 2026-11-10
+**Poslednje ažuriranje:** 2026-12-30
 
 Kratka historija značajnih završetaka. Detalji u tematskim `.md` fajlovima ili git istoriji.
 
 ---
+
+## 2026-12-30 — Kalendar kulture: produkcijsko prihvatanje CR-005–CR-020
+
+- Vlasnik je prihvatio paket integrisan kroz PR #112 (`f3545420`). Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
 
 ## 2026-11-10 — Obrazac 2 shared zaglavlje for both programmes
 
 - Obrazac 2 koristi `@include('partials.obrazac-zaglavlje')` za **zensko** i **omladinsko**; Broj prijave samo na M2 (omladinsko), lijevo
 - Shared CSS: Broj/left meta `margin-right: auto` + label `margin-left: auto`; bez `flex-end`
 - Pravila/konvencije: eksplicitna provjera oba programa (žensko + mladih)
+
+## 2026-12-30 — Kalendar kulture: produkcijsko prihvatanje CR-005–CR-020
+
+- Vlasnik je prihvatio paket integrisan kroz PR #112 (`f3545420`). Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
 
 ## 2026-11-10 — Broj prijave left + Rang lista shared standard
 

@@ -1,5 +1,7 @@
 # CR-009 — Direktno objavljivanje događaja kod Urednika
 
+> **Važeći status (30.12.2026): Closed.** Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-24
 **Grana:** `feature/kk-cr-009-direct-publish`
 **Osnova:** `7fd0c1a870b164717a339f356d938851d9c80503`

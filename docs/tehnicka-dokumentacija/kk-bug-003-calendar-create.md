@@ -1,6 +1,8 @@
 # KK-BUG-003, KK-BUG-005 i CR-006
 
-**Status:** lokalno implementirano i lokalno validirano, lokalno commitovano kao `37968373a75d3f117d55ab97a70892a3e6cb6491`, nije na `main`, nije produkcioni deploy i nije formalno zatvoren zahtjev.
+> **Važeći status (30.12.2026): CR-006 je Closed.** KK-BUG-003 i KK-BUG-005 isporučeni su u istom paketu kroz PR #112 na `f3545420`, koji je vlasnik produkcijski prihvatio. KK-BUG-001: Funkcionalni javni pristup uploadovanoj fotografiji na produkciji potvrdio je vlasnik 30.12.2026. Tehnički tip i odredište simboličkog linka nijesu potvrđeni, jer Tinker provjera nije dala upotrebljiv rezultat. Izostanak rezultata ne znači da je link neispravan. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
+**Istorijski status prije prihvatanja:** lokalno implementirano i lokalno validirano, lokalno commitovano kao `37968373a75d3f117d55ab97a70892a3e6cb6491`, nije na `main`, nije produkcioni deploy i nije formalno zatvoren zahtjev.
 
 Normativni opis je KK-BM-001 v1.1.0 i KK-FS-001 v1.1.0 (BR-371–BR-377). Tehnička realizacija je u KK-TS-003 v0.1.14 §15, KK-TS-004 v0.1.10 §15, KK-TS-009 v1.0.25 §4.3 i KK-TS-010 v1.0.16. CR-007 nije dio ovog dokumenta kao dostupna funkcija.
 

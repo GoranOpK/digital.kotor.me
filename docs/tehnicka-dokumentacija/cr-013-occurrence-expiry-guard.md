@@ -1,5 +1,7 @@
 # CR-013 — Zabrana održavanja u prošlosti
 
+> **Važeći status (30.12.2026): Closed.** Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-25
 **Grana:** `feature/kk-cr-013-occurrence-expiry-guard`
 **Osnova:** `d95b7e4c2554325af915bfe45c4a90f8fbd1295b` (`feature/kk-cr-012-reject-expired-events`)

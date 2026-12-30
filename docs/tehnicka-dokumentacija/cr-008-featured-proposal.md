@@ -1,5 +1,7 @@
 # CR-008 — Predlaganje i određivanje isticanja događaja
 
+> **Važeći status (30.12.2026): Closed.** Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-25
 **Grana:** `feature/kk-cr-008-featured-proposal`
 **Osnova:** `284d113cb56aa14cd94c68a496cece8c780ec20c`

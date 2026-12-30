@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Evidencija aktivnosti  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** USVOJEN  
-**Verzija:** 1.0.16
-**Datum:** 2026-12-29
+**Verzija:** 1.0.17
+**Datum:** 2026-12-30
 
 **Implementacija FT-003:** **FAZA 8 = IMPLEMENTATION COMPLETE / PRODUCTION ACTIVE / PRODUCTION ACCEPTED / CLOSED.** F8-01 canonical freeze complete. F8-02 centralni store = **IMPLEMENTED / PRODUCTION ACTIVE / ACCEPTED**. F8-03 canonical emitters = **IMPLEMENTED / PRODUCTION ACTIVE / ACCEPTED**. F8-04 minimalni Admin UI = **IMPLEMENTED / PRODUCTION ACTIVE / ACCEPTED** (`GET /admin/evidencija-aktivnosti`; Super Administrator production smoke PASS). Katalog §7 **KEEP**. V1 audit = **best-effort / failure-isolated** (nema durable replay). `repeatable()` uniqueness = known V1 limitation. V1 Admin UI = hronološka read-only lista + paginacija; **bez** filtera/search/export/show. Historical audit redovi **immutable** (nema korekcije starog `occurred_at`). Nije Technical Overview kompletnog FT-003.
 
@@ -36,6 +36,7 @@
 | 1.0.14 | 2026-12-28 | **CR-020 lokalno.** Katalog dopunjen sa TS12-EV-27–TS12-EV-30 za ulazak u red, uklanjanje iz reda, automatsko isticanje iz reda i gubitak podobnosti. V1 freeze ostaje produkcioni katalog. Nije produkcija. |
 | 1.0.15 | 2026-12-28 | **CR-020 dopuna.** Katalog dopunjen sa TS12-EV-31 za automatsko premještanje sa isticanja na čekanje. Sistemska promjena se razlikuje od ručnog EV-08. V1 freeze ostaje produkcioni katalog. Nije produkcija. |
 | 1.0.16 | 2026-12-29 | **Status only.** Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Katalog se ne mijenja. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
+| 1.0.17 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Ranije napomene u istoriji verzija da izmjene iz tog paketa nijesu produkcija ostaju istorijski zapis. Sadržaj specifikacije i prethodni rezultati testiranja nijesu mijenjani. |
 
 Napomena:
 

@@ -1,9 +1,11 @@
 # CR-019 — Ujednačavanje kartica događaja na naslovnoj strani
 
+> **Važeći status (30.12.2026): Closed.** Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-28
 **Grana:** `feature/kk-cr-019-homepage-event-cards`
 **Osnova:** `241428d212ef244adff867e2ff306273a00f1434` (`feature/kk-cr-018-draft-edit-workflow`)
-**Status:** In Progress
+**Status:** Closed (do 30.12.2026: In Progress)
 **Normativno:** KK-BM-001 v1.1.36 BM-PK-15; KK-FS-001 v1.1.36 BR-117 / BR-262; KK-TS-009 v1.0.49; KK-RG-001 v1.1.45 UPDATE
 
 ## Stanje

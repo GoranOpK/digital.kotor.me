@@ -1,5 +1,7 @@
 # CR-007 — Unaprijeđeni generator održavanja
 
+> **Važeći status (30.12.2026): Closed.** Integrisan kroz PR #112, deployovan na `f3545420` i produkcijski prihvaćen 30.12.2026. Tekst ispod sačuvan je kao istorijski zapis stanja prije prihvatanja. Rezultati testova ostaju nepromijenjeni, a neizvršene praktične provjere nijesu PASS. Detalji: [kk-production-close-20261230.md](kk-production-close-20261230.md).
+
 **Datum:** 2026-12-22
 **Grana:** `feature/kk-cr-007-occurrence-generator`
 **Osnova:** `37968373a75d3f117d55ab97a70892a3e6cb6491`

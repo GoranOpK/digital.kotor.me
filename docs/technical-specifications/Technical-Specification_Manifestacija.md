@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Manifestacija  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.14
-**Datum:** 2026-12-25
+**Verzija:** 0.1.15
+**Datum:** 2026-12-30
 
 ---
 
@@ -32,6 +32,7 @@
 | 0.1.12 | 2026-12-25 | **Status only.** Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. CR-013 lokalno commitovan. RG-001 = KEEP. Status In Progress. Nije produkcija. Nije formalno zatvoren. |
 | 0.1.13 | 2026-12-25 | **KK-AUTH-MF-SUBMIT lokalno.** `submitForApproval` zahtijeva Moderatora sa aktivnim ovlašćenjem za Organizatora Manifestacije. Urednička ruta `cultural-manifestations.submit` odbija izvršenje. Nije commitovano. Nije produkcija. |
 | 0.1.14 | 2026-12-25 | **Status only.** Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
+| 0.1.15 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. |
 
 Napomena:
 
@@ -289,7 +290,7 @@ Redoslijed brava: manifestacije po rastućem `id`, zatim prijedlozi, zatim doga�
 
 Ručni završetak važi do `endOfDay` tog datuma u `APP_TIMEZONE`. Isti predikat koriste PHP kalkulator, javni filter otkazanih i `archiveIfEligible` nakon `lockForUpdate`. Javni SQL za natpis i sort koristi kalendarski datum ručnog para kada su obje kolone popunjene, inače postojeći MIN/MAX.
 
-Migracija dodaje nullable kolone bez backfill-a. Postojeći redovi ostaju u automatskom režimu. Ovo je lokalno commitovano i nije produkciono implementirano.
+Migracija dodaje nullable kolone bez backfill-a. Postojeći redovi ostaju u automatskom režimu. Migracija je izvršena u produkciji (batch 116), a CR-005 je produkcijski prihvaćen 30.12.2026.
 
 Automatski izračun, kada par nije ručni:
 
