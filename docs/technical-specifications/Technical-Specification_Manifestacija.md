@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Manifestacija  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.16
+**Verzija:** 0.1.17
 **Datum:** 2026-12-30
 
 ---
@@ -34,6 +34,7 @@
 | 0.1.14 | 2026-12-25 | **Status only.** Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 | 0.1.15 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. |
 | 0.1.16 | 2026-12-30 | **KK-SEC-002 lokalno.** Moderatorske veze ograničene na aktivnog Organizatora; zabrana moderatorskog premještanja iz zaključane izvorne MF; zaštita perioda MF sa tuđim Događajima u statusu `draft` ili `pending_approval` (§4.6, §5). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. |
+| 0.1.17 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. |
 
 Napomena:
 
@@ -449,7 +450,7 @@ Organizator (entitet) ne izvršava radnje.
 
 Napomena: platformska Manifestacija bez Organizatora — otkaz isključivo Urednik.
 
-**KK-SEC-002 (lokalno implementirano):** moderatorski kontroler koristi `createDraftAsModerator`, `linkEventAsModerator`, `unlinkEventAsModerator` i `moveEventAsModerator`. Konačna autorizacija je unutar transakcije, prije domenskih provjera. Redosljed brava: Manifestacije po id, Događaji po id, dijeljene brave nad Organizatorom i ovlašćenjem, zatim Održavanja. Tuđi i nepostojeći Događaj daju isti odgovor 403. Domenske provjere perioda i statusa i dalje vide sve veze.
+**KK-SEC-002 (produkcijski prihvaćeno 30.12.2026, PR #114):** moderatorski kontroler koristi `createDraftAsModerator`, `linkEventAsModerator`, `unlinkEventAsModerator` i `moveEventAsModerator`. Konačna autorizacija je unutar transakcije, prije domenskih provjera. Redosljed brava: Manifestacije po id, Događaji po id, dijeljene brave nad Organizatorom i ovlašćenjem, zatim Održavanja. Tuđi i nepostojeći Događaj daju isti odgovor 403. Domenske provjere perioda i statusa i dalje vide sve veze.
 
 **Zaštita perioda (BR-394):** moderatorska izmjena sadržaja ide kroz `updateContentAsModerator`. Kada se poslati period razlikuje od sačuvanog, `ModeratorManifestationPeriodGuard` poslije brave nad Manifestacijom zaključava povezane Događaje po id i odbija zahtjev samo ako postoji Događaj drugog Organizatora ili bez Organizatora u statusu `draft` ili `pending_approval`. Ostali statusi ne zaključavaju period, a termini se ne provjeravaju. Poruka je uvijek ista, a transakcija se poništava prije upisa.
 

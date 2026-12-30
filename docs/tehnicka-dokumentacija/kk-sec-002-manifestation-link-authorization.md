@@ -1,11 +1,12 @@
 # KK-SEC-002 — Autorizacija moderatorskog povezivanja događaja i manifestacija
 
 **Datum:** 2026-12-30
-**Status:** Lokalno implementirano, prihvaćeno i commitovano. Nije na `main` i nije produkcijski prihvaćeno. Vlasnik je 30.12.2026. prihvatio lokalnu tehničku i praktičnu validaciju.
+**Status:** Produkcijski prihvaćeno 30.12.2026. Vlasnik je istog dana prethodno prihvatio lokalnu tehničku i praktičnu validaciju.
 **Odluka:** Vlasnik je 30.12.2026. usvojio poslovna pravila, tehnički plan i naknadne dopune.
 **Grana:** `fix/kk-sec-002-manifestation-link-authorization`, osnova `05218ae63009871099db164b479ec9099c775dae`.
+**Integracija i produkcija:** commit `9300d7c0bac6f7a75d34ce53da8fc85439b01506` spojen je kroz PR #114. Produkcijski commit: `6dcfa3261f425d91f5606f7e424a486082bf818c`.
 **Migracije:** Nema. Postojeći podaci se ne mijenjaju.
-**Normativno:** KK-BM-001 v1.1.46 BM-MF-12, BM-MF-29–BM-MF-31; KK-FS-001 v1.1.46 BR-190, BR-193, BR-201, BR-393, BR-394; KK-TS-005 v0.1.16; KK-TS-010 v1.0.52; KK-RG-001 v1.1.56 UPDATE. Nije Change Request.
+**Normativno:** KK-BM-001 v1.1.47 BM-MF-12, BM-MF-29–BM-MF-31; KK-FS-001 v1.1.47 BR-190, BR-193, BR-201, BR-393, BR-394; KK-TS-005 v0.1.17; KK-TS-010 v1.0.53; KK-RG-001 v1.1.57 UPDATE. Nije Change Request.
 
 ## 1. Propust prije korekcije
 
@@ -74,7 +75,7 @@ Pri kreiranju se događaji provjeravaju prije prijema fotografije i ponovo u tra
 - U formi su oba polja onemogućena, prikazuju sačuvane vrijednosti i ne šalju se. Zajednički šablon `admin/manifestations/partials/form.blade.php` to radi samo uz parametar `periodLocked`.
 - Zaštita prestaje kada više nema takvih veza, na primjer kada ih urednik ukloni, objavi ili odbije.
 
-## 4. Testiranje
+## 4. Lokalno testiranje
 
 Okruženje: `php -d extension=gd vendor/bin/phpunit`, PHP 8.3.22, MySQL 9.3 na `127.0.0.1:3306`, izolacija REPEATABLE-READ. Prije testiranja potvrđeno je da `SELECT DATABASE()` vraća `opstinakotor_digital_testing` na lokalnom serveru.
 
@@ -104,23 +105,34 @@ Sve izmjene su u `tests/Feature/CulturalModeratorManifestationUiTest.php`. Dopun
 | `test_published_content_readonly_links_and_cancel_own_platform_denied` | Događaj za povezivanje sada pripada aktivnom organizatoru. Očekivanja su ista. | Događaj bez organizatora više nije dozvoljen moderatoru, a svrha testa je provjera rada sa vezama objavljene manifestacije. |
 | `test_cancelled_archived_new_link_rejected_for_moderator` | Otkazani događaj sada pripada aktivnom organizatoru. Očekivanja su ista. | Bez toga bi provjera pripadnosti vratila 403 prije statusnog pravila koje test provjerava. |
 
-## 5. Praktična provjera
+## 5. Lokalna praktična provjera
 
-Izvršena 30.12.2026. tokom implementacije, u pregledaču nad lokalnim serverom povezanim sa `opstinakotor_digital_testing`, sa sintetičkim nalozima i podacima. Lokalna razvojna baza nije korišćena. Vlasnik je istog dana prihvatio rezultate ove provjere.
+Izvršena 30.12.2026. tokom implementacije, u pregledaču nad lokalnim serverom povezanim sa `opstinakotor_digital_testing`, sa sintetičkim nalozima i podacima. Lokalna razvojna baza nije korišćena. Vlasnik je istog dana prihvatio rezultate ove provjere. Ove detaljne autorizacione praktične provjere izvršene su isključivo lokalno i nijesu ponovljene na produkciji.
 
 | Scenario | Rezultat |
 | --- | --- |
-| Moderator: izbor za povezivanje i premještanje sadrži samo dozvoljene događaje. | PASS |
-| Moderator: tuđi javni događaj je samo za pregled, a tuđi nacrt je sveden na zbirni broj. HTML ne sadrži njegov naslov, datum ni identifikator. | PASS |
-| Moderator: konflikt perioda tuđeg nacrta prikazuje opšte obavještenje. | PASS |
-| Moderator: povezivanje, uklanjanje i premještanje sopstvenih događaja kroz interfejs. | PASS |
-| Moderator: direktni zahtjevi nad tuđim događajima i tuđom manifestacijom daju isti 403 kao nepostojeći događaj. Premještanje iz manifestacije na odobrenju je odbijeno. Veze i evidencija aktivnosti ostaju nepromijenjene. | PASS |
-| Moderator: poslije promjene aktivnog organizatora izbor prati novog organizatora, a zahtjevi za prethodnog daju 403. | PASS |
-| Urednik: vidi sve događaje i detaljan konflikt perioda; uklanja, povezuje i premješta događaje drugog organizatora kroz interfejs. | PASS |
-| Zaštita perioda (prije završnog preciziranja statusa), moderator: polja su onemogućena uz obavještenje, a izmjena naziva se čuva. Direktne promjene i prelazak između ručnog i automatskog perioda jednako se odbijaju. | PASS |
-| Zaštita perioda (prije završnog preciziranja statusa): moderator mijenja period manifestacije bez tuđih nejavnih veza, urednik mijenja zaštićeni period, a forme za kreiranje ostaju izmjenjive. | PASS |
-| Završna provjera 1: uz povezan nacrt drugog organizatora period je zaključan, direktne promjene se odbijaju, a naziv, opis i web adresa se čuvaju. | PASS |
-| Završna provjera 2: uz povezan arhiviran i odbijen događaj drugog organizatora moderator mijenja period, a HTML ne otkriva njihove pojedinačne podatke. | PASS |
+| Moderator: izbor za povezivanje i premještanje sadrži samo dozvoljene događaje. | PASS (lokalno) |
+| Moderator: tuđi javni događaj je samo za pregled, a tuđi nacrt je sveden na zbirni broj. HTML ne sadrži njegov naslov, datum ni identifikator. | PASS (lokalno) |
+| Moderator: konflikt perioda tuđeg nacrta prikazuje opšte obavještenje. | PASS (lokalno) |
+| Moderator: povezivanje, uklanjanje i premještanje sopstvenih događaja kroz interfejs. | PASS (lokalno) |
+| Moderator: direktni zahtjevi nad tuđim događajima i tuđom manifestacijom daju isti 403 kao nepostojeći događaj. Premještanje iz manifestacije na odobrenju je odbijeno. Veze i evidencija aktivnosti ostaju nepromijenjene. | PASS (lokalno) |
+| Moderator: poslije promjene aktivnog organizatora izbor prati novog organizatora, a zahtjevi za prethodnog daju 403. | PASS (lokalno) |
+| Urednik: vidi sve događaje i detaljan konflikt perioda; uklanja, povezuje i premješta događaje drugog organizatora kroz interfejs. | PASS (lokalno) |
+| Zaštita perioda (prije završnog preciziranja statusa), moderator: polja su onemogućena uz obavještenje, a izmjena naziva se čuva. Direktne promjene i prelazak između ručnog i automatskog perioda jednako se odbijaju. | PASS (lokalno) |
+| Zaštita perioda (prije završnog preciziranja statusa): moderator mijenja period manifestacije bez tuđih nejavnih veza, urednik mijenja zaštićeni period, a forme za kreiranje ostaju izmjenjive. | PASS (lokalno) |
+| Završna provjera 1: uz povezan nacrt drugog organizatora period je zaključan, direktne promjene se odbijaju, a naziv, opis i web adresa se čuvaju. | PASS (lokalno) |
+| Završna provjera 2: uz povezan arhiviran i odbijen događaj drugog organizatora moderator mijenja period, a HTML ne otkriva njihove pojedinačne podatke. | PASS (lokalno) |
+
+### Produkcijsko prihvatanje
+
+| Stavka | Stanje |
+| --- | --- |
+| Prihvatanje | Vlasnik je 30.12.2026. formalno prihvatio KK-SEC-002 na produkciji. |
+| Integracija | PR #114 |
+| Produkcijski commit | `6dcfa3261f425d91f5606f7e424a486082bf818c` |
+| Lokalna validacija | KK testovi 1504/1504 PASS i lokalne praktične provjere iznad. |
+| Produkcija | Potvrđen osnovni rad. |
+| Detaljne autorizacione praktične provjere | Izvršene lokalno; nijesu ponovljene na produkciji. |
 
 ## 6. Preostala ograničenja i naredni koraci
 
@@ -129,12 +141,12 @@ Izvršena 30.12.2026. tokom implementacije, u pregledaču nad lokalnim serverom 
 - Tuđi arhivirani događaji ulaze u zbirni broj, jer arhivirani status nije među javno vidljivim statusima. Period ne zaključavaju.
 - Provjera autorizacije pri izmjeni sadržaja i otkazivanju evidentirana je zasebno u §7.
 - Neograničene metode `ManifestationWriter` ostaju dostupne za urednički i domenski tok. Nove moderatorske rute moraju koristiti metode `*AsModerator`.
-- Odjeljke 15.4–15.6 i 15.9 nacrta uputstva KK-PDF-MODERATOR treba uskladiti nakon prihvatanja.
-- Integracija, deploy i produkcijsko prihvatanje čekaju odluku vlasnika.
+- Odjeljke 15.4–15.6 i 15.9 nacrta uputstva KK-PDF-MODERATOR treba uskladiti.
+- Nema preostalog produkcijskog koraka za KK-SEC-002.
 
 ## 7. Zaseban nalaz: autorizacija izmjene sadržaja i otkazivanja
 
-**Status:** Otvoren. Evidentiran 30.12.2026. na osnovu pregleda koda, bez reprodukcije testom. Korekcija nije implementirana i čeka odobrenje vlasnika.
+**Status:** Otvoren i poslije produkcijskog prihvatanja KK-SEC-002. Evidentiran 30.12.2026. na osnovu pregleda koda, bez reprodukcije testom. Korekcija nije implementirana i čeka odobrenje vlasnika.
 
 **Nalaz.** `CulturalModeratorManifestationController::update` i `cancel` provjeravaju moderatorsko ovlašćenje i pripadnost manifestacije samo prije transakcije. Unutar transakcije `ManifestationWriter` i `ManifestationLifecycle::cancel` zaključavaju manifestaciju i provjeravaju status, ali ne ponavljaju autorizaciju.
 
