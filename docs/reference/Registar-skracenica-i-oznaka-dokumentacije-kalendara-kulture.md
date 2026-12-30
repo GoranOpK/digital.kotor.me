@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.56
+**Verzija:** 1.1.57
 **Datum:** 2026-12-30
 
 ---
@@ -115,7 +115,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-BUG** | Evidencija greške Kalendara kulture | Identifikator nalaza, nije Change Request. KK-BUG-003 i KK-BUG-005 isporučeni su u paketu prihvaćenom 30.12.2026. KK-BUG-001: Funkcionalni javni pristup uploadovanoj fotografiji na produkciji potvrdio je vlasnik 30.12.2026. Tehnički tip i odredište simboličkog linka nijesu potvrđeni, jer Tinker provjera nije dala upotrebljiv rezultat. Izostanak rezultata ne znači da je link neispravan. KK-BUG-004 je pokriven kroz CR-011. |
 | **KK-SEC** | Bezbjednosna korekcija Kalendara kulture | Identifikator zasebnog bezbjednosnog zadatka; nije Change Request. |
 | **KK-SEC-001** | Zaštita kreiranja administratorskih naloga kroz seedere | Produkcijski prihvaćen 29.12.2026 (PR #111). |
-| **KK-SEC-002** | Autorizacija moderatorskog povezivanja događaja i manifestacija | Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. BM-MF-29–BM-MF-31, BR-393, BR-394. |
+| **KK-SEC-002** | Autorizacija moderatorskog povezivanja događaja i manifestacija | Produkcijski prihvaćen 30.12.2026 (PR #114, `6dcfa326`). BM-MF-29–BM-MF-31, BR-393, BR-394. |
 | **KK-UX-NAV** | Korekcija navigacije Kalendara kulture | UX oznaka, nije Change Request i nije dio CR-006. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktično: Moderator, Urednik i gost. Običan registrovani korisnik ima automatske testove, bez praktične prijave. Ta prijava nije PASS. Isporučeno u paketu CR-005–CR-020, produkcijski prihvaćenom 30.12.2026. |
 | **KK-PAST-OCC** | Evidencijska oznaka zabrane održavanja u prošlosti | Nije samostalni Change Request. Povezana sa **CR-013**. Isporučeno u paketu CR-005–CR-020, produkcijski prihvaćenom 30.12.2026. |
 | **KK-AUTH-EDITOR-SUBMIT** | Evidencijska oznaka zabrane uredničkog slanja moderatorskog nacrta | Nije samostalni Change Request. Isporučeno u paketu CR-005–CR-020, produkcijski prihvaćenom 30.12.2026. |
@@ -442,6 +442,7 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.54 | 2026-12-29 | Evidentirane KK-PROD-TEST-DATA i KK-PROD-ARCHIVE. Nisu Change Request. Nije izvršeno. Bez novih document ID-eva. |
 | 1.1.55 | 2026-12-30 | Ažuriran status oznaka poslije produkcijskog prihvatanja CR-005–CR-020, uključujući KK-PROD-TEST-DATA, KK-PROD-ARCHIVE i KK-BUG. PATCH-124 i PATCH-FS-124. Bez novih oznaka i document ID-eva. |
 | 1.1.56 | 2026-12-30 | Evidentirani KK-SEC, KK-SEC-001 i KK-SEC-002. Dodati BM-MF-29–BM-MF-31, BR-393 i BR-394. PATCH-125 i PATCH-FS-125. Bez novih document ID-eva. |
+| 1.1.57 | 2026-12-30 | Ažuriran status KK-SEC-002 poslije produkcijskog prihvatanja (PR #114). PATCH-126 i PATCH-FS-126. Bez novih oznaka i document ID-eva. |
 
 ---
 

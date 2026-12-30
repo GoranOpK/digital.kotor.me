@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.61
+**Verzija:** 0.62
 **Datum:** 2026-12-30
 
 ---
@@ -96,10 +96,11 @@ Vlasnik je 30.12.2026 izričito prihvatio produkcijski paket CR-005–CR-020. St
 
 Nije Change Request. Vlasnik je 30.12.2026 usvojio pravila i plan. Moderator povezuje, uklanja i premješta samo događaje aktivnog organizatora u manifestacijama istog organizatora. Mješovitim vezama upravlja urednik, a postojeće veze ostaju netaknute. Dok manifestacija ima povezan tuđi događaj u statusu Nacrt ili Na odobrenju, njen period mijenja samo urednik.
 
-* Status: Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno.
+* Status: **PRODUCTION ACCEPTED.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`).
 * Grana `fix/kk-sec-002-manifestation-link-authorization`. Nema migracije.
-* Namjenski testovi 83/83 PASS, 1148 asercija (39 autorizacionih, 19 za zaštitu perioda i 25 konkurentnih MySQL). Planirana regresija prije dopune o periodu 232/232 PASS, 1920 asercija. KK kolekcija poslije završnog preciziranja 1504/1504 PASS, 9961 asercija. Lokalna provjera moderatorskog i uredničkog toka u pregledaču: PASS.
+* Namjenski testovi 83/83 PASS, 1148 asercija (39 autorizacionih, 19 za zaštitu perioda i 25 konkurentnih MySQL). Planirana regresija prije dopune o periodu 232/232 PASS, 1920 asercija. Lokalna validacija KK kolekcije 1504/1504 PASS, 9961 asercija. Lokalna provjera moderatorskog i uredničkog toka u pregledaču: PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji.
 * BM-MF-29–BM-MF-31, BR-393, BR-394. Detalji: `docs/tehnicka-dokumentacija/kk-sec-002-manifestation-link-authorization.md`.
+* Zaseban nalaz o autorizaciji izmjene sadržaja i otkazivanja manifestacije ostaje otvoren.
 
 ---
 
@@ -907,3 +908,4 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-29 | Vlasnik je potvrdio da na produkciji nema stvarnih događaja. U centralnu evidenciju i završnu produkcijsku checklistu dodati KK-PROD-TEST-DATA i KK-PROD-ARCHIVE. Sanacija testnih podataka zahtijeva READ-ONLY inventar, provjeru zavisnosti, backup i posebno odobrenje. Manifestacije samo uz posebnu potvrdu. Sačuvati korisnike, organizatore, ovlašćenja, kataloge i ostale module. Nijedan korak nije izvršen. Nije produkcija. Registar 0.59. |
 | 2026-12-30 | CR-005–CR-020 status **In Progress → Closed**. Vlasnik je izričito prihvatio produkcijski paket. PR #112, HEAD `f35454202174b11b62865590f328eac655b206b9`, sedam migracija u batchu 116, KK testovi 1421/1421 PASS (8813 asercija), bez novih regresija. KK-PROD-TEST-DATA izvršeno i kontrolno validirano (92 reda). KK-PROD-ARCHIVE uspješno potvrđen. GD podrška potvrđena. KK-BUG-001 funkcionalno potvrđen od vlasnika; tehnički tip i odredište simboličkog linka nijesu potvrđeni. Neizvršene praktične provjere nijesu PASS. Usklađene statusne napomene: KK-BM-001 1.1.45, KK-FS-001 1.1.45. Bez novih CR oznaka. Registar 0.60. |
 | 2026-12-30 | KK-SEC-002: autorizacija moderatorskih veza događaja i manifestacija. Nije Change Request. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. Namjenski testovi 83/83 PASS, 1148 asercija (39 autorizacionih, 19 za zaštitu perioda i 25 konkurentnih MySQL). Planirana regresija prije dopune o periodu 232/232 PASS, 1920 asercija. KK kolekcija poslije završnog preciziranja 1504/1504 PASS, 9961 asercija. Lokalna provjera moderatorskog i uredničkog toka u pregledaču: PASS. KK-BM-001 1.1.46, KK-FS-001 1.1.46. RG-001 = UPDATE. Registar 0.61. |
+| 2026-12-30 | KK-SEC-002: **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. Zaseban nalaz o autorizaciji izmjene sadržaja i otkazivanja manifestacije ostaje otvoren. KK-BM-001 1.1.47, KK-FS-001 1.1.47. RG-001 = UPDATE. Registar 0.62. |

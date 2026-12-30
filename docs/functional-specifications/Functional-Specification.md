@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.46
+**Verzija:** 1.1.47
 **Datum:** 2026-12-30
 
 ---
@@ -148,6 +148,7 @@
 | PATCH-FS-123 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Prava ostaju potvrđena automatskim testovima. Nije produkcija. Verzija 1.1.44. |
 | PATCH-FS-124 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. Verzija 1.1.45. |
 | PATCH-FS-125 | 2026-12-30 | **KK-SEC-002 / BM PATCH-125:** dopunjeni BR-190, BR-193 i BR-201; dodati BR-393 i BR-394 (zaštita perioda). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. Nije Change Request. Verzija 1.1.46. |
+| PATCH-FS-126 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. Funkcionalni zahtjevi nijesu mijenjani. Verzija 1.1.47. |
 
 Napomena:
 
@@ -3240,7 +3241,7 @@ Nije dozvoljeno premjestiti posljednji Objavljeni događaj iz Objavljene manifes
 
 #### BR-393 – Autorizacija moderatorskih veza događaja i manifestacije (KK-SEC-002)
 
-**Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno.**
+**Produkcijski prihvaćeno 30.12.2026 (PR #114, `6dcfa326`).**
 
 1. Moderator povezuje, uklanja i premješta isključivo događaje aktivnog Organizatora u manifestacijama istog Organizatora. Odlučuje pripadnost Organizatoru, a ne autor zapisa.
 2. Pri premještanju izvorna i odredišna manifestacija pripadaju aktivnom Organizatoru. Izvorna manifestacija mora biti u statusu Nacrt, Vraćena na doradu ili Objavljena.
@@ -3256,7 +3257,7 @@ Nije dozvoljeno premjestiti posljednji Objavljeni događaj iz Objavljene manifes
 
 #### BR-394 – Zaštita perioda manifestacije sa tuđim događajima u nacrtu ili na odobrenju (KK-SEC-002)
 
-**Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno.**
+**Produkcijski prihvaćeno 30.12.2026 (PR #114, `6dcfa326`).**
 
 1. Zaštita važi samo dok je sa manifestacijom povezan bar jedan događaj drugog Organizatora ili događaj bez Organizatora u statusu Nacrt (`draft`) ili Na odobrenju (`pending_approval`). Događaji u statusu Objavljen, Otkazan, Arhiviran ili Odbijen ne zaključavaju period. Pravilo se određuje prema pripadnosti i statusu događaja, bez provjere njegovih datuma ili broja termina.
 2. Moderator tada ne smije promijeniti početak ili završetak perioda niti preći između automatskog i ručnog perioda.
@@ -5942,3 +5943,4 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-29 | FS-001 v1.1.44 (PATCH-FS-123): status only. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Prava ostaju potvrđena automatskim testovima. Nije produkcija. |
 | 2026-12-30 | FS-001 v1.1.45 (PATCH-FS-124): status only. CR-005–CR-020 produkcijski prihvaćeni (PR #112) i Closed. Važeće statusne napomene usklađene. Funkcionalni zahtjevi i prethodni rezultati testiranja nijesu mijenjani. |
 | 2026-12-30 | FS-001 v1.1.46 (PATCH-FS-125): KK-SEC-002. BR-190, BR-193, BR-201, BR-393, BR-394. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. |
+| 2026-12-30 | FS-001 v1.1.47 (PATCH-FS-126): status only. KK-SEC-002: Produkcijski prihvaćeno 30.12.2026 (PR #114, `6dcfa326`). |

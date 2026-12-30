@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.46
+**Verzija:** 1.1.47
 **Datum:** 2026-12-30
 
 ---
@@ -142,6 +142,7 @@
 | PATCH-123 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Prava ostaju potvrđena automatskim testovima. Nije produkcija. |
 | PATCH-124 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. Verzija 1.1.45. |
 | PATCH-125 | 2026-12-30 | **KK-SEC-002:** autorizacija povezivanja Događaja i Manifestacija. Dopunjen BM-MF-12; dodati BM-MF-29, BM-MF-30 i BM-MF-31 (zaštita perioda). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. Nije Change Request. Verzija 1.1.46. |
+| PATCH-126 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. Poslovna pravila nijesu mijenjana. Verzija 1.1.47. |
 
 Napomena:
 
@@ -771,9 +772,9 @@ Manifestacija može biti otkazana. Otkazivanje izvršava Moderator u aktivnom ko
 | BM-MF-26 | Sistem ne mijenja ručne datume automatski kada se promijene održavanja. Korisnik može izmijeniti ili obrisati ručne datume. |
 | BM-MF-27 | Javni i kalendarski prikaz koriste ručni period kada su oba datuma unesena; inače koriste automatski period. Nepotpun par ne pravi ručni period. |
 | BM-MF-28 | Kreiranje Manifestacije iz kalendara za današnji ili budući datum prenosi taj datum u oba polja perioda. Datum ostaje izmjenjiv. Pravila BM-MF-24 ostaju na snazi. |
-| BM-MF-29 | **KK-SEC-002. Usvojeno 30.12.2026. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno.** Moderator smije povezivati, uklanjati i premještati isključivo Događaje aktivnog Organizatora u Manifestacijama istog Organizatora. Pri premještanju izvorna i odredišna Manifestacija moraju pripadati aktivnom Organizatoru. Moderator ne smije premjestiti Događaj iz Manifestacije u statusu Na odobrenju, Otkazana ili Arhivirana. Mješovitim vezama upravlja Urednik, uz postojeća poslovna ograničenja. Postojeće mješovite veze ostaju netaknute i i dalje učestvuju u pravilima perioda, objave i javnog prikaza. |
-| BM-MF-30 | **KK-SEC-002. Usvojeno 30.12.2026. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno.** Izbor za povezivanje i premještanje nudi Moderatoru samo dozvoljene Događaje. Već povezani tuđi javno vidljivi Događaji prikazuju se samo za pregled. Pojedinačni podaci tuđih nejavnih Događaja se ne otkrivaju. Ako takav Događaj učestvuje u konfliktu perioda, Moderator dobija opšte obavještenje da je potrebna intervencija urednika. |
-| BM-MF-31 | **KK-SEC-002, dopuna. Usvojeno 30.12.2026. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno.** Dok Manifestacija sadrži povezan Događaj drugog Organizatora ili Događaj bez Organizatora u statusu Nacrt ili Na odobrenju, Moderator ne smije mijenjati početak ni završetak perioda niti prelaziti između automatskog i ručnog perioda. Tu izmjenu vrši samo Urednik. Objavljeni, otkazani, arhivirani i odbijeni Događaji ne zaključavaju period. Odlučuju samo pripadnost i status Događaja, bez obzira na njegove datume i broj termina. Ostale dozvoljene izmjene Moderatora ostaju dostupne, a zaštita prikaza iz BM-MF-30 ostaje nepromijenjena. |
+| BM-MF-29 | **KK-SEC-002. Usvojeno 30.12.2026. Produkcijski prihvaćeno 30.12.2026 (PR #114, `6dcfa326`).** Moderator smije povezivati, uklanjati i premještati isključivo Događaje aktivnog Organizatora u Manifestacijama istog Organizatora. Pri premještanju izvorna i odredišna Manifestacija moraju pripadati aktivnom Organizatoru. Moderator ne smije premjestiti Događaj iz Manifestacije u statusu Na odobrenju, Otkazana ili Arhivirana. Mješovitim vezama upravlja Urednik, uz postojeća poslovna ograničenja. Postojeće mješovite veze ostaju netaknute i i dalje učestvuju u pravilima perioda, objave i javnog prikaza. |
+| BM-MF-30 | **KK-SEC-002. Usvojeno 30.12.2026. Produkcijski prihvaćeno 30.12.2026 (PR #114, `6dcfa326`).** Izbor za povezivanje i premještanje nudi Moderatoru samo dozvoljene Događaje. Već povezani tuđi javno vidljivi Događaji prikazuju se samo za pregled. Pojedinačni podaci tuđih nejavnih Događaja se ne otkrivaju. Ako takav Događaj učestvuje u konfliktu perioda, Moderator dobija opšte obavještenje da je potrebna intervencija urednika. |
+| BM-MF-31 | **KK-SEC-002, dopuna. Usvojeno 30.12.2026. Produkcijski prihvaćeno 30.12.2026 (PR #114, `6dcfa326`).** Dok Manifestacija sadrži povezan Događaj drugog Organizatora ili Događaj bez Organizatora u statusu Nacrt ili Na odobrenju, Moderator ne smije mijenjati početak ni završetak perioda niti prelaziti između automatskog i ručnog perioda. Tu izmjenu vrši samo Urednik. Objavljeni, otkazani, arhivirani i odbijeni Događaji ne zaključavaju period. Odlučuju samo pripadnost i status Događaja, bez obzira na njegove datume i broj termina. Ostale dozvoljene izmjene Moderatora ostaju dostupne, a zaštita prikaza iz BM-MF-30 ostaje nepromijenjena. |
 
 ## 5. Otvorena pitanja
 
