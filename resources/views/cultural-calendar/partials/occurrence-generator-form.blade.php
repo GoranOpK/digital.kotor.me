@@ -3,6 +3,12 @@
     /** @var \App\Models\CulturalEventEntry $entry */
     /** @var \Illuminate\Support\Collection|\Illuminate\Database\Eloquent\Collection $locations */
     /** @var string $generateRoute */
+    $restoreGeneratorInput = $restoreGeneratorInput ?? true;
+    $genOld = function (string $key, mixed $default = null) use ($restoreGeneratorInput) {
+        return $restoreGeneratorInput ? old($key, $default) : $default;
+    };
+    $endModeDefault = $genOld('count') !== null ? 'count' : ($genOld('end_date') ? 'end_date' : 'count');
+    $endMode = $genOld('end_mode', $endModeDefault);
 @endphp
 
 @if($entry->isDraft())
@@ -25,41 +31,41 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Tip ponavljanja</label>
                 <select name="recurrence_type" required class="w-full rounded-md border-gray-300 shadow-sm">
-                    <option value="daily" @selected(old('recurrence_type') === 'daily')>Dnevno</option>
-                    <option value="weekly" @selected(old('recurrence_type', 'weekly') === 'weekly')>Sedmično</option>
-                    <option value="monthly" @selected(old('recurrence_type') === 'monthly')>Mjesečno</option>
+                    <option value="daily" @selected($genOld('recurrence_type') === 'daily')>Dnevno</option>
+                    <option value="weekly" @selected($genOld('recurrence_type', 'weekly') === 'weekly')>Sedmično</option>
+                    <option value="monthly" @selected($genOld('recurrence_type') === 'monthly')>Mjesečno</option>
                 </select>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Početni datum</label>
-                <input type="date" name="start_date" value="{{ old('start_date') }}" required class="w-full rounded-md border-gray-300 shadow-sm">
+                <input type="date" name="start_date" value="{{ $genOld('start_date') }}" required data-kk-expiry-date class="w-full rounded-md border-gray-300 shadow-sm">
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Završetak</label>
                 <select name="end_mode" id="gen_end_mode" class="w-full rounded-md border-gray-300 shadow-sm">
-                    <option value="count" @selected(old('end_mode', old('count') !== null ? 'count' : (old('end_date') ? 'end_date' : 'count')) === 'count')>Broj Održavanja</option>
-                    <option value="end_date" @selected(old('end_mode') === 'end_date' || (old('end_date') && old('count') === null))>Krajnji datum</option>
+                    <option value="count" @selected($endMode === 'count')>Broj Održavanja</option>
+                    <option value="end_date" @selected($genOld('end_mode') === 'end_date' || ($genOld('end_date') && $genOld('count') === null))>Krajnji datum</option>
                 </select>
             </div>
             <div id="gen_count_wrap">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Broj</label>
-                <input type="number" name="count" id="gen_count" min="1" max="100" value="{{ old('count') }}" class="w-full rounded-md border-gray-300 shadow-sm">
+                <input type="number" name="count" id="gen_count" min="1" max="100" value="{{ $genOld('count') }}" class="w-full rounded-md border-gray-300 shadow-sm">
             </div>
             <div id="gen_end_date_wrap" class="hidden">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Krajnji datum</label>
-                <input type="date" name="end_date" id="gen_end_date" value="{{ old('end_date') }}" class="w-full rounded-md border-gray-300 shadow-sm">
+                <input type="date" name="end_date" id="gen_end_date" value="{{ $genOld('end_date') }}" data-kk-expiry-date class="w-full rounded-md border-gray-300 shadow-sm">
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Vrijeme od</label>
-                <input type="time" name="vrijeme_od" value="{{ old('vrijeme_od') }}" class="w-full rounded-md border-gray-300 shadow-sm">
+                <input type="time" name="vrijeme_od" value="{{ $genOld('vrijeme_od') }}" class="w-full rounded-md border-gray-300 shadow-sm">
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Vrijeme do</label>
-                <input type="time" name="vrijeme_do" value="{{ old('vrijeme_do') }}" class="w-full rounded-md border-gray-300 shadow-sm">
+                <input type="time" name="vrijeme_do" value="{{ $genOld('vrijeme_do') }}" class="w-full rounded-md border-gray-300 shadow-sm">
             </div>
             <div>
                 <label class="inline-flex items-center gap-2 text-sm text-gray-700 mt-7">
-                    <input type="checkbox" name="cjelodnevno" value="1" @checked(old('cjelodnevno')) class="rounded border-gray-300">
+                    <input type="checkbox" name="cjelodnevno" value="1" @checked($genOld('cjelodnevno')) class="rounded border-gray-300">
                     Cjelodnevno
                 </label>
             </div>
@@ -68,14 +74,17 @@
                 <select name="location_id" class="w-full rounded-md border-gray-300 shadow-sm">
                     <option value="">—</option>
                     @foreach($locations as $location)
-                        <option value="{{ $location->id }}" @selected((string) old('location_id') === (string) $location->id)>{{ $location->naziv }}</option>
+                        <option value="{{ $location->id }}" @selected((string) $genOld('location_id') === (string) $location->id)>{{ $location->naziv }}</option>
                     @endforeach
                 </select>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Ručni naziv lokacije</label>
-                <input type="text" name="location_manual_name" value="{{ old('location_manual_name') }}" class="w-full rounded-md border-gray-300 shadow-sm">
+                <input type="text" name="location_manual_name" value="{{ $genOld('location_manual_name') }}" class="w-full rounded-md border-gray-300 shadow-sm">
             </div>
+            @if(!empty($generatorFormTarget))
+                <input type="hidden" name="form_target" value="{{ $generatorFormTarget }}">
+            @endif
             <div class="md:col-span-3 flex justify-end">
                 <button type="submit" class="px-4 py-2 bg-red-700 text-white rounded-md hover:bg-red-800">Generiši</button>
             </div>

@@ -2,6 +2,7 @@
 
 @section('content')
 <div class="kk-shell mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    @include('cultural-calendar.partials.public-cover-styles')
     <style>
         .kk-archive-grid {
             display: grid;
@@ -40,8 +41,10 @@
         .kk-archive-photo img {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: contain;
+            object-position: center;
             display: block;
+            background: #f3f4f6;
         }
         .kk-archive-body {
             flex: 1 1 auto;

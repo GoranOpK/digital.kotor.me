@@ -5,17 +5,31 @@ namespace App\Http\Controllers;
 use App\Exceptions\CulturalEventDomainException;
 use App\Http\Requests\CulturalModeratorEventEntryCancelRequest;
 use App\Http\Requests\CulturalModeratorEventEntryStoreRequest;
+use App\Http\Requests\CulturalModeratorFeaturedProposalRequest;
+use App\Http\Requests\CulturalModeratorOccurrenceGenerateRequest;
 use App\Http\Requests\CulturalModeratorEventEntryUpdateRequest;
 use App\Models\CulturalCategory;
 use App\Models\CulturalEventChangeProposal;
 use App\Models\CulturalEventEntry;
+use App\Models\CulturalLocation;
 use App\Models\CulturalTag;
+use App\Services\CulturalEventDomain\DraftEventEditFormGuard;
+use App\Services\CulturalEventDomain\DraftEventEditFormStash;
+use App\Services\CulturalEventDomain\DraftEventEditPersister;
 use App\Services\CulturalEventDomain\EventCoverBinder;
 use App\Services\CulturalEventDomain\EventLifecycle;
 use App\Services\CulturalEventDomain\EventWriter;
+use App\Services\CulturalEventDomain\FeaturedProposalService;
+use App\Services\CulturalEventDomain\ModeratorEventCreateFormGuard;
+use App\Services\CulturalEventDomain\OccurrenceGenerator;
+use App\Services\CulturalEventDomain\OccurrenceWriter;
+use App\Support\CalendarCreateDatum;
 use App\Support\CulturalModeratorEventAccess;
 use App\Support\CulturalOrganizerContext;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -27,6 +41,13 @@ class CulturalModeratorEventEntryController extends Controller
         private readonly EventWriter $eventWriter,
         private readonly EventLifecycle $eventLifecycle,
         private readonly EventCoverBinder $coverBinder,
+        private readonly OccurrenceWriter $occurrenceWriter,
+        private readonly OccurrenceGenerator $occurrenceGenerator,
+        private readonly FeaturedProposalService $featuredProposalService,
+        private readonly ModeratorEventCreateFormGuard $createFormGuard,
+        private readonly DraftEventEditFormGuard $draftEditFormGuard,
+        private readonly DraftEventEditFormStash $draftEditFormStash,
+        private readonly DraftEventEditPersister $draftEditPersister,
     ) {}
 
     public function index(): View|RedirectResponse
@@ -61,7 +82,7 @@ class CulturalModeratorEventEntryController extends Controller
         }
 
         $entries = $entriesQuery
-            ->with(['category'])
+            ->with(['category', 'occurrences', 'featuredQueueEntry'])
             ->withCount('occurrences')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
@@ -77,34 +98,134 @@ class CulturalModeratorEventEntryController extends Controller
         ]);
     }
 
-    public function create(): View|RedirectResponse
+    public function create(Request $request): View|RedirectResponse
     {
         $user = auth()->user();
         CulturalModeratorEventAccess::assertActiveModerator($user);
-        $active = CulturalOrganizerContext::require($user);
+        $datum = CalendarCreateDatum::accepted($request->query('datum'));
+        $active = CulturalOrganizerContext::get($user);
+
+        if ($active === null) {
+            return view('cultural-calendar.moderator-events.select-context', [
+                'organizers' => CulturalOrganizerContext::availableOrganizers($user),
+                'contextReturn' => 'event-create',
+                'contextDatum' => $datum,
+            ]);
+        }
 
         return view('cultural-calendar.moderator-events.create', array_merge(
             $this->formCatalogs(),
-            ['activeOrganizer' => $active]
+            [
+                'activeOrganizer' => $active,
+                'prefillDatum' => $datum,
+                'locations' => CulturalLocation::query()->active()->orderedByName()->get(),
+                'createFormToken' => $this->createFormGuard->issue($user),
+            ]
         ));
+    }
+
+    public function previewSchedule(CulturalModeratorOccurrenceGenerateRequest $request): JsonResponse
+    {
+        CulturalModeratorEventAccess::assertActiveModerator($request->user());
+
+        try {
+            $payload = $request->domainPayload();
+            $rows = $this->occurrenceGenerator->preview(
+                $payload,
+                null,
+                isset($payload['manifestation_id']) ? (int) $payload['manifestation_id'] : null,
+            );
+        } catch (CulturalEventDomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'count' => count($rows),
+            'rows' => $rows,
+        ]);
+    }
+
+    public function confirmSchedule(\App\Http\Requests\CulturalModeratorOccurrenceConfirmRequest $request): JsonResponse
+    {
+        CulturalModeratorEventAccess::assertActiveModerator($request->user());
+
+        try {
+            $rows = $this->occurrenceGenerator->normalizePreparedRows($request->occurrenceRows());
+        } catch (CulturalEventDomainException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'count' => count($rows),
+            'rows' => $rows,
+        ]);
     }
 
     public function store(CulturalModeratorEventEntryStoreRequest $request): RedirectResponse
     {
+        $rows = $request->occurrencePayloads();
+        $submit = $request->wantsSubmit();
+        $proposeFeatured = $request->wantsFeaturedProposal();
+        $user = $request->user();
+
         try {
-            $entry = $this->coverBinder->persistDirectEvent(
-                $request->domainPayload(),
-                $request->user(),
-                $request->file('cover_file'),
-                $request->wantsCoverRemoved(),
-                null,
-                fn (array $payload) => $this->eventWriter->createDraft($request->user(), $payload),
+            $outcome = $this->createFormGuard->run(
+                $request->createFormToken(),
+                $user,
+                function () use ($request, $rows, $submit, $proposeFeatured, $user) {
+                    $entry = $this->coverBinder->persistDirectEvent(
+                        $request->domainPayload(),
+                        $user,
+                        $request->file('cover_file'),
+                        $request->wantsCoverRemoved(),
+                        null,
+                        function (array $payload) use ($user, $rows, $submit, $proposeFeatured) {
+                            return DB::transaction(function () use ($user, $payload, $rows, $submit, $proposeFeatured) {
+                                $entry = $this->eventWriter->createDraft($user, $payload, false);
+                                foreach ($rows as $row) {
+                                    $this->occurrenceWriter->create($entry, $row);
+                                }
+
+                                if ($proposeFeatured) {
+                                    $entry = $this->featuredProposalService->propose($entry->fresh(), $user, true, false);
+                                }
+
+                                if ($submit) {
+                                    $entry = $this->eventLifecycle->submitForApproval($entry->fresh(), $user, false);
+                                }
+
+                                return $entry->fresh();
+                            });
+                        },
+                    );
+
+                    return [
+                        'entry_id' => (int) $entry->id,
+                        'submitted' => $submit,
+                        'featured_proposed' => $proposeFeatured,
+                    ];
+                },
             );
         } catch (CulturalEventDomainException $e) {
+            return $this->storeFailedRedirect($request, $e->getMessage());
+        }
+
+        $entry = CulturalEventEntry::query()->findOrFail($outcome['entry_id']);
+
+        if (! $outcome['replayed']) {
+            $this->eventWriter->emitCreated($entry, $user);
+            if ($outcome['featured_proposed']) {
+                $this->featuredProposalService->emitProposed($entry, $user, true);
+            }
+            if ($outcome['submitted']) {
+                $this->eventLifecycle->emitSubmitted($entry, $user);
+            }
+        }
+
+        if ($outcome['submitted']) {
             return redirect()
-                ->back()
-                ->withInput()
-                ->withErrors(['domain' => $e->getMessage()]);
+                ->route('cultural-moderator-events.edit', $entry)
+                ->with('status', 'Događaj je poslat na odobrenje.');
         }
 
         return redirect()
@@ -112,7 +233,66 @@ class CulturalModeratorEventEntryController extends Controller
             ->with('status', 'Nacrt događaja je kreiran.');
     }
 
-    public function edit(CulturalEventEntry $moderator_dogadjaj): View|RedirectResponse
+    private function storeFailedRedirect(
+        CulturalModeratorEventEntryStoreRequest $request,
+        string $message,
+    ): RedirectResponse {
+        $redirect = redirect()
+            ->back()
+            ->withInput()
+            ->withErrors(['domain' => $message]);
+
+        if ($request->hasFile('cover_file')) {
+            $redirect->with(
+                'cover_reselect',
+                'Naslovna fotografija nije sačuvana. Izaberite fotografiju ponovo prije sljedećeg čuvanja ili slanja.'
+            );
+        }
+
+        return $redirect;
+    }
+
+    public function proposeFeatured(
+        CulturalModeratorFeaturedProposalRequest $request,
+        CulturalEventEntry $moderator_dogadjaj,
+    ): RedirectResponse {
+        try {
+            $this->featuredProposalService->propose(
+                $moderator_dogadjaj,
+                $request->user(),
+                $request->desiredFeatured()
+            );
+        } catch (CulturalEventDomainException $e) {
+            return redirect()
+                ->back()
+                ->withErrors(['domain' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('cultural-moderator-events.edit', $moderator_dogadjaj)
+            ->with('status', $request->desiredFeatured()
+                ? 'Predlog isticanja je podnesen.'
+                : 'Predlog uklanjanja isticanja je podnesen.');
+    }
+
+    public function withdrawFeaturedProposal(
+        CulturalModeratorFeaturedProposalRequest $request,
+        CulturalEventEntry $moderator_dogadjaj,
+    ): RedirectResponse {
+        try {
+            $this->featuredProposalService->withdraw($moderator_dogadjaj, $request->user());
+        } catch (CulturalEventDomainException $e) {
+            return redirect()
+                ->back()
+                ->withErrors(['domain' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('cultural-moderator-events.edit', $moderator_dogadjaj)
+            ->with('status', 'Predlog isticanja je povučen.');
+    }
+
+    public function edit(Request $request, CulturalEventEntry $moderator_dogadjaj): View|RedirectResponse
     {
         $user = auth()->user();
         CulturalModeratorEventAccess::assertCanAccessEntry($user, $moderator_dogadjaj);
@@ -121,6 +301,13 @@ class CulturalModeratorEventEntryController extends Controller
 
         if ($moderator_dogadjaj->isPendingApproval()) {
             return view('cultural-calendar.moderator-events.show-pending', [
+                'entry' => $moderator_dogadjaj,
+                'activeOrganizer' => $moderator_dogadjaj->organizer,
+            ]);
+        }
+
+        if ($moderator_dogadjaj->isRejected()) {
+            return view('cultural-calendar.moderator-events.show-rejected', [
                 'entry' => $moderator_dogadjaj,
                 'activeOrganizer' => $moderator_dogadjaj->organizer,
             ]);
@@ -135,10 +322,21 @@ class CulturalModeratorEventEntryController extends Controller
                 'entry' => $moderator_dogadjaj,
                 'activeOrganizer' => $moderator_dogadjaj->organizer,
                 'activeProposal' => $activeProposal,
+                'locations' => \App\Models\CulturalLocation::query()
+                    ->active()
+                    ->orderedByName()
+                    ->get(),
             ]);
         }
 
         CulturalModeratorEventAccess::assertCanEditDraft($user, $moderator_dogadjaj);
+
+        $stash = $this->draftEditFormStash->restoreOldInput(
+            $request,
+            $user,
+            $moderator_dogadjaj,
+            'moderator',
+        );
 
         return view('cultural-calendar.moderator-events.edit', array_merge(
             $this->formCatalogs($moderator_dogadjaj),
@@ -149,15 +347,96 @@ class CulturalModeratorEventEntryController extends Controller
                     ->active()
                     ->orderedByName()
                     ->get(),
+                'editFormToken' => $this->draftEditFormGuard->issue($user, 'moderator', (int) $moderator_dogadjaj->id),
+                'draftEditStash' => $stash,
             ]
         ));
+    }
+
+    public function stashDraftEdit(Request $request, CulturalEventEntry $moderator_dogadjaj): JsonResponse
+    {
+        CulturalModeratorEventAccess::assertCanEditDraft($request->user(), $moderator_dogadjaj);
+
+        $file = $request->file('cover_file');
+        if ($file !== null && ! $file->isValid()) {
+            $request->files->remove('cover_file');
+            $file = null;
+        }
+
+        $request->validate([
+            'cover_file' => ['nullable', 'file', 'max:'.\App\Services\CulturalMedia\CulturalMediaFileValidator::MAX_KILOBYTES],
+        ]);
+
+        $this->draftEditFormStash->put(
+            $request->user(),
+            $moderator_dogadjaj,
+            'moderator',
+            $request->all(),
+            $file,
+        );
+
+        return response()->json(['stashed' => true]);
+    }
+
+    public function previewDraftEditCover(Request $request, CulturalEventEntry $moderator_dogadjaj)
+    {
+        CulturalModeratorEventAccess::assertCanEditDraft($request->user(), $moderator_dogadjaj);
+
+        $preview = $this->draftEditFormStash->preview($request->user(), $moderator_dogadjaj, 'moderator');
+        abort_if($preview === null, 404);
+
+        return $preview;
     }
 
     public function update(
         CulturalModeratorEventEntryUpdateRequest $request,
         CulturalEventEntry $moderator_dogadjaj,
     ): RedirectResponse {
-        CulturalModeratorEventAccess::assertCanEditDraft($request->user(), $moderator_dogadjaj);
+        if (! $request->isReplay()) {
+            CulturalModeratorEventAccess::assertCanEditDraft($request->user(), $moderator_dogadjaj);
+        }
+
+        if ($request->usesDraftEditWorkflow()) {
+            $file = $request->file('cover_file');
+            if ($file === null && $request->boolean('cover_stash_keep') && ! $request->wantsCoverRemoved()) {
+                $file = $this->draftEditFormStash->uploadedCover($request->user(), $moderator_dogadjaj, 'moderator');
+            }
+
+            try {
+                $outcome = $this->draftEditPersister->persist(
+                    $moderator_dogadjaj,
+                    $request->user(),
+                    'moderator',
+                    $request->domainPayload(),
+                    $file,
+                    $request->wantsCoverRemoved(),
+                    $request->wantsSubmit(),
+                    false,
+                    false,
+                    $request->editFormToken(),
+                );
+            } catch (CulturalEventDomainException $e) {
+                $redirect = redirect()
+                    ->back()
+                    ->withInput()
+                    ->withErrors(['domain' => $e->getMessage()]);
+
+                if ($request->hasFile('cover_file')) {
+                    $redirect->with(
+                        'cover_reselect',
+                        'Naslovna fotografija nije sačuvana. Izaberite fotografiju ponovo prije sljedećeg čuvanja ili slanja.'
+                    );
+                }
+
+                return $redirect;
+            }
+
+            return redirect()
+                ->route('cultural-moderator-events.edit', $outcome['entry'])
+                ->with('status', $outcome['submitted']
+                    ? 'Događaj je poslat na odobrenje.'
+                    : 'Nacrt je ažuriran.');
+        }
 
         try {
             $this->coverBinder->persistDirectEvent(

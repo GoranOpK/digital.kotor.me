@@ -138,7 +138,7 @@ class CulturalPublicFallbackImageTest extends TestCase
         $this->assertStringNotContainsString('kalendar-kulture-default-event.png', $url);
     }
 
-    public function test_public_event_card_and_detail_keep_object_fit_cover(): void
+    public function test_public_event_card_and_detail_keep_object_fit_contain(): void
     {
         $category = $this->category('Koncerti');
         $entry = $this->makePublishedEntry('OBJECT_FIT_EVENT', $category);
@@ -147,15 +147,28 @@ class CulturalPublicFallbackImageTest extends TestCase
         $list = $this->actingAs($this->user)->get(route('cultural-calendar.events'));
         $list->assertOk();
         $list->assertSee(asset('img/kalendar-kulture/categories/koncerti.jpg'), false);
-        $list->assertSee('object-cover', false);
+        $list->assertSee('kk-cover-card-image', false);
+        $list->assertSee('object-fit: contain', false);
+        $list->assertDontSee('object-cover', false);
+        $list->assertDontSee('object-fit: cover', false);
+
+        $day = $this->actingAs($this->user)->get(route('cultural-calendar.day', '2026-08-20'));
+        $day->assertOk();
+        $day->assertSee('kk-cover-card-image', false);
+        $day->assertSee('object-fit: contain', false);
+        $day->assertDontSee('object-fit: cover', false);
 
         $detail = $this->actingAs($this->user)->get(route('cultural-calendar.show', $entry));
         $detail->assertOk();
         $detail->assertSee(asset('img/kalendar-kulture/categories/koncerti.jpg'), false);
-        $detail->assertSee('object-fit: cover', false);
+        $detail->assertSee('width: 440px', false);
+        $detail->assertSee('height: 330px', false);
+        $detail->assertSee('aspect-ratio: 4 / 3', false);
+        $detail->assertSee('object-fit: contain', false);
+        $detail->assertDontSee('object-fit: cover', false);
     }
 
-    public function test_public_manifestation_card_and_detail_keep_object_fit_cover(): void
+    public function test_public_manifestation_card_and_detail_keep_object_fit_contain(): void
     {
         $mf = $this->makePublishedManifestation('OBJECT_FIT_MF');
         $category = $this->category('Koncerti');
@@ -167,12 +180,42 @@ class CulturalPublicFallbackImageTest extends TestCase
         $list = $this->actingAs($this->user)->get(route('cultural-calendar.manifestations'));
         $list->assertOk();
         $list->assertSee(CulturalCalendarDefaultImages::manifestationFallbackUrl(), false);
-        $list->assertSee('object-cover', false);
+        $list->assertSee('kk-cover-card-image', false);
+        $list->assertSee('object-fit: contain', false);
+        $list->assertDontSee('object-cover', false);
+        $list->assertDontSee('object-fit: cover', false);
 
         $detail = $this->actingAs($this->user)->get(route('cultural-calendar.manifestation', $mf));
         $detail->assertOk();
         $detail->assertSee(CulturalCalendarDefaultImages::manifestationFallbackUrl(), false);
-        $detail->assertSee('object-fit: cover', false);
+        $detail->assertSee('width: 440px', false);
+        $detail->assertSee('height: 330px', false);
+        $detail->assertSee('aspect-ratio: 4 / 3', false);
+        $detail->assertSee('object-fit: contain', false);
+        $detail->assertDontSee('object-fit: cover', false);
+    }
+
+    public function test_homepage_and_archive_keep_existing_frames_with_object_fit_contain(): void
+    {
+        $category = $this->category('Koncerti');
+        $entry = $this->makePublishedEntry('OBJECT_FIT_HOME', $category, [
+            'featured' => true,
+        ]);
+        $this->makeOccurrence($entry, ['datum' => '2026-08-20']);
+
+        $home = $this->actingAs($this->user)->get(route('cultural-calendar.index'));
+        $home->assertOk();
+        $home->assertSee('kk-home-event-photo', false);
+        $home->assertSee('kk-upcoming-photo', false);
+        $home->assertSee('object-fit: contain', false);
+        $home->assertDontSee('object-fit: cover', false);
+        $home->assertDontSee('kk-feature-image', false);
+
+        $archive = $this->actingAs($this->user)->get(route('cultural-calendar.archive'));
+        $archive->assertOk();
+        $archive->assertSee('kk-archive-photo', false);
+        $archive->assertSee('object-fit: contain', false);
+        $archive->assertDontSee('object-fit: cover', false);
     }
 
     private function category(string $naziv): CulturalCategory

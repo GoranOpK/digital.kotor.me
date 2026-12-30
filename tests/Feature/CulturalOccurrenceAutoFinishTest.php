@@ -55,6 +55,14 @@ class CulturalOccurrenceAutoFinishTest extends TestCase
         $this->eventLifecycle = app(EventLifecycle::class);
         $this->writer = app(OccurrenceWriter::class);
         $this->lifecycle = app(OccurrenceLifecycle::class);
+
+        Carbon::setTestNow(Carbon::parse('2026-07-31 12:00:00', config('app.timezone')));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_with_vrijeme_do_finishes_only_after_end(): void

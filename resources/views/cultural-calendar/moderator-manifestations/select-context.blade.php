@@ -15,6 +15,12 @@
                 @endforeach
             </select>
         </div>
+        @if(!empty($contextReturn))
+            <input type="hidden" name="return" value="{{ $contextReturn }}">
+        @endif
+        @if(!empty($contextDatum))
+            <input type="hidden" name="datum" value="{{ $contextDatum }}">
+        @endif
         <button type="submit" class="px-3 py-1.5 border border-gray-300 rounded-md">Postavi kontekst</button>
     </form>
 </div>

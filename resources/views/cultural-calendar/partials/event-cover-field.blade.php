@@ -4,6 +4,8 @@
     $liveCoverMedia = $liveCoverMedia ?? null;
     $coverMode = $coverMode ?? 'event';
     $coverLockMessage = $coverLockMessage ?? 'Događaj je zaključan; naslovna fotografija se ne može mijenjati.';
+    $pendingCoverUrl = $pendingCoverUrl ?? null;
+    $pendingCoverKeep = $pendingCoverKeep ?? false;
     $removeCoverOld = old('remove_cover');
     $removeRequested = $removeCoverOld === true
         || $removeCoverOld === 1
@@ -35,12 +37,22 @@
         <p class="mt-2 text-sm text-gray-500">{{ $coverLockMessage }}</p>
     @else
         <input type="hidden" name="remove_cover" value="{{ $removeRequested ? '1' : '0' }}" data-kk-cover-remove>
+        @if($pendingCoverKeep)
+            <input type="hidden" name="cover_stash_keep" value="1" data-kk-cover-stash-keep>
+        @endif
 
         <div
             class="rounded-md border border-dashed border-gray-300 bg-gray-50 p-4 text-center"
             data-kk-cover-dropzone
         >
-            @if($coverMedia && ! $removeRequested)
+            @if($pendingCoverUrl && ! $removeRequested)
+                <img
+                    src="{{ $pendingCoverUrl }}"
+                    alt=""
+                    class="mx-auto mb-3 max-h-48 rounded-md object-contain bg-white"
+                    data-kk-cover-current
+                >
+            @elseif($coverMedia && ! $removeRequested)
                 <img
                     src="{{ $coverMedia->publicUrl() }}"
                     alt="{{ $coverMedia->alt_tekst }}"
@@ -49,7 +61,7 @@
                 >
             @endif
             <img alt="" class="mx-auto mb-3 max-h-48 rounded-md object-contain bg-white hidden" data-kk-cover-preview>
-            <p class="text-sm text-gray-600 mb-2" data-kk-cover-empty @if($coverMedia && ! $removeRequested) hidden @endif>
+            <p class="text-sm text-gray-600 mb-2" data-kk-cover-empty @if(($pendingCoverUrl || $coverMedia) && ! $removeRequested) hidden @endif>
                 Prevucite fotografiju ovdje ili izaberite fajl.
             </p>
             <input
@@ -64,10 +76,10 @@
                 <button type="button" class="px-3 py-1.5 border border-gray-300 rounded-md text-sm" data-kk-cover-pick>
                     Izaberi fotografiju
                 </button>
-                <button type="button" class="px-3 py-1.5 border border-gray-300 rounded-md text-sm" data-kk-cover-replace @if(! $coverMedia || $removeRequested) hidden @endif>
+                <button type="button" class="px-3 py-1.5 border border-gray-300 rounded-md text-sm" data-kk-cover-replace @if((! $coverMedia && ! $pendingCoverUrl) || $removeRequested) hidden @endif>
                     Zamijeni
                 </button>
-                <button type="button" class="px-3 py-1.5 border border-red-200 rounded-md text-sm text-red-800" data-kk-cover-remove-btn @if(! $coverMedia || $removeRequested) hidden @endif>
+                <button type="button" class="px-3 py-1.5 border border-red-200 rounded-md text-sm text-red-800" data-kk-cover-remove-btn @if((! $coverMedia && ! $pendingCoverUrl) || $removeRequested) hidden @endif>
                     Ukloni
                 </button>
             </div>

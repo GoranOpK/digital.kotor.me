@@ -32,6 +32,13 @@ class CulturalLocation extends Model
         'naziv',
         'opis',
         'status',
+        'latitude',
+        'longitude',
+    ];
+
+    protected $casts = [
+        'latitude' => 'decimal:7',
+        'longitude' => 'decimal:7',
     ];
 
     /**
@@ -87,5 +94,24 @@ class CulturalLocation extends Model
     public function scopeOrderedByName(Builder $query): Builder
     {
         return $query->orderBy('naziv')->orderBy('id');
+    }
+
+    public function hasCoordinates(): bool
+    {
+        return $this->latitude !== null
+            && $this->longitude !== null
+            && $this->latitude !== ''
+            && $this->longitude !== '';
+    }
+
+    public function googleMapsDirectionsUrl(): ?string
+    {
+        if (! $this->hasCoordinates()) {
+            return null;
+        }
+
+        $destination = $this->latitude.','.$this->longitude;
+
+        return 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode($destination);
     }
 }

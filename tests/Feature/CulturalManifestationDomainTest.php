@@ -20,6 +20,7 @@ use App\Services\CulturalManifestationDomain\ManifestationPeriodCalculator;
 use App\Services\CulturalManifestationDomain\ManifestationWriter;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class CulturalManifestationDomainTest extends TestCase
@@ -214,7 +215,7 @@ class CulturalManifestationDomainTest extends TestCase
         $occ = $event->occurrences()->firstOrFail();
         $this->occurrenceLifecycle->postpone($occ, 'odgođeno');
         $this->occurrenceLifecycle->resumeWithNewTermin($occ->fresh(), [
-            'datum' => '2026-12-15',
+            'datum' => now()->addDays(20)->toDateString(),
             'cjelodnevno' => true,
         ]);
 
@@ -225,8 +226,9 @@ class CulturalManifestationDomainTest extends TestCase
 
         $period = $this->periodCalculator->calculate($manifestation->fresh());
         $this->assertNotNull($period);
-        $this->assertSame('2026-12-15', $period['start']->format('Y-m-d'));
-        $this->assertSame('2026-12-15', $period['end']->format('Y-m-d'));
+        $expected = now()->addDays(20)->toDateString();
+        $this->assertSame($expected, $period['start']->format('Y-m-d'));
+        $this->assertSame($expected, $period['end']->format('Y-m-d'));
     }
 
     public function test_fk_set_null_on_manifestation_delete_and_mf_survives_event_delete(): void
@@ -331,12 +333,20 @@ class CulturalManifestationDomainTest extends TestCase
             'category_id' => $category->id,
         ]);
 
+        $createDate = Carbon::parse($date)->startOfDay()->lt(now()->startOfDay())
+            ? now()->addDays(10)->toDateString()
+            : $date;
+
         $this->occurrenceWriter->create($entry, [
-            'datum' => $date,
+            'datum' => $createDate,
             'cjelodnevno' => true,
         ]);
 
         $this->eventLifecycle->publishDirectly($entry->fresh(), $this->editor);
+
+        if ($createDate !== $date) {
+            $entry->occurrences()->firstOrFail()->update(['datum' => $date]);
+        }
 
         return $entry->fresh(['occurrences']);
     }

@@ -118,6 +118,9 @@ class CulturalActivityEmitterMfNlTest extends TestCase
         $this->assertActivity('mf.cover.change', ['target_id' => $mf->id]);
         $this->assertActivity('mf.webinfo.change', ['target_id' => $mf->id]);
         $this->assertActivity('mf.organizer.change', ['target_id' => $mf->id]);
+        $writer->updateContent($mf->fresh(), $this->editor, [
+            'organizer_id' => $organizer->id,
+        ]);
 
         $target = $writer->createDraft($this->editor, [
             'naziv' => 'Target MF',

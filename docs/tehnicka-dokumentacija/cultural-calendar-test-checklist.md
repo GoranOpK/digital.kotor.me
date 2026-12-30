@@ -1,7 +1,200 @@
-# Kalendar kulture — checklista za testiranje prije objave
+# Kalendar kulture — testna evidencija i checklista
 
-**Poslednje ažuriranje:** 2026-07-08 (kategorija + vrijeme od-do)  
-**Namjena:** ručno testiranje prije objave cjeline korisnicima. Za tehnički pregled modula v. [cultural-calendar.md](cultural-calendar.md).
+**Poslednje ažuriranje:** 2026-12-29
+
+## 0r. Produkcijska sanacija testnih podataka i provjera arhiviranja (nije izvršeno)
+
+Vlasnik je 29.12.2026 potvrdio da na produkciji nema stvarnih događaja. KK-PROD-TEST-DATA: jednokratna kontrolisana sanacija. Prije uklanjanja obavezni su READ-ONLY inventar, provjera zavisnosti, backup i posebno odobrenje vlasnika. Manifestacije uklanjati samo uz posebnu potvrdu. Sačuvati korisnike, organizatore, ovlašćenja, kataloge i ostale module. KK-PROD-ARCHIVE: završna produkcijska provjera automatskog arhiviranja završenih događaja. Nijedan od ova dva koraka nije izvršen. Detalj: `deployment-and-cron.md`.
+
+## 0q. Lokalna integracija KK lanca na origin/main (nije produkcija)
+
+Grana `integrate/kk-cr-005-020`. Osnova `origin/main` `c1708509728bdf2d041741912fb1dc6f0c11c4c3`. KK lanac do `12a44fd768b7f481d39c7fe83ec170b72fb0d0db`. Merge `c754a803301dd95b68e269995f64e447d1cee040`. Sačuvane su novije izmjene drugih modula i KK-SEC-001. Jedini konflikt bio je istorijski test nalog u ovoj checklisti; zadržan je KK-SEC-001 tekst bez kredencijala.
+
+Vite build PASS. KK kolekcija nad `opstinakotor_digital_testing`, uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Namjenski KK-SEC-001 testovi u punoj regresiji: 21/21 PASS, 131 asercija.
+
+Stablo `origin/main` identično je već validiranoj sigurnosnoj verziji, pa je korišćen postojeći baseline od 4223 testa: 4168 PASS, 31 failed, 8 errors, 16 skipped, 50021 asercija. Puna regresija integracije: 4530 testova, 4482 PASS, 24 failed, 8 errors, 16 skipped, 53198 asercija. Preostalih 32 neuspješna identiteta i uzroka poklapaju se sa baseline-om. Sedam baseline padova zbog nedostajućeg Vite manifesta nije ponovljeno jer je integracioni build izvršen. Nijedan neuspjeh nije test Kalendara kulture. Poslovna logika nije mijenjana. Nije pushovano. Nije spojeno na `main`. Nije produkcija.
+
+## 0p. Lokalna ispravka vremenski zavisnih KK testova (lokalno commitovano)
+
+Grana `fix/kk-baseline-time-dependent-tests`, osnova `8cb92f82ea2f4ae481e4659c6f72133eb3ee58a1`. Izolovana baza `opstinakotor_digital_testing`. Poslovna logika i CR-013 pravila nijesu mijenjani. Testovi nijesu uklonjeni, asercije nijesu oslabljene.
+
+Lokalno ispravljeni fixture-i: `CulturalOccurrenceDomainTest`, `CulturalOccurrenceGeneratorTest`, tri testa `CulturalPatch064HomepagePostponedVisibilityTest`, dva activity testa, `CulturalEditorOccurrenceResumeTest` 15/15 PASS, 65 asercija, i `CulturalOccurrenceAutoFinishTest` 8/8 PASS. Kod scenarija isteka prvo se kreira važeće održavanje, zatim se simulira prolazak vremena, ili se vrijeme zamrzava prije fiksnih datuma.
+
+Kompletna KK kolekcija 29.12.2026, prvi prolaz: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad tada: zastarjela PHASE 6B asercija `CulturalPublicContentTypeSearchTest`. Vlasnik je odobrio usklađivanje sa CR-014. Test je preimenovan u `test_homepage_shows_eligible_manifestations_and_hides_ineligible` i potvrđuje prikaz podobne i neprikazivanje nepodobnih manifestacija. Ostale asercije fajla ostaju. Izolovano: 9/9 PASS, 102 asercije.
+
+Sedam GD testova preskače se jer podrazumijevani PHP CLI nema učitan GD (`;extension=gd` u `php.ini`). `php_gd.dll` postoji. Procesno `php -d extension=gd` učitava JPEG/PNG/WebP bez trajne izmjene konfiguracije; `php artisan test` to ne nasljeđuje. Završni rezultat KK kolekcije nad `opstinakotor_digital_testing`, uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. 54 baseline testa van KK obuhvata nijesu dirana. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija.
+
+## 0o. CR-016 direktno slanje sa moderatorske forme kreiranja (lokalno)
+
+Namjenski testovi: `Cr016ModeratorDirectSubmitHttpTest` 13/13 PASS, 114 asercija; `Cr016ModeratorDirectSubmitConcurrencyTest` 2/2 PASS, 28 asercija, isključivo nad `opstinakotor_digital_testing`. Povezana regresija moderatorskog nacrta, CR-006, CR-007, CR-008, CR-009, CR-011, CR-013, CR-015, korica, uredničkog nacrta i KK-AUTH-EDITOR-SUBMIT: 147/147 PASS, 1315 asercija. Nema migracije. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS: „Sačuvaj nacrt“ zadržava postojeći tok; „Pošalji na odobrenje“ omogućava direktno slanje sa forme kreiranja. Lokalno commitovan. Nije produkcija. Detalj: `cr-016-moderator-direct-submit.md`.
+
+## 0n. CR-015 javni pregled bez prijave (lokalno)
+
+Namjenski testovi: `Cr015GuestPublicAccessTest` 7/7 PASS, 103 asercije, isključivo nad `opstinakotor_digital_testing`. Povezana regresija javnog portala, arhive, navigacije, CR-011, CR-012, CR-005 perioda, CR-014, dana, newsletter zaštite i naslovnih fotografija: 167/167 PASS, 1425 asercija. Nema migracije. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan. Nije produkcija. Detalj: `cr-015-guest-public-access.md`.
+
+## 0m. KK-COVER-IMAGE-PRESENTATION ujednačeni prikaz naslovnih fotografija (lokalno)
+
+Povezani UI testovi: 53/53 PASS. `CulturalPublicFallbackImageTest` 11/11 PASS, 60 asercija, isključivo nad `opstinakotor_digital_testing`. Vlasnik je 2026-12-25 prihvatio ujednačeni prikaz: okvir detalja 440 × 330 px i odnos 4:3; proporcionalan mobilni prikaz; cijela fotografija bez deformacije i odsijecanja; očuvane dimenzije postojećih kartica. Pregledački su na desktopu i mobilnom prikazu provjerene horizontalne uploadovane fotografije događaja `Utakmica` i manifestacije `Test manifestacija Urednik`, te kvadratna uploadovana fotografija manifestacije `Test manifestacija 02`. Vertikalna uploadovana fotografija nije bila dostupna. Aplikacioni podaci nijesu mijenjani. Nije KK-BUG-001. Produkcijska provjera KK-BUG-001 ostaje otvorena. Lokalno commitovan. Nije produkcija. Detalj: `kk-cover-image-presentation.md`.
+
+## 0l. KK-AUTH-MF-SUBMIT zabrana uredničkog slanja manifestacije (lokalno)
+
+Namjenski testovi: `KkAuthMfSubmitAuthorizationTest` 8/8 PASS, 108 asercija, isključivo nad `opstinakotor_digital_testing`. Povezana regresija lifecycle-a, uredničkog i moderatorskog UI-ja, CR-005 perioda, cover lifecycle-a, domena, javnog portala, Evidencije, CR-011, CR-014 i KK-AUTH-EDITOR-SUBMIT: 129/129 PASS, 1008 asercija. Nema migracije. Lokalno commitovan. Vlasnik je 2026-12-25 praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Nije produkcija. Detalj: `kk-auth-mf-submit.md`.
+
+## 0k. CR-014 naslovni prikaz manifestacija (lokalno)
+
+Namjenski testovi: `Cr014HomepageManifestationsTest` 6/6 PASS, 73 asercije, isključivo nad `opstinakotor_digital_testing`. Prethodna povezana regresija 47/47 PASS: CR-005 period 24/24, javni portal manifestacija 14/14, `CalendarHomepageDayMarksTest` 2/2 i `CulturalPublicIndexDataSwitchTest` 7/7. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. KK-BUG-001 lokalno validiran za događaje i manifestacije. Nema migracije. Lokalno commitovan. Nije produkcija. Detalj: `cr-014-homepage-manifestations.md`.
+
+## 0j. CR-013 zabrana održavanja u prošlosti (lokalno)
+
+Namjenski testovi: `Cr013OccurrenceExpiryGuardTest` i `Cr013OccurrenceExpiryConcurrencyTest` 12/12 PASS, 151 asercija, isključivo nad `opstinakotor_digital_testing`. Povezana regresija CR-012, CR-009, CR-007, CR-010, CR-006, CR-005 perioda, predloga izmjena, nacrta, domena događaja i lifecycle komande: 203/203 PASS, 1471 asercija. Nema migracije. Puna kolekcija nije ponovo pokretana.
+
+Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju **3/3 PASS**:
+- Moderator: prošli datum i današnji istekli termin sa vremenom završetka nijesu dozvoljeni; termin bez vremena završetka ostaje dozvoljen do kraja dana;
+- Moderator: generator sa isteklim terminom odbija cijelu operaciju;
+- Urednik: istekli termin je odbijen, a direktna objava sa budućim održavanjem uspijeva.
+
+Preostali scenariji su automatski, a ne praktično provjereni. Puna kolekcija nije ponovo pokretana. Status In Progress. Nije produkcija. Nije formalno zatvoren. Detalj: `cr-013-occurrence-expiry-guard.md`.
+
+## 0i. CR-012 odbijanje događaja kojima je isteklo vrijeme održavanja (lokalno)
+
+Namjenski testovi: `Cr012RejectExpiredPendingEventTest` i `Cr012RejectExpiredPendingEventConcurrencyTest` 19/19 PASS, 163 asercije, isključivo nad `opstinakotor_digital_testing`. Povezana regresija lifecycle, arhive, CR-011, kontrolne table, CR-008, javnog prikaza i CR-005 konzistentnosti: 124/124 PASS, 585 asercija. Aditivna migracija izvršena nad testnom bazom i, uz odobrenje vlasnika, nad lokalnom aplikacionom bazom. Poslije terminološke korekcije ponovljeni su samo CR-012 testovi: 19/19 PASS, 166 asercija.
+
+Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju **5/5 PASS**:
+- događaj sa budućim održavanjima ne može biti odbijen;
+- istekli događaj prikazuje upozorenje, razlog i jednu akciju odbijanja;
+- odbijanje uspijeva; status i razlog su sačuvani, sadržaj zaključan;
+- CR-011 indikator nestaje nakon rješavanja posljednjeg predmeta;
+- Moderator vidi odbijeni događaj i razlog, bez akcija izmjene.
+
+Puna kolekcija nije ponovo pokretana. Status In Progress. Nije produkcija. Nije formalno zatvoren. Detalj: `cr-012-reject-expired-events.md`.
+
+## 0h. CR-011 indikator predmeta za Urednika (lokalno)
+
+Namjenski testovi: `Cr011EditorPendingInboxTest` 10/10 PASS, 89 asercija nakon navigacione korekcije, isključivo nad `opstinakotor_digital_testing`. Povezana regresija Kontrolne table, navigacije i CR-008: 47/47 PASS, 472 asercije. Preglednička provjera širina 1920, 1440, 1280, 1024, 768 i 390 px izvršena na lokalnoj aplikaciji. Desktop i mobilni prikaz preglednički potvrđeni, uključujući klik na cijeli red kategorije.
+
+Vlasnik je 2026-12-25 potvrdio praktičnu poslovnu validaciju **4/4 PASS**:
+- klik na cijeli red kategorije u padajućem meniju otvara odgovarajuću filtriranu listu;
+- dva događaja na odobrenju i jedan predlog isticanja daju ukupan broj 3;
+- odbijanjem predloga isticanja indikator se smanjuje sa 3 na 2;
+- odobravanjem i objavljivanjem događaja indikator se smanjuje sa 2 na 1.
+
+Praktična validacija vlasnika odvojena je od automatskih testova i pregledničkih provjera. Puna kolekcija nije ponovo pokretana. Status In Progress. Nije produkcija. Nije formalno zatvoren. Detalj: `cr-011-editor-pending-inbox.md`.
+
+## 0g. Vizuelni standard modalnih prozora (obavezno)
+
+Svi postojeći i budući modalni prozori Kalendara kulture kod Urednika i Moderatora moraju biti centrirani u vidljivom prostoru, sa lijevim naslovom, zatvaranjem gore desno ako postoji, zajedničkim razmacima i poljima, akcijama desno na dnu, unutrašnjim skrolovanjem i mobilnim prikazom. Provjera: desktop i mobilni preglednik. Standard ne mijenja sadržaj, poslovnu logiku, ovlašćenja ni validacije. Detalj: KK-TS-004 §18.
+
+## 0. Lokalno validiran skup (izvršeno)
+
+Obuhvat prethodnog skupa: CR-005, CR-006, KK-BUG-003, KK-BUG-005 i KK-UX-NAV.
+
+## 0c. Naslovni kalendar Moderatora i Urednika (lokalno, praktična provjera nije izvršena)
+
+Dijalog prikazuje izabrani datum samo u naslovu. Kalendar zadržava originalni izgled. Broj na datumu je broj javno vidljivih događaja sa održavanjem tog dana. Događaj povezan sa manifestacijom računa se jednom, ravnopravno sa samostalnim događajem. Manifestacija se ne uračunava u taj broj i ostaje u dijalogu datuma. Namjenski testovi: `CalendarHomepageDayMarksTest`, `KkBug003ModeratorCalendarDialogTest`. Praktična vizuelna provjera vlasnika **nije izvršena** i nije PASS.
+
+## 0b. Moderatorska forma novog događaja (lokalno)
+
+Forma kreiranja prikazuje „Vrijeme održavanja (N)“, „Nijesu uneseni termini održavanja“, „Dodaj termin“ i „Dodaj više termina“. Prazna lista ne prikazuje tabelu. Generator ima naslov „Raspored održavanja“. Pojedinačno dodavanje i izmjena idu kroz modal. Generator dodaje raspored u tabelu bez brisanja ranijih redova. Lokalno, od CR-016, na dnu stoje „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Namjenski testovi: `Cr006ModeratorEventOccurrenceFormTest`, `Cr007OccurrenceGeneratorHttpTest`, `Cr007CalendarGeneratorStartDateTest`, `Cr016ModeratorDirectSubmitHttpTest`. Vlasnik je 2026-12-22 praktično potvrdio vizuelno uređenje moderatorske forme i poslovni tok kreiranja događaja sa slanjem na odobrenje. To nije kompletna praktična validacija CR-007.
+
+## 0a. CR-007 tehnička validacija (izvršeno) i praktična validacija (djelimično izvršeno)
+
+Lokalna grana `feature/kk-cr-007-occurrence-generator`, osnova `37968373`. Izolovana baza `opstinakotor_digital_testing`. Završna kontrola 2026-12-22.
+
+Namjenski i povezani testovi 2026-12-22: 99/99 PASS, 826 asercija. Obuhvat: `Cr007OccurrenceGeneratorTest`, `Cr007OccurrenceGeneratorHttpTest`, `Cr007OccurrenceGeneratorConcurrencyTest`, `Cr007CalendarGeneratorStartDateTest`, `CalendarHomepageDayMarksTest`, `CulturalOccurrenceGeneratorTest`, `CulturalManifestationPeriodConcurrencyTest`, `Cr006ModeratorEventOccurrenceFormTest`, `Cr006ModeratorOccurrenceEditUiTest`, `CulturalEventEntryDraftUiTest`, `CulturalModeratorEventDraftTest`, `CulturalPatch063Phase4PublishedDirectEditTest`. CR-007 konkurencija 3/3 PASS. CR-005 konkurencija 4/4 PASS. `npm run build` PASS (vite 7.1.6; `app-vnnOog8V.css`, `app-BJN9wHLa.js`). `git diff --check` čist.
+
+Puna kolekcija 2026-12-22: 4257 testova, 4180 PASS, 54 BASELINE FAIL (12 errors i 42 failures), 23 preskočena, 49340 asercija. Nijedan neuspjeli test nije iz Kalendara kulture. U odnosu na prethodnu evidenciju od 4248 testova dodato je 9 testova i nema novih regresija Kalendara kulture.
+
+Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju CR-007. Već izvršeni poslovni scenariji se ne ponavljaju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu evidentirane kao PASS.
+
+Vlasnik je 2026-12-22 praktično potvrdio, u stvarnom obuhvatu:
+
+1. Moderatorsko kreiranje događaja i slanje na odobrenje — PASS u tom obuhvatu.
+2. Moderatorska izmjena događaja: dodavanje tri nova termina na postojeća tri — PASS u tom obuhvatu.
+3. Očuvanje prethodnih održavanja — PASS.
+4. Odustajanje od generisanja bez izmjene postojećih održavanja — PASS u tom obuhvatu.
+5. Uredničko kreiranje događaja i uspješno čuvanje tri generisana termina — PASS u tom obuhvatu.
+6. Vizuelno uređenje uredničkih i moderatorskih formi — PASS u tom obuhvatu.
+
+## 0d. Naknadno usvojene vizuelne korekcije (praktično izvršeno)
+
+Ove provjere nijesu kompletna praktična poslovna validacija CR-007.
+
+1. Uredničko kreiranje: prikaz „Vrijeme održavanja“ usklađen sa Moderatorom.
+2. Urednička izmjena nacrta: kompaktna tabela, modal izmjene i dodavanja, potvrda uklanjanja, generator, „Druga lokacija“, desktop i mobilni prikaz.
+3. Objavljena urednička stranica sa organizatorom i bez organizatora: kontejner 960 px, desktop i mobilni prikaz.
+4. Vizuelno uređenje uredničkih i moderatorskih formi, potvrđeno od vlasnika 2026-12-22.
+
+## 0f. CR-010 tehnička validacija (izvršeno) i praktična validacija (djelimično izvršeno)
+
+Lokalna grana `feature/kk-cr-010-postpone-modal`, osnova `26f1ca4`. Izolovana baza `opstinakotor_digital_testing`. Završna kontrola 2026-12-23.
+
+Namjenski, autorizacioni, lifecycle i konkurentni testovi: 102/102 PASS, 623 asercije. Konkurentni MySQL testovi pokrivaju preklapajuće zahtjeve i identične zahtjeve iz dva taba u istoj sekundi. Puna kolekcija: 4283 testa, 4206 PASS, 54 BASELINE FAIL (12 errors i 42 failures), 23 preskočena, 49511 asercija. Nijedan neuspjeli test nije iz Kalendara kulture. `npm run build` PASS (vite 7.1.6; `app-CxWI5KZa.css`, `app-BJN9wHLa.js`). `git diff --check` čist.
+
+Vlasnik je praktično potvrdio, u stvarnom obuhvatu:
+
+1. Ispravan rad CR-010 kod Urednika — PASS u tom obuhvatu.
+2. Ispravan rad CR-010 kod Moderatora — PASS u tom obuhvatu.
+3. Usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja — PASS u tom obuhvatu.
+
+Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju CR-010. Već izvršeni poslovni scenariji se ne ponavljaju. Preostali funkcionalni scenariji pokriveni su postojećim automatskim testovima. Zajednički vizuelni standard modalnih prozora iz §0g je usvojen i lokalno primijenjen. Vlasnička praktična potvrda svakog pojedinačnog modala nije izvršena i nije evidentirana kao PASS.
+
+## 0h. CR-009 tehnička validacija (izvršeno) i praktična validacija (potvrđeno za nacrt i objavu)
+
+Lokalna grana `feature/kk-cr-009-direct-publish`, osnova `7fd0c1a870b164717a339f356d938851d9c80503`. Izolovana baza `opstinakotor_digital_testing`. Prva tehnička validacija: namjenski HTTP testovi 11/11 PASS, 71 asercija. Konkurentni MySQL testovi: 2/2 PASS, 25 asercija. Fokusirani skup kompatibilnosti: 131/131 PASS, 935 asercija. Puna kolekcija: 4296 testova, 4219 PASS, 54 BASELINE FAIL, 23 preskočena. Nijedan neuspjeli test nije iz Kalendara kulture. `npm run build` PASS (vite 7.1.6; `app-CxWI5KZa.css`, `app-BJN9wHLa.js`). `git diff --check` čist.
+
+Dijagnostikovani uzrok 2026-12-23: klik na „Objavi događaj“ slao je formu bez `editor_action`, jer je JS isključio dugmad prije slanja. Server je nedostajući parametar tretirao kao `draft`. HTTP testovi nijesu uhvatili grešku jer su slali `editor_action=publish` direktno. Korekcija kopira `event.submitter` u skriveno polje, skida `name` sa dugmadi i zahtijeva eksplicitno `draft` ili `publish`. Poslije korekcije: HTTP 15/15 PASS, 105 asercija; konkurencija 2/2 PASS, 25 asercija; povezani skup 129/129 PASS, 1011 asercija. Preglednička provjera potvrdila je `draft` i `publish` slanje, status Objavljen, neuspjelu objavu bez djelimičnog zapisa i ponovno slanje poslije greške: nacrt ID 17, objava ID 18, ponovno slanje ID 20. Detalj: `cr-009-direct-publish.md`.
+
+Vlasnik je 2026-12-24 praktično potvrdio uspješan rad „Sačuvaj nacrt“ i „Objavi događaj“ poslije korekcije `editor_action`. To nije formalno zatvaranje CR-009 i nije produkciono prihvatanje. Testovi nijesu ponovo pokretani 2026-12-24.
+
+## 0e. Preostale praktične provjere
+
+Ne ponavljaju se potvrđeni scenariji iz §0a, §0b, §0d i raniji 20/20 skup CR-005/CR-006.
+
+1. Urednik — izmjena događaja sa generatorom: funkcionalno pokriveno automatskim testovima. Praktična provjera nije izvršena i nije PASS.
+2. Bioskopski raspored: 9, 10 i 21 održavanje: funkcionalno pokriveno automatskim testovima. Praktična provjera nije izvršena i nije PASS.
+3. Pregled i korekcija rasporeda: funkcionalno pokriveno automatskim testovima. Praktična provjera nije izvršena i nije PASS.
+4. Ponovno generisanje: funkcionalno pokriveno automatskim testovima. Praktična provjera nije izvršena i nije PASS.
+5. Desktop i mobilni prikaz generatora u poslovnom toku Moderatora i Urednika: praktična provjera nije izvršena i nije PASS.
+6. Vlasnička vizuelna provjera naslovnog kalendara iz §0c.
+7. Prikaz javnog kalendara za gosta: pregledački potvrđen u CR-015 na desktopu i mobilnom prikazu. Vlasnička praktična provjera: PASS.
+8. Pregledački prikaz navigacije za običnog registrovanog korisnika: praktična prijava nije izvršena. Prava su potvrđena automatskim testovima.
+
+Praktična poslovna validacija: **20/20 PASS** u provjerenom obuhvatu.
+
+1. Slobodan budući datum kod Moderatora — PASS.
+2. Datum sa događajem i manifestacijom — PASS.
+3. Manifestacija na dan bez održavanja — PASS.
+4. Prošli datum kod Moderatora — PASS.
+5. Prenos datuma u moderatorsku formu — PASS.
+6. Kreiranje dva održavanja i naknadna izmjena — PASS.
+7. Dodavanje održavanja kroz modal — PASS.
+8. Uklanjanje održavanja — PASS.
+9. Generisanje sedmičnih održavanja — PASS.
+10. Prenos datuma u moderatorsku manifestaciju — PASS.
+11. Čuvanje moderatorske manifestacije — PASS.
+12. Čuvanje nacrta bez održavanja — PASS nakon ponovljene provjere.
+13. Odustajanje od čuvanja bez održavanja — PASS.
+14. Zajednički kalendarski modal kod Urednika — PASS.
+15. Prenos datuma u prvo uredničko održavanje — PASS.
+16. Izmjena predloženog datuma kod Urednika — PASS.
+17. Prenos datuma u uredničku manifestaciju — PASS.
+18. Čuvanje manifestacije sa izmijenjenim periodom — PASS.
+19. Prošli datum kod Urednika — PASS.
+20. Završna regresiona provjera Moderatora — PASS.
+
+Završna tehnička validacija, izolovana baza `opstinakotor_digital_testing`: **4227** testova, **4150 PASS**, **54 BASELINE FAIL**, **23** preskočena, **48932** asercije. Identitet 54 neuspjela testa poklapa se sa skupom na commitu `3a9793e`. Nijedan nije test Kalendara kulture. Novih regresija nema. MySQL konkurentni testovi CR-005: **4/4 PASS**. Frontend build je prošao (`npm run build`, vite 7.1.6, `public/build/assets/app-Dc4-KvJO.css` i `app-BJN9wHLa.js`). `git diff --check` je u toj kontroli bio čist.
+
+KK-UX-NAV se u sljedivosti ne sabira u jedan PASS:
+
+- praktično validiran prikaz navigacije: Moderator i Urednik;
+- običan registrovani korisnik: prava potvrđena automatskim testovima u `CulturalCalendarNavigationButtonsTest`, `CulturalModeratorUxNavigationTest` i `Cr015GuestPublicAccessTest`, bez praktične prijave. Ta prijava nije PASS. Vlasnik je 29.12.2026 prihvatio KK-UX-NAV bez te dodatne praktične provjere;
+- prikaz javnog kalendara za gosta: pregledački potvrđen u CR-015. Vlasnička praktična provjera: PASS.
+
+Upozorenje pri čuvanju nacrta bez održavanja zavisi od JavaScripta. Produkcija nije dirana.
+
+## 0.1 Istorijska checklista od 2026-07-08
+
+Tekst ispod je ručna checklista iz jula 2026, prije kanonskog modela i prije ovog skupa. Nije kriterijum prihvatanja CR-005, CR-006, KK-BUG-003, KK-BUG-005 ni KK-UX-NAV. Stavka koja je govorila da klik urednika vodi na staro kreiranje više nije važeće pravilo.
 
 **Okruženje:** `https://digital.kotor.me` (ili lokalno sa istim rutama).
 
@@ -118,6 +311,7 @@
 | I3 | SMTP radi (newsletter) | ☐ | |
 | I4 | Cron: regular 6h + priority 5 min u Toolkit Scheduled Tasks; legacy weekly **nije** zakazan | ☐ | |
 | I5 | Hero slika i logo kalendara (`img/heroKK.jpg`, `KKLOGOC.png`) | ☐ | |
+| I6 | GD dostupan u odgovarajućem PHP okruženju, sa podrškom za JPEG, PNG i WebP | ☐ | |
 
 ---
 

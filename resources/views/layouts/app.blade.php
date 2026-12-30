@@ -35,6 +35,7 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @stack('head')
         <style>
             @media print {
                 nav { display: none !important; }
@@ -94,7 +95,10 @@
                     pointer-events: none;
                     opacity: 0.3;
                 }
-                .kk-section-wrap > nav,
+                .kk-section-wrap > nav {
+                    position: relative;
+                    z-index: 3;
+                }
                 .kk-section-wrap > header,
                 .kk-section-wrap > main {
                     position: relative;

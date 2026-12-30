@@ -29,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
             return \App\Security\JmbLookupService::fromConfig();
         });
         $this->app->singleton(\App\Security\JmbEncryptedReadService::class);
+        $this->app->singleton(\App\Services\CulturalEventDomain\FeaturedLimitGuard::class);
+        $this->app->singleton(\App\Services\CulturalEventDomain\FeaturedQueueService::class);
     }
 
     /**
@@ -47,6 +49,19 @@ class AppServiceProvider extends ServiceProvider
             if ($user) {
                 $view->with('subjectIdentity', app(CurrentIdentityResolver::class)->viewFor($user));
             }
+        });
+
+        View::composer('layouts.navigation', function ($view) {
+            $inbox = app(\App\Support\CulturalEditorPendingInbox::class);
+            $user = auth()->user();
+
+            if (! $inbox->shouldQueryForCurrentRequest($user)) {
+                $view->with('kkEditorPendingInbox', null);
+
+                return;
+            }
+
+            $view->with('kkEditorPendingInbox', $inbox->snapshot());
         });
 
         RateLimiter::for('ep-admin-inquiry', function (Request $request) {

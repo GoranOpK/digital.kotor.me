@@ -1,6 +1,6 @@
 # Tehnička dokumentacija — digital.kotor.me
 
-**Poslednje ažuriranje:** 2026-09-11
+**Poslednje ažuriranje:** 2026-12-18
 
 Centralni folder za svu tehničku dokumentaciju projekta: konvencije, indeks, arhitektura, moduli, deploy i operativni zapisi.
 
@@ -40,11 +40,25 @@ Centralni folder za svu tehničku dokumentaciju projekta: konvencije, indeks, ar
 | [application-lifecycle.md](application-lifecycle.md) | Tok prijave na konkurs |
 | [business-rules.md](business-rules.md) | Adresa, JMB/PIB, bodovi, dokumenti |
 | [document-library-and-mega.md](document-library-and-mega.md) | Biblioteka, MEGA / server-side arhiva, kvota, limiti, duplikati, fingerprint dijagnostika |
-| [cultural-calendar.md](cultural-calendar.md) | Kalendar kulture |
-| [cultural-calendar-test-checklist.md](cultural-calendar-test-checklist.md) | Testiranje kalendara prije objave |
+| [cultural-calendar.md](cultural-calendar.md) | Kalendar kulture — pregled stanja |
+| [cr-005-manifestation-period.md](cr-005-manifestation-period.md) | CR-005, lokalno commitovan |
+| [cr-012-reject-expired-events.md](cr-012-reject-expired-events.md) | CR-012, lokalno commitovan, praktično 5/5, nije produkcija |
+| [cr-013-occurrence-expiry-guard.md](cr-013-occurrence-expiry-guard.md) | CR-013, lokalno commitovan, praktično 3/3, nije produkcija |
+| [cr-014-homepage-manifestations.md](cr-014-homepage-manifestations.md) | CR-014, lokalno commitovan, kompaktan prikaz prihvaćen, nije produkcija |
+| [kk-auth-editor-submit.md](kk-auth-editor-submit.md) | KK-AUTH-EDITOR-SUBMIT, lokalno commitovan, praktično 2/2, nije produkcija |
+| [kk-auth-mf-submit.md](kk-auth-mf-submit.md) | KK-AUTH-MF-SUBMIT, lokalno commitovan, prihvaćen, nije produkcija |
+| [kk-cover-image-presentation.md](kk-cover-image-presentation.md) | KK-COVER-IMAGE-PRESENTATION, lokalno commitovan, prihvaćen, nije produkcija |
+| [cr-015-guest-public-access.md](cr-015-guest-public-access.md) | CR-015, lokalno commitovan, praktično potvrđen, nije produkcija |
+| [cr-016-moderator-direct-submit.md](cr-016-moderator-direct-submit.md) | CR-016, lokalno commitovan, praktično 2/2, nije produkcija |
+| [cr-017-location-map.md](cr-017-location-map.md) | CR-017, lokalno commitovan, praktično 4/4, nije produkcija |
+| [cr-008-nalaz-otkazan.md](cr-008-nalaz-otkazan.md) | CR-008-NALAZ-OTKAZAN, lokalno commitovan, tehnički prihvaćen, nije produkcija |
+| [kk-bug-003-calendar-create.md](kk-bug-003-calendar-create.md) | KK-BUG-003, KK-BUG-005 i CR-006 |
+| [kk-ux-navigacija.md](kk-ux-navigacija.md) | KK-UX-NAV |
+| [cultural-calendar-test-checklist.md](cultural-calendar-test-checklist.md) | Testna evidencija i istorijska checklista |
+| [Moderator-uputstvo-izvor.md](Moderator-uputstvo-izvor.md) | Izvor nove verzije uputstva; javni PDF nije zamijenjen |
 | [database-entities.md](database-entities.md) | Modeli, relacije, statusi |
 | [environment-variables.md](environment-variables.md) | Env varijable |
-| [kk-sec-001-admin-seeders.md](kk-sec-001-admin-seeders.md) | KK-SEC-001, sanacija administratorskih seedera |
+| [kk-sec-001-admin-seeders.md](kk-sec-001-admin-seeders.md) | KK-SEC-001, produkcijski prihvaćen 29.12.2026; Git istorija nije prepravljana |
 | [jmb-encryption.md](jmb-encryption.md) | JMB/JMBG enkripcija: A/B1/B2/C/D, lookup, plaintext retirement closeout (6/6 CLOSED) |
 | [deployment-and-cron.md](deployment-and-cron.md) | Plesk, Git deploy, Toolkit, cron, backup |
 | [stubs-and-future-modules.md](stubs-and-future-modules.md) | Nije implementirano |

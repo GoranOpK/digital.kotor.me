@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\HandlesEventCoverUpload;
 use App\Http\Requests\Concerns\ValidatesCulturalCatalogItem;
+use App\Http\Requests\Concerns\ValidatesManifestationManualPeriod;
 use App\Support\CulturalModeratorManifestationAccess;
 use App\Support\CulturalOrganizerContext;
 use Illuminate\Foundation\Http\FormRequest;
@@ -12,6 +13,7 @@ class CulturalModeratorManifestationStoreRequest extends FormRequest
 {
     use HandlesEventCoverUpload;
     use ValidatesCulturalCatalogItem;
+    use ValidatesManifestationManualPeriod;
 
     public function authorize(): bool
     {
@@ -28,7 +30,7 @@ class CulturalModeratorManifestationStoreRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
+        $merge = [
             'naziv' => $this->filled('naziv') ? trim((string) $this->input('naziv')) : null,
             'opis' => $this->filled('opis') ? trim((string) $this->input('opis')) : null,
             'web_stranica' => $this->filled('web_stranica') ? trim((string) $this->input('web_stranica')) : null,
@@ -36,7 +38,9 @@ class CulturalModeratorManifestationStoreRequest extends FormRequest
                 'intval',
                 (array) $this->input('event_entry_ids', [])
             )))),
-        ]);
+        ];
+        $this->mergeManualPeriod($merge);
+        $this->merge($merge);
 
         if ($this->input('naziv') === '') {
             $this->merge(['naziv' => null]);
@@ -59,7 +63,18 @@ class CulturalModeratorManifestationStoreRequest extends FormRequest
             'event_entry_ids' => ['nullable', 'array'],
             'event_entry_ids.*' => ['integer'],
             'status' => ['prohibited'],
-        ] + $this->eventCoverUploadRules();
+        ] + $this->manualPeriodRules() + $this->eventCoverUploadRules();
+    }
+
+    public function withValidator(\Illuminate\Validation\Validator $validator): void
+    {
+        $validator->after(function (\Illuminate\Validation\Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $this->assertManualPeriod($validator);
+        });
     }
 
     /**
@@ -75,12 +90,12 @@ class CulturalModeratorManifestationStoreRequest extends FormRequest
     {
         $organizer = CulturalOrganizerContext::require($this->user());
 
-        return [
+        return $this->appendManualPeriod([
             'naziv' => (string) $this->input('naziv'),
             'opis' => $this->input('opis'),
             'organizer_id' => $organizer->id,
             'web_stranica' => $this->input('web_stranica'),
             'event_entry_ids' => $this->input('event_entry_ids', []),
-        ];
+        ]);
     }
 }

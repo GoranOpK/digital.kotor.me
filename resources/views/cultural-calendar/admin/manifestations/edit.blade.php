@@ -17,6 +17,7 @@
     @if(session('status'))
         <div class="mb-4 rounded-md bg-green-50 border border-green-200 text-green-800 px-4 py-3">{{ session('status') }}</div>
     @endif
+    @include('cultural-calendar.partials.manifestation-period-warning')
     @if($errors->any())
         <div class="mb-4 rounded-md bg-red-50 border border-red-200 text-red-800 px-4 py-3">
             <ul class="list-disc list-inside">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
@@ -28,12 +29,6 @@
             <form method="POST" action="{{ route('cultural-manifestations.publish', $manifestation) }}">
                 @csrf
                 <button type="submit" class="px-3 py-1.5 border border-green-300 rounded-md text-green-800 hover:bg-green-50">Objavi</button>
-            </form>
-        @endif
-        @if($canSubmit)
-            <form method="POST" action="{{ route('cultural-manifestations.submit', $manifestation) }}">
-                @csrf
-                <button type="submit" class="px-3 py-1.5 border border-blue-300 rounded-md text-blue-800 hover:bg-blue-50">Pošalji na odobrenje</button>
             </form>
         @endif
         @if($canCancel)

@@ -18,6 +18,7 @@ final class EventLifecycleMaintenance
         private readonly OccurrenceLifecycle $occurrenceLifecycle,
         private readonly EventLifecycle $eventLifecycle,
         private readonly ManifestationLifecycleMaintenance $manifestationMaintenance,
+        private readonly FeaturedQueueService $featuredQueueService,
     ) {}
 
     /**
@@ -37,6 +38,7 @@ final class EventLifecycleMaintenance
         $finished = $this->finishExpiredOccurrences($now, $chunkSize);
         $archived = $this->archiveEligibleEvents($chunkSize);
         $manifestation = $this->manifestationMaintenance->archiveEligibleManifestations($chunkSize);
+        $this->featuredQueueService->reconcileAndFill();
 
         return [
             'finished' => $finished['done'],

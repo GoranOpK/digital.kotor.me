@@ -4,7 +4,8 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.0.0
+**Verzija:** 1.1.44
+**Datum:** 2026-12-29
 
 ---
 
@@ -93,6 +94,52 @@
 | PATCH-076 | 2026-08-16 | **MED documentation closeout (status only):** MED-01–MED-28 = **PO ADOPTED / DOCS CANONICALIZED / IMPLEMENTATION COMPLETE / VERIFIED**. Poslovna pravila BM-MD-18–BM-MD-36 **KEEP**. **MED-I4B** finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK** (nije funkcionalni blocker). Obsolete `cultural_media` kolone = **DEFERRED / NON-BLOCKING**; bez schema migracije u ovom closeout-u. BM-MD-01–17 ostaju SUPERSEDED. Nije Faza 9. Bez izmjene poslovnih pravila. |
 | PATCH-077 | 2026-08-16 | **FINAL V1 DOCUMENTATION CLOSEOUT (status only):** V1 FUNCTIONAL IMPLEMENTATION = COMPLETE; V1 TECHNICAL VERIFICATION = PASS; FINAL FULL REGRESSION = GREEN (1286/6224/0/0/12 skipped); BLOCKS V1 CLOSEOUT = NO. Javni / urednički / Administracija = ACCEPTED FOR V1 CLOSEOUT. MED KEEP CLOSED. B3 = DEFERRED / POST-V1 / NON-BLOCKING. MED-I4B KEEP deferred. Production deploy HEAD `4595a14` **NOT CONFIRMED**. Bez novih BM oznaka. Bez izmjene poslovnih pravila. |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
+| PATCH-078 | 2026-12-18 | **CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV i CR-007 (poslovna pravila):** kombinovani ručni i automatski period Manifestacije; konzistentnost perioda i Održavanja; moderatorsko kreiranje Događaja sa više Održavanja i čuvanje Nacrta bez Održavanja; kalendarski pristup prema ulozi; prenos izabranog datuma; očuvanje organizatorskog konteksta i postojećih ovlašćenja; responzivna navigacija Kalendara kulture. CR-007 usvojena poslovna pravila unaprijeđenog generatora evidentirana kao **Planned** — nijesu trenutno dostupna funkcionalnost i ne zamjenjuju BM-TR-06 dok implementacija nije odobrena i izvršena. Dodati BM-MF-24–BM-MF-28, BM-DG-14–BM-DG-15, BM-TR-21, BM-PK-41–BM-PK-42, BM-EP-12, BM-UR-17, BM-MOD-28. Usklađeni BM-MF-05, BM-MF-06 i §3.4–§3.5. Istorijski V1 closeout KEEP. Lokalna implementacija nije produkciono stanje. |
+| PATCH-079 | 2026-12-21 | **CR-007 lokalna implementacija.** BM-TR-21 dopunjen usvojenim pravilom tačnog broja održavanja. Lokalni kod na grani `feature/kk-cr-007-occurrence-generator` prati to pravilo. Tehnička validacija je izvršena. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkciono stanje. BM-TR-06 ostaje istorijski opis generatora bez pregleda. |
+| PATCH-080 | 2026-12-21 | **Pojednostavljenje moderatorske forme novog događaja.** BM-DG-14 i BM-DG-15: održavanja se dodaju prije čuvanja, nacrt se može sačuvati bez održavanja, a izabrani kalendarski datum se nudi pri dodavanju i ostaje izmjenjiv. Održavanje se ne kreira automatski. Nije produkciono stanje. |
+| PATCH-081 | 2026-12-22 | **Završna lokalna evidencija CR-007 i naknadno usvojenih vizuelnih korekcija.** BM-TR-21 ostaje lokalno implementiran; praktična poslovna validacija nije izvršena. Usklađeni BM-DG-14, BM-DG-15 i BM-UR-17: uredničko kreiranje i izmjena nacrta koriste isti raspored termina kao Moderator, uz postojeća urednička ovlašćenja. Evidentirani CR-008, CR-009 i CR-010 kao poslovno usvojeni i neimplementirani. Dodati BM-PK-43 i BM-TR-22. BM-PK-15 i BM-TR-15 ostaju važeći opis trenutnog i produkcionog ponašanja. Nije commitovano i nije produkcija. |
+| PATCH-082 | 2026-12-22 | **CR-009 usvojena poslovna pravila.** Dodato BM-UR-18: urednička forma kreiranja ima „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“; prethodno čuvanje nacrta i prelazak na izmjenu nijesu obavezni za objavu. BM-UR-14 ostaje važeći opis trenutnog i produkcionog ponašanja. Ovlašćenja Moderatora se ne mijenjaju. CR-009 nije implementiran. Djelimično evidentirana praktična provjera CR-007 u stvarnom obuhvatu. Kompletna praktična validacija CR-007 nije završena. Nije commitovano i nije produkcija. |
+| PATCH-083 | 2026-12-22 | **CR-010 lokalna implementacija.** BM-TR-22 ostaje usvojeno poslovno pravilo. Lokalni kod na grani `feature/kk-cr-010-postpone-modal` prati isto Održavanje, zajednički modal i jednu transakciju. Tehnička kolona `lifecycle_version` uvedena je radi odbijanja zastarjelih zahtjeva. Poslovna pravila nijesu mijenjana. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. |
+| PATCH-084 | 2026-12-23 | **CR-010 završna lokalna evidencija.** Poslovna pravila BM-TR-22 nijesu mijenjana. Tehnička validacija ponovljena. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. To nije kompletna praktična validacija svih scenarija CR-010. Zajednički vizuelni standard modalnih prozora je usvojen i lokalno primijenjen. CR-010 ostaje In Progress. CR-007 ostaje In Progress. CR-008 i CR-009 nijesu implementirani. Nije commitovano i nije produkcija. |
+| PATCH-085 | 2026-12-23 | **CR-009 lokalna implementacija.** BM-UR-18 postaje lokalno važeće uredničko kreiranje: „Sačuvaj nacrt“, „Objavi događaj“ i „Otkaži“. Prethodno čuvanje nacrta nije obavezno za objavu. BM-UR-14 ostaje opis produkcionog ponašanja. Ovlašćenja Moderatora nijesu mijenjana. CR-009 je lokalno implementiran, nije commitovan i nije produkcija. CR-007 i CR-010 ostaju In Progress. CR-010 je lokalno commitovan kao `7fd0c1a870b164717a339f356d938851d9c80503`. CR-008 nije implementiran. |
+| PATCH-086 | 2026-12-24 | **Status only.** Poslovna pravila nijesu mijenjana. CR-009 je lokalno commitovan; vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“ poslije korekcije `editor_action`. CR-005, CR-006, KK-BUG-003, KK-BUG-005, KK-UX-NAV, CR-007 i CR-010 su lokalno commitovani. CR-007 ostaje djelimično praktično validiran. CR-010 ostaje bez evidentirane kompletne praktične validacije svih scenarija. CR-008 ostaje Planned. Nijedan od ovih zahtjeva nije na `main`, nije produkcija i nije formalno zatvoren. |
+| PATCH-087 | 2026-12-24 | **CR-008 lokalna implementacija.** BM-PK-43 postaje lokalno važeće pravilo isticanja. BM-PK-15 ostaje opis produkcionog ponašanja. Poslovna pravila nijesu proširena van usvojenog CR-008 i vlasničkih završnih pravila. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. CR-008 ostaje In Progress. Nije commitovano i nije produkcija. |
+| PATCH-088 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-008 13/13. CR-008 ostaje In Progress. Nije commitovano. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| PATCH-089 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. CR-008 je lokalno commitovan ovim odobrenim lokalnim commitom. Tehnička validacija 123/123 PASS, 781 asercija. UI regresija 66/66 PASS, 447 asercija. Praktična poslovna validacija 13/13. RG-001 = KEEP. CR-008 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| PATCH-090 | 2026-12-25 | **CR-011 lokalna implementacija.** Dodat BM-PK-44: indikator predmeta koji čekaju postupanje Urednika. CR-011 je lokalno implementiran i tehnički validiran. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. |
+| PATCH-091 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-011 4/4. Tehnička validacija: CR-011 10/10 PASS, 89 asercija; povezana regresija 47/47 PASS, 472 asercije. Desktop i mobilni prikaz preglednički potvrđeni. CR-011 je lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. CR-011 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| PATCH-092 | 2026-12-25 | **CR-012 lokalna implementacija.** Dodat status Odbijen i BM-ST-12. Ranije V1 pravilo BM-ST-10 / PO-DG-10 koje je dozvoljavalo samo Odobri ili Vrati na doradu mijenja se za događaj na odobrenju podoban za odbijanje. Pravila za Objavljen, Otkazan i Arhiviran ostaju. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. |
+| PATCH-093 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-012 5/5. Tehnička validacija: CR-012 19/19 PASS, 163 asercije; povezana regresija 124/124 PASS, 585 asercija. Migracija lokalne aplikacione baze uspješna. Terminološka korekcija pregleda odbijenog događaja: „Istorijski zapis – samo pregled“. CR-012 je lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. CR-012 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| PATCH-094 | 2026-12-25 | **CR-013 lokalna implementacija.** Dodati BM-TR-23 i BM-ST-13: zabrana kreiranja, pomjeranja i ponovnog zakazivanja na istekli termin; slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održavanje koje je u toku ili predstoji. CR-012 pravila za događaj već na odobrenju ostaju. Tehnička validacija izvršena. Praktična poslovna validacija nije izvršena. Nije commitovano i nije produkcija. |
+| PATCH-095 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Tehnička validacija: CR-013 12/12 PASS, 151 asercija; povezana regresija 203/203 PASS, 1471 asercija. Preostali scenariji su automatski, a ne praktično provjereni. CR-013 je lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. CR-013 ostaje In Progress. Nije na `main`. Nije produkcija. Nije formalno zatvoren. |
+| PATCH-096 | 2026-12-25 | **KK-AUTH-EDITOR-SUBMIT.** Preciziran BM-MOD-06: moderatorski nacrt na odobrenje šalje isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorski nacrt. Moderator ne stiče urednička ovlašćenja. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
+| PATCH-097 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu poslovnu validaciju KK-AUTH-EDITOR-SUBMIT 2/2. Tehnička validacija: namjenski 7/7 PASS, 93 asercije; povezana regresija 385/385 PASS, 2307 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
+| PATCH-098 | 2026-12-25 | **CR-008-NALAZ-OTKAZAN.** Poslovna pravila nijesu proširena. Precizirani BM-DG-10 i BM-PK-43: otkazan događaj je istorijski zapis; urednička odluka o predlogu isticanja i uredničko isticanje se ne izvršavaju; istorija predloga ostaje. CR-008 obuhvat 13/13 nije ponovo otvoren. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
+| PATCH-099 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio tehničku validaciju CR-008-NALAZ-OTKAZAN bez dodatne praktične provjere, jer korekcija ne mijenja postojeći korisnički tok. Namjenski 10/10 PASS, 157 asercija; povezana regresija 151/151 PASS, 893 asercije. Praktična validacija nije izvršena i nije evidentirana kao PASS. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = KEEP. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. CR-008 nije ponovo otvoren. |
+| PATCH-100 | 2026-12-25 | **CR-014.** Dodat BM-PK-45: naslovni prikaz aktuelnih i najavljenih manifestacija. Poslovno usvojeno 2026-12-17. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| PATCH-101 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio kompaktan horizontalni prikaz CR-014. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Kompletno skrivanje prazne sekcije potvrđeno automatskim testom. Završni CR-014 testovi 6/6 PASS, 73 asercije. Prethodna povezana regresija 47/47 PASS. KK-BUG-001 lokalno validiran za događaje i manifestacije. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE zbog KK-AUTH-MF-SUBMIT. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
+| PATCH-102 | 2026-12-25 | **KK-AUTH-MF-SUBMIT.** Preciziran BM-MOD-06 za Manifestaciju: moderatorski nacrt na odobrenje šalje isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorsku Manifestaciju kroz urednički portal. Urednik zadržava direktnu objavu Urednik-kreiranih Manifestacija, odobravanje i vraćanje na doradu. Model pripadnosti Organizatoru nije mijenjan. Lokalno implementirano i tehnički validirano. Nije commitovano. Praktična validacija nije izvršena. Nije produkcija. |
+| PATCH-103 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija: namjenski 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. KK-AUTH-MF-SUBMIT lokalno implementiran i prihvaćen. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
+| PATCH-104 | 2026-12-25 | **KK-COVER-IMAGE-PRESENTATION.** Precizirani BM-MD-29 i BM-PK-12: javni prikaz koristi `object-fit: contain`. Detalji Događaja i Manifestacije: okvir 440 × 330 px, odnos 4:3, proporcionalan mobilni prikaz. Kartice zadržavaju postojeće dimenzije. Vlasnik je prihvatio ujednačeni prikaz. Povezani UI testovi 53/53 PASS. `CulturalPublicFallbackImageTest` 11/11 PASS, 60 asercija. Vertikalna uploadovana fotografija nije bila dostupna. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Nije Change Request. Nije KK-BUG-001. Produkcijska provjera KK-BUG-001 ostaje otvorena. Nije na `main`. Nije produkcija. |
+| PATCH-105 | 2026-12-25 | **CR-015.** Dodat BM-PK-46: gost bez prijave pregleda javni portal. Preciziran BM-PK-41: gost zadržava pregled izabranog dana ispod kalendara, kao običan korisnik. Kreiranje, izmjene, moderiranje, uredničko odlučivanje i podnošenje zahtjeva ostaju za prijavljene ovlašćene korisnike. KK-PROVJERA-GOST je povezan sa CR-015. Lokalno implementirano i tehnički validirano. Nije commitovano. Nije produkcija. |
+| PATCH-106 | 2026-12-25 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. Namjenski testovi 7/7 PASS, 103 asercije. Povezana regresija 167/167 PASS, 1425 asercija. Desktop i mobilni prikaz gosta preglednički potvrđeni. Prava običnog registrovanog korisnika potvrđena automatskim testovima, bez praktične prijave. KK-PROVJERA-GOST lokalno riješen kroz CR-015. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
+| PATCH-107 | 2026-12-25 | **CR-016.** Dodat BM-MOD-29: moderatorska forma kreiranja ima „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Slanje sa forme kreiranja čuva događaj i sva održavanja i odmah šalje Uredniku. Moderator nema direktnu objavu. Preciziran BM-DG-14. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| PATCH-108 | 2026-12-25 | **Status only.** Poslovna pravila CR-016 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS: „Sačuvaj nacrt“ zadržava postojeći tok; „Pošalji na odobrenje“ omogućava direktno slanje sa forme kreiranja. HTTP 13/13 PASS, 114 asercija. Konkurentni 2/2 PASS, 28 asercija. Povezana regresija 147/147 PASS, 1315 asercija. Lokalno commitovan ovim odobrenim lokalnim commitom. RG-001 = UPDATE zbog CR-017. Preostaju integracija i produkciono prihvatanje. Nije na `main`. Nije produkcija. |
+| PATCH-109 | 2026-12-25 | **CR-017 Planned.** Dodat BM-LK-13: geografski registar lokacija. Koordinate postojećih lokacija su opcione. Urednik bira marker. Posjetilac koristi Google Maps navigaciju. Automatska pretraga adresa nije u obuhvatu prve verzije. Nije implementirano. Nije produkcija. |
+| PATCH-110 | 2026-12-28 | **CR-017 lokalno.** Preciziran BM-LK-13: koordinate su opcioni kompletan par; izostavljena polja i nedostupna mapa ne brišu postojeće koordinate; uklanjanje je eksplicitna akcija Urednika. Javni detalj nudi „Uputstva za dolazak“ samo za katalošku Lokaciju sa koordinatama. Nema Google Maps API, geokodiranja, pretrage adresa ni geolokacije posjetioca. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| PATCH-111 | 2026-12-28 | **Status only.** Poslovna pravila CR-017 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju 4/4 PASS. Namjenski 13/13 PASS, 92 asercije. Povezana regresija 70/70 PASS, 554 asercije. Vite build PASS. Kontrolisana migracija lokalne aplikacione baze uspješna. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-018 i CR-019 ostaju Planned. Nije na `main`. Nije produkcija. |
+| PATCH-112 | 2026-12-28 | **CR-018.** Dodati BM-MOD-30 i BM-UR-19: forma izmjene nacrta ima redosljed podaci događaja, vrijeme održavanja, isticanje, završne akcije. Čuvanje i slanje, odnosno objava, izvršavaju se bez obaveznog prethodnog čuvanja. Ovlašćenja ostaju. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| PATCH-113 | 2026-12-28 | **Status only.** Poslovna pravila CR-018 nijesu mijenjana. Vlasnik je potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Evidentirani propusti U1 i U2, njihove ispravke i uspješni ponovljeni testovi. Usvojena vizuelna dorada „Upravljanje nacrtom“. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-019 ostaje Planned. Nije na `main`. Nije produkcija. |
+| PATCH-114 | 2026-12-28 | **CR-019 lokalno.** Preciziran BM-PK-15: javne kartice istaknutih događaja koriste isti kompaktni horizontalni prikaz kao naredni događaji. Limit od tri, izbor Urednika i uslovi javnog prikaza ostaju. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. CR-020 ostaje Planned. |
+| PATCH-115 | 2026-12-28 | **Status only.** Poslovna pravila CR-019 nijesu mijenjana. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju: vizuelni prikaz i navigacija — PASS. Namjenski 7/7 PASS, 83 asercije. Povezana regresija 72 PASS, 527 asercija. Tri Patch-064 testa potvrđena kao postojeći baseline problem fiksnih datuma. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. CR-020 ostaje Planned. Nije na `main`. Nije produkcija. |
+| PATCH-116 | 2026-12-28 | **CR-020 lokalno.** Dodat BM-PK-47: red čekanja za isticanje. Objava sa odabranim isticanjem više se ne blokira zbog popunjenog limita. Ako nema slobodnog mjesta, događaj se objavljuje i ulazi u red. Brojanje i podobnost prate javni prikaz. Lokalno implementirano i tehnički validirano. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. |
+| PATCH-117 | 2026-12-28 | **CR-020 dopuna.** BM-PK-47: dinamički prioritet isticanja. Svi podobni događaji sa važećom uredničkom odlukom rangiraju se zajedno. Prva tri su istaknuta, ostali na čekanju. Raniji kandidat može premjestiti događaj nižeg prioriteta sa isticanja na čekanje. Originalna urednička odluka ostaje. Nije commitovano. Nije produkcija. |
+| PATCH-118 | 2026-12-29 | **CR-020 završna dopuna.** Na događaju na odobrenju sa otvorenim predlogom isticanja Urednik odobrava sa isticanjem ili bez isticanja, u istoj transakciji sa objavom i rangiranjem. Naknadna odluka na objavljenom događaju ostaje. Nije commitovano. Nije produkcija. |
+| PATCH-119 | 2026-12-29 | **Status only.** Poslovna pravila CR-020 nijesu mijenjana. Vlasnik je 29.12.2026 potvrdio praktičnu validaciju: sva četiri završna scenarija PASS. Obje lokalne CR-020 migracije uspješno izvršene, uz backup i očuvanje postojećih uredničkih odluka. Dva activity testa potvrđena na polaznom commitu kao postojeći baseline problem CR-013. Lokalno commitovan ovim odobrenim lokalnim commitom. Status ostaje In Progress do produkcionog prihvatanja. Nije na `main`. Nije produkcija. |
+| PATCH-120 | 2026-12-29 | **Status only.** Poslovna pravila CR-007 i CR-010 nijesu mijenjana. Vlasnik je prihvatio dosadašnju praktičnu validaciju CR-007 i CR-010. Preostali funkcionalni scenariji pokriveni automatskim testovima. Neizvršene praktične provjere nijesu PASS. Nije commitovano. Nije produkcija. |
+| PATCH-121 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Lokalno ispravljeni vremenski zavisni KK fixture-i, uključujući `CulturalEditorOccurrenceResumeTest` i `CulturalOccurrenceAutoFinishTest`. KK kolekcija: 1413 PASS, 1 failed, 7 skipped, 8746 asercija. Preostali pad je zastarjela asercija poslije CR-014, nije CR-013. Nije commitovano. Nije produkcija. |
+| PATCH-122 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. |
+| PATCH-123 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Prava ostaju potvrđena automatskim testovima. Nije produkcija. |
 
 Napomena:
 
@@ -393,7 +440,7 @@ Za zahtjeve vezane za Moderatore sistem trajno evidentira: podnosioca; predlože
 | BM-MOD-03 | Podnosilac zahtjeva za kreiranje Organizatora može, ali ne mora, biti predložen kao početni Moderator. Podnosilac i predloženi Moderator mogu biti ista ili različite osobe. |
 | BM-MOD-04 | Kada je Moderator povezan sa više Organizatora, pri svakoj radnji postupa u kontekstu konkretnog Organizatora. Sistem primjenjuje ovlašćenja i pripadnost sadržaja u skladu sa tim aktivnim kontekstom Organizatora. |
 | BM-MOD-05 | Moderator organizatora može obavljati operativne radnje nad sadržajem u ime Organizatora, osim samostalne objave sadržaja. |
-| BM-MOD-06 | Sadržaj koji kreira ili uređuje Moderator organizatora mora biti poslat Uredniku na odobravanje prije objave. |
+| BM-MOD-06 | Sadržaj koji kreira ili uređuje Moderator organizatora mora biti poslat Uredniku na odobravanje prije objave. Slanje izvršava isključivo Moderator sa aktivnim ovlašćenjem za konkretnog Organizatora. Urednik ne šalje moderatorski nacrt na odobrenje. Isto važi za Manifestaciju organizatora. |
 | BM-MOD-07 | Organizator mora imati najmanje jednog aktivnog Moderatora organizatora. |
 | BM-MOD-08 | Moderator organizatora može pokrenuti postupak uklanjanja drugog Moderatora organizatora istog Organizatora. |
 | BM-MOD-09 | Moderator organizatora smatra se uklonjenim tek nakon odobrenja Urednika. |
@@ -415,6 +462,9 @@ Za zahtjeve vezane za Moderatore sistem trajno evidentira: podnosioca; predlože
 | BM-MOD-25 | **Sigurnost / privacy (PO-ORG-06):** Klijent ne šalje trusted moderator `user_id`; nema user enumeration / existence-specific poruka; nema grant-a prije odobrenja Urednika; nema uredničke odluke prije eligibility; arbitrary e-mail ne eskalira privilegije; foreign Organizer access guards i CSRF/auth ostaju. |
 | BM-MOD-26 | **UI predlaganja (PO-ORG-06):** Forme za početnog i narednog Moderatora **ne** prikazuju listu korisnika, e-mail katalog, status naloga, verification ili activation state. Nema e-mail confirmation polja i nema consent checkbox-a u V1. |
 | BM-MOD-27 | **Uklanjanje odbijenog zahtjeva za Moderatora iz uredničkog prikaza (PO-ORG/MOD editor cleanup):** Urednik (`kk_admin`) može ukloniti zahtjev za ADD ili REMOVE Moderatora iz redovne radne liste **samo** kada je status **Odbijen**. Uklanjanje iz prikaza **nije** brisanje: status ostaje Odbijen; decision metadata KEEP; aktivni Moderator grant ostaje netaknut; resubmission / duplicate pravila (BM-MOD-20) ne mijenjaju se. Sistem trajno čuva zapis i bilježi ko/kad je uklonio iz prikaza. Isto pravilo za rejected ADD i rejected REMOVE. |
+| BM-MOD-28 | Kalendarski pregled i kreiranje iz kalendara ne proširuju moderatorska ovlašćenja. Moderator radi samo u aktivnom kontekstu Organizatora. Ako kontekst nije izabran, postojeći izbor konteksta vraća samo na kreiranje Događaja ili Manifestacije, uz ponovo provjeren datum. |
+| BM-MOD-29 | **CR-016. Usvojeno, lokalno implementirano i lokalno commitovano.** Na moderatorskoj formi kreiranja Događaja postoje tri akcije: „Otkaži“ napušta formu; „Sačuvaj nacrt“ čuva Nacrt i otvara izmjenu; „Pošalji na odobrenje“ čuva Događaj i sva Održavanja i odmah šalje Uredniku, bez prethodnog prelaska na izmjenu nacrta. Poslije uspješnog slanja prikazuje se potvrda i postojeći zaključani pregled Događaja na odobrenju. Moderator nema direktnu objavu. Postojeća izmjena nacrta i njeno slanje na odobrenje ostaju. Ovlašćenja Moderatora se ne proširuju. Vlasnik je potvrdio praktičnu validaciju 2/2 PASS. Nije produkcija. |
+| BM-MOD-30 | **CR-018. Usvojeno, lokalno implementirano i lokalno commitovano.** Moderatorska forma izmjene nacrta ima redosljed: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Upravljanje nacrtom nudi „Nazad“, „Sačuvaj izmjene“ i „Pošalji na odobrenje“. Upozorenje „Za slanje na odobrenje dodajte najmanje jedan termin koji je u toku ili predstoji.“ prikazuje se samo kada slanje nije moguće. Slanje čuva trenutne izmjene i šalje u jednoj radnji. Pomoćne akcije termina i isticanja ne brišu nesačuvani sadržaj glavne forme. Ovlašćenja Moderatora ostaju. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Nije produkcija. |
 
 ## 5. Odnosi sa drugim poslovnim cjelinama
 
@@ -479,6 +529,9 @@ Urednikov poslovni tok za takav Događaj je: Novi događaj → Sačuvaj i nastav
 | BM-UR-14 | Urednikov poslovni tok za Događaj bez registrovanog Organizatora je: Novi događaj → **Sačuvaj i nastavi** → **U pripremi** → dopuna → **Objavi**. Akcija „Sačuvaj i nastavi“ čuva započeti Događaj, ne objavljuje ga i ne šalje ga na odobrenje. „U pripremi“ označava Događaj koji je Urednik sačuvao, a koji još nikada nije bio objavljen; **nije** novi status životnog ciklusa i **nije** isto što i Moderatorski poslovni **Nacrt**. Takvi Događaji prikazuju se na zajedničkoj listi „Događaji“ (bez posebnog ekrana ili navigacije). Osnovne akcije za „U pripremi“ su Uredi i Obriši; Objavi se vrši iz samog Događaja. |
 | BM-UR-15 | Urednik može trajno obrisati Događaj **samo** ako taj Događaj nikada nije bio objavljen (stanje „U pripremi“). Nakon prve objave trajno brisanje nije dozvoljeno, bez obzira na kasnije stanje (Objavljen, Otkazan, Arhiviran). Otkazan Događaj se ne briše. |
 | BM-UR-16 | Urednik može **direktno** uređivati sadržajne podatke već Objavljenog Događaja koji pripada uredničkom toku (bez registrovanog Organizatora), radi ispravke ili dopune, bez Prijedloga izmjene i bez postupka odobravanja. Obuhvat, u granicama postojećeg modela, uključuje: naslov, opis, ručno uneseni naziv Organizatora, kategoriju, naslovnu fotografiju, oznake i druge obične sadržajne podatke za koje ne postoji posebno pravilo životnog ciklusa. Odgađanje Održavanja, otkazivanje Održavanja, otkazivanje Događaja i druge poslovno značajne radnje životnog ciklusa **ne** rade se kroz običan „Uredi“; koriste posebne akcije. Ovo pravilo **ne** ukida tok Prijedloga izmjene za Objavljeni Događaj Moderatorskog / registrovanog Organizatora. |
+| BM-UR-17 | **KK-BUG-003 / KK-BUG-005.** Urednik na kalendaru koristi isti pregled izabranog dana kao Moderator, ali kreiranje vodi na uredničke forme. Ako korisnik ima i uredničku ulogu i moderatorsko ovlašćenje, važi urednički tok. Uredničko kreiranje i izmjena nacrta koriste isti raspored termina kao Moderator. Postojeća ovlašćenja Urednika se ne proširuju. |
+| BM-UR-18 | **CR-009. Usvojeno, lokalno implementirano i lokalno commitovano.** Produkciono ponašanje ostaje BM-UR-14. Na uredničkoj formi kreiranja Događaja postoje tri akcije: „Sačuvaj nacrt“ čuva Događaj u statusu „U pripremi“, bez javnog prikaza; „Objavi događaj“ direktno objavljuje sa forme kreiranja, uz ispunjavanje svih postojećih uslova i validacija za objavljivanje; „Otkaži“ napušta formu. Prethodno čuvanje nacrta i prelazak na stranicu izmjene nijesu obavezni za objavljivanje. Kod Moderatora nema promjene ovlašćenja. Vlasnik je praktično potvrdio „Sačuvaj nacrt“ i „Objavi događaj“. Nije produkcija. |
+| BM-UR-19 | **CR-018. Usvojeno, lokalno implementirano i lokalno commitovano.** Urednička forma izmjene nacrta ima redosljed: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Upravljanje nacrtom nudi „Nazad“, „Sačuvaj izmjene“ i, samo kada postojeća pravila dozvoljavaju direktnu objavu, „Objavi događaj“. Ovlašćeno brisanje nacrta stoji u istoj kartici kao „Obriši nacrt“. Upozorenje „Za objavu dodajte najmanje jedan termin koji je u toku ili predstoji.“ prikazuje se samo kada objava nije moguća. Objava čuva trenutne izmjene i objavljuje u jednoj radnji. Urednik na moderatorskom nacrtu i dalje nema slanje ni objavu. Vlasnik je 28.12.2026 potvrdio praktičnu validaciju U1, U2 i M1: 3/3 PASS. Nije produkcija. |
 
 ## 5. Odnosi sa drugim poslovnim cjelinama
 
@@ -556,10 +609,12 @@ Pojedinačno održavanje događaja može biti otkazano bez uticaja na ostala odr
 | BM-DG-07 | Događaj može biti sačuvan kao Nacrt (Moderator) ili U pripremi (Urednik) bez izabrane primarne kategorije. Za slanje događaja na odobrenje mora biti izabrana jedna primarna kategorija. Svaki objavljeni događaj mora imati jednu primarnu kategoriju. |
 | BM-DG-08 | Događaj registrovanog Organizatora povezan je sa tačno jednim registrovanim Organizatorom. **Urednički tok:** Događaj koji kreira Urednik nije povezan sa registrovanim Organizatorom; Urednik ne bira registrovanog Organizatora u create toku (BM-UR-12). Takav Događaj može imati opcion ručno uneseni naziv neregistrovanog Organizatora (BM-DG-12) i može biti objavljen i bez ikakvog navedenog Organizatora. **Naknadna dopuna (BM-UR-07 / PO-DG-08 / PO-DG-09):** kada odgovarajući Organizator bude registrovan i Aktivan, Urednik može jednokratno i jednosmjerno povezati taj Objavljeni događaj sa Aktivnim Organizatorom. Ovo pravilo ne dozvoljava proizvoljnu kasniju promjenu Organizatora, uklanjanje veze niti prebacivanje na drugog Organizatora. |
 | BM-DG-09 | Status Otkazan predstavlja terminalno stanje događaja u smislu povratka u Objavljen. Iz statusa Otkazan nije dozvoljen povratak u status Objavljen. Ako se isti kulturni program kasnije ponovo organizuje, ne reaktivira se postojeći događaj; kreira se novi događaj kao novi zapis sa novim životnim ciklusom. Promjena termina postojećeg događaja koji nije otkazan vrši se isključivo kroz status Odgođen na održavanju, u skladu sa BM-06. |
-| BM-DG-10 | Događaj u statusu Otkazan tretira se kao istorijski zapis. Nakon završene operacije otkazivanja (uključujući BM-DG-11) nije dozvoljena naknadna izmjena naziva, opisa, Organizatora, kategorije, datuma, vremena, lokacije, fotografija niti drugih sadržajnih podataka događaja ili povezanih održavanja. Jedini izuzetak je razlog otkazivanja (napomena urednika). Razlog otkazivanja Događaja je **opcion**: nije uslov za otkazivanje; Urednik može unijeti ili dopuniti razlog. Ako je razlog unesen, **može se javno prikazati** kao napomena o otkazivanju, uz standardizovano sistemsko obavještenje (BM-PK-36). **PATCH-063 superseduje** ranije formulacije BM-DG-10 / BM-PK-33 / BM-UR-11 / BM-ST-07 / BM-PK-13 koje su zabranjivale javni prikaz teksta razloga ili zahtijevale zasebnu PO odluku za javni prikaz. Automatsko otkazivanje otvorenih Održavanja iz BM-DG-11 dio je same operacije otkazivanja Događaja i ne predstavlja zabranjenu naknadnu izmjenu. Terminalnost statusa Otkazan (BM-DG-09) ostaje neizmijenjena. Otkazan Događaj se ne briše (BM-UR-15 / BM-DG-13). |
+| BM-DG-10 | Događaj u statusu Otkazan tretira se kao istorijski zapis. Nakon završene operacije otkazivanja (uključujući BM-DG-11) nije dozvoljena naknadna izmjena naziva, opisa, Organizatora, kategorije, datuma, vremena, lokacije, fotografija niti drugih sadržajnih podataka događaja ili povezanih održavanja. Isto važi za odluku o predlogu isticanja i za uredničko određivanje isticanja. Istorija predloga isticanja ostaje sačuvana; otkazivanje samo po sebi ne prihvata i ne odbija predlog. Jedini izuzetak je razlog otkazivanja (napomena urednika). Razlog otkazivanja Događaja je **opcion**: nije uslov za otkazivanje; Urednik može unijeti ili dopuniti razlog. Ako je razlog unesen, **može se javno prikazati** kao napomena o otkazivanju, uz standardizovano sistemsko obavještenje (BM-PK-36). **PATCH-063 superseduje** ranije formulacije BM-DG-10 / BM-PK-33 / BM-UR-11 / BM-ST-07 / BM-PK-13 koje su zabranjivale javni prikaz teksta razloga ili zahtijevale zasebnu PO odluku za javni prikaz. Automatsko otkazivanje otvorenih Održavanja iz BM-DG-11 dio je same operacije otkazivanja Događaja i ne predstavlja zabranjenu naknadnu izmjenu. Terminalnost statusa Otkazan (BM-DG-09) ostaje neizmijenjena. Otkazan Događaj se ne briše (BM-UR-15 / BM-DG-13). |
 | BM-DG-11 | Pri prelazu Događaja Objavljen → Otkazan, u okviru iste atomske poslovne operacije otkazivanja, sva Održavanja koja su u tom trenutku u statusu Planiran ili Odgođen automatski prelaze u status Otkazan. Održavanja u statusu Završen ili Otkazan ostaju nepromijenjena. Nakon operacije na Otkazanom Događaju ne smije ostati Planirano niti Odgođeno Održavanje. Ovo nije prelaz Planiran → Završen; to je posljedica otkazivanja roditeljskog Događaja (PO-AUTO-01). |
 | BM-DG-12 | Ručno uneseni naziv neregistrovanog Organizatora je opcion tekstualni podatak Događaja u uredničkom toku. Nije registrovani Organizator, ne kreira zapis Organizatora, ne pokreće odobravanje i ne zamjenjuje vezu sa registrovanim Organizatorom. Kada postoji veza sa registrovanim Organizatorom, važi ta veza; ručni naziv nije alternativni način dodjele registrovanog Organizatora. |
 | BM-DG-13 | Trajno brisanje Događaja dozvoljeno je isključivo ako Događaj nikada nije bio objavljen. Nakon prve objave brisanje nije dozvoljeno (uključujući Objavljen, Otkazan i Arhiviran). |
+| BM-DG-14 | **CR-006 / CR-016.** Moderator pri kreiranju Događaja može unijeti jedno ili više Održavanja zajedno sa podacima Događaja. Nacrt se može sačuvati i bez Održavanja. Slanje na odobrenje i dalje zahtijeva najmanje jedno Održavanje. Lokalno moderatorsko kreiranje prati BM-MOD-29: „Otkaži“, „Sačuvaj nacrt“ i „Pošalji na odobrenje“. Uredničko kreiranje koristi isti raspored pripremljenih termina. Lokalno uredničko kreiranje prati BM-UR-18. Produkcija zadržava „Sačuvaj i nastavi“. Urednik zadržava postojeća ovlašćenja i tok bez registrovanog Organizatora. Ako Urednik ne pripremi termin, Događaj se može sačuvati bez Održavanja. |
+| BM-DG-15 | **KK-BUG-005.** Izabrani današnji ili budući kalendarski datum prenosi se u kreiranje Događaja i ostaje izmjenjiv. Kod Moderatora i Urednika datum se nudi pri dodavanju Održavanja novog Događaja i kao početni datum generatora. Održavanje se ne kreira automatski. Prošli ili neispravan datum se ne prenosi. |
 
 ## 5. Otvorena pitanja
 
@@ -614,9 +669,17 @@ Manifestacija nema sopstvene kategorije. Kategorije pripadaju Događaju. Ako jav
 
 ### 3.4 Trajanje
 
-Trajanje Manifestacije ne unosi se ručno. Početak i završetak sistem određuje automatski iz važećih održavanja Objavljenih Događaja koji pripadaju Manifestaciji.
+**PATCH-078 / CR-005 superseduje** ranije pravilo da se trajanje Manifestacije nikada ne unosi ručno.
 
-U izračun ulaze samo održavanja koja:
+Manifestacija ima kombinovani period: automatski ili ručni.
+
+* Ako početak i završetak nijesu uneseni, period je **automatski**. Početak i završetak sistem određuje iz važećih održavanja Objavljenih Događaja koji pripadaju Manifestaciji.
+* Ako su uneseni i početak i završetak, period je **ručni**. Jednaki datumi čine jednodnevni ručni period. Završetak prije početka nije dozvoljen. Unos samo jednog datuma nije dozvoljen.
+* Brisanjem oba ručna datuma Manifestacija se vraća u automatski period.
+* Sistem ne pomjera ručne datume automatski.
+* Postojeće Manifestacije bez ručnog para zadržavaju automatski period.
+
+U automatski izračun ulaze samo održavanja koja:
 
 * pripadaju Objavljenim Događajima Manifestacije;
 * nijesu u statusu Otkazan;
@@ -625,7 +688,9 @@ U izračun ulaze samo održavanja koja:
 
 Otkazana održavanja ne ulaze u izračun. Odgođena održavanja bez potvrđenog novog termina ne ulaze; nakon potvrde novog termina ponovo ulaze.
 
-Početak određuje najranije važeće održavanje. Završetak određuje najkasnije važeće održavanje.
+Početak automatskog perioda određuje najranije važeće održavanje. Završetak određuje najkasnije važeće održavanje.
+
+**Konzistentnost ručnog perioda (BM-MF-25):** u skup ulaze datumi održavanja povezanih Događaja u Nacrtu, na odobrenju i Objavljenih. Otkazana i Odgođena održavanja ne ulaze. Nacrt i vraćena Manifestacija smiju ostati neusklađeni, uz upozorenje. Slanje na odobrenje, odobrenje i objava nijesu dozvoljeni dok neusklađenost postoji. Kasnija izmjena objavljenog sadržaja ne smije stvoriti neusklađenost. Ručni završetak važi do kraja tog kalendarskog dana u vremenskoj zoni aplikacije.
 
 ### 3.5 Životni ciklus
 
@@ -642,7 +707,7 @@ Manifestacija nema status **Odgođena**. Odgađanje pripada isključivo entitetu
 
 Manifestacija, Događaj i Održavanje imaju nezavisne životne cikluse. Promjena statusa Manifestacije ne mijenja automatski status Događaja niti Održavanja. Otkazivanje ili arhiviranje Manifestacije ne otkazuje i ne arhivira automatski Događaje niti Održavanja.
 
-Objavljena Manifestacija arhivira se automatski nakon isteka planiranog trajanja (završetka važećih održavanja). Otkazana Manifestacija ostaje Otkazana do isteka planiranog trajanja Manifestacije, nakon čega je Sistem automatski arhivira. Arhiviranje ne mijenja statuse Događaja ni Održavanja. Manifestacija ostaje dostupna kroz arhivu i audit.
+Objavljena Manifestacija arhivira se automatski nakon isteka važećeg perioda. Ako je period ručni, važi ručni završetak do kraja tog kalendarskog dana. Ako je period automatski, važi završetak važećih održavanja. Otkazana Manifestacija ostaje Otkazana do isteka važećeg perioda, nakon čega je Sistem automatski arhivira. Arhiviranje ne mijenja statuse Događaja ni Održavanja. Manifestacija ostaje dostupna kroz arhivu i audit.
 
 ### 3.6 Objava i program
 
@@ -680,8 +745,8 @@ Manifestacija može biti otkazana. Otkazivanje izvršava Moderator u aktivnom ko
 | BM-MF-02 | Manifestacija može biti kreirana bez Događaja isključivo dok se nalazi u statusu Nacrt. Za slanje **Moderator-kreirane** Manifestacije na odobrenje mora sadržati najmanje jedan Događaj. Urednik-kreirana Manifestacija ne šalje se na odobrenje (BM-MF-21 / BM-MF-22). |
 | BM-MF-03 | Manifestacija može sadržati jedan ili više Događaja. Jedan Događaj može pripadati najviše jednoj Manifestaciji. Pripadnost nije obavezna. Promjena pripadnosti vrši se premještanjem. Detaljna pravila za Događaje: BM-04. |
 | BM-MF-04 | Manifestacija nema sopstvena održavanja. Održavanja imaju isključivo Događaji. Detaljna pravila: BM-06. |
-| BM-MF-05 | Početak i završetak Manifestacije sistem određuje automatski iz važećih održavanja Objavljenih Događaja (isključujući Otkazana i Odgođena bez potvrđenog novog termina). Ručni unos trajanja nije poslovni zahtjev. |
-| BM-MF-06 | Objavljena Manifestacija se automatski arhivira nakon isteka planiranog trajanja. Otkazana Manifestacija ostaje Otkazana do isteka planiranog trajanja, zatim je Sistem automatski arhivira. Arhiviranje se ne izvršava ručno. Arhiviranje Manifestacije ne arhivira automatski Događaje niti Održavanja. Prikaz arhive: BM-11. |
+| BM-MF-05 | **PATCH-078 / CR-005.** Period Manifestacije je kombinovan. Oba datuma prazna: automatski period iz važećih održavanja Objavljenih Događaja (isključujući Otkazana i Odgođena bez potvrđenog novog termina). Oba datuma unesena: ručni period, uključujući jednake datume. Jedan unesen datum i završetak prije početka nijesu dozvoljeni. Brisanje oba datuma vraća automatski period. Sistem ne pomjera ručne datume. Ranija zabrana ručnog unosa trajanja je supersedovana. |
+| BM-MF-06 | Objavljena Manifestacija se automatski arhivira nakon isteka važećeg perioda (ručnog završetka do kraja kalendarskog dana, ili automatskog završetka važećih održavanja). Otkazana Manifestacija ostaje Otkazana do isteka važećeg perioda, zatim je Sistem automatski arhivira. Arhiviranje se ne izvršava ručno. Arhiviranje Manifestacije ne arhivira automatski Događaje niti Održavanja. Prikaz arhive: BM-11. |
 | BM-MF-07 | Manifestacija može biti otkazana i dobija status Otkazana. Moderator u aktivnom kontekstu Organizatora može otkazati Manifestaciju kojom taj Organizator upravlja. Urednik može otkazati bilo koju Manifestaciju. Administrator platforme nema redovnu poslovnu ulogu u otkazivanju. Otkazivanje ne briše Događaje i ne mijenja njihove statuse niti statuse Održavanja. |
 | BM-MF-08 | Manifestacija ima sopstvene podatke (naziv, opis, opciona naslovna fotografija `0..1`, opciono polje Web stranica / Više informacije). Ne nasljeđuje podatke od Događaja. Bez SEO slug-a kao poslovnog zahtjeva V1. Naslovna fotografija: BM-09 / MED-01–MED-28. |
 | BM-MF-09 | Manifestaciju može kreirati Moderator u ime svog Organizatora. Urednik može kreirati Manifestaciju u ime bilo kojeg Organizatora ili bez Organizatora (BM-03). Porijeklo toka = akter kreiranja (BM-MF-21), ne samo prisustvo Organizatora. |
@@ -699,6 +764,11 @@ Manifestacija može biti otkazana. Otkazivanje izvršava Moderator u aktivnom ko
 | BM-MF-21 | Porijeklo lifecycle toka Manifestacije određuje akter kreiranja (pouzdani zapis kreatora / uloga Urednik vs Moderator). **Ne** koristi se isključivo `organizer_id === null` kao kriterijum. Dodjela Organizatora Urednik-kreiranoj Manifestaciji ne mijenja porijeklo toka. |
 | BM-MF-22 | **Urednik-kreirana Manifestacija:** Nacrt / U pripremi → direktna Objava (kada su ispunjeni uslovi BM-MF-13). Zabranjene poslovne akcije nad tom Manifestacijom: Pošalji na odobrenje, Vrati na doradu, te ulazak u status Na odobrenju kao dio redovnog toka. **Moderator-kreirana Manifestacija:** Nacrt → Pošalji na odobrenje → Na odobrenju → Urednik Objavi ili Vrati na doradu → (ako vraćena) dorada i ponovno slanje. |
 | BM-MF-23 | Postojeći produkcijski zapisi Manifestacija iz perioda testiranja smiju se kasnije kontrolisano obrisati posebnim PO-kontrolisanim produkcijskim korakom. Brisanje i data backfill radi očuvanja testnih zapisa **nisu** dio redovnog lifecycle paketa. |
+| BM-MF-24 | Ručni period čine početak i završetak. Oba prazna ostavljaju automatski period. Oba popunjena, uključujući jednake datume, čine ručni period. Jedan popunjen datum i završetak prije početka ne mogu da se sačuvaju. |
+| BM-MF-25 | Konzistentnost ručnog perioda gleda datume održavanja povezanih Događaja u Nacrtu, na odobrenju i Objavljenih. Otkazana i Odgođena održavanja ne ulaze. Nacrt i vraćena Manifestacija smiju ostati neusklađeni, uz upozorenje. Slanje, odobrenje i objava nijesu dozvoljeni dok neusklađenost postoji. Izmjena objavljenog sadržaja ne smije ostaviti skup van ručnog para. |
+| BM-MF-26 | Sistem ne mijenja ručne datume automatski kada se promijene održavanja. Korisnik može izmijeniti ili obrisati ručne datume. |
+| BM-MF-27 | Javni i kalendarski prikaz koriste ručni period kada su oba datuma unesena; inače koriste automatski period. Nepotpun par ne pravi ručni period. |
+| BM-MF-28 | Kreiranje Manifestacije iz kalendara za današnji ili budući datum prenosi taj datum u oba polja perioda. Datum ostaje izmjenjiv. Pravila BM-MF-24 ostaju na snazi. |
 
 ## 5. Otvorena pitanja
 
@@ -835,6 +905,18 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 
 > Prilikom prelaska iz statusa **Odgođen** u status **Planiran** radi se o istom održavanju događaja. Novo održavanje se ne kreira. Unosi se novi datum/vrijeme; ne kreira se novi Događaj samo zato što je termin pomjeren. Istorija održavanja ostaje sačuvana (uključujući evidenciju aktivnosti gdje je primjenjivo).
 
+### BM-TR-22 — Odgađanje sa određivanjem novog termina (CR-010)
+
+> **Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BM-TR-15 i postojeće odvojene akcije odgađanja i povratka u Planiran. Vlasnik je praktično potvrdio ispravan rad kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS.
+>
+> Odgađanje bez novog termina ostavlja isto Održavanje u statusu Odgođen. Odgađanje sa novim terminom upisuje novi datum, vrijeme i lokaciju na isto Održavanje i završava u statusu Planiran. Naknadno određivanje novog termina ažurira isto Odgođeno Održavanje. Izmjena lokacije je dozvoljena. Cijela radnja je jedna transakcija. Novo Održavanje se ne kreira. Ovlašćenja, istorija akcija, newsletter i CR-005 validacije ostaju. Pravila otkazivanja se ne mijenjaju. Tehnička kolona `lifecycle_version` ne mijenja ova poslovna pravila.
+
+### BM-TR-23 — Zabrana održavanja u prošlosti (CR-013)
+
+> **Usvojeno i lokalno implementirano.** Pravilo važi jednako za Urednika i Moderatora. Zabranjeno je kreiranje održavanja kojem je vrijeme isteklo. Tekuća i buduća održavanja su dozvoljena. Zabranjeno je pomjeranje ili ponovno zakazivanje na istekli termin. Isteklo održavanje ne može se naknadno mijenjati dok zadržava istekli termin. Na nacrtu se istekli planirani termin može pomjeriti na dozvoljeni budući termin.
+>
+> Istek se računa prema PO-AUTO-02: strogo poslije `expiresAt()`. Ako postoji vrijeme završetka, istek je taj trenutak; inače kraj kalendarskog dana. Odgođeni termin se ne smatra isteklim. Postojeća pravila za završena, otkazana i odgođena održavanja ostaju. Izmjena opštih podataka događaja ne mijenja istorijska održavanja. Ako generator ili objedinjena forma kreiranja sadrži makar jedan istekli novi termin, cijela operacija se odbija bez djelimičnih upisa.
+
 ### BM-TR-16 — Ovlašćenja za status održavanja sa registrovanim Organizatorom
 
 > Kada održavanje pripada događaju sa registrovanim Organizatorom:
@@ -868,9 +950,36 @@ Svako održavanje ima sopstveni termin i status, dok lokacija može biti opciona
 >
 > Ovo ne isključuje BM-DG-11 pri otkazivanju cijelog Događaja.
 
+### BM-TR-21 — Unaprijeđeni generator (CR-007)
+
+> **Lokalno stanje:** implementirano i tehnički validirano 2026-12-22. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS. Lokalno commitovano kao `26f1ca4aa5cc94b6ccec711c229c4c413b1856fb`. Nije na `main`. Nije produkciono stanje.
+>
+> Jedan unaprijeđeni generator:
+>
+> * zadržava dnevno, sedmično i mjesečno ponavljanje;
+> * dozvoljava više termina po danu;
+> * period generisanja je proizvoljan, uključujući jednodnevni događaj;
+> * lokacija može biti pojedinačna, uz jednostavno kopiranje lokacije;
+> * cjelodnevna održavanja su dozvoljena;
+> * datum bez vremena ostaje dozvoljen;
+> * prije čuvanja postoji pregled i pojedinačna izmjena generisanih održavanja;
+> * prije potvrde mogu se dodati i ukloniti održavanja;
+> * jedna operacija ima najviše 100 održavanja;
+> * postojeća zabrana identičnih održavanja u generatoru ostaje;
+> * generator je dostupan pri kreiranju i izmjeni Događaja kod Moderatora i Urednika;
+> * Događaj i generisana održavanja čuvaju se transakcijski;
+> * prethodno sačuvana održavanja ostaju;
+> * korisnik može odustati od pripremljenog rasporeda i ponovo pokrenuti generator, bez dodatnih opcija zamjene i dopune.
+>
+> **Tačan broj održavanja.** Kada je završetak zadat brojem, generator proizvodi tačno traženi broj pojedinačnih održavanja, ne broj dana. Ako broj nije djeljiv brojem dnevnih termina, posljednji datum sadrži samo potreban broj termina, redom kako su termini definisani. Djeljivost se ne zahtijeva. Pravilo važi za dnevno, sedmično i mjesečno ponavljanje. Primjer sa tri termina dnevno: 3 održavanja = jedan dan; 9 = tri dana; 10 = tri puna dana i prvi termin četvrtog dana; 21 = sedam dana; 100 = 33 puna dana i prvi termin 34. dana; 101 = odbijanje cijele operacije.
+>
+> Kada je završetak krajnji datum, generator pravi sva odgovarajuća održavanja unutar perioda, najviše 100. Ako bi skup prešao 100, cijela operacija se odbija. Raspored se ne skraćuje neprimjetno.
+>
+> BM-TR-06 ostaje opis ranijeg generatora bez pregleda. Lokalni CR-007 ga zamjenjuje tek u lokalnom kodu. Produkcija i dalje nije ovo stanje.
+
 ## 5. Otvorena pitanja
 
-Za poglavlje BM-06 trenutno nema otvorenih poslovnih pitanja.
+Za poglavlje BM-06 trenutno nema otvorenih poslovnih pitanja. Pravila BM-TR-21 su usvojena i lokalno implementirana. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju CR-007. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Neizvršene praktične provjere nijesu PASS. Nije produkciono stanje. BM-TR-22 je usvojen i lokalno implementiran. Vlasnik je praktično potvrdio ispravan rad CR-010 kod Urednika i Moderatora i usvojeni vizuelni prikaz sekcija odgađanja i otkazivanja Održavanja. Vlasnik je 29.12.2026 prihvatio dosadašnju praktičnu validaciju CR-010. Preostali funkcionalni scenariji pokriveni su automatskim testovima. Potvrda pojedinačnih modala nije izvršena i nije PASS. BM-TR-23 je usvojen i lokalno implementiran. Vlasnik je potvrdio praktičnu poslovnu validaciju CR-013 3/3. Preostali scenariji su automatski, a ne praktično provjereni.
 
 Teme koje nijesu obuhvaćene ovim poglavljem ne treba dodavati bez nove, izričito usvojene poslovne odluke i narednog numerisanog PATCH-a.
 
@@ -949,6 +1058,10 @@ Moderator može odabrati postojeću Lokaciju iz kataloga ili ručno unijeti nazi
 ### BM-LK-12 — Opseg V1
 
 > U V1 opsegu Lokacija podržane su isključivo fizičke Lokacije. Online i hibridne Lokacije nijesu dio V1 i zahtijevaju novu Product Owner odluku.
+
+### BM-LK-13 — Geografski registar lokacija (CR-017)
+
+> **CR-017. Status In Progress. Lokalno implementirano, tehnički i praktično validirano i lokalno commitovano. Nije produkcija.** Kataloška Lokacija može imati opcione geografske koordinate. Koordinate su kompletan par ili oba polja prazna. Urednik bira marker na mapi zasnovanoj na Leaflet/OpenStreetMap. Izostavljena polja i nedostupna mapa ne brišu postojeće koordinate. Uklanjanje koordinata je eksplicitna akcija Urednika. Posjetilac, uključujući gosta, može otvoriti Google Maps navigaciju „Uputstva za dolazak“ ka kataloškoj Lokaciji konkretnog održavanja kada postoji kompletan par koordinata. Ručni naziv i Lokacija bez koordinata nemaju navigacioni link. Automatska pretraga adresa, geokodiranje, Google Maps API i geolokacija posjetioca nijesu u obuhvatu prve verzije. Postojeća pravila kataloga, ručnog naziva i V1 fizičkih Lokacija ostaju.
 
 ## 5. Otvorena pitanja
 
@@ -1178,7 +1291,7 @@ Oznake Događaja su zaseban koncept (BM-08) i **ne pripadaju** fotografiji.
 
 ### BM-MD-29 — Prikaz u okviru (MED-14)
 
-> U UI prostorima sa definisanim proporcijama koristi se `object-fit: cover`.
+> U UI prostorima sa definisanim proporcijama koristi se `object-fit: contain`, tako da je cijela fotografija vidljiva bez deformacije i odsijecanja. Javni detalji Događaja i Manifestacije koriste okvir 440 × 330 px i odnos 4:3. Na manjim ekranima okvir se proporcionalno smanjuje uz isti odnos. Kartice javnog portala zadržavaju postojeće dimenzije okvira.
 
 ### BM-MD-30 — Upozorenje ispod 800 px (MED-15)
 
@@ -1335,6 +1448,7 @@ Promjena statusa predstavlja posljedicu dozvoljene poslovne radnje koju izvršav
 > * Objavljen
 > * Otkazan
 > * Arhiviran
+> * Odbijen
 >
 > **„U pripremi“ nije status životnog ciklusa.** Predstavlja poslovni prikaz za Urednikov još neobjavljeni Događaj (BM-UR-14 / BM-ST-03). Moderatorski tok zadržava poslovni status **Nacrt**.
 
@@ -1406,12 +1520,26 @@ Promjena statusa predstavlja posljedicu dozvoljene poslovne radnje koju izvršav
 >
 > * status **Na odobrenju** je jedinstveno stanje čekanja odluke Urednika; nije podstatus „pregled započet“ niti posebna akcija „Počni pregled“;
 > * od trenutka slanja na odobrenje Događaj je **sadržajno zaključan** (Moderator i Urednik ne uređuju sadržaj ni Održavanja);
-> * Urednik donosi isključivo: **Odobri** (→ Objavljen) ili **Vrati na doradu** (→ Nacrt, razlog obavezan);
+> * Urednik donosi isključivo: **Odobri** (→ Objavljen) ili **Vrati na doradu** (→ Nacrt, razlog obavezan), osim kada je događaj podoban za odbijanje prema BM-ST-12 / CR-012;
 > * Moderator **ne** povlači Događaj iz Na odobrenju u Nacrt.
 >
 > Ovo pravilo **ne** mijenja tok Prijedloga izmjene Objavljenog Događaja (gdje ostaju postojeća pravila slanja, početka pregleda, uređivanja Prijedloga, povlačenja prije pregleda i odluke Urednika).
 >
 > Ovo pravilo **ne** mijenja direktno uređivanje Objavljenog Događaja bez registrovanog Organizatora od strane Urednika (BM-UR-16 / BM-ST-11).
+
+### BM-ST-12 — Odbijanje događaja kojem je isteklo vrijeme održavanja (CR-012)
+
+> **Usvojeno i lokalno implementirano.** Urednik može konačno odbiti događaj u statusu Na odobrenju kada su sva relevantna održavanja istekla ili kada su sva održavanja otkazana. Odgođeno održavanje blokira odbijanje. Ako postoji buduće ili tekuće održavanje, ostaju postojeće akcije Odobri i Vrati na doradu. Događaj bez održavanja može se vratiti na doradu; objava i odbijanje nijesu dozvoljeni.
+>
+> Istek se računa prema PO-AUTO-02, bez čekanja na automatsko završavanje. Status **Odbijen** je konačan. Nema fizičkog brisanja, ponovnog aktiviranja, automatskog odbijanja ni automatskog arhiviranja. Razlog odbijanja je obavezan i izmjenjiv; ponuđeni tekst za istekla održavanja je „Vrijeme održavanja događaja je isteklo.“ Moderator vidi status i razlog, bez prava odbijanja. Odbijeni događaj nije javan i ne ulazi u indikator predmeta za Urednika.
+>
+> Ovo pravilo mijenja raniju V1 granicu BM-ST-10 / PO-DG-10 i BR-044 samo za opisani slučaj. Pravila za Objavljen, Otkazan i Arhiviran ostaju.
+
+### BM-ST-13 — Slanje i direktna objava zahtijevaju tekuće ili predstojeće planirano održavanje (CR-013)
+
+> **Usvojeno i lokalno implementirano.** Slanje na odobrenje i direktna objava zahtijevaju najmanje jedno planirano održavanje koje je trenutno u toku ili predstoji. Zabranjeni su slučajevi: sva održavanja istekla; sva održavanja otkazana; postoje samo odgođena održavanja bez novog termina; nema nijednog održavanja. Kombinacija istorijskih i dozvoljenih planiranih održavanja ostaje dozvoljena. Odgođeni termin ne smatra se isteklim, ali sam po sebi nije dovoljan osnov za prvo slanje ili direktnu objavu.
+>
+> Ovo pravilo ne mijenja CR-012 / BM-ST-12 za događaj koji je već na odobrenju.
 
 ### BM-ST-11 — Direktno uređivanje Objavljenog Događaja u uredničkom toku
 
@@ -1511,7 +1639,7 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 >
 > **Manifestacija (MED-09):** (1) naslovna fotografija Manifestacije; (2) zasebni statički placeholder Manifestacije.
 >
-> Fallback resursi nisu `CulturalMedia` zapisi i nisu poslovna veza. U okvirima sa definisanim proporcijama koristi se `object-fit: cover` (MED-14). U V1 portal ne prikazuje fotografije lokacija niti organizatora. Nema galerije.
+> Fallback resursi nisu `CulturalMedia` zapisi i nisu poslovna veza. U okvirima sa definisanim proporcijama koristi se `object-fit: contain` (MED-14). Javni detalji koriste okvir 440 × 330 px i odnos 4:3. Kartice zadržavaju postojeće dimenzije. U V1 portal ne prikazuje fotografije lokacija niti organizatora. Nema galerije.
 >
 > **PATCH-075 superseduje** ranije tumačenje ovog pravila kao prikaz samostalnog kataloga Medija / `category_default` Media zapisa (PATCH-044).
 
@@ -1550,13 +1678,49 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 >
 > Otkazani događaji se ne prikazuju među Istaknutim. Flag isticanja se ne mijenja otkazivanjem — portal samo isključuje otkazane iz javnog prikaza Istaknutih (BM-PK-13 / CR-004B).
 >
-> Istaknute događaje određuje Urednik. Sistem ih ne bira automatski.
+> Istaknute događaje određuje Urednik. Sistem ne bira nove kandidate samostalno. Nakon uredničke odluke, oslobođeno mjesto može automatski zauzeti prvi podobni događaj iz reda čekanja (CR-020).
+>
+> Javne kartice istaknutih događaja na početnoj stranici koriste isti kompaktni horizontalni prikaz kao naredni događaji (CR-019). Limit od najviše tri istaknuta događaja, izbor Urednika i uslovi javnog prikaza ostaju.
+
+### BM-PK-43 — Predlaganje i određivanje isticanja (CR-008)
+
+> **Usvojeno i lokalno implementirano.** Produkciono ponašanje ostaje BM-PK-15: Urednik ističe samo već objavljen i aktuelan Događaj; Moderator ne predlaže isticanje.
+>
+> Urednik može odrediti isticanje već pri kreiranju i naknadno ga uključiti ili ukloniti, bez prethodne objave. Javni prikaz među istaknutim Događajima počinje tek nakon objave. Moderator pri kreiranju i izmjeni nacrta ili događaja vraćenog na doradu može predložiti isticanje ili uklanjanje isticanja, bez samostalnog određivanja. Moderator može povući predlog koji čeka odluku i ponovo podnijeti odbijeni predlog. Na događaju na odobrenju i na objavljenom događaju Moderator vidi stanje isticanja i status predloga, bez izmjene. O predlogu na nacrtu odlučuje Urednik prije slanja. Na događaju na odobrenju sa otvorenim predlogom Urednik odlučuje zajedno sa objavom: Odobri sa isticanjem ili Odobri bez isticanja. Naknadna odluka na već objavljenom događaju ostaje dostupna. Odbijanje isticanja nije odbijanje Događaja. Razlog odbijanja nije obavezan. Otvoreni predlog na događaju na odobrenju zahtijeva objedinjenu odluku prije objave. Vraćanje na doradu samo po sebi ne poništava predlog. Događaj može biti odobren i objavljen bez isticanja. Najviše tri javno objavljena i podobna istaknuta Događaja ostaje. Nacrt i događaj na odobrenju ne zauzimaju javno mjesto i ne ulaze u red čekanja. Ako objava sa isticanjem nema slobodnog mjesta, događaj se objavljuje i ulazi u red čekanja (CR-020). Ostaje eksplicitna objava bez isticanja. Sistem ne skida tuđe isticanje radi prioriteta.
 >
 > Isticanje događaja ne mijenja njegov osnovni status.
 >
 > Događaj prestaje biti istaknut kada Urednik ukloni isticanje ili kada događaj više ne ispunjava uslove za javni prikaz (nije aktuelan).
 >
 > Ako nema nijednog istaknutog događaja, prikazuje se neutralno prazno stanje. Na javnom portalu ne prikazuju se administrativne poruke.
+>
+> Status predloga: Nije predloženo; Čeka odluku; Prihvaćeno; Odbijeno. Čuvanje moderatorske izmjene ne poništava postojeću uredničku odluku o isticanju. Ista pravila važe za uredničke događaje sa registrovanim Organizatorom i bez njega.
+>
+> Otkazan događaj je istorijski zapis. Urednik ne prihvata i ne odbija predlog isticanja otkazanog događaja i ne određuje njegovo isticanje. Istorija predloga ostaje.
+
+### BM-PK-47 — Red čekanja za isticanje događaja (CR-020)
+
+> **Lokalno implementirano, tehnički validirano, praktično potvrđeno i lokalno commitovano.** Najviše tri javno istaknuta događaja ostaje. Podobnost i brojanje zauzetih mjesta prate javni prikaz: objavljen događaj sa neisteklim planiranim održavanjem. Kada Urednik odobri objavu događaja za koji je donio odluku o isticanju, svi podobni kandidati sa važećom odlukom rangiraju se zajedno. Prva tri su istaknuta; ostali se objavljuju i ulaze u red čekanja. Isti princip važi za uredničku direktnu objavu i naknadnu odluku o isticanju objavljenog događaja. Nacrt i događaj na odobrenju ne zauzimaju mjesto i ne ulaze u red prije objave.
+>
+> Svi podobni događaji sa važećom uredničkom odlukom o isticanju rangiraju se zajedno. Redosljed: najbliži neistekli planirani datum održavanja, vrijeme održavanja, vrijeme originalne uredničke odluke, ID događaja. Prva tri su istaknuta, svi ostali na čekanju. Raniji kandidat automatski može premjestiti događaj nižeg prioriteta sa isticanja na čekanje. Automatski prelaz i obično čuvanje sadržaja ne mijenjaju vrijeme ni aktera originalne uredničke odluke. Automatski povratak na isticanje ne zahtijeva novu uredničku odluku. Ručno uklanjanje isticanja, uklanjanje iz reda i gubitak podobnosti prekidaju odluku. Ponovno isticanje nakon toga zahtijeva novu uredničku odluku. Urednik ne mora izvršavati dodatnu akciju nakon odobrenja događaja čije je isticanje već odobrio.
+>
+> Urednik može ukloniti događaj iz reda. Portali razlikuju Istaknut, Na čekanju i Nije istaknut. Prethodno odobreno isticanje nacrta nije stvarno javno isticanje. Indikator CR-011 ne obuhvata red čekanja. Javni prikaz CR-019 ostaje. Ostaje eksplicitna objava bez isticanja. Kada događaj na odobrenju ima otvoren moderatorski predlog isticanja, Urednik ima tri akcije: Odobri sa isticanjem, Odobri bez isticanja i Vrati na doradu. Odobri sa isticanjem prihvata predlog, objavljuje događaj i rangira podobne kandidate. Odobri bez isticanja odbija predlog i objavljuje događaj bez isticanja. Odluka, objava i rangiranje su jedna transakcija. Bez otvorenog predloga ostaju postojeće akcije. Naknadna odluka o isticanju već objavljenog događaja ostaje dostupna.
+
+### BM-PK-44 — Indikator predmeta za Urednika (CR-011)
+
+> **Usvojeno i lokalno implementirano.** Urednik vidi ukupan broj predmeta koji čekaju njegovo postupanje. Indikator je vidljiv isključivo Uredniku. Kada nema predmeta, indikator se ne prikazuje. Brojevi se ažuriraju pri učitavanju stranice.
+>
+> Indikator obuhvata događaje na odobrenju, manifestacije na odobrenju, zahtjeve za organizatora, zahtjeve za moderatora, predloge izmjena objavljenih događaja i predloge isticanja koji čekaju odluku Urednika. Predlozi isticanja na nacrtu, događaju na odobrenju i objavljenom događaju ulaze u zbir. Isti događaj koji čeka odobrenje i odluku o isticanju računa se kao dva predmeta. Nacrti bez predloga, završeni zahtjevi i predmeti koji ne zahtijevaju postupanje Urednika ne ulaze u zbir. CR-012: predlog isticanja na događaju podobnom za odbijanje ili već odbijenom ne čeka odluku i ne ulazi u zbir.
+>
+> Klik na broj otvara pregled kategorija sa nazivom, brojem i direktnim linkom na filtriranu listu. Cijeli red kategorije vodi na odgovarajuću filtriranu listu. Kategorije sa nulom se ne prikazuju. Klik na naziv navigacione stavke zadržava postojeću funkcionalnost. Kontrolna tabla zadržava postojeće kartice i prikazuje i manifestacije na odobrenju i predloge isticanja. Ovlašćenja i tokovi odlučivanja se ne mijenjaju.
+
+### BM-PK-46 — Javni pregled bez prijave (CR-015)
+
+> **Lokalno implementirano, tehnički validirano i praktično potvrđeno.** Gost bez registracije i prijave može pregledati naslovnu stranu, kalendar i javne događaje po datumu, listu i detalje javno dostupnih događaja, javnu arhivu, te listu, detalje i programe javno dostupnih manifestacija. Važe postojeća pravila javne vidljivosti. Nacrt, sadržaj na odobrenju, odbijeni događaj i ostali nejavni podaci ne postaju dostupni gostu. Kreiranje, izmjena, moderiranje, uredničko odlučivanje i podnošenje zahtjeva ostaju za prijavljenog korisnika sa odgovarajućim ovlašćenjem. Gost dobija javnu navigaciju i prijavu. Ne vidi moderatorske i uredničke akcije ni indikator predmeta za Urednika. Prijavljeni običan korisnik, Moderator i Urednik zadržavaju postojeća prava. Drugi moduli Digital Kotora ostaju zaštićeni. KK-PROVJERA-GOST je lokalno riješen kroz CR-015. Vlasnik je potvrdio praktičnu provjeru javnog pristupa bez prijave: PASS. To nije produkciono prihvatanje.
+
+### BM-PK-45 — Naslovni prikaz aktuelnih i najavljenih manifestacija (CR-014)
+
+> **Usvojeno 2026-12-17, lokalno implementirano i lokalno validirano.** Na početnoj stranici Kalendara kulture, neposredno ispod tri statističke kartice i iznad kalendara i istaknutih događaja, prikazuje se sekcija aktuelnih i najavljenih manifestacija. Najviše tri objavljene manifestacije. Prvo one koje su u toku, zatim najbliže predstojeće. Period i istek koriste postojeći efektivni period iz CR-005. Kartica prikazuje naslovnu fotografiju ili postojeću podrazumijevanu fotografiju, naziv, period i organizatora. Klik vodi na javni detalj i program. Link „Sve manifestacije“ vodi na postojeću listu. Ako nema odgovarajućih manifestacija, cijela sekcija je skrivena. Vlasnik je prihvatio kompaktan horizontalni prikaz. Praktična provjera uploadovane naslovne fotografije manifestacije: PASS. Nema isticanja manifestacija, novih statusa ni izmjene dijaloga dana. BR-105 / BR-265 ostaju javni pregled Manifestacija. To nije produkciono prihvatanje.
 
 ### BM-PK-16 — Evolutivni razvoj Portala (IA-01)
 
@@ -1657,7 +1821,7 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 
 > Stranica „Manifestacije“ prikazuje listu javno dostupnih Manifestacija koje nijesu Arhivirane.
 >
-> U aktivnu listu ulaze Objavljene Manifestacije. Otkazane Manifestacije ostaju u aktivnoj listi do isteka izvedenog perioda, uz jasnu oznaku „Otkazana“ (BM-PK-38 / PO-6B-08). Arhivirane Manifestacije ne ulaze u aktivnu listu (BM-PK-38; portalni detalj Arhivirane: BM-11 / PO-6B-03).
+> U aktivnu listu ulaze Objavljene Manifestacije. Otkazane Manifestacije ostaju u aktivnoj listi do isteka važećeg perioda, uz jasnu oznaku „Otkazana“ (BM-PK-38 / PO-6B-08 / BM-MF-05). Arhivirane Manifestacije ne ulaze u aktivnu listu (BM-PK-38; portalni detalj Arhivirane: BM-11 / PO-6B-03).
 >
 > Sortiranje: (1) datum početka, (2) naziv.
 >
@@ -1840,13 +2004,13 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 
 ### BM-PK-38 — Javna vidljivost Otkazane Manifestacije (PO-6B-08)
 
-> Manifestacija sa statusom Otkazana ostaje javno vidljiva do isteka njenog izvedenog perioda.
+> Manifestacija sa statusom Otkazana ostaje javno vidljiva do isteka njenog važećeg perioda (ručnog ili automatskog; BM-MF-05).
 >
-> Otkazana Manifestacija ostaje na aktivnoj javnoj listi Manifestacija do isteka izvedenog perioda; kartica i detalj jasno prikazuju oznaku „Otkazana“; program ostaje vidljiv.
+> Otkazana Manifestacija ostaje na aktivnoj javnoj listi Manifestacija do isteka važećeg perioda; kartica i detalj jasno prikazuju oznaku „Otkazana“; program ostaje vidljiv.
 >
 > Otkazivanje Manifestacije ne mijenja automatski statuse povezanih Događaja ni Održavanja (BM-MF-07, BM-MF-15).
 >
-> Nakon isteka izvedenog perioda, postojeći lifecycle mehanizam automatski prevodi Otkazanu Manifestaciju u Arhiviranu (BM-MF-06).
+> Nakon isteka važećeg perioda, postojeći lifecycle mehanizam automatski prevodi Otkazanu Manifestaciju u Arhiviranu (BM-MF-06).
 >
 > Arhivirana Manifestacija više nije dio aktivne javne liste; njen direktni canonical javni detalj ostaje dostupan kao istorijski zapis.
 >
@@ -1871,7 +2035,7 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 > Vremenski ključ:
 >
 > * za **Događaj** — prvo naredno relevantno Održavanje (ista semantika kao BM-PK-30);
-> * za **Manifestaciju** — početak izvedenog perioda Manifestacije (isti izvor kao za javnu listu Manifestacija).
+> * za **Manifestaciju** — početak važećeg perioda Manifestacije (ručni početak kada postoji ručni par, inače početak automatskog perioda; BM-MF-05 / BM-MF-27).
 >
 > Redoslijed:
 >
@@ -1888,7 +2052,19 @@ Za poglavlje BM-10 trenutno nema otvorenih poslovnih pitanja.
 > Ovo pravilo važi **samo** za Tip = Sve.
 >
 > * Tip = Događaji → BM-PK-30 (nepromijenjen).
-> * Tip = Manifestacije → postojeći poredak aktivne liste Manifestacija (datum početka → naziv; nepromijenjen).
+> * Tip = Manifestacije → postojeći poredak aktivne liste Manifestacija (datum početka važećeg perioda → naziv).
+
+### BM-PK-41 — Kalendarski pregled izabranog dana (KK-BUG-003)
+
+> Moderator i Urednik na svakom danu prikazanog mjeseca otvaraju isti pregled izabranog dana. Pregled pokazuje objavljene događaje sa aktivnim održavanjem na taj datum i objavljene manifestacije čiji važeći period obuhvata taj datum, uključivo. Otkazano i odgođeno održavanje, nacrt i sadržaj na odobrenju ne ulaze. Prazan datum to saopštava.
+>
+> Kreiranje događaja i manifestacije iz tog pregleda postoji samo za današnji i budući datum. Prošli datum je samo pregled. Linkovi ne vode na izmjenu postojećeg sadržaja.
+>
+> Ako korisnik ima uredničku ulogu i moderatorsko ovlašćenje, važi urednički tok. Gost i običan registrovani korisnik zadržavaju pregled izabranog dana ispod kalendara. Akcije kreiranja iz tog pregleda ostaju za Moderatora i Urednika.
+
+### BM-PK-42 — Navigacija Kalendara kulture (KK-UX-NAV)
+
+> Navigacija Kalendara kulture na dovoljnoj širini prikazuje sve stavke u jednom redu, bez prelamanja pojedinačnih natpisa i bez smanjenja fonta. Dugačak naziv organizatora se skraćuje, a pun naziv ostaje dostupan. Kada širina nije dovoljna, prikazuje se postojeći mobilni meni sa istim stavkama. Navigacija drugih modula platforme se ovim pravilom ne mijenja.
 
 ---
 
@@ -1979,6 +2155,10 @@ Poslovna pravila rada pojedinačnih poslovnih entiteta definisana su odgovaraju�
 > Na istoj listi mogu postojati Događaji različitih relevantnih stanja. Za „U pripremi“ osnovne akcije su **Uredi** i **Obriši**; objavljivanje se vrši iz samog Događaja (BM-UR-14 / BM-UR-15).
 >
 > Moderatorski tok zadržava poslovni **Nacrt** i akciju **Pošalji na odobrenje**.
+
+### BM-EP-12 — Kalendar, kontekst i ovlašćenja
+
+> Kalendarski pregled i kreiranje iz kalendara ne mijenjaju postojeća ovlašćenja. Moderator ostaje vezan za aktivni kontekst Organizatora (BM-MOD-28). Urednik ostaje u uredničkom toku (BM-UR-17). Organizator i dalje ne pristupa uredničkom portalu.
 
 ---
 

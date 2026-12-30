@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="kk-shell mx-auto px-4 sm:px-6 lg:px-8 py-6">
+<div class="kk-shell kk-published-page mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
         <div>
             <h1 style="font-size:28px; font-weight:700; margin:0; color:#111827;">Objavljen događaj</h1>
-            <p class="text-sm text-gray-600 mt-1 mb-0">Status: {{ $entry->statusLabel() }} · ID {{ $entry->id }}</p>
+            <p class="text-sm text-gray-600 mt-1 mb-0">Status: {{ $entry->statusLabel() }} · ID {{ $entry->id }} · Isticanje: {{ $entry->featuredDisplayLabel() }}</p>
         </div>
         <a href="{{ route('cultural-event-entries.index') }}" class="px-3 py-1.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">Nazad na listu</a>
     </div>
@@ -26,7 +26,7 @@
         </div>
     @endif
 
-    <div class="bg-white rounded-lg border border-gray-200 p-6 max-w-3xl mb-6">
+    <div class="kk-published-card bg-white rounded-lg border border-gray-200 p-6 mb-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Pregled</h2>
         <dl class="grid grid-cols-1 gap-3 text-sm">
             <div>
@@ -46,8 +46,12 @@
                 <dd class="text-gray-900">{{ $entry->category?->naziv ?? '—' }}</dd>
             </div>
             <div>
-                <dt class="text-gray-500">Istaknut</dt>
-                <dd class="text-gray-900">{{ $entry->featured ? 'Da' : 'Ne' }}</dd>
+                <dt class="text-gray-500">Isticanje</dt>
+                <dd class="text-gray-900">{{ $entry->featuredDisplayLabel() }}</dd>
+            </div>
+            <div>
+                <dt class="text-gray-500">Predlog isticanja</dt>
+                <dd class="text-gray-900">{{ $entry->featuredProposalStatusLabel() }}</dd>
             </div>
             <div>
                 <dt class="text-gray-500">Oznake</dt>
@@ -65,6 +69,13 @@
     @include('cultural-calendar.admin.event-entries.partials.published-lifecycle', [
         'entry' => $entry,
         'activeOrganizers' => $activeOrganizers ?? collect(),
+        'publishedVisualLayout' => true,
+        'locations' => $locations ?? collect(),
     ])
 </div>
+@include('cultural-calendar.partials.occurrence-postpone-modal', [
+    'locations' => $locations ?? collect(),
+])
+@include('cultural-calendar.admin.event-entries.partials.published-page-styles')
+@include('cultural-calendar.partials.occurrence-expiry-ui')
 @endsection

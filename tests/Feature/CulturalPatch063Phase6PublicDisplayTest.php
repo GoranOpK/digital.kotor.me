@@ -330,7 +330,7 @@ class CulturalPatch063Phase6PublicDisplayTest extends TestCase
             'datum' => '2026-08-18',
             'cjelodnevno' => true,
         ]);
-        $this->eventLifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->eventLifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->eventLifecycle->approve($entry->fresh(), $this->editor);
 
         return $entry->fresh(['occurrences', 'organizer']);

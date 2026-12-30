@@ -60,4 +60,44 @@ abstract class TestCase extends BaseTestCase
     {
         config(['identity.ep_identity_flows' => true]);
     }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    protected function editorEventCreatePayload(array $payload, \App\Models\User $editor): array
+    {
+        $payload['create_form_token'] = app(\App\Services\CulturalEventDomain\EditorEventCreateFormGuard::class)->issue($editor);
+        $payload['editor_action'] = $payload['editor_action'] ?? 'draft';
+
+        return $payload;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    protected function moderatorEventCreatePayload(array $payload, \App\Models\User $moderator): array
+    {
+        $payload['create_form_token'] = app(\App\Services\CulturalEventDomain\ModeratorEventCreateFormGuard::class)->issue($moderator);
+        $payload['moderator_action'] = $payload['moderator_action'] ?? 'draft';
+
+        return $payload;
+    }
+
+    protected function occurrenceActionPayload(\App\Models\CulturalOccurrence $occurrence, array $extra = []): array
+    {
+        $fingerprint = \App\Services\CulturalEventDomain\OccurrenceLifecycleFingerprint::fromOccurrence($occurrence);
+
+        return array_merge([
+            'expected_status' => $fingerprint['status'],
+            'expected_datum' => $fingerprint['datum'],
+            'expected_vrijeme_od' => $fingerprint['vrijeme_od'],
+            'expected_vrijeme_do' => $fingerprint['vrijeme_do'],
+            'expected_cjelodnevno' => $fingerprint['cjelodnevno'],
+            'expected_location_id' => $fingerprint['location_id'],
+            'expected_location_manual_name' => $fingerprint['location_manual_name'],
+            'expected_lifecycle_version' => $fingerprint['lifecycle_version'],
+        ], $extra);
+    }
 }

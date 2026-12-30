@@ -55,7 +55,14 @@ class CulturalEventEntryDraftUiTest extends TestCase
             ->get(route('cultural-event-entries.create'))
             ->assertOk()
             ->assertSee('Novi događaj', false)
-            ->assertSee('Sačuvaj i nastavi', false)
+            ->assertSee('Sačuvaj nacrt', false)
+            ->assertSee('Objavi događaj', false)
+            ->assertDontSee('Sačuvaj i nastavi', false)
+            ->assertSee('Vrijeme održavanja (0)', false)
+            ->assertSee('Nijesu uneseni termini održavanja', false)
+            ->assertSee('Dodaj termin', false)
+            ->assertSee('Dodaj više termina', false)
+            ->assertSee('Otkaži', false)
             ->assertSee('data-kk-event-form-row="category-organizer"', false)
             ->assertSee('data-kk-padded-fields', false)
             ->assertSee('padding: 10px 14px', false)
@@ -66,7 +73,7 @@ class CulturalEventEntryDraftUiTest extends TestCase
             ->assertSee('name="organizer_manual_name"', false)
             ->assertSee('Opciono — unesite naziv organizatora', false)
             ->assertDontSee('naziv ako nije u katalogu', false)
-            ->assertSee('Isticanje događaja biće dostupno nakon objave.', false)
+            ->assertSee('Istakni događaj', false)
             ->assertDontSee('Featured: nije dostupno u pripremi', false)
             ->assertDontSee('name="organizer_id"', false)
             ->assertSee('name="cover_file"', false)
@@ -77,12 +84,12 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $category = $this->makeActiveCategory();
 
-        $response = $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), [
+        $response = $this->actingAs($this->editor)->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
             'naslov' => 'Kanonski nacrt',
             'opis' => 'Opis',
             'organizer_manual_name' => 'Lokalni ansambl',
             'category_id' => $category->id,
-        ]);
+        ], $this->editor));
 
         $entry = CulturalEventEntry::query()->firstOrFail();
         $response->assertRedirect(route('cultural-event-entries.edit', $entry));
@@ -118,7 +125,7 @@ class CulturalEventEntryDraftUiTest extends TestCase
         $this->actingAs($this->editor)
             ->get(route('cultural-event-entries.edit', $entry))
             ->assertOk()
-            ->assertSee('Nema održavanja', false);
+            ->assertSee('Nijesu uneseni termini održavanja', false);
     }
 
     public function test_add_occurrence(): void
@@ -127,7 +134,7 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->post(route('cultural-event-entries.occurrences.store', $entry), [
-                'datum' => '2026-10-01',
+                'datum' => '2027-10-01',
                 'cjelodnevno' => '1',
             ])
             ->assertRedirect(route('cultural-event-entries.edit', $entry));
@@ -144,14 +151,14 @@ class CulturalEventEntryDraftUiTest extends TestCase
         $entry = $this->makeDraftEntry();
         $occurrence = CulturalOccurrence::create([
             'event_entry_id' => $entry->id,
-            'datum' => '2026-10-01',
+            'datum' => '2027-10-01',
             'cjelodnevno' => true,
             'status' => CulturalOccurrence::STATUS_PLANNED,
         ]);
 
         $this->actingAs($this->editor)
             ->put(route('cultural-event-entries.occurrences.update', [$entry, $occurrence]), [
-                'datum' => '2026-10-15',
+                'datum' => '2027-10-15',
                 'vrijeme_od' => '18:00',
                 'vrijeme_do' => '20:00',
                 'cjelodnevno' => '0',
@@ -159,7 +166,7 @@ class CulturalEventEntryDraftUiTest extends TestCase
             ->assertRedirect(route('cultural-event-entries.edit', $entry));
 
         $occurrence->refresh();
-        $this->assertSame('2026-10-15', $occurrence->datum->toDateString());
+        $this->assertSame('2027-10-15', $occurrence->datum->toDateString());
         $this->assertFalse($occurrence->cjelodnevno);
         $this->assertSame('18:00:00', $occurrence->vrijeme_od);
     }
@@ -169,7 +176,7 @@ class CulturalEventEntryDraftUiTest extends TestCase
         $entry = $this->makeDraftEntry();
         $occurrence = CulturalOccurrence::create([
             'event_entry_id' => $entry->id,
-            'datum' => '2026-10-01',
+            'datum' => '2027-10-01',
             'cjelodnevno' => true,
             'status' => CulturalOccurrence::STATUS_PLANNED,
         ]);
@@ -186,11 +193,11 @@ class CulturalEventEntryDraftUiTest extends TestCase
         $entry = $this->makeDraftEntry();
 
         $this->actingAs($this->editor)->post(route('cultural-event-entries.occurrences.store', $entry), [
-            'datum' => '2026-10-01',
+            'datum' => '2027-10-01',
             'cjelodnevno' => '1',
         ]);
         $this->actingAs($this->editor)->post(route('cultural-event-entries.occurrences.store', $entry), [
-            'datum' => '2026-10-02',
+            'datum' => '2027-10-02',
             'vrijeme_od' => '19:00',
         ]);
 
@@ -206,7 +213,7 @@ class CulturalEventEntryDraftUiTest extends TestCase
         ]);
 
         $this->actingAs($this->editor)->post(route('cultural-event-entries.occurrences.store', $entry), [
-            'datum' => '2026-10-01',
+            'datum' => '2027-10-01',
             'location_id' => $location->id,
         ])->assertRedirect(route('cultural-event-entries.edit', $entry));
 
@@ -218,7 +225,22 @@ class CulturalEventEntryDraftUiTest extends TestCase
         $entry = $this->makeDraftEntry();
 
         $this->actingAs($this->editor)->post(route('cultural-event-entries.occurrences.store', $entry), [
-            'datum' => '2026-10-01',
+            'datum' => '2027-10-01',
+            'location_manual_name' => 'Dvorište škole',
+        ])->assertRedirect(route('cultural-event-entries.edit', $entry));
+
+        $occurrence = CulturalOccurrence::query()->first();
+        $this->assertNull($occurrence->location_id);
+        $this->assertSame('Dvorište škole', $occurrence->location_manual_name);
+    }
+
+    public function test_other_location_choice_saves_manual_name(): void
+    {
+        $entry = $this->makeDraftEntry();
+
+        $this->actingAs($this->editor)->post(route('cultural-event-entries.occurrences.store', $entry), [
+            'datum' => '2027-10-01',
+            'location_id' => 'manual',
             'location_manual_name' => 'Dvorište škole',
         ])->assertRedirect(route('cultural-event-entries.edit', $entry));
 
@@ -232,7 +254,7 @@ class CulturalEventEntryDraftUiTest extends TestCase
         $entry = $this->makeDraftEntry();
 
         $this->actingAs($this->editor)->post(route('cultural-event-entries.occurrences.store', $entry), [
-            'datum' => '2026-10-01',
+            'datum' => '2027-10-01',
             'cjelodnevno' => '1',
         ])->assertRedirect(route('cultural-event-entries.edit', $entry));
 
@@ -247,10 +269,10 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'X',
                 'organizer_id' => $organizer->id,
-            ])
+            ], $this->editor))
             ->assertRedirect(route('cultural-event-entries.create'))
             ->assertSessionHasErrors('organizer_id');
 
@@ -266,10 +288,10 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'X',
                 'category_id' => $category->id,
-            ])
+            ], $this->editor))
             ->assertSessionHasErrors('domain');
 
         $this->assertDatabaseCount('cultural_event_entries', 0);
@@ -283,10 +305,10 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'X',
                 'cover_media_id' => $media->id,
-            ])
+            ], $this->editor))
             ->assertSessionHasErrors('cover_media_id');
 
         $this->assertDatabaseCount('cultural_event_entries', 0);
@@ -301,10 +323,10 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->from(route('cultural-event-entries.create'))
-            ->post(route('cultural-event-entries.store'), [
+            ->post(route('cultural-event-entries.store'), $this->editorEventCreatePayload([
                 'naslov' => 'X',
                 'tag_ids' => [$inactive->id],
-            ])
+            ], $this->editor))
             ->assertSessionHasErrors('domain');
 
         $this->assertDatabaseCount('cultural_event_entries', 0);
@@ -341,7 +363,7 @@ class CulturalEventEntryDraftUiTest extends TestCase
 
         $this->actingAs($this->editor)
             ->get(route('cultural-calendar.day', ['date' => $date]))
-            ->assertRedirect(route('cultural-event-entries.create'));
+            ->assertRedirect(route('cultural-event-entries.create', ['datum' => $date]));
 
         $this->actingAs($this->regularUser)
             ->get(route('cultural-calendar.day', ['date' => $date]))

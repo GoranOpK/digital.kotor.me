@@ -2,6 +2,7 @@
 
 @section('content')
 <div class="kk-shell mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    @include('cultural-calendar.partials.public-cover-styles')
     <div class="flex items-center justify-between mb-6">
         <div>
             <h1 class="text-2xl font-bold text-gray-900">Događaji za {{ $selectedDate->format('d.m.Y') }}</h1>
@@ -27,7 +28,7 @@
                     $cardLokacija = $cardOcc?->publicLocationDisplayName();
                 @endphp
                 <article class="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                    <img src="{{ $event->imageUrl() }}" alt="{{ $event->naslov }}" class="w-full h-44 object-cover">
+                    <img src="{{ $event->imageUrl() }}" alt="{{ $event->naslov }}" class="kk-cover-card-image">
                     <div class="p-4">
                         <div class="text-xs text-gray-500 mb-1">
                             {{ optional($cardDatum)->format('d.m.Y') }}

@@ -16,6 +16,12 @@
                 @endforeach
             </select>
         </div>
+        @if(!empty($contextReturn))
+            <input type="hidden" name="return" value="{{ $contextReturn }}">
+        @endif
+        @if(!empty($contextDatum))
+            <input type="hidden" name="datum" value="{{ $contextDatum }}">
+        @endif
         <button type="submit" style="background:#b91c1c; color:#fff; padding:10px 16px; border-radius:8px; font-weight:600; border:0;">
             Nastavi
         </button>

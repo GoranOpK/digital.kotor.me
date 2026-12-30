@@ -9,13 +9,15 @@ use App\Models\CulturalEventEntry;
 use App\Models\CulturalOccurrence;
 use App\Models\User;
 use App\Support\CulturalPortalAccess;
+use App\Services\CulturalManifestationDomain\ManifestationPeriodConsistency;
 use App\Services\CulturalActivity\CulturalActivityCatalog;
 use App\Services\CulturalActivity\CulturalActivityEmitter;
 use App\Services\CulturalActivity\CulturalActivityEventId;
 use Illuminate\Support\Facades\DB;
 
 /**
- * TS-010.3a/3b — atomski approve prijedloga (Event pa Occurrence ops).
+ * TS-010.3a/3b — atomski approve prijedloga.
+ * Redoslijed brava: manifestacija, prijedlog, događaj, održavanja po id.
  * Ne koristi EventWriter::updateContent na Published (G2).
  */
 final class EventChangeProposalApplicator
@@ -25,6 +27,9 @@ final class EventChangeProposalApplicator
         private readonly OccurrenceWriter $occurrenceWriter,
         private readonly CulturalActivityEmitter $activityEmitter,
         private readonly EventCoverService $coverService,
+        private readonly ManifestationPeriodConsistency $periodConsistency,
+        private readonly FeaturedLimitGuard $featuredLimitGuard,
+        private readonly FeaturedQueueService $featuredQueueService,
     ) {}
 
     public function approve(CulturalEventChangeProposal $proposal, User $editor): CulturalEventChangeProposal
@@ -35,7 +40,38 @@ final class EventChangeProposalApplicator
 
         $occEffects = [];
         $previousLiveCoverId = null;
-        $approved = DB::transaction(function () use ($proposal, $editor, &$occEffects, &$previousLiveCoverId) {
+        $peek = CulturalEventChangeProposal::query()->whereKey($proposal->id)->first();
+        if ($peek === null) {
+            throw new CulturalEventDomainException('Prijedlog izmjene ne postoji.');
+        }
+        $peekEntry = CulturalEventEntry::query()->whereKey($peek->event_entry_id)->first();
+        if ($peekEntry === null) {
+            throw new CulturalEventDomainException('Događaj ne postoji.');
+        }
+        $expectedManifestationId = $peekEntry->manifestation_id !== null ? (int) $peekEntry->manifestation_id : null;
+
+        $approved = $this->featuredLimitGuard->synchronized(function () use ($proposal, $editor, &$occEffects, &$previousLiveCoverId, $expectedManifestationId) {
+            return $this->approveLocked($proposal, $editor, $occEffects, $previousLiveCoverId, $expectedManifestationId);
+        });
+
+        $this->emitApproveActivity($approved, $editor, $occEffects, $previousLiveCoverId);
+
+        return $approved;
+    }
+
+    /**
+     * @param  list<array{occurrence_id: int, proposal_id: int, op_id: int, datetime: bool, location: bool}>  $occEffects
+     */
+    private function approveLocked(
+        CulturalEventChangeProposal $proposal,
+        User $editor,
+        array &$occEffects,
+        mixed &$previousLiveCoverId,
+        ?int $expectedManifestationId,
+    ): CulturalEventChangeProposal {
+        return DB::transaction(function () use ($proposal, $editor, &$occEffects, &$previousLiveCoverId, $expectedManifestationId) {
+            $this->periodConsistency->lockManifestationById($expectedManifestationId);
+
             /** @var CulturalEventChangeProposal $locked */
             $locked = CulturalEventChangeProposal::query()
                 ->whereKey($proposal->id)
@@ -47,6 +83,14 @@ final class EventChangeProposalApplicator
                 ->whereKey($locked->event_entry_id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            $this->periodConsistency->assertSameManifestation($entry, $expectedManifestationId);
+
+            CulturalOccurrence::query()
+                ->where('event_entry_id', $entry->id)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
 
             $this->lifecycle->assertProposalOperableAgainstEvent($locked, $entry);
 
@@ -82,10 +126,21 @@ final class EventChangeProposalApplicator
             $locked->decision_at = now();
             $locked->last_modified_by = $editor->id;
             $locked->save();
+            $this->featuredQueueService->reconcileAndFillLocked();
 
             return $locked->fresh(['tags', 'eventEntry', 'occurrenceOps']);
         });
+    }
 
+    /**
+     * @param  list<array{occurrence_id: int, proposal_id: int, op_id: int, datetime: bool, location: bool}>  $occEffects
+     */
+    private function emitApproveActivity(
+        CulturalEventChangeProposal $approved,
+        User $editor,
+        array $occEffects,
+        mixed $previousLiveCoverId,
+    ): void {
         $nextLiveCoverId = $approved->eventEntry?->cover_media_id !== null
             ? (int) $approved->eventEntry->cover_media_id
             : null;
@@ -153,8 +208,6 @@ final class EventChangeProposalApplicator
                 );
             }
         }
-
-        return $approved;
     }
 
     /**

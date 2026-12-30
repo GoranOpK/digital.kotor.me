@@ -19,9 +19,12 @@ class CulturalOccurrenceStoreRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $locationId = $this->input('location_id');
+        $manualChoice = $locationId === 'manual';
+
         $this->merge([
             'cjelodnevno' => $this->boolean('cjelodnevno'),
-            'location_id' => $this->filled('location_id') ? (int) $this->input('location_id') : null,
+            'location_id' => (! $manualChoice && $this->filled('location_id')) ? (int) $locationId : null,
             'location_manual_name' => $this->filled('location_manual_name')
                 ? trim((string) $this->input('location_manual_name'))
                 : null,
@@ -62,7 +65,8 @@ class CulturalOccurrenceStoreRequest extends FormRequest
             }
 
             try {
-                app(OccurrenceWriter::class)->normalizeAndValidate($this->domainPayload());
+                $normalized = app(OccurrenceWriter::class)->normalizeAndValidate($this->domainPayload());
+                app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class)->assertNewTerminAllowed($normalized);
             } catch (CulturalEventDomainException $e) {
                 $validator->errors()->add('occurrence', $e->getMessage());
             }

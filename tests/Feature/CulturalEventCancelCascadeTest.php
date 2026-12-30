@@ -144,7 +144,7 @@ class CulturalEventCancelCascadeTest extends TestCase
             'datum' => now()->addDays(20)->toDateString(),
             'cjelodnevno' => true,
         ]);
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->lifecycle->approve($entry->fresh(), $this->editor);
 
         CulturalOrganizerContext::set($mod, $org->id);

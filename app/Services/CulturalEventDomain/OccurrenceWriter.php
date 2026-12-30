@@ -6,7 +6,9 @@ use App\Exceptions\CulturalEventDomainException;
 use App\Models\CulturalEventEntry;
 use App\Models\CulturalLocation;
 use App\Models\CulturalOccurrence;
+use App\Services\CulturalManifestationDomain\ManifestationPeriodConsistency;
 use App\Services\Newsletter\NewsletterPriorityChangeRecorder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Kreiranje / ažuriranje / fizičko uklanjanje Održavanja (TS-004).
@@ -15,6 +17,8 @@ final class OccurrenceWriter
 {
     public function __construct(
         private readonly NewsletterPriorityChangeRecorder $priorityChangeRecorder,
+        private readonly ManifestationPeriodConsistency $periodConsistency,
+        private readonly OccurrenceExpiryGuard $expiryGuard,
     ) {}
 
     /**
@@ -29,36 +33,26 @@ final class OccurrenceWriter
      */
     public function create(CulturalEventEntry $entry, array $data): CulturalOccurrence
     {
-        if ($entry->isPendingApproval()) {
-            throw new CulturalEventDomainException(
-                'Događaj na odobrenju je zaključan; Održavanje se ne može dodati.'
-            );
-        }
-
-        if ($entry->isPublished()) {
-            throw new CulturalEventDomainException(
-                'Na objavljenom Događaju Održavanje se dodaje isključivo kroz prijedlog izmjene.'
-            );
-        }
-
-        if ($entry->isCancelled() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
-            throw new CulturalEventDomainException(
-                'Održavanje se ne može dodati na otkazan ili arhiviran Događaj.'
-            );
-        }
-
         $normalized = $this->normalizeAndValidate($data);
+        $this->expiryGuard->assertNewTerminAllowed($normalized);
 
-        return CulturalOccurrence::create([
-            'event_entry_id' => $entry->id,
-            'datum' => $normalized['datum'],
-            'vrijeme_od' => $normalized['vrijeme_od'],
-            'vrijeme_do' => $normalized['vrijeme_do'],
-            'cjelodnevno' => $normalized['cjelodnevno'],
-            'status' => CulturalOccurrence::STATUS_PLANNED,
-            'location_id' => $normalized['location_id'],
-            'location_manual_name' => $normalized['location_manual_name'],
-        ]);
+        return DB::transaction(function () use ($entry, $normalized) {
+            $locked = $this->periodConsistency->lockEventForWrite((int) $entry->id);
+            $this->guardOccurrenceCreate($locked);
+            $this->expiryGuard->assertNewTerminAllowed($normalized);
+            $this->periodConsistency->assertDatumAllowed($locked, $normalized['datum']);
+
+            return CulturalOccurrence::create([
+                'event_entry_id' => $locked->id,
+                'datum' => $normalized['datum'],
+                'vrijeme_od' => $normalized['vrijeme_od'],
+                'vrijeme_do' => $normalized['vrijeme_do'],
+                'cjelodnevno' => $normalized['cjelodnevno'],
+                'status' => CulturalOccurrence::STATUS_PLANNED,
+                'location_id' => $normalized['location_id'],
+                'location_manual_name' => $normalized['location_manual_name'],
+            ]);
+        });
     }
 
     /**
@@ -92,6 +86,12 @@ final class OccurrenceWriter
             );
         }
 
+        if ($entry !== null && $entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
+            );
+        }
+
         $merged = [
             'datum' => $data['datum'] ?? $occurrence->datum,
             'vrijeme_od' => array_key_exists('vrijeme_od', $data) ? $data['vrijeme_od'] : $occurrence->vrijeme_od,
@@ -107,11 +107,24 @@ final class OccurrenceWriter
             && (int) $data['location_id'] !== (int) $occurrence->location_id;
 
         $normalized = $this->normalizeAndValidate($merged, validateNewLocation: $locationChanging);
+        $this->expiryGuard->assertOccurrenceUpdateAllowed($occurrence, $normalized);
 
-        $occurrence->fill($normalized);
-        $occurrence->save();
+        return DB::transaction(function () use ($occurrence, $normalized) {
+            $lockedEntry = $this->periodConsistency->lockEventForWrite((int) $occurrence->event_entry_id);
+            $this->guardOccurrenceUpdate($lockedEntry);
 
-        return $occurrence->fresh(['location', 'eventEntry']);
+            $locked = CulturalOccurrence::query()->whereKey($occurrence->id)->lockForUpdate()->firstOrFail();
+            if ((int) $locked->event_entry_id !== (int) $lockedEntry->id) {
+                throw new CulturalEventDomainException('Održavanje ne pripada Događaju.');
+            }
+
+            $this->expiryGuard->assertOccurrenceUpdateAllowed($locked, $normalized);
+            $this->periodConsistency->assertDatumAllowed($lockedEntry, $normalized['datum']);
+            $locked->fill($normalized);
+            $locked->save();
+
+            return $locked->fresh(['location', 'eventEntry']);
+        });
     }
 
     /**
@@ -133,6 +146,12 @@ final class OccurrenceWriter
         if ($entry->isCancelled()) {
             throw new CulturalEventDomainException(
                 'Otkazan Događaj je istorijski zapis; Održavanje se ne može ukloniti.'
+            );
+        }
+
+        if ($entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može ukloniti.'
             );
         }
 
@@ -159,13 +178,15 @@ final class OccurrenceWriter
      */
     public function applyCreateFromApprovedProposal(CulturalEventEntry $entry, array $data): CulturalOccurrence
     {
-        if ($entry->isCancelled() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
+        if ($entry->isCancelled() || $entry->isRejected() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
             throw new CulturalEventDomainException(
-                'Održavanje se ne može dodati na otkazan ili arhiviran Događaj.'
+                'Održavanje se ne može dodati na otkazan, odbijen ili arhiviran Događaj.'
             );
         }
 
         $normalized = $this->normalizeAndValidate($data);
+        $this->expiryGuard->assertNewTerminAllowed($normalized);
+        $this->periodConsistency->assertDatumAllowed($entry, $normalized['datum']);
 
         return CulturalOccurrence::create([
             'event_entry_id' => $entry->id,
@@ -205,6 +226,12 @@ final class OccurrenceWriter
             );
         }
 
+        if ($entry !== null && $entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
+            );
+        }
+
         if (array_key_exists('location_id', $termin) || array_key_exists('location_manual_name', $termin)) {
             throw new CulturalEventDomainException(
                 'Lokacija se ne mijenja kroz statusni tok Održavanja.'
@@ -229,11 +256,87 @@ final class OccurrenceWriter
         ];
 
         $normalized = $this->normalizeAndValidate($merged, validateNewLocation: false);
+        $this->expiryGuard->assertRescheduleAllowed($normalized);
+        if ($entry !== null) {
+            $this->periodConsistency->assertDatumAllowed($entry, $normalized['datum']);
+        }
 
         $occurrence->datum = $normalized['datum'];
         $occurrence->vrijeme_od = $normalized['vrijeme_od'];
         $occurrence->vrijeme_do = $normalized['vrijeme_do'];
         $occurrence->cjelodnevno = $normalized['cjelodnevno'];
+        $occurrence->save();
+
+        return $occurrence->fresh(['location', 'eventEntry']);
+    }
+
+    /**
+     * CR-010 — statusni tok: novi termin i lokacija na istom zapisu. Ne dira status.
+     *
+     * @param  array{
+     *     datum: string|\DateTimeInterface,
+     *     vrijeme_od?: ?string,
+     *     vrijeme_do?: ?string,
+     *     cjelodnevno?: bool,
+     *     location_id?: ?int,
+     *     location_manual_name?: ?string
+     * }  $termin
+     */
+    public function applyTerminAndLocationFromLifecycle(CulturalOccurrence $occurrence, array $termin): CulturalOccurrence
+    {
+        $entry = $occurrence->eventEntry;
+        if ($entry !== null && $entry->isCancelled()) {
+            throw new CulturalEventDomainException(
+                'Otkazan Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
+            );
+        }
+
+        if ($entry !== null && $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
+            throw new CulturalEventDomainException(
+                'Arhiviran Događaj; Održavanje se ne može mijenjati.'
+            );
+        }
+
+        if ($entry !== null && $entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
+            );
+        }
+
+        if (array_key_exists('status', $termin)) {
+            throw new CulturalEventDomainException(
+                'Status Održavanja se ne postavlja kroz upis termina.'
+            );
+        }
+
+        $merged = [
+            'datum' => $termin['datum'] ?? $occurrence->datum,
+            'vrijeme_od' => array_key_exists('vrijeme_od', $termin) ? $termin['vrijeme_od'] : $occurrence->vrijeme_od,
+            'vrijeme_do' => array_key_exists('vrijeme_do', $termin) ? $termin['vrijeme_do'] : $occurrence->vrijeme_do,
+            'cjelodnevno' => array_key_exists('cjelodnevno', $termin)
+                ? (bool) $termin['cjelodnevno']
+                : $occurrence->cjelodnevno,
+            'location_id' => array_key_exists('location_id', $termin) ? $termin['location_id'] : $occurrence->location_id,
+            'location_manual_name' => array_key_exists('location_manual_name', $termin)
+                ? $termin['location_manual_name']
+                : $occurrence->location_manual_name,
+        ];
+
+        $locationChanging = (int) ($merged['location_id'] ?? 0) !== (int) ($occurrence->location_id ?? 0)
+            || trim((string) ($merged['location_manual_name'] ?? '')) !== trim((string) ($occurrence->location_manual_name ?? ''));
+
+        $normalized = $this->normalizeAndValidate($merged, validateNewLocation: $locationChanging);
+        $this->expiryGuard->assertRescheduleAllowed($normalized);
+        if ($entry !== null) {
+            $this->periodConsistency->assertDatumAllowed($entry, $normalized['datum']);
+        }
+
+        $occurrence->datum = $normalized['datum'];
+        $occurrence->vrijeme_od = $normalized['vrijeme_od'];
+        $occurrence->vrijeme_do = $normalized['vrijeme_do'];
+        $occurrence->cjelodnevno = $normalized['cjelodnevno'];
+        $occurrence->location_id = $normalized['location_id'];
+        $occurrence->location_manual_name = $normalized['location_manual_name'];
         $occurrence->save();
 
         return $occurrence->fresh(['location', 'eventEntry']);
@@ -260,6 +363,12 @@ final class OccurrenceWriter
             );
         }
 
+        if ($entry !== null && $entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
+            );
+        }
+
         $occurrence->loadMissing('eventEntry');
 
         $merged = [
@@ -277,6 +386,10 @@ final class OccurrenceWriter
             && (int) ($data['location_id'] ?? 0) !== (int) $occurrence->location_id;
 
         $normalized = $this->normalizeAndValidate($merged, validateNewLocation: $locationChanging);
+        $this->expiryGuard->assertOccurrenceUpdateAllowed($occurrence, $normalized);
+        if ($entry !== null) {
+            $this->periodConsistency->assertDatumAllowed($entry, $normalized['datum']);
+        }
 
         $before = $occurrence->replicate();
         $before->id = $occurrence->id;
@@ -303,6 +416,54 @@ final class OccurrenceWriter
      *     location_manual_name: ?string
      * }
      */
+    private function guardOccurrenceCreate(CulturalEventEntry $entry): void
+    {
+        if ($entry->isPendingApproval()) {
+            throw new CulturalEventDomainException(
+                'Događaj na odobrenju je zaključan; Održavanje se ne može dodati.'
+            );
+        }
+
+        if ($entry->isPublished()) {
+            throw new CulturalEventDomainException(
+                'Na objavljenom Događaju Održavanje se dodaje isključivo kroz prijedlog izmjene.'
+            );
+        }
+
+        if ($entry->isCancelled() || $entry->isRejected() || $entry->status === CulturalEventEntry::STATUS_ARCHIVED) {
+            throw new CulturalEventDomainException(
+                'Održavanje se ne može dodati na otkazan, odbijen ili arhiviran Događaj.'
+            );
+        }
+    }
+
+    private function guardOccurrenceUpdate(CulturalEventEntry $entry): void
+    {
+        if ($entry->isPendingApproval()) {
+            throw new CulturalEventDomainException(
+                'Događaj na odobrenju je zaključan; Održavanje se ne može mijenjati.'
+            );
+        }
+
+        if ($entry->isPublished()) {
+            throw new CulturalEventDomainException(
+                'Na objavljenom Događaju podaci Održavanja se mijenjaju isključivo kroz prijedlog izmjene.'
+            );
+        }
+
+        if ($entry->isCancelled()) {
+            throw new CulturalEventDomainException(
+                'Otkazan Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
+            );
+        }
+
+        if ($entry->isRejected()) {
+            throw new CulturalEventDomainException(
+                'Odbijen Događaj je istorijski zapis; Održavanje se ne može mijenjati.'
+            );
+        }
+    }
+
     public function normalizeAndValidate(array $data, bool $validateNewLocation = true): array
     {
         if (! isset($data['datum']) || $data['datum'] === null || $data['datum'] === '') {

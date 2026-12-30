@@ -241,7 +241,7 @@ class CulturalEventDomainTest extends TestCase
         $entry->organizer_id = $organizer->id;
         $entry->save();
 
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $entry->refresh();
         $this->assertSame(CulturalEventEntry::STATUS_PENDING_APPROVAL, $entry->status);
         $this->assertNotNull($entry->first_submitted_at);
@@ -271,7 +271,7 @@ class CulturalEventDomainTest extends TestCase
         ]);
 
         $this->occurrenceWriter->create($entry, [
-            'datum' => '2026-09-01',
+            'datum' => '2027-09-01',
             'cjelodnevno' => true,
         ]);
 

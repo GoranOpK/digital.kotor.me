@@ -5,7 +5,9 @@
 <div class="space-y-4">
     <div class="rounded-md bg-gray-50 border border-gray-200 px-3 py-2 text-sm text-gray-700">
         Organizator: <strong>{{ $activeOrganizer->naziv }}</strong>
-        <span class="text-gray-500">(postavlja se server-side iz aktivnog konteksta)</span>
+        @unless($draftEdit ?? false)
+            <span class="text-gray-500">(postavlja se server-side iz aktivnog konteksta)</span>
+        @endunless
     </div>
 
     <div>
@@ -37,6 +39,8 @@
             'coverMedia' => $entry->coverMedia ?? null,
             'coverLocked' => false,
             'coverMode' => 'event',
+            'pendingCoverUrl' => $pendingCoverUrl ?? null,
+            'pendingCoverKeep' => $pendingCoverKeep ?? false,
         ])
     </div>
 
@@ -56,4 +60,12 @@
             @endforelse
         </div>
     </div>
+
+    @if($entry === null)
+        @include('cultural-calendar.moderator-events.partials.featured-proposal', [
+            'entry' => null,
+            'showActions' => true,
+            'showStatus' => false,
+        ])
+    @endif
 </div>

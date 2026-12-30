@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Organizator, Moderator i zahtjev za kreiranje Organizatora  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.4.2
-**Datum:** 2026-08-13
+**Verzija:** 0.4.3
+**Datum:** 2026-12-18
 
 ---
 
@@ -25,6 +25,7 @@
 | 0.4.1 | 2026-08-12 | **PO-ORG-06 PRODUCTION CLOSEOUT (status sync):** Packages 1–5 implementirani i produkciono potvrđeni; schema migracija RAN; discoverable CTA „Zahtjev za Organizatora“ (`814ff96`). Normativni ugovor §15 neizmijenjen. Optional durable mail retry / `invitation_sent_at` ostaje non-blocking OUT OF SCOPE. |
 | 0.4.2 | 2026-08-13 | **PO-ORG/MOD rejected request editor cleanup:** `Ukloni` = workspace dismiss (`editor_dismissed_at` / `editor_dismissed_by_user_id`); samo `rejected`; samo `kk_admin`; **ne** hard delete; default `Zahtjevi` filter `editor_dismissed_at IS NULL`; show route KEEP. Usklađeno sa BM PATCH-072 / FS PATCH-FS-071 / BR-326–BR-327 / TS-010 v1.0.9. |
 | — | 2026-08-17 | Administrativna migracija dokumentacionog ID-a na `KK-*` namespace. Poslovni i tehnički sadržaj, status i closeout ostaju nepromijenjeni. |
+| 0.4.3 | 2026-12-18 | **BM-MOD-28.** Kalendarsko kreiranje ne mijenja grant ni kontekst. Povratak izbora organizatora prihvata samo kreiranje događaja ili manifestacije i ponovo provjerava datum. Prioritet `kk_admin` ostaje. |
 
 Napomena:
 
@@ -1239,3 +1240,9 @@ Napomena: pitanje **13** zatvoreno u §12.1 odlukom PO-ORG-06-F.
 8. Discoverable ordinary-user CTA — corrective (`814ff96`).
 
 **PO-ORG-06 core V1 = CLOSED.** Optional durable mail retry / `invitation_sent_at` ostaje future/non-blocking.
+
+# 16. Kalendar i aktivni kontekst (BM-MOD-28)
+
+Sljedivost: BM-MOD-28 → BR-373 → `CulturalModeratorOrganizerContextController`.
+
+Kalendar ne dodjeljuje novo ovlašćenje i ne mijenja aktivan grant. Ako moderator nema izabran kontekst, povratna ruta smije biti samo kreiranje događaja ili kreiranje manifestacije. `CalendarCreateDatum` ponovo provjerava datum pri povratku. Proizvoljna adresa nije povratna ruta. Korisnik sa ulogom `kk_admin` ne ulazi u moderatorski kalendarski tok.

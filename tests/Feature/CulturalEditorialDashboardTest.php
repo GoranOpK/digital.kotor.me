@@ -68,7 +68,11 @@ class CulturalEditorialDashboardTest extends TestCase
             ->assertSee('Događaji u pripremi', false)
             ->assertSee('Zahtjevi za Organizatora', false)
             ->assertSee('Zahtjevi za Moderatore', false)
-            ->assertSee('DU-02', false);
+            ->assertSee('Manifestacije na odobrenju', false)
+            ->assertSee('Predlozi isticanja', false)
+            ->assertSee('DU-02', false)
+            ->assertSee('DU-06', false)
+            ->assertSee('DU-07', false);
     }
 
     public function test_moderator_cannot_view_dashboard(): void
@@ -173,6 +177,12 @@ class CulturalEditorialDashboardTest extends TestCase
                     ])
                     && $byId['DU-05']['url'] === route('cultural-moderator-requests.index', [
                         'status' => CulturalModeratorRequest::STATUS_SUBMITTED,
+                    ])
+                    && $byId['DU-06']['url'] === route('cultural-manifestations.index', [
+                        'status' => \App\Models\CulturalManifestation::STATUS_PENDING_APPROVAL,
+                    ])
+                    && $byId['DU-07']['url'] === route('cultural-event-entries.index', [
+                        'featured_proposal_status' => CulturalEventEntry::FEATURED_PROPOSAL_PENDING,
                     ]);
             });
     }

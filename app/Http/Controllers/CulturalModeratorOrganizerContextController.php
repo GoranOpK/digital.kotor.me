@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\CalendarCreateDatum;
 use App\Support\CulturalModeratorEventAccess;
 use App\Support\CulturalOrganizerContext;
 use Illuminate\Http\RedirectResponse;
@@ -19,9 +20,27 @@ class CulturalModeratorOrganizerContextController extends Controller
 
         $validated = $request->validate([
             'organizer_id' => ['required', 'integer'],
+            'return' => ['nullable', 'in:event-create,manifestation-create'],
+            'datum' => ['nullable', 'date_format:Y-m-d'],
         ]);
 
         CulturalOrganizerContext::set($user, (int) $validated['organizer_id']);
+
+        $return = $validated['return'] ?? null;
+        $datum = CalendarCreateDatum::accepted($validated['datum'] ?? null);
+        $parameters = $datum !== null ? ['datum' => $datum] : [];
+
+        if ($return === 'event-create') {
+            return redirect()
+                ->route('cultural-moderator-events.create', $parameters)
+                ->with('status', 'Aktivni Organizator je postavljen.');
+        }
+
+        if ($return === 'manifestation-create') {
+            return redirect()
+                ->route('cultural-moderator-manifestations.create', $parameters)
+                ->with('status', 'Aktivni Organizator je postavljen.');
+        }
 
         return redirect()
             ->route('cultural-moderator-dashboard.index')

@@ -115,7 +115,7 @@
         display: flex;
         flex-direction: row;
         flex-wrap: nowrap;
-        align-items: stretch;
+        align-items: center;
         justify-content: flex-start;
         gap: 4px;
         width: auto;
@@ -127,29 +127,216 @@
     .kk-admin-nav-desktop a,
     .kk-section-links a {
         border-radius: 0 !important;
-        align-self: stretch;
+        align-self: center;
         text-align: left;
+        white-space: nowrap;
     }
     .kk-logout-link {
-        align-self: stretch;
+        align-self: center;
         text-align: left;
+    }
+    nav[data-kk-nav-context] .kk-nav-bar {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        min-width: 0;
+        overflow-x: hidden;
+    }
+    nav[data-kk-nav-context] .kk-nav-links,
+    nav[data-kk-nav-context] .kk-nav-actions,
+    nav[data-kk-nav-context] .kk-section-links,
+    nav[data-kk-nav-context] .kk-admin-nav-desktop,
+    nav[data-kk-nav-context] .kk-admin-nav-row,
+    nav[data-kk-nav-context] [data-kk-nav-moderator-block] {
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 4px !important;
+    }
+    nav[data-kk-nav-context] .kk-nav-links {
+        flex: 0 0 auto;
+        min-width: max-content;
+    }
+    nav[data-kk-nav-context] .kk-nav-actions {
+        flex: 1 1 auto;
+        min-width: 0;
+        justify-content: flex-end;
+    }
+    nav[data-kk-nav-context] [data-kk-nav-moderator-block] {
+        min-width: 0;
+        flex: 0 1 auto;
+    }
+    nav[data-kk-nav-context] .kk-nav-actions a,
+    nav[data-kk-nav-context] .kk-nav-actions button,
+    nav[data-kk-nav-context] [data-kk-nav-moderator-block] a {
+        flex: 0 0 auto;
+    }
+    nav[data-kk-nav-context] .kk-nav-organizer {
+        display: inline-block;
+        min-width: 0;
+        max-width: 11rem;
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+    nav.kk-nav-collapsed .kk-admin-nav-desktop,
+    nav.kk-nav-collapsed .kk-section-links,
+    nav.kk-nav-collapsed .kk-nav-actions {
+        display: none !important;
+    }
+    nav.kk-nav-collapsed [data-kk-nav-toggle-wrap] {
+        display: flex !important;
+    }
+    nav.kk-nav-collapsed #kk-mobile-nav-menu.is-open {
+        display: block !important;
     }
     .kk-admin-nav-row > a:first-child,
     .kk-section-links > a:first-child {
         padding-left: 0 !important;
     }
+    .kk-editor-pending-nav {
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+        white-space: nowrap;
+        gap: 2px;
+    }
+    .kk-editor-pending-inbox {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+    }
+    .kk-editor-pending-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.25rem;
+        height: 1.25rem;
+        padding: 0 5px;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: #7a0f17;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        list-style: none;
+        white-space: nowrap;
+    }
+    .kk-editor-pending-count::-webkit-details-marker,
+    .kk-editor-pending-count::marker {
+        display: none;
+        content: '';
+    }
+    .kk-editor-pending-count:focus {
+        outline: 2px solid #7a0f17;
+        outline-offset: 2px;
+    }
+    .kk-editor-pending-panel {
+        display: none;
+        min-width: 16rem;
+        max-width: min(22rem, calc(100vw - 16px));
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 8px 20px rgba(17, 24, 39, 0.12);
+        padding: 6px 0;
+        z-index: 80;
+    }
+    .kk-editor-pending-inbox[open] > .kk-editor-pending-panel {
+        display: block;
+    }
+    .kk-editor-pending-inbox--desktop[open] > .kk-editor-pending-panel {
+        position: fixed;
+    }
+    .kk-editor-pending-inbox--mobile {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+    .kk-editor-pending-inbox--mobile .kk-editor-pending-count {
+        align-self: flex-start;
+        margin: 0 16px 6px;
+    }
+    .kk-editor-pending-inbox--mobile .kk-editor-pending-panel {
+        position: static;
+        max-width: none;
+        width: 100%;
+        box-shadow: none;
+        border-left: 0;
+        border-right: 0;
+    }
+    .kk-editor-pending-category {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px 12px !important;
+        color: #7a0f17 !important;
+        font-size: 12px !important;
+        font-weight: 600;
+        text-decoration: none;
+        border-bottom: 0 !important;
+        white-space: nowrap;
+        background: transparent;
+        cursor: pointer;
+        align-self: stretch;
+    }
+    .kk-editor-pending-category:hover,
+    .kk-editor-pending-category:focus,
+    .kk-editor-pending-category:focus-visible {
+        background: #fef2f2 !important;
+        border-bottom-color: transparent !important;
+        outline: none;
+    }
+    .kk-editor-pending-category:focus,
+    .kk-editor-pending-category:focus-visible {
+        box-shadow: inset 0 0 0 2px #7a0f17;
+    }
+    .kk-editor-pending-category-title {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .kk-editor-pending-category-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+    }
+    .kk-editor-pending-category strong {
+        color: #991b1b;
+        font-size: 13px;
+    }
+    .kk-editor-pending-category-arrow {
+        color: #9f1239;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 1;
+        opacity: 0.7;
+    }
+    .kk-editor-pending-category:hover .kk-editor-pending-category-arrow,
+    .kk-editor-pending-category:focus .kk-editor-pending-category-arrow,
+    .kk-editor-pending-category:focus-visible .kk-editor-pending-category-arrow {
+        opacity: 1;
+    }
+    .kk-editor-pending-nav-mobile {
+        display: block;
+        width: 100%;
+    }
+    .kk-editor-pending-nav-mobile > a {
+        width: 100%;
+    }
     .kk-section-links {
         justify-content: flex-start !important;
         margin-left: 0 !important;
-    }
-    .kk-admin-nav-desktop[data-kk-nav-context="editorial"] a,
-    nav[data-kk-nav-context="editorial"] .kk-logout-link,
-    nav[data-kk-nav-context="editorial"] .kk-moderator-guide-link {
-        font-size: 10px !important;
-        padding: 8px 8px !important;
-    }
-    .kk-admin-nav-desktop[data-kk-nav-context="editorial"] .kk-admin-nav-row > a:first-child {
-        padding-left: 0 !important;
     }
     .kk-admin-nav-desktop a:hover,
     .kk-admin-nav-desktop a:focus,
@@ -167,9 +354,9 @@
             justify-content: flex-start;
             gap: 4px;
             margin-left: 0;
-            flex: 0 1 auto;
-            min-width: 0;
-            max-width: 100%;
+            flex: 0 0 auto;
+            min-width: max-content;
+            max-width: none;
             box-sizing: border-box;
         }
     }
@@ -182,7 +369,7 @@
         'bg-white border-b border-gray-100 print:hidden',
         'dark:bg-gray-800 dark:border-gray-700' => ! $isKkSection,
     ])
-    @if($isKkAdmin) style="overflow-x: hidden;" @endif
+    @if($isKkAdmin || $isKkSection) style="overflow-x: hidden;" @endif
 >
     <!-- Primary Navigation Menu -->
     <div @class([
@@ -192,13 +379,16 @@
     ])>
         <div @class([
             'flex justify-between min-h-16',
-            'items-stretch' => $isKkAdmin,
-            'items-center flex-wrap gap-y-2 py-2' => ! $isKkAdmin,
-        ])>
+            'kk-nav-bar' => $isKkAdmin || $isKkSection,
+            'items-center' => $isKkAdmin || $isKkSection,
+            'items-center flex-wrap gap-y-2 py-2' => ! ($isKkAdmin || $isKkSection),
+        ]) @if($isKkAdmin || $isKkSection) data-kk-nav-bar @endif>
             <div @class([
-                'flex justify-start min-w-0 flex-1',
-                'items-stretch' => $isKkAdmin,
-                'items-center flex-wrap gap-y-2' => ! $isKkAdmin,
+                'flex justify-start',
+                'kk-nav-links' => $isKkAdmin || $isKkSection,
+                'min-w-0 flex-1' => ! ($isKkAdmin || $isKkSection),
+                'items-center' => $isKkAdmin || $isKkSection,
+                'items-center flex-wrap gap-y-2' => ! ($isKkAdmin || $isKkSection),
             ])>
                 @unless($isKkAdmin || $isKkSection)
                 <!-- Logo -->
@@ -237,22 +427,28 @@
                                     data-kk-nav="mf-public"
                                     style="{{ $kkNavBtn(request()->routeIs('cultural-calendar.manifestations', 'cultural-calendar.manifestation')) }}"
                                 >Manifestacije</a>
-                                <a
-                                    href="{{ route('cultural-editorial-dashboard.index') }}"
-                                    data-kk-nav="bridge-editorial"
-                                    style="{{ $kkNavBtn(request()->routeIs('cultural-editorial-dashboard.*')) }}"
-                                >Urednički portal</a>
+                                <span class="kk-editor-pending-nav">
+                                    <a
+                                        href="{{ route('cultural-editorial-dashboard.index') }}"
+                                        data-kk-nav="bridge-editorial"
+                                        style="{{ $kkNavBtn(request()->routeIs('cultural-editorial-dashboard.*')) }}"
+                                    >Urednički portal</a>
+                                    @include('layouts.partials.kk-editor-pending-inbox', ['variant' => 'desktop'])
+                                </span>
                             @else
                                 <a
                                     href="{{ route('cultural-calendar.index') }}"
                                     data-kk-nav="bridge-public"
                                     style="{{ $kkNavBtn(request()->routeIs('cultural-calendar.*')) }}"
                                 >Kalendar kulture</a>
-                                <a
-                                    href="{{ route('cultural-editorial-dashboard.index') }}"
-                                    data-kk-nav="kontrolna-tabla"
-                                    style="{{ $kkNavBtn(request()->routeIs('cultural-editorial-dashboard.*')) }}"
-                                >Kontrolna tabla</a>
+                                <span class="kk-editor-pending-nav">
+                                    <a
+                                        href="{{ route('cultural-editorial-dashboard.index') }}"
+                                        data-kk-nav="kontrolna-tabla"
+                                        style="{{ $kkNavBtn(request()->routeIs('cultural-editorial-dashboard.*')) }}"
+                                    >Kontrolna tabla</a>
+                                    @include('layouts.partials.kk-editor-pending-inbox', ['variant' => 'desktop'])
+                                </span>
                                 <a
                                     href="{{ route('cultural-event-entries.index') }}"
                                     data-kk-nav="events-editorial"
@@ -289,7 +485,7 @@
                     </div>
                 @elseif($isKkSection)
                     <div
-                        class="hidden sm:flex sm:items-center sm:justify-start sm:flex-wrap kk-section-links"
+                        class="hidden sm:flex sm:items-center sm:justify-start kk-section-links"
                         style="margin-left: 0; gap: 8px; flex: 0 1 auto; min-width: 0;"
                     >
                         <a
@@ -369,7 +565,7 @@
             </div>
 
             <!-- Right cluster: moderator tools (compact) + guide + Odjava. No personal name for moderators/kk_admin. -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6 shrink-0" style="align-items:center; margin-left:auto; gap:8px;">
+            <div class="hidden sm:flex sm:items-center sm:ms-6 shrink-0 kk-nav-actions" style="align-items:center; margin-left:auto; gap:8px;">
                 @auth
                     @if($isActiveModeratorUser)
                         <span
@@ -389,7 +585,8 @@
                             @if($moderatorActiveOrganizer)
                                 <span
                                     data-kk-nav="active-organizer"
-                                    style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:0;background:#f3f4f6;color:#111827;font-size:10px;font-weight:600;white-space:nowrap;max-width:11rem;overflow:hidden;text-overflow:ellipsis;"
+                                    class="kk-nav-organizer"
+                                    style="display:inline-block;align-items:center;padding:4px 8px;border-radius:0;background:#f3f4f6;color:#111827;font-size:10px;font-weight:600;white-space:nowrap;max-width:11rem;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;"
                                     title="Organizator: {{ $moderatorActiveOrganizer->naziv }}"
                                 >{{ $moderatorActiveOrganizer->naziv }}</span>
                             @endif
@@ -428,11 +625,19 @@
                             Odjava
                         </button>
                     </form>
+                @else
+                    @if($isKkSection)
+                        <a
+                            href="{{ route('login') }}"
+                            data-kk-nav="prijava"
+                            style="{{ $kkLogoutBtn }}"
+                        >Prijava</a>
+                    @endif
                 @endauth
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
+            <div class="-me-2 flex items-center sm:hidden" data-kk-nav-toggle-wrap>
                 <button
                     type="button"
                     data-kk-mobile-nav-toggle
@@ -494,11 +699,14 @@
                         @endauth
                     @endif
                     @if($isKkAdmin && $isKkPublicPortalContext)
-                        <a
-                            href="{{ route('cultural-editorial-dashboard.index') }}"
-                            data-kk-nav="bridge-editorial"
-                            style="{{ $kkNavBtnMobile(request()->routeIs('cultural-editorial-dashboard.*')) }}"
-                        >Urednički portal</a>
+                        <div class="kk-editor-pending-nav-mobile">
+                            <a
+                                href="{{ route('cultural-editorial-dashboard.index') }}"
+                                data-kk-nav="bridge-editorial"
+                                style="{{ $kkNavBtnMobile(request()->routeIs('cultural-editorial-dashboard.*')) }}"
+                            >Urednički portal</a>
+                            @include('layouts.partials.kk-editor-pending-inbox', ['variant' => 'mobile'])
+                        </div>
                     @endif
                     @if($isKkAdmin && $isKkEditorialPortalContext)
                         <a
@@ -506,11 +714,14 @@
                             data-kk-nav="bridge-public"
                             style="{{ $kkNavBtnMobile(request()->routeIs('cultural-calendar.*')) }}"
                         >Kalendar kulture</a>
-                        <a
-                            href="{{ route('cultural-editorial-dashboard.index') }}"
-                            data-kk-nav="kontrolna-tabla"
-                            style="{{ $kkNavBtnMobile(request()->routeIs('cultural-editorial-dashboard.*')) }}"
-                        >Kontrolna tabla</a>
+                        <div class="kk-editor-pending-nav-mobile">
+                            <a
+                                href="{{ route('cultural-editorial-dashboard.index') }}"
+                                data-kk-nav="kontrolna-tabla"
+                                style="{{ $kkNavBtnMobile(request()->routeIs('cultural-editorial-dashboard.*')) }}"
+                            >Kontrolna tabla</a>
+                            @include('layouts.partials.kk-editor-pending-inbox', ['variant' => 'mobile'])
+                        </div>
                         <a
                             href="{{ route('cultural-event-entries.index') }}"
                             data-kk-nav="events-editorial"
@@ -656,6 +867,16 @@
                         </button>
                     </form>
                 </div>
+            @else
+                @if($isKkSection)
+                    <div class="mt-3 px-2 space-y-2">
+                        <a
+                            href="{{ route('login') }}"
+                            data-kk-nav="prijava"
+                            style="{{ $kkLogoutBtnMobile }}"
+                        >Prijava</a>
+                    </div>
+                @endif
             @endauth
         </div>
     </div>
@@ -679,6 +900,7 @@
     function setOpen(open) {
         menu.classList.toggle('hidden', !open);
         menu.classList.toggle('block', open);
+        menu.classList.toggle('is-open', open);
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 
         if (iconClosed) {
@@ -697,6 +919,92 @@
     toggle.addEventListener('click', function (event) {
         event.preventDefault();
         setOpen(menu.classList.contains('hidden'));
+    });
+
+    var kkContext = root.getAttribute('data-kk-nav-context');
+    var bar = root.querySelector('[data-kk-nav-bar]');
+    if (!kkContext || !bar) {
+        return;
+    }
+
+    function groupWidth(node) {
+        if (!node || getComputedStyle(node).display === 'none') {
+            return 0;
+        }
+        return node.scrollWidth;
+    }
+
+    function syncFit() {
+        root.classList.remove('kk-nav-collapsed');
+        var overflow = bar.scrollWidth > bar.clientWidth + 1;
+        root.classList.toggle('kk-nav-collapsed', overflow);
+        if (overflow) {
+            setOpen(false);
+        }
+    }
+
+    window.addEventListener('resize', syncFit);
+    syncFit();
+
+    function closePendingInboxes(except) {
+        root.querySelectorAll('.kk-editor-pending-inbox').forEach(function (box) {
+            if (box !== except) {
+                box.removeAttribute('open');
+            }
+        });
+    }
+
+    function placeDesktopPendingPanel(box) {
+        var panel = box.querySelector('.kk-editor-pending-panel');
+        var summary = box.querySelector('.kk-editor-pending-count');
+        if (!panel || !summary || !box.classList.contains('kk-editor-pending-inbox--desktop')) {
+            return;
+        }
+        if (!box.open) {
+            panel.style.top = '';
+            panel.style.left = '';
+            return;
+        }
+        var rect = summary.getBoundingClientRect();
+        var width = Math.min(352, window.innerWidth - 16);
+        var left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
+        panel.style.top = (rect.bottom + 4) + 'px';
+        panel.style.left = left + 'px';
+        panel.style.width = width + 'px';
+    }
+
+    root.querySelectorAll('.kk-editor-pending-inbox').forEach(function (box) {
+        box.addEventListener('toggle', function () {
+            if (box.open) {
+                closePendingInboxes(box);
+            }
+            placeDesktopPendingPanel(box);
+        });
+        var summary = box.querySelector('.kk-editor-pending-count');
+        if (summary) {
+            summary.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    box.removeAttribute('open');
+                    summary.focus();
+                }
+            });
+        }
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!event.target.closest('.kk-editor-pending-inbox')) {
+            closePendingInboxes(null);
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closePendingInboxes(null);
+        }
+    });
+
+    window.addEventListener('resize', function () {
+        root.querySelectorAll('.kk-editor-pending-inbox--desktop').forEach(placeDesktopPendingPanel);
     });
 })();
 </script>

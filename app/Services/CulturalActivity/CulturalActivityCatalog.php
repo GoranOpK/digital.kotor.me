@@ -81,6 +81,26 @@ final class CulturalActivityCatalog
 
     public const EV_21 = 'TS12-EV-21';
 
+    public const EV_22 = 'TS12-EV-22';
+
+    public const EV_23 = 'TS12-EV-23';
+
+    public const EV_24 = 'TS12-EV-24';
+
+    public const EV_25 = 'TS12-EV-25';
+
+    public const EV_26 = 'TS12-EV-26';
+
+    public const EV_27 = 'TS12-EV-27';
+
+    public const EV_28 = 'TS12-EV-28';
+
+    public const EV_29 = 'TS12-EV-29';
+
+    public const EV_30 = 'TS12-EV-30';
+
+    public const EV_31 = 'TS12-EV-31';
+
     public const MF_01 = 'TS12-MF-01';
 
     public const MF_02 = 'TS12-MF-02';
@@ -156,6 +176,16 @@ final class CulturalActivityCatalog
         self::EV_19 => ['source' => CulturalActivitySourceModule::TS_004, 'type' => 'occ.auto_finish', 'target' => 'occurrence'],
         self::EV_20 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.published_direct_edit', 'target' => 'event'],
         self::EV_21 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.unpublished_delete', 'target' => 'event'],
+        self::EV_22 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.submit', 'target' => 'event'],
+        self::EV_23 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.withdraw', 'target' => 'event'],
+        self::EV_24 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.accept', 'target' => 'event'],
+        self::EV_25 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_proposal.reject', 'target' => 'event'],
+        self::EV_26 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.rejected', 'target' => 'event'],
+        self::EV_27 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_queue.enter', 'target' => 'event'],
+        self::EV_28 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_queue.remove', 'target' => 'event'],
+        self::EV_29 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_queue.promote', 'target' => 'event'],
+        self::EV_30 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_queue.ineligible', 'target' => 'event'],
+        self::EV_31 => ['source' => CulturalActivitySourceModule::TS_003, 'type' => 'event.featured_queue.demote', 'target' => 'event'],
         self::MF_01 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.create', 'target' => 'manifestation'],
         self::MF_02 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.submit', 'target' => 'manifestation'],
         self::MF_03 => ['source' => CulturalActivitySourceModule::TS_005, 'type' => 'mf.return', 'target' => 'manifestation'],
@@ -217,6 +247,16 @@ final class CulturalActivityCatalog
         'occ.auto_finish' => 'Automatsko završavanje Održavanja',
         'event.published_direct_edit' => 'Direktna izmjena objavljenog (Urednik, bez registrovanog Org)',
         'event.unpublished_delete' => 'Trajno brisanje nikad objavljenog događaja',
+        'event.featured_proposal.submit' => 'Predlaganje isticanja ili uklanjanja isticanja',
+        'event.featured_proposal.withdraw' => 'Povlačenje predloga isticanja',
+        'event.featured_proposal.accept' => 'Prihvatanje predloga isticanja',
+        'event.featured_proposal.reject' => 'Odbijanje predloga isticanja',
+        'event.rejected' => 'Odbijanje događaja',
+        'event.featured_queue.enter' => 'Ulazak u red čekanja za isticanje',
+        'event.featured_queue.remove' => 'Uklanjanje iz reda čekanja za isticanje',
+        'event.featured_queue.promote' => 'Automatsko isticanje iz reda čekanja',
+        'event.featured_queue.ineligible' => 'Izlazak iz isticanja ili reda zbog gubitka podobnosti',
+        'event.featured_queue.demote' => 'Automatsko premještanje sa isticanja na čekanje',
         'mf.create' => 'Kreiranje Manifestacije',
         'mf.submit' => 'Slanje na odobrenje',
         'mf.return' => 'Vraćanje na doradu',

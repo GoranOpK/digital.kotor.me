@@ -1,5 +1,10 @@
 @extends('layouts.app')
 
+@push('head')
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    @vite(['resources/js/cultural-location-map.js'])
+@endpush
+
 @section('content')
 <div class="kk-shell mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="flex items-center justify-between mb-6">

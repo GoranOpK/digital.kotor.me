@@ -78,12 +78,12 @@ class CulturalModeratorEventDraftTest extends TestCase
             ->post(route('cultural-moderator-context.update'), ['organizer_id' => $this->orgA->id])
             ->assertRedirect(route('cultural-moderator-dashboard.index'));
 
-        $response = $this->actingAs($this->modA)->post(route('cultural-moderator-events.store'), [
+        $response = $this->actingAs($this->modA)->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
             'naslov' => 'Mod nacrt',
             'opis' => 'Opis',
             'category_id' => $this->category->id,
             'organizer_id' => $this->orgB->id, // payload manipulisanje — mora biti ignorisano
-        ]);
+        ], $this->modA));
 
         $entry = CulturalEventEntry::query()->firstOrFail();
         $response->assertRedirect(route('cultural-moderator-events.edit', $entry));
@@ -98,10 +98,10 @@ class CulturalModeratorEventDraftTest extends TestCase
     {
         CulturalOrganizerContext::set($this->modA, $this->orgA->id);
 
-        $this->actingAs($this->modA)->post(route('cultural-moderator-events.store'), [
+        $this->actingAs($this->modA)->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
             'naslov' => 'Hak',
             'organizer_id' => $this->orgB->id,
-        ]);
+        ], $this->modA));
 
         $entry = CulturalEventEntry::query()->first();
         $this->assertNotNull($entry);
@@ -257,16 +257,16 @@ class CulturalModeratorEventDraftTest extends TestCase
     {
         CulturalOrganizerContext::set($this->modA, $this->orgA->id);
 
-        $this->actingAs($this->modA)->post(route('cultural-moderator-events.store'), [
+        $this->actingAs($this->modA)->post(route('cultural-moderator-events.store'), $this->moderatorEventCreatePayload([
             'naslov' => 'Flow',
             'category_id' => $this->category->id,
-        ]);
+        ], $this->modA));
         $entry = CulturalEventEntry::query()->firstOrFail();
 
         $this->actingAs($this->modA)
             ->get(route('cultural-moderator-events.edit', $entry))
             ->assertOk()
-            ->assertSee('Nema održavanja', false);
+            ->assertSee('Nijesu uneseni termini održavanja', false);
 
         $this->actingAs($this->modA)->put(route('cultural-moderator-events.update', $entry), [
             'naslov' => 'Flow uredjen',
@@ -276,21 +276,21 @@ class CulturalModeratorEventDraftTest extends TestCase
         $this->assertSame('Flow uredjen', $entry->fresh()->naslov);
 
         $this->actingAs($this->modA)->post(route('cultural-moderator-events.occurrences.store', $entry), [
-            'datum' => '2026-10-01',
+            'datum' => '2027-01-10',
             'cjelodnevno' => '1',
         ]);
         $this->actingAs($this->modA)->post(route('cultural-moderator-events.occurrences.store', $entry), [
-            'datum' => '2026-10-02',
+            'datum' => '2027-01-11',
             'vrijeme_od' => '19:00',
         ]);
         $this->assertSame(2, $entry->fresh()->occurrences()->count());
 
         $occ = $entry->occurrences()->first();
         $this->actingAs($this->modA)->put(route('cultural-moderator-events.occurrences.update', [$entry, $occ]), [
-            'datum' => '2026-10-03',
+            'datum' => '2027-01-12',
             'cjelodnevno' => '1',
         ]);
-        $this->assertSame('2026-10-03', $occ->fresh()->datum->toDateString());
+        $this->assertSame('2027-01-12', $occ->fresh()->datum->toDateString());
 
         $this->actingAs($this->modA)
             ->delete(route('cultural-moderator-events.occurrences.destroy', [$entry, $occ]))

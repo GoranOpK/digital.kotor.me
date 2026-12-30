@@ -5,6 +5,7 @@ namespace App\Services\CulturalEventDomain;
 use App\Exceptions\CulturalEventDomainException;
 use App\Models\CulturalEventChangeProposal;
 use App\Models\CulturalEventEntry;
+use App\Models\CulturalOccurrence;
 use App\Models\User;
 use App\Support\CulturalModeratorEventAccess;
 use App\Support\CulturalPortalAccess;
@@ -23,6 +24,7 @@ final class EventChangeProposalLifecycle
         private readonly OccurrenceWriter $occurrenceWriter,
         private readonly CulturalActivityEmitter $activityEmitter,
         private readonly EventCoverService $coverService,
+        private readonly OccurrenceExpiryGuard $expiryGuard,
     ) {}
 
     public function submit(CulturalEventChangeProposal $proposal, User $actor): CulturalEventChangeProposal
@@ -60,6 +62,12 @@ final class EventChangeProposalLifecycle
                 ->whereKey($locked->event_entry_id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            CulturalOccurrence::query()
+                ->where('event_entry_id', $entry->id)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
 
             $this->assertProposalOperableAgainstEvent($locked, $entry);
             $this->assertReadyForSubmitOrApprove($locked, $entry);
@@ -376,7 +384,8 @@ final class EventChangeProposalLifecycle
 
         foreach ($proposal->occurrenceOps as $op) {
             if ($op->isAdd()) {
-                $this->occurrenceWriter->normalizeAndValidate($op->toOccurrencePayload());
+                $normalized = $this->occurrenceWriter->normalizeAndValidate($op->toOccurrencePayload());
+                $this->expiryGuard->assertNewTerminAllowed($normalized);
                 $addCount++;
 
                 continue;
@@ -392,10 +401,11 @@ final class EventChangeProposalLifecycle
 
                 $payload = $op->toOccurrencePayload();
                 $locationChanging = (int) ($payload['location_id'] ?? 0) !== (int) $source->location_id;
-                $this->occurrenceWriter->normalizeAndValidate(
+                $normalized = $this->occurrenceWriter->normalizeAndValidate(
                     $payload,
                     validateNewLocation: $locationChanging
                 );
+                $this->expiryGuard->assertOccurrenceUpdateAllowed($source, $normalized);
 
                 continue;
             }

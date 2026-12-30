@@ -198,7 +198,7 @@ class CulturalCalendarDayCanonicalCutoverTest extends TestCase
             ->value('id'));
     }
 
-    public function test_invalid_date_returns_404_and_kk_admin_redirect_unchanged(): void
+    public function test_invalid_date_returns_404_and_kk_admin_redirect_keeps_datum(): void
     {
         $this->actingAs($this->user)
             ->get(route('cultural-calendar.day', ['date' => '2026-13-40']))
@@ -210,7 +210,7 @@ class CulturalCalendarDayCanonicalCutoverTest extends TestCase
 
         $this->actingAs($this->editor)
             ->get(route('cultural-calendar.day', ['date' => '2026-08-15']))
-            ->assertRedirect(route('cultural-event-entries.create'));
+            ->assertRedirect(route('cultural-event-entries.create', ['datum' => '2026-08-15']));
     }
 
     public function test_day_view_has_no_detail_links(): void

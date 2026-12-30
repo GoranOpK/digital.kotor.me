@@ -23,6 +23,7 @@ use App\Services\CulturalOrganizer\OrganizerCreationRequestSubmissionService;
 use App\Support\CulturalOrganizerContext;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -72,6 +73,12 @@ class CulturalActivityEmitterEventTest extends TestCase
         $this->occurrenceLifecycle = app(OccurrenceLifecycle::class);
     }
 
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
     public function test_event_create_submit_return_resubmit_approve(): void
     {
         $organizer = $this->makeOrganizer();
@@ -91,13 +98,13 @@ class CulturalActivityEmitterEventTest extends TestCase
             'cjelodnevno' => true,
         ]);
 
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->assertActivity('event.submit', ['target_id' => $entry->id]);
 
         $this->lifecycle->returnToDraft($entry->fresh(), $this->editor, 'Dorada');
         $this->assertActivity('event.return', ['target_id' => $entry->id]);
 
-        $this->lifecycle->submitForApproval($entry->fresh(), $this->editor);
+        $this->lifecycle->submitForApproval($entry->fresh(), \Tests\Support\CulturalEventSubmitActor::forEntry($entry->fresh()));
         $this->assertActivity('event.resubmit', ['target_id' => $entry->id]);
 
         $this->lifecycle->approve($entry->fresh(), $this->editor);
@@ -185,10 +192,11 @@ class CulturalActivityEmitterEventTest extends TestCase
             'category_id' => $this->category->id,
         ]);
         $occ = $this->occurrenceWriter->create($expired, [
-            'datum' => now()->subDays(3)->toDateString(),
+            'datum' => now()->addDays(3)->toDateString(),
             'cjelodnevno' => true,
         ]);
         $this->lifecycle->publishDirectly($expired->fresh(), $this->editor);
+        Carbon::setTestNow(now()->addDays(5));
         $finished = $this->occurrenceLifecycle->finishIfExpiredAt($occ->fresh(), now());
         $this->assertNotNull($finished);
         $auto = $this->assertActivity('occ.auto_finish', ['target_id' => $occ->id]);
