@@ -3,6 +3,10 @@
     $routeUnlink = $routeUnlink ?? null;
     $routeMove = $routeMove ?? null;
     $linksEditable = $linksEditable ?? false;
+    // KK-SEC-002: moderatorski prikaz prosljeđuje filtriran spisak i svog Organizatora.
+    $linkedEvents = $linkedEvents ?? $manifestation->events;
+    $linkScopeOrganizerId = $linkScopeOrganizerId ?? null;
+    $hiddenLinkedEventsCount = $hiddenLinkedEventsCount ?? 0;
 @endphp
 
 <div class="mt-8 space-y-6">
@@ -19,24 +23,33 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    @forelse($manifestation->events as $event)
+                    @forelse($linkedEvents as $event)
                         <tr>
                             <td class="px-4 py-2">{{ $event->naslov ?: '— bez naslova —' }}</td>
                             <td class="px-4 py-2">{{ $event->statusLabel() }}</td>
                             <td class="px-4 py-2">{{ $event->organizer?->naziv ?? '—' }}</td>
                             @if($linksEditable)
                                 <td class="px-4 py-2 text-right">
+                                    @if($linkScopeOrganizerId !== null && (int) $event->organizer_id !== $linkScopeOrganizerId)
+                                        <span class="text-xs text-gray-500">Vezom upravlja urednik</span>
+                                    @else
                                     <form method="POST" action="{{ $routeUnlink }}" class="inline">
                                         @csrf
                                         <input type="hidden" name="event_entry_id" value="{{ $event->id }}">
                                         <button type="submit" class="px-2 py-1 border border-red-300 rounded text-red-700 hover:bg-red-50">Ukloni</button>
                                     </form>
+                                    @endif
                                 </td>
                             @endif
                         </tr>
                     @empty
+                        @if($hiddenLinkedEventsCount === 0)
                         <tr><td colspan="4" class="px-4 py-4 text-gray-500">Nema povezanih Događaja.</td></tr>
+                        @endif
                     @endforelse
+                    @if($hiddenLinkedEventsCount > 0)
+                        <tr><td colspan="4" class="px-4 py-3 text-gray-500">Ostali povezani događaji kojima upravlja urednik: {{ $hiddenLinkedEventsCount }}</td></tr>
+                    @endif
                 </tbody>
             </table>
         </div>

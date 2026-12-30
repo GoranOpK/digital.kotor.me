@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\CulturalEventDomainException;
-use App\Http\Requests\CulturalManifestationEventLinkRequest;
+use App\Http\Requests\CulturalModeratorManifestationEventLinkRequest;
 use App\Http\Requests\CulturalModeratorManifestationStoreRequest;
 use App\Http\Requests\CulturalModeratorManifestationUpdateRequest;
 use App\Models\CulturalEventEntry;
@@ -13,6 +13,8 @@ use App\Services\CulturalManifestationDomain\ManifestationLifecycle;
 use App\Services\CulturalManifestationDomain\ManifestationPeriodCalculator;
 use App\Services\CulturalManifestationDomain\ManifestationPeriodConsistency;
 use App\Services\CulturalManifestationDomain\ManifestationWriter;
+use App\Services\CulturalManifestationDomain\ModeratorManifestationLinkScope;
+use App\Services\CulturalManifestationDomain\ModeratorManifestationPeriodGuard;
 use App\Support\CalendarCreateDatum;
 use App\Support\CulturalModeratorManifestationAccess;
 use App\Support\CulturalOrganizerContext;
@@ -88,25 +90,28 @@ class CulturalModeratorManifestationController extends Controller
             ]);
         }
 
-        return view('cultural-calendar.moderator-manifestations.create', array_merge(
-            $this->formCatalogs(),
-            [
-                'activeOrganizer' => $active,
-                'prefillPeriodDate' => $datum,
-            ]
-        ));
+        return view('cultural-calendar.moderator-manifestations.create', [
+            'activeOrganizer' => $active,
+            'prefillPeriodDate' => $datum,
+        ]);
     }
 
     public function store(CulturalModeratorManifestationStoreRequest $request): RedirectResponse
     {
+        $payload = $request->domainPayload();
+        $organizerId = (int) $payload['organizer_id'];
+        // KK-SEC-002: odbijanje prije prijema fotografije; konačna provjera je u transakciji.
+        (new ModeratorManifestationLinkScope($request->user(), $organizerId))
+            ->assertCoversEventIds($payload['event_entry_ids']);
+
         try {
             $manifestation = $this->coverBinder->persist(
-                $request->domainPayload(),
+                $payload,
                 $request->user(),
                 $request->file('cover_file'),
                 $request->wantsCoverRemoved(),
                 null,
-                fn (array $payload) => $this->writer->createDraft($request->user(), $payload),
+                fn (array $payload) => $this->writer->createDraftAsModerator($request->user(), $payload, $organizerId),
             );
         } catch (CulturalEventDomainException $e) {
             return redirect()->back()->withInput()->withErrors(['domain' => $e->getMessage()]);
@@ -122,13 +127,15 @@ class CulturalModeratorManifestationController extends Controller
         $user = auth()->user();
         CulturalModeratorManifestationAccess::assertCanAccessManifestation($user, $moderator_manifestacija);
 
-        $moderator_manifestacija->load(['organizer', 'coverMedia', 'events.organizer']);
+        $moderator_manifestacija->load(['organizer', 'coverMedia']);
+        $linkedEventsCount = $moderator_manifestacija->events()->count();
         $period = $this->periodCalculator->calculate($moderator_manifestacija);
         $active = CulturalOrganizerContext::require($user);
 
         if ($moderator_manifestacija->isPendingApproval()) {
             return view('cultural-calendar.moderator-manifestations.show-readonly', [
                 'manifestation' => $moderator_manifestacija,
+                'linkedEventsCount' => $linkedEventsCount,
                 'period' => $period,
                 'activeOrganizer' => $active,
                 'mode' => 'pending',
@@ -138,6 +145,7 @@ class CulturalModeratorManifestationController extends Controller
         if ($moderator_manifestacija->isCancelled() || $moderator_manifestacija->isArchived()) {
             return view('cultural-calendar.moderator-manifestations.show-readonly', [
                 'manifestation' => $moderator_manifestacija,
+                'linkedEventsCount' => $linkedEventsCount,
                 'period' => $period,
                 'activeOrganizer' => $active,
                 'mode' => $moderator_manifestacija->isCancelled() ? 'cancelled' : 'archived',
@@ -147,12 +155,31 @@ class CulturalModeratorManifestationController extends Controller
         $contentEditable = CulturalModeratorManifestationAccess::canEditContent($user, $moderator_manifestacija);
         $linksEditable = CulturalModeratorManifestationAccess::canMutateLinks($user, $moderator_manifestacija);
 
+        // KK-SEC-002: tuđi nejavni događaji ne stižu do prikaza. Domenske provjere i dalje vide sve veze.
+        $organizerId = (int) $moderator_manifestacija->organizer_id;
+        $linkedEvents = $moderator_manifestacija->events()
+            ->with('organizer')
+            ->where(fn ($q) => $q->where('organizer_id', $organizerId)
+                ->orWhereIn('status', CulturalEventEntry::PUBLICLY_VISIBLE_STATUSES))
+            ->get();
+        $visibleIds = $linkedEvents->map(fn (CulturalEventEntry $e) => (int) $e->id)->all();
+        $conflicts = $this->periodConsistency->conflicts($moderator_manifestacija);
+        $visibleConflicts = array_values(array_filter(
+            $conflicts,
+            fn (array $conflict) => in_array($conflict['event_entry_id'], $visibleIds, true)
+        ));
+
         return view('cultural-calendar.moderator-manifestations.edit', array_merge(
-            $this->formCatalogs($moderator_manifestacija),
+            $this->formCatalogs($moderator_manifestacija, $organizerId),
             [
                 'manifestation' => $moderator_manifestacija,
+                'linkedEvents' => $linkedEvents,
+                'hiddenLinkedEventsCount' => max(0, $linkedEventsCount - $linkedEvents->count()),
                 'period' => $period,
-                'periodConflicts' => $this->periodConsistency->conflicts($moderator_manifestacija),
+                'periodConflicts' => $visibleConflicts,
+                'hasHiddenPeriodConflicts' => count($visibleConflicts) < count($conflicts),
+                'periodLocked' => $contentEditable
+                    && (new ModeratorManifestationPeriodGuard($organizerId))->protects($moderator_manifestacija),
                 'activeOrganizer' => $active,
                 'contentEditable' => $contentEditable,
                 'linksEditable' => $linksEditable,
@@ -175,10 +202,11 @@ class CulturalModeratorManifestationController extends Controller
                 $request->file('cover_file'),
                 $request->wantsCoverRemoved(),
                 $moderator_manifestacija,
-                fn (array $payload) => $this->writer->updateContent(
+                fn (array $payload) => $this->writer->updateContentAsModerator(
                     $moderator_manifestacija,
                     $request->user(),
-                    $payload
+                    $payload,
+                    (int) $moderator_manifestacija->organizer_id
                 ),
             );
         } catch (CulturalEventDomainException $e) {
@@ -223,16 +251,17 @@ class CulturalModeratorManifestationController extends Controller
     }
 
     public function linkEvent(
-        CulturalManifestationEventLinkRequest $request,
+        CulturalModeratorManifestationEventLinkRequest $request,
         CulturalManifestation $moderator_manifestacija,
     ): RedirectResponse {
-        CulturalModeratorManifestationAccess::assertCanMutateLinks($request->user(), $moderator_manifestacija);
+        $organizerId = CulturalModeratorManifestationAccess::authorizeLinkMutation($request->user(), $moderator_manifestacija);
 
         try {
-            $this->writer->linkEvent(
+            $this->writer->linkEventAsModerator(
                 $moderator_manifestacija,
                 (int) $request->validated('event_entry_id'),
-                $request->user()
+                $request->user(),
+                $organizerId
             );
         } catch (CulturalEventDomainException $e) {
             return redirect()->back()->withErrors(['domain' => $e->getMessage()]);
@@ -244,16 +273,17 @@ class CulturalModeratorManifestationController extends Controller
     }
 
     public function unlinkEvent(
-        CulturalManifestationEventLinkRequest $request,
+        CulturalModeratorManifestationEventLinkRequest $request,
         CulturalManifestation $moderator_manifestacija,
     ): RedirectResponse {
-        CulturalModeratorManifestationAccess::assertCanMutateLinks($request->user(), $moderator_manifestacija);
+        $organizerId = CulturalModeratorManifestationAccess::authorizeLinkMutation($request->user(), $moderator_manifestacija);
 
         try {
-            $this->writer->unlinkEvent(
+            $this->writer->unlinkEventAsModerator(
                 $moderator_manifestacija,
                 (int) $request->validated('event_entry_id'),
-                $request->user()
+                $request->user(),
+                $organizerId
             );
         } catch (CulturalEventDomainException $e) {
             return redirect()->back()->withErrors(['domain' => $e->getMessage()]);
@@ -265,16 +295,17 @@ class CulturalModeratorManifestationController extends Controller
     }
 
     public function moveEvent(
-        CulturalManifestationEventLinkRequest $request,
+        CulturalModeratorManifestationEventLinkRequest $request,
         CulturalManifestation $moderator_manifestacija,
     ): RedirectResponse {
-        CulturalModeratorManifestationAccess::assertCanMutateLinks($request->user(), $moderator_manifestacija);
+        $organizerId = CulturalModeratorManifestationAccess::authorizeLinkMutation($request->user(), $moderator_manifestacija);
 
         try {
-            $this->writer->moveEvent(
+            $this->writer->moveEventAsModerator(
                 $moderator_manifestacija,
                 (int) $request->validated('event_entry_id'),
-                $request->user()
+                $request->user(),
+                $organizerId
             );
         } catch (CulturalEventDomainException $e) {
             return redirect()->back()->withErrors(['domain' => $e->getMessage()]);
@@ -291,13 +322,13 @@ class CulturalModeratorManifestationController extends Controller
      *     moveCandidates: \Illuminate\Support\Collection
      * }
      */
-    private function formCatalogs(?CulturalManifestation $manifestation = null): array
+    private function formCatalogs(CulturalManifestation $manifestation, int $organizerId): array
     {
         $eligible = ManifestationWriter::NEW_LINK_ELIGIBLE_EVENT_STATUSES;
-        $currentId = $manifestation?->id;
 
         $linkableEvents = CulturalEventEntry::query()
             ->with('organizer')
+            ->where('organizer_id', $organizerId)
             ->whereIn('status', $eligible)
             ->whereNull('manifestation_id')
             ->orderBy('naslov')
@@ -307,9 +338,13 @@ class CulturalModeratorManifestationController extends Controller
 
         $moveCandidates = CulturalEventEntry::query()
             ->with(['organizer', 'manifestation'])
+            ->where('organizer_id', $organizerId)
             ->whereIn('status', $eligible)
             ->whereNotNull('manifestation_id')
-            ->when($currentId !== null, fn ($q) => $q->where('manifestation_id', '!=', $currentId))
+            ->where('manifestation_id', '!=', $manifestation->id)
+            ->whereHas('manifestation', fn ($q) => $q
+                ->where('organizer_id', $organizerId)
+                ->whereIn('status', ManifestationWriter::MODERATOR_MOVE_SOURCE_STATUSES))
             ->orderBy('naslov')
             ->orderBy('id')
             ->limit(200)

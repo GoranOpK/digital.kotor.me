@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Manifestacija  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.15
+**Verzija:** 0.1.16
 **Datum:** 2026-12-30
 
 ---
@@ -33,6 +33,7 @@
 | 0.1.13 | 2026-12-25 | **KK-AUTH-MF-SUBMIT lokalno.** `submitForApproval` zahtijeva Moderatora sa aktivnim ovlašćenjem za Organizatora Manifestacije. Urednička ruta `cultural-manifestations.submit` odbija izvršenje. Nije commitovano. Nije produkcija. |
 | 0.1.14 | 2026-12-25 | **Status only.** Vlasnik je praktično potvrdio urednički prikaz i uspješnu direktnu objavu platformske Manifestacije. Moderatorsko slanje i serverska autorizacija evidentirani su kao automatski provjereni. Tehnička validacija 8/8 PASS, 108 asercija; povezana regresija 129/129 PASS, 1008 asercija. Lokalno commitovan. RG-001 = UPDATE. Preostaju integracija i produkciono prihvatanje. Nije produkcija. |
 | 0.1.15 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. |
+| 0.1.16 | 2026-12-30 | **KK-SEC-002 lokalno.** Moderatorske veze ograničene na aktivnog Organizatora; zabrana moderatorskog premještanja iz zaključane izvorne MF; zaštita perioda MF sa tuđim Događajima u statusu `draft` ili `pending_approval` (§4.6, §5). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. |
 
 Napomena:
 
@@ -406,6 +407,7 @@ Napomena: Otkazana → Arhivirana usklađeno sa PO-MF-11 / BR-204.
 2. Dodavanje / uklanjanje Događaja: status ostaje **Objavljena**; bez ponovnog odobravanja (PO-MF-03, BR-193); zabranjeno uklanjanje/premještanje posljednjeg Objavljenog Događaja (PO-MF-09, BR-202).
 3. Novi Događaj prolazi sopstveni urednički tok prije javne vidljivosti.
 4. Premještanje Događaja između Manifestacija: BR-201 / BR-202.
+5. **KK-SEC-002 (BR-393):** Moderator mijenja samo veze Događaja aktivnog Organizatora unutar MF tog Organizatora i ne premješta iz MF u statusu `pending_approval`, `cancelled` ili `archived`. Urednički tok ostaje nepromijenjen.
 
 ## 4.7 Otkazivanje
 
@@ -422,11 +424,11 @@ Sistem postavlja **Arhivirana** nakon isteka planiranog trajanja — iz **Objavl
 Izvori
 
 Business Model:
-- BM-MF-09, BM-MF-12, BM-MF-21–BM-MF-22
+- BM-MF-09, BM-MF-12, BM-MF-21–BM-MF-22, BM-MF-29–BM-MF-31
 - BM-02 / BM-03 (uloge)
 
 Functional Specification:
-- BR-100, BR-190, BR-195–BR-196, BR-321–BR-324
+- BR-100, BR-190, BR-195–BR-196, BR-321–BR-324, BR-393, BR-394
 
 Organizator (entitet) ne izvršava radnje.
 
@@ -438,12 +440,18 @@ Organizator (entitet) ne izvršava radnje.
 | Slanje na odobrenje | Da — MOD-CREATED MF svog Org., samo Moderator sa aktivnim ovlašćenjem | Ne — urednički portal; EDITOR-CREATED; ne self-submit | Ne |
 | Direktna objava draft→published | Ne | Da — samo EDITOR-CREATED + BR-191 | Ne |
 | Vraćanje / odobrenje pending | Ne | Da — samo MOD-CREATED pending | Ne |
-| Dodati / ukloniti Događaj (Objavljena) | Da — MF svog Org. | Da | Ne |
+| Dodati / ukloniti Događaj (Nacrt, Vraćena, Objavljena) | Da — Događaj i MF aktivnog Org. (KK-SEC-002) | Da | Ne |
+| Promijeniti period MF sa tuđim Događajem u statusu `draft` ili `pending_approval` | Ne (KK-SEC-002) | Da | Ne |
+| Premjestiti Događaj | Da — Događaj, izvorna i odredišna MF aktivnog Org.; izvorna MF u statusu Nacrt, Vraćena ili Objavljena (KK-SEC-002) | Da | Ne |
 | Otkaži | Da — MF svog Org. (aktivan kontekst) | Da — bilo koja | Ne — nema redovnu poslovnu ulogu |
 | Automatska arhiva | Ne | Ne | Ne — Sistem |
 | Direktni pristup centralnoj Evidenciji | Ne | Ne | Da (FT-003 / KK-TS-012) |
 
 Napomena: platformska Manifestacija bez Organizatora — otkaz isključivo Urednik.
+
+**KK-SEC-002 (lokalno implementirano):** moderatorski kontroler koristi `createDraftAsModerator`, `linkEventAsModerator`, `unlinkEventAsModerator` i `moveEventAsModerator`. Konačna autorizacija je unutar transakcije, prije domenskih provjera. Redosljed brava: Manifestacije po id, Događaji po id, dijeljene brave nad Organizatorom i ovlašćenjem, zatim Održavanja. Tuđi i nepostojeći Događaj daju isti odgovor 403. Domenske provjere perioda i statusa i dalje vide sve veze.
+
+**Zaštita perioda (BR-394):** moderatorska izmjena sadržaja ide kroz `updateContentAsModerator`. Kada se poslati period razlikuje od sačuvanog, `ModeratorManifestationPeriodGuard` poslije brave nad Manifestacijom zaključava povezane Događaje po id i odbija zahtjev samo ako postoji Događaj drugog Organizatora ili bez Organizatora u statusu `draft` ili `pending_approval`. Ostali statusi ne zaključavaju period, a termini se ne provjeravaju. Poruka je uvijek ista, a transakcija se poništava prije upisa.
 
 ---
 

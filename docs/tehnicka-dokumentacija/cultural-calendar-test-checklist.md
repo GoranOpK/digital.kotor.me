@@ -2,6 +2,21 @@
 
 **Poslednje ažuriranje:** 2026-12-30
 
+## 0t. KK-SEC-002 — lokalna korekcija autorizacije veza (30.12.2026)
+
+Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. Testovi nad `opstinakotor_digital_testing`. Detalji: [kk-sec-002-manifestation-link-authorization.md](kk-sec-002-manifestation-link-authorization.md).
+
+| Provjera | Rezultat |
+| --- | --- |
+| Prije korekcije | 25 negativnih testova reprodukovalo je propuste. |
+| Autorizacioni testovi | 39/39 PASS, 530 asercija. |
+| Zaštita perioda | 19/19 PASS, 426 asercija. |
+| Konkurentni MySQL testovi | 25/25 PASS, 192 asercije. Postojeći konkurentni testovi perioda i generatora prolaze u KK kolekciji. |
+| Planirana regresija | 232/232 PASS, 1920 asercija, prije dopune o zaštiti perioda. |
+| KK kolekcija | 1504/1504 PASS, 9961 asercija, poslije završnog preciziranja. Nema regresija. |
+| Postojeći testovi | Prilagođena tri testa u `CulturalModeratorManifestationUiTest`. |
+| Praktična provjera | Moderatorski i urednički tok, uključujući zaštitu perioda, u pregledaču nad testnom bazom: PASS. Izvršeno tokom implementacije; vlasnik je prihvatio rezultate 30.12.2026. |
+
 ## 0s. Završno produkcijsko prihvatanje 30.12.2026
 
 | Provjera | Rezultat |

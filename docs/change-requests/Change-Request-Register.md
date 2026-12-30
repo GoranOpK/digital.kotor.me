@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.60
+**Verzija:** 0.61
 **Datum:** 2026-12-30
 
 ---
@@ -89,6 +89,17 @@ Vlasnik je 30.12.2026 izričito prihvatio produkcijski paket CR-005–CR-020. St
 * GD: Vlasnik je potvrdio da GD na produkciji podržava JPEG, PNG i WebP.
 * KK-BUG-001: Funkcionalni javni pristup uploadovanoj fotografiji na produkciji potvrdio je vlasnik 30.12.2026. Tehnički tip i odredište simboličkog linka nijesu potvrđeni, jer Tinker provjera nije dala upotrebljiv rezultat. Izostanak rezultata ne znači da je link neispravan.
 * Neizvršene praktične provjere ostaju neizvršene i nijesu PASS. Detalji: `docs/tehnicka-dokumentacija/kk-production-close-20261230.md`.
+
+---
+
+## KK-SEC-002 — povezana bezbjednosna korekcija
+
+Nije Change Request. Vlasnik je 30.12.2026 usvojio pravila i plan. Moderator povezuje, uklanja i premješta samo događaje aktivnog organizatora u manifestacijama istog organizatora. Mješovitim vezama upravlja urednik, a postojeće veze ostaju netaknute. Dok manifestacija ima povezan tuđi događaj u statusu Nacrt ili Na odobrenju, njen period mijenja samo urednik.
+
+* Status: Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno.
+* Grana `fix/kk-sec-002-manifestation-link-authorization`. Nema migracije.
+* Namjenski testovi 83/83 PASS, 1148 asercija (39 autorizacionih, 19 za zaštitu perioda i 25 konkurentnih MySQL). Planirana regresija prije dopune o periodu 232/232 PASS, 1920 asercija. KK kolekcija poslije završnog preciziranja 1504/1504 PASS, 9961 asercija. Lokalna provjera moderatorskog i uredničkog toka u pregledaču: PASS.
+* BM-MF-29–BM-MF-31, BR-393, BR-394. Detalji: `docs/tehnicka-dokumentacija/kk-sec-002-manifestation-link-authorization.md`.
 
 ---
 
@@ -895,3 +906,4 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-29 | KK-SEC-001 produkcijski prihvaćen: deploy `c1708509`, rotacija lozinki oba relevantna naloga, odsustvo demo naloga, ciljano poništavanje sesija i remember-me tokena, uspješna ponovna prijava. Git istorija nije prepravljana. Lokalna integracija KK lanca na `integrate/kk-cr-005-020` od `origin/main` `c1708509` do `12a44fd7`. Vite build PASS. KK kolekcija 1421/1421 PASS, 8813 asercija. Puna regresija 4530 testova, 4482 PASS, 24 failed, 8 errors, 16 skipped, 53198 asercija. Nema novih neuspjeha. Nije na `main`. Nije produkcija. CR-005–CR-020 ostaju In Progress do produkcionog prihvatanja. Registar 0.58. |
 | 2026-12-29 | Vlasnik je potvrdio da na produkciji nema stvarnih događaja. U centralnu evidenciju i završnu produkcijsku checklistu dodati KK-PROD-TEST-DATA i KK-PROD-ARCHIVE. Sanacija testnih podataka zahtijeva READ-ONLY inventar, provjeru zavisnosti, backup i posebno odobrenje. Manifestacije samo uz posebnu potvrdu. Sačuvati korisnike, organizatore, ovlašćenja, kataloge i ostale module. Nijedan korak nije izvršen. Nije produkcija. Registar 0.59. |
 | 2026-12-30 | CR-005–CR-020 status **In Progress → Closed**. Vlasnik je izričito prihvatio produkcijski paket. PR #112, HEAD `f35454202174b11b62865590f328eac655b206b9`, sedam migracija u batchu 116, KK testovi 1421/1421 PASS (8813 asercija), bez novih regresija. KK-PROD-TEST-DATA izvršeno i kontrolno validirano (92 reda). KK-PROD-ARCHIVE uspješno potvrđen. GD podrška potvrđena. KK-BUG-001 funkcionalno potvrđen od vlasnika; tehnički tip i odredište simboličkog linka nijesu potvrđeni. Neizvršene praktične provjere nijesu PASS. Usklađene statusne napomene: KK-BM-001 1.1.45, KK-FS-001 1.1.45. Bez novih CR oznaka. Registar 0.60. |
+| 2026-12-30 | KK-SEC-002: autorizacija moderatorskih veza događaja i manifestacija. Nije Change Request. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. Namjenski testovi 83/83 PASS, 1148 asercija (39 autorizacionih, 19 za zaštitu perioda i 25 konkurentnih MySQL). Planirana regresija prije dopune o periodu 232/232 PASS, 1920 asercija. KK kolekcija poslije završnog preciziranja 1504/1504 PASS, 9961 asercija. Lokalna provjera moderatorskog i uredničkog toka u pregledaču: PASS. KK-BM-001 1.1.46, KK-FS-001 1.1.46. RG-001 = UPDATE. Registar 0.61. |

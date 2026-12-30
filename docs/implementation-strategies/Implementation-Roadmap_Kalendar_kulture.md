@@ -7,7 +7,7 @@
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED** (istorijski). Post-V1 paket CR-005–CR-020 = **PRODUCTION ACCEPTED 2026-12-30** (`f3545420`).
-**Verzija:** 1.0.63
+**Verzija:** 1.0.64
 **Datum:** 2026-12-30
 
 ---
@@ -81,6 +81,7 @@
 | 1.0.61 | 2026-12-29 | **Status only.** KK-SEC-001 produkcijski prihvaćen. Lokalna integracija KK lanca na `integrate/kk-cr-005-020` tehnički validirana. Nije na `main`. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.62 | 2026-12-29 | **Status only.** Evidentirani KK-PROD-TEST-DATA i KK-PROD-ARCHIVE. Vlasnik je potvrdio da na produkciji nema stvarnih događaja. Nijedan korak nije izvršen. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.63 | 2026-12-30 | **Status only.** Produkcijsko prihvatanje CR-005–CR-020 (PR #112, `f3545420`, batch 116). KK-PROD-TEST-DATA izvršeno. KK-PROD-ARCHIVE uspješno potvrđen. Dodat odjeljak o post-V1 paketu. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.64 | 2026-12-30 | **KK-SEC-002.** Evidentirana lokalna bezbjednosna korekcija. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 
@@ -481,6 +482,15 @@ Ovaj paket nije numerisana Faza 9.
 | **GD** | Vlasnik je potvrdio da GD na produkciji podržava JPEG, PNG i WebP. |
 | **KK-BUG-001** | Funkcionalni javni pristup uploadovanoj fotografiji na produkciji potvrdio je vlasnik 30.12.2026. Tehnički tip i odredište simboličkog linka nijesu potvrđeni, jer Tinker provjera nije dala upotrebljiv rezultat. Izostanak rezultata ne znači da je link neispravan. |
 | **Preostalo** | B3, MED-I4B, zastarjele `cultural_media` kolone, ADMIN-AUDIT-02, ADMIN-AUDIT-04 i KK-PDF-MODERATOR. Detalji: `docs/tehnicka-dokumentacija/kk-production-close-20261230.md`. |
+
+### KK-SEC-002 — autorizacija moderatorskih veza
+
+| Stavka | Opis |
+|--------|------|
+| **Status** | **LOCALLY IMPLEMENTED 2026-12-30.** Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. |
+| **Obuhvat** | Moderator povezuje, uklanja i premješta samo događaje aktivnog organizatora u manifestacijama istog organizatora. Mješovitim vezama upravlja urednik, a postojeće veze ostaju netaknute. Dok manifestacija ima povezan tuđi događaj u statusu Nacrt ili Na odobrenju, njen period mijenja samo urednik. Nema migracije. |
+| **Testovi** | Namjenski testovi 83/83 PASS, 1148 asercija (39 autorizacionih, 19 za zaštitu perioda i 25 konkurentnih MySQL). Planirana regresija prije dopune o periodu 232/232 PASS, 1920 asercija. KK kolekcija poslije završnog preciziranja 1504/1504 PASS, 9961 asercija. Lokalna provjera moderatorskog i uredničkog toka u pregledaču: PASS. |
+| **Preostalo** | Integracija, deploy i produkcijsko prihvatanje po odluci vlasnika. Detalji: `docs/tehnicka-dokumentacija/kk-sec-002-manifestation-link-authorization.md`. |
 
 ---
 

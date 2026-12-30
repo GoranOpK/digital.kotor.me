@@ -26,6 +26,17 @@ final class ManifestationWriter
         CulturalEventEntry::STATUS_PUBLISHED,
     ];
 
+    /**
+     * KK-SEC-002 — statusi Manifestacije iz koje Moderator smije premjestiti Događaj.
+     *
+     * @var list<string>
+     */
+    public const MODERATOR_MOVE_SOURCE_STATUSES = [
+        CulturalManifestation::STATUS_DRAFT,
+        CulturalManifestation::STATUS_RETURNED_FOR_REVISION,
+        CulturalManifestation::STATUS_PUBLISHED,
+    ];
+
     public function __construct(
         private readonly ManifestationCatalogGuard $catalogGuard,
         private readonly CulturalActivityEmitter $activityEmitter,
@@ -45,6 +56,26 @@ final class ManifestationWriter
      */
     public function createDraft(User $creator, array $data): CulturalManifestation
     {
+        return $this->createDraftInternal($creator, $data, null);
+    }
+
+    /**
+     * KK-SEC-002 — kreiranje nacrta u ime aktivnog Organizatora Moderatora.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function createDraftAsModerator(User $creator, array $data, int $organizerId): CulturalManifestation
+    {
+        $scope = new ModeratorManifestationLinkScope($creator, $organizerId);
+        $scope->assertOrganizer($data['organizer_id'] ?? null);
+        $scope->assertGrant();
+        $scope->assertCoversEventIds($data['event_entry_ids'] ?? []);
+
+        return $this->createDraftInternal($creator, $data, $scope);
+    }
+
+    private function createDraftInternal(User $creator, array $data, ?ModeratorManifestationLinkScope $scope): CulturalManifestation
+    {
         $naziv = trim((string) ($data['naziv'] ?? ''));
         if ($naziv === '') {
             throw new CulturalEventDomainException('Naziv Manifestacije je obavezan.');
@@ -61,7 +92,12 @@ final class ManifestationWriter
         $this->catalogGuard->assertOrganizerAllowedForNewLink($organizerId);
         $this->catalogGuard->assertCoverMediaAllowedForNewLink($coverMediaId);
 
-        $created = DB::transaction(function () use ($creator, $data, $naziv, $organizerId, $coverMediaId, $eventIds, $pair) {
+        $created = DB::transaction(function () use ($creator, $data, $naziv, $organizerId, $coverMediaId, $eventIds, $pair, $scope) {
+            if ($scope !== null) {
+                $this->lockScopedEvents($scope, $eventIds);
+                $scope->lockGrant();
+            }
+
             $manifestation = CulturalManifestation::create([
                 'naziv' => $naziv,
                 'opis' => $this->normalizeNullableText($data['opis'] ?? null),
@@ -106,6 +142,34 @@ final class ManifestationWriter
      */
     public function updateContent(CulturalManifestation $manifestation, User $actor, array $data): CulturalManifestation
     {
+        return $this->updateContentInternal($manifestation, $actor, $data, null);
+    }
+
+    /**
+     * KK-SEC-002 — moderatorska izmjena sadržaja sa zaštitom perioda.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function updateContentAsModerator(
+        CulturalManifestation $manifestation,
+        User $actor,
+        array $data,
+        int $organizerId,
+    ): CulturalManifestation {
+        return $this->updateContentInternal(
+            $manifestation,
+            $actor,
+            $data,
+            new ModeratorManifestationPeriodGuard($organizerId)
+        );
+    }
+
+    private function updateContentInternal(
+        CulturalManifestation $manifestation,
+        User $actor,
+        array $data,
+        ?ModeratorManifestationPeriodGuard $periodGuard,
+    ): CulturalManifestation {
         $this->assertCanMutateContent($manifestation);
 
         $organizerChanging = array_key_exists('organizer_id', $data)
@@ -129,7 +193,7 @@ final class ManifestationWriter
         $pair = $this->periodConsistency->pairFromPayload($data);
 
         $actionAt = now();
-        $updated = DB::transaction(function () use ($manifestation, $actor, $data, $organizerId, $coverMediaId, $pair) {
+        $updated = DB::transaction(function () use ($manifestation, $actor, $data, $organizerId, $coverMediaId, $pair, $periodGuard) {
             /** @var CulturalManifestation $locked */
             $locked = CulturalManifestation::query()
                 ->whereKey($manifestation->id)
@@ -139,6 +203,7 @@ final class ManifestationWriter
             $this->assertCanMutateContent($locked);
 
             if ($pair !== null) {
+                $periodGuard?->assertChangeAllowed($locked, $pair);
                 $this->periodConsistency->lockLinkedGraph((int) $locked->id);
                 $locked->period_start = $pair['period_start'];
                 $locked->period_end = $pair['period_end'];
@@ -250,13 +315,40 @@ final class ManifestationWriter
 
     public function linkEvent(CulturalManifestation $manifestation, int $eventEntryId, User $actor): CulturalManifestation
     {
+        return $this->linkEventInternal($manifestation, $eventEntryId, $actor, null);
+    }
+
+    public function linkEventAsModerator(
+        CulturalManifestation $manifestation,
+        int $eventEntryId,
+        User $actor,
+        int $organizerId,
+    ): CulturalManifestation {
+        return $this->linkEventInternal(
+            $manifestation,
+            $eventEntryId,
+            $actor,
+            new ModeratorManifestationLinkScope($actor, $organizerId)
+        );
+    }
+
+    private function linkEventInternal(
+        CulturalManifestation $manifestation,
+        int $eventEntryId,
+        User $actor,
+        ?ModeratorManifestationLinkScope $scope,
+    ): CulturalManifestation {
         $actionAt = now();
-        $linked = DB::transaction(function () use ($manifestation, $eventEntryId, $actor) {
+        $linked = DB::transaction(function () use ($manifestation, $eventEntryId, $actor, $scope) {
             /** @var CulturalManifestation $locked */
             $locked = CulturalManifestation::query()
                 ->whereKey($manifestation->id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            if ($scope !== null) {
+                $this->authorizeLocked($scope, $locked, $eventEntryId);
+            }
 
             $this->assertCanMutateLinks($locked);
             $this->linkEventsInternal($locked, [$eventEntryId], $actor->id);
@@ -289,13 +381,40 @@ final class ManifestationWriter
 
     public function unlinkEvent(CulturalManifestation $manifestation, int $eventEntryId, User $actor): CulturalManifestation
     {
+        return $this->unlinkEventInternal($manifestation, $eventEntryId, $actor, null);
+    }
+
+    public function unlinkEventAsModerator(
+        CulturalManifestation $manifestation,
+        int $eventEntryId,
+        User $actor,
+        int $organizerId,
+    ): CulturalManifestation {
+        return $this->unlinkEventInternal(
+            $manifestation,
+            $eventEntryId,
+            $actor,
+            new ModeratorManifestationLinkScope($actor, $organizerId)
+        );
+    }
+
+    private function unlinkEventInternal(
+        CulturalManifestation $manifestation,
+        int $eventEntryId,
+        User $actor,
+        ?ModeratorManifestationLinkScope $scope,
+    ): CulturalManifestation {
         $actionAt = now();
-        $unlinked = DB::transaction(function () use ($manifestation, $eventEntryId, $actor) {
+        $unlinked = DB::transaction(function () use ($manifestation, $eventEntryId, $actor, $scope) {
             /** @var CulturalManifestation $locked */
             $locked = CulturalManifestation::query()
                 ->whereKey($manifestation->id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            if ($scope !== null) {
+                $this->authorizeLocked($scope, $locked, $eventEntryId);
+            }
 
             $this->assertCanMutateLinks($locked);
 
@@ -355,11 +474,35 @@ final class ManifestationWriter
         int $eventEntryId,
         User $actor,
     ): CulturalManifestation {
+        return $this->moveEventInternal($targetManifestation, $eventEntryId, $actor, null);
+    }
+
+    public function moveEventAsModerator(
+        CulturalManifestation $targetManifestation,
+        int $eventEntryId,
+        User $actor,
+        int $organizerId,
+    ): CulturalManifestation {
+        return $this->moveEventInternal(
+            $targetManifestation,
+            $eventEntryId,
+            $actor,
+            new ModeratorManifestationLinkScope($actor, $organizerId)
+        );
+    }
+
+    private function moveEventInternal(
+        CulturalManifestation $targetManifestation,
+        int $eventEntryId,
+        User $actor,
+        ?ModeratorManifestationLinkScope $scope,
+    ): CulturalManifestation {
         $fromId = 0;
         $actionAt = now();
         $peek = CulturalEventEntry::query()->whereKey($eventEntryId)->first();
+        $scope?->assertCovers($peek);
         $sourceId = $peek?->manifestation_id !== null ? (int) $peek->manifestation_id : null;
-        $moved = DB::transaction(function () use ($targetManifestation, $eventEntryId, $actor, &$fromId, $sourceId) {
+        $moved = DB::transaction(function () use ($targetManifestation, $eventEntryId, $actor, &$fromId, $sourceId, $scope) {
             $this->periodConsistency->lockManifestationsByIds([
                 (int) $targetManifestation->id,
                 $sourceId,
@@ -369,6 +512,18 @@ final class ManifestationWriter
             $target = CulturalManifestation::query()
                 ->whereKey($targetManifestation->id)
                 ->firstOrFail();
+
+            if ($scope !== null) {
+                $scopedEntry = $this->authorizeLocked($scope, $target, $eventEntryId);
+                if ($scopedEntry->manifestation_id !== null) {
+                    // Ako se izvor promijenio poslije čitanja, ne uzima se nova brava mimo redosljeda.
+                    $sourceQuery = CulturalManifestation::query()->whereKey($scopedEntry->manifestation_id);
+                    if ((int) $scopedEntry->manifestation_id === $sourceId) {
+                        $sourceQuery->lockForUpdate();
+                    }
+                    $scope->assertCovers($sourceQuery->first());
+                }
+            }
 
             $this->assertCanMutateLinks($target);
 
@@ -402,6 +557,10 @@ final class ManifestationWriter
                 ->whereKey($entry->manifestation_id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            if ($scope !== null) {
+                $this->assertCanMutateLinks($source);
+            }
 
             $this->periodConsistency->lockOccurrencesOfEvents([(int) $entry->id]);
             $this->periodConsistency->assertEventFits($target, $entry);
@@ -496,6 +655,48 @@ final class ManifestationWriter
                 'Arhivirana Manifestacija ne dozvoljava izmjenu povezanih Događaja.'
             );
         }
+    }
+
+    /**
+     * KK-SEC-002 — konačna autorizacija nad zaključanim zapisima, prije domenskih provjera.
+     * Pozivalac već drži bravu nad Manifestacijom.
+     */
+    private function authorizeLocked(
+        ModeratorManifestationLinkScope $scope,
+        CulturalManifestation $locked,
+        int $eventEntryId,
+    ): CulturalEventEntry {
+        $scope->assertCovers($locked);
+        $entry = $this->lockScopedEvents($scope, [$eventEntryId])[0];
+        $scope->lockGrant();
+
+        return $entry;
+    }
+
+    /**
+     * @param  list<int>  $eventIds
+     * @return list<CulturalEventEntry>
+     */
+    private function lockScopedEvents(ModeratorManifestationLinkScope $scope, array $eventIds): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $eventIds)));
+        if ($ids === []) {
+            return [];
+        }
+        sort($ids, SORT_NUMERIC);
+
+        $entries = CulturalEventEntry::query()
+            ->whereIn('id', $ids)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+
+        foreach ($ids as $id) {
+            $scope->assertCovers($entries->get($id));
+        }
+
+        return $entries->values()->all();
     }
 
     /**

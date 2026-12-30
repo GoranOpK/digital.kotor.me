@@ -9,7 +9,7 @@
         <p><strong>Organizator:</strong> {{ $activeOrganizer->naziv }}</p>
         <p><strong>Opis:</strong> {{ $manifestation->opis ?: '—' }}</p>
         <p><strong>Web:</strong> {{ $manifestation->web_stranica ?: '—' }}</p>
-        <p><strong>Događaji:</strong> {{ $manifestation->events->count() }}</p>
+        <p><strong>Događaji:</strong> {{ $linkedEventsCount }}</p>
         @if($period)
             <p><strong>Period:</strong> {{ $period['start']->format('d.m.Y') }} – {{ $period['end']->format('d.m.Y') }}</p>
         @endif
