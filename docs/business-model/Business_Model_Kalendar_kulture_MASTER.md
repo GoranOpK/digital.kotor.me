@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.45
+**Verzija:** 1.1.46
 **Datum:** 2026-12-30
 
 ---
@@ -141,6 +141,7 @@
 | PATCH-122 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Zastarjeli PHASE 6B test usklađen sa CR-014. Završni rezultat KK kolekcije uz procesno učitan GD: 1421/1421 PASS, 8813 asercija, 0 failed, 0 skipped. Lokalno commitovano ovim odobrenim lokalnim commitom. Nije produkcija. |
 | PATCH-123 | 2026-12-29 | **Status only.** Poslovna pravila nijesu mijenjana. Vlasnik je prihvatio KK-UX-NAV bez dodatne praktične provjere običnog registrovanog korisnika. Praktična prijava tog korisnika nije izvršena i nije PASS. Prava ostaju potvrđena automatskim testovima. Nije produkcija. |
 | PATCH-124 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. Verzija 1.1.45. |
+| PATCH-125 | 2026-12-30 | **KK-SEC-002:** autorizacija povezivanja Događaja i Manifestacija. Dopunjen BM-MF-12; dodati BM-MF-29, BM-MF-30 i BM-MF-31 (zaštita perioda). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. Nije Change Request. Verzija 1.1.46. |
 
 Napomena:
 
@@ -658,7 +659,7 @@ Manifestacija može biti kreirana bez Događaja isključivo dok se nalazi u stat
 
 Organizator Manifestacije je opcioni podatak. Manifestacija može, ali ne mora biti povezana sa Organizatorom. Kada Organizator postoji, predstavlja nosioca ili partnera Manifestacije. Kada Organizator nije definisan, Manifestacija se smatra uredničkom odnosno platformskom Manifestacijom kojom upravlja Urednik.
 
-Manifestacija može objedinjavati Događaje različitih Organizatora i Događaje bez Organizatora. Organizator Manifestacije ne mora biti isti kao Organizator svih pripadajućih Događaja. Nepostojanje Organizatora ne sprečava kreiranje, slanje na odobrenje, objavu, otkazivanje ili arhiviranje Manifestacije.
+Manifestacija može objedinjavati Događaje različitih Organizatora i Događaje bez Organizatora. Organizator Manifestacije ne mora biti isti kao Organizator svih pripadajućih Događaja. Nepostojanje Organizatora ne sprečava kreiranje, slanje na odobrenje, objavu, otkazivanje ili arhiviranje Manifestacije. **PATCH-125 / KK-SEC-002:** vezama između različitih Organizatora upravlja Urednik (BM-MF-29).
 
 ### 3.3 Održavanje, lokacija i kategorije
 
@@ -753,7 +754,7 @@ Manifestacija može biti otkazana. Otkazivanje izvršava Moderator u aktivnom ko
 | BM-MF-09 | Manifestaciju može kreirati Moderator u ime svog Organizatora. Urednik može kreirati Manifestaciju u ime bilo kojeg Organizatora ili bez Organizatora (BM-03). Porijeklo toka = akter kreiranja (BM-MF-21), ne samo prisustvo Organizatora. |
 | BM-MF-10 | Manifestacija može biti sačuvana kao Nacrt i uređivana. **Moderator-kreirana:** za slanje na odobrenje mora ispunjavati BM-MF-02 i ostala pravila ovog poglavlja. **Urednik-kreirana:** Urednik čuva Nacrt / U pripremi i direktno objavljuje kada su ispunjeni uslovi objave (BM-MF-13 / BM-MF-22); bez samoodobravanja. |
 | BM-MF-11 | Statusi Manifestacije: Nacrt, Na odobrenju, Vraćena na doradu, Objavljena, Otkazana, Arhivirana. Nema statusa Odgođena. Odgađanje pripada Održavanju. Statusi Na odobrenju i Vraćena na doradu pripadaju **Moderator-kreiranom** toku odobravanja; Urednik-kreirana Manifestacija ne prolazi te statuse u redovnom toku (BM-MF-22). |
-| BM-MF-12 | Organizator Manifestacije je opcioni. Manifestacija može objedinjavati Događaje različitih Organizatora i Događaje bez Organizatora. Organizator MF ne mora biti isti kao Organizator svih Događaja. |
+| BM-MF-12 | Organizator Manifestacije je opcioni. Manifestacija može objedinjavati Događaje različitih Organizatora i Događaje bez Organizatora. Organizator MF ne mora biti isti kao Organizator svih Događaja. **PATCH-125 / KK-SEC-002:** veze između različitih Organizatora i veze Događaja bez Organizatora uspostavlja i mijenja isključivo Urednik (BM-MF-29). |
 | BM-MF-13 | Objava Manifestacije zahtijeva najmanje jedan Događaj i najmanje jedan pripadajući Događaj u statusu Objavljen. U programu Objavljene Manifestacije na javnom portalu prikazuju se Objavljeni Događaji; Otkazani Događaji ostaju prikazani uz oznaku „Otkazano“; završeni Objavljeni Događaji ostaju prikazani. Nacrti i događaji na odobrenju / vraćeni na doradu nisu javno vidljivi. Program se može postepeno dopunjavati. |
 | BM-MF-14 | Objavljenoj Manifestaciji dozvoljeno je dodavanje i uklanjanje Događaja bez promjene statusa Manifestacije i bez ponovnog odobravanja, uz uslov da Manifestacija zadrži najmanje jedan Objavljeni Događaj. Uklanjanje ne briše Događaj niti mijenja njegov status. |
 | BM-MF-15 | Životni ciklusi Manifestacije, Događaja i Održavanja su nezavisni. Promjena statusa Manifestacije ne mijenja automatski statuse Događaja ni Održavanja. |
@@ -770,6 +771,9 @@ Manifestacija može biti otkazana. Otkazivanje izvršava Moderator u aktivnom ko
 | BM-MF-26 | Sistem ne mijenja ručne datume automatski kada se promijene održavanja. Korisnik može izmijeniti ili obrisati ručne datume. |
 | BM-MF-27 | Javni i kalendarski prikaz koriste ručni period kada su oba datuma unesena; inače koriste automatski period. Nepotpun par ne pravi ručni period. |
 | BM-MF-28 | Kreiranje Manifestacije iz kalendara za današnji ili budući datum prenosi taj datum u oba polja perioda. Datum ostaje izmjenjiv. Pravila BM-MF-24 ostaju na snazi. |
+| BM-MF-29 | **KK-SEC-002. Usvojeno 30.12.2026. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno.** Moderator smije povezivati, uklanjati i premještati isključivo Događaje aktivnog Organizatora u Manifestacijama istog Organizatora. Pri premještanju izvorna i odredišna Manifestacija moraju pripadati aktivnom Organizatoru. Moderator ne smije premjestiti Događaj iz Manifestacije u statusu Na odobrenju, Otkazana ili Arhivirana. Mješovitim vezama upravlja Urednik, uz postojeća poslovna ograničenja. Postojeće mješovite veze ostaju netaknute i i dalje učestvuju u pravilima perioda, objave i javnog prikaza. |
+| BM-MF-30 | **KK-SEC-002. Usvojeno 30.12.2026. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno.** Izbor za povezivanje i premještanje nudi Moderatoru samo dozvoljene Događaje. Već povezani tuđi javno vidljivi Događaji prikazuju se samo za pregled. Pojedinačni podaci tuđih nejavnih Događaja se ne otkrivaju. Ako takav Događaj učestvuje u konfliktu perioda, Moderator dobija opšte obavještenje da je potrebna intervencija urednika. |
+| BM-MF-31 | **KK-SEC-002, dopuna. Usvojeno 30.12.2026. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno.** Dok Manifestacija sadrži povezan Događaj drugog Organizatora ili Događaj bez Organizatora u statusu Nacrt ili Na odobrenju, Moderator ne smije mijenjati početak ni završetak perioda niti prelaziti između automatskog i ručnog perioda. Tu izmjenu vrši samo Urednik. Objavljeni, otkazani, arhivirani i odbijeni Događaji ne zaključavaju period. Odlučuju samo pripadnost i status Događaja, bez obzira na njegove datume i broj termina. Ostale dozvoljene izmjene Moderatora ostaju dostupne, a zaštita prikaza iz BM-MF-30 ostaje nepromijenjena. |
 
 ## 5. Otvorena pitanja
 

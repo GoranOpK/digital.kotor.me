@@ -149,7 +149,7 @@ class CulturalModeratorManifestationUiTest extends TestCase
         $this->assertSame($this->orgA->id, $mf->organizer_id);
     }
 
-    public function test_cross_org_and_null_org_event_linking_allowed(): void
+    public function test_cross_org_and_null_org_event_linking_forbidden(): void
     {
         $this->setContext($this->modA, $this->orgA);
         $mf = $this->mfWriter->createDraft($this->editor, [
@@ -165,13 +165,13 @@ class CulturalModeratorManifestationUiTest extends TestCase
 
         $this->actingAs($this->modA)
             ->post(route('cultural-moderator-manifestations.events.link', $mf), ['event_entry_id' => $cross->id])
-            ->assertRedirect();
-        $this->assertSame($mf->id, $cross->fresh()->manifestation_id);
+            ->assertForbidden();
+        $this->assertNull($cross->fresh()->manifestation_id);
 
         $this->actingAs($this->modA)
             ->post(route('cultural-moderator-manifestations.events.link', $mf), ['event_entry_id' => $noOrg->id])
-            ->assertRedirect();
-        $this->assertSame($mf->id, $noOrg->fresh()->manifestation_id);
+            ->assertForbidden();
+        $this->assertNull($noOrg->fresh()->manifestation_id);
     }
 
     public function test_submit_pending_lock_no_return_no_publish_returned_resubmit(): void
@@ -234,7 +234,7 @@ class CulturalModeratorManifestationUiTest extends TestCase
             ->put(route('cultural-moderator-manifestations.update', $mf->fresh()), ['naziv' => 'Hack'])
             ->assertForbidden();
 
-        $free = $this->eventWriter->createDraft($this->editor, ['naslov' => 'Free link']);
+        $free = $this->eventWriter->createDraft($this->editor, ['naslov' => 'Free link', 'organizer_id' => $this->orgA->id]);
         $this->actingAs($this->modA)
             ->post(route('cultural-moderator-manifestations.events.link', $mf->fresh()), [
                 'event_entry_id' => $free->id,
@@ -265,7 +265,7 @@ class CulturalModeratorManifestationUiTest extends TestCase
             'organizer_id' => $this->orgA->id,
         ]);
 
-        $cancelled = $this->makePublishedEvent('C');
+        $cancelled = $this->makePublishedEvent('C', $this->orgA->id);
         $this->eventLifecycle->cancel($cancelled->fresh(), $this->editor, 'x');
 
         $this->actingAs($this->modA)

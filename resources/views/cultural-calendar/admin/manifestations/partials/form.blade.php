@@ -3,6 +3,8 @@
     $contentEditable = $contentEditable ?? true;
     $showOrganizerPicker = $showOrganizerPicker ?? true;
     $activeOrganizer = $activeOrganizer ?? null;
+    // KK-SEC-002: zaključan period šalje samo moderatorski prikaz.
+    $periodLocked = $periodLocked ?? false;
 @endphp
 
 <div class="space-y-6 kk-padded-fields" data-kk-padded-fields>
@@ -63,6 +65,22 @@
         </div>
     @endif
 
+    @if($periodLocked)
+    {{-- Onemogućena polja se ne šalju, pa čuvanje ostalih izmjena ne dira period. --}}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        @foreach(['period_start' => 'Početak perioda', 'period_end' => 'Završetak perioda'] as $field => $label)
+            <div>
+                <label for="{{ $field }}" class="block text-sm font-medium text-gray-700 mb-2">{{ $label }}</label>
+                <input type="date" id="{{ $field }}" value="{{ $manifestation->{$field}?->toDateString() ?? '' }}"
+                       disabled aria-describedby="period_locked_notice"
+                       class="w-full rounded-md border-gray-300 bg-gray-100 text-gray-500 shadow-sm">
+            </div>
+        @endforeach
+    </div>
+    <p id="period_locked_notice" class="rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 text-sm">
+        {{ \App\Services\CulturalManifestationDomain\ModeratorManifestationPeriodGuard::MESSAGE }}
+    </p>
+    @else
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
             <label for="period_start" class="block text-sm font-medium text-gray-700 mb-2">Početak perioda</label>
@@ -82,6 +100,7 @@
         </div>
     </div>
     <p class="text-sm text-gray-500">Oba polja prazna ostavljaju automatski period. Jedan popunjen datum nije dozvoljen.</p>
+    @endif
 
     <div>
         @include('cultural-calendar.partials.event-cover-field', [

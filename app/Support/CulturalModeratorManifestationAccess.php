@@ -100,6 +100,16 @@ final class CulturalModeratorManifestationAccess
         abort_unless(self::canMutateLinks($user, $manifestation), 403);
     }
 
+    /**
+     * KK-SEC-002 — vraća aktivnog Organizatora za konačnu provjeru u transakciji.
+     */
+    public static function authorizeLinkMutation(User $user, CulturalManifestation $manifestation): int
+    {
+        self::assertCanMutateLinks($user, $manifestation);
+
+        return (int) $manifestation->organizer_id;
+    }
+
     public static function canCancel(User $user, CulturalManifestation $manifestation): bool
     {
         return self::canAccessManifestation($user, $manifestation)

@@ -130,11 +130,8 @@ class CulturalModeratorEventEntryController extends Controller
 
         try {
             $payload = $request->domainPayload();
-            $rows = $this->occurrenceGenerator->preview(
-                $payload,
-                null,
-                isset($payload['manifestation_id']) ? (int) $payload['manifestation_id'] : null,
-            );
+            // KK-SEC-002: novi moderatorski događaj nema Manifestaciju; ulaz iz zahtjeva se zanemaruje.
+            $rows = $this->occurrenceGenerator->preview($payload);
         } catch (CulturalEventDomainException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }

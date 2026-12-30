@@ -19,6 +19,11 @@
         <div class="mb-4 rounded-md bg-green-50 border border-green-200 text-green-800 px-4 py-3">{{ session('status') }}</div>
     @endif
     @include('cultural-calendar.partials.manifestation-period-warning')
+    @if($hasHiddenPeriodConflicts)
+        <div class="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 text-sm">
+            Potrebna je intervencija urednika. Period manifestacije nije usklađen sa terminima povezanih događaja kojima upravlja urednik. Slanje na odobrenje i objava nijesu mogući dok se period i termini ne usklade.
+        </div>
+    @endif
     @if($errors->any())
         <div class="mb-4 rounded-md bg-red-50 border border-red-200 text-red-800 px-4 py-3">
             <ul class="list-disc list-inside">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
@@ -47,6 +52,7 @@
             @include('cultural-calendar.admin.manifestations.partials.form', [
                 'manifestation' => $manifestation,
                 'contentEditable' => true,
+                'periodLocked' => $periodLocked,
                 'showOrganizerPicker' => false,
                 'activeOrganizer' => $activeOrganizer,
                 'organizers' => collect(),
@@ -68,6 +74,9 @@
     @include('cultural-calendar.admin.manifestations.partials.events', [
         'manifestation' => $manifestation,
         'linksEditable' => $linksEditable,
+        'linkedEvents' => $linkedEvents,
+        'linkScopeOrganizerId' => (int) $activeOrganizer->id,
+        'hiddenLinkedEventsCount' => $hiddenLinkedEventsCount,
         'linkableEvents' => $linkableEvents,
         'moveCandidates' => $moveCandidates,
         'routeLink' => route('cultural-moderator-manifestations.events.link', $manifestation),
