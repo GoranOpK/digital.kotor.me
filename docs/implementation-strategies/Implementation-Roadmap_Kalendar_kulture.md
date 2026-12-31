@@ -6,8 +6,8 @@
 **Naziv:** Implementation Roadmap — Kalendar kulture V1  
 **Feature ID:** FT-001 (+ FT-003 / KK-TS-012)  
 **Modul:** Kalendar kulture  
-**Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED** (istorijski). Post-V1 paket CR-005–CR-020 = **PRODUCTION ACCEPTED 2026-12-30** (`f3545420`). CR-021 = **lokalno implementiran i lokalna validacija prihvaćena 2026-12-31**, nije produkcija.
-**Verzija:** 1.0.67
+**Status dokumenta:** Active — **Kalendar kulture V1 COMPLETE**; **V1 TECHNICAL VERIFICATION = PASS**; **V1 FULL-SYSTEM CROSS-VALIDATION = PASS**; **FINAL FULL REGRESSION = GREEN**; **BLOCKS V1 CLOSEOUT = NO**. MED = FORMALLY CLOSED. B3 = DEFERRED / NON-BLOCKING / POST-V1. MED-I4B = DEFERRED / NON-BLOCKING PROJECT ASSET WORK. Repository HEAD `4595a14` = COMMITTED / PUSHED; production deploy ovog HEAD-a = **NOT CONFIRMED** (istorijski). Post-V1 paket CR-005–CR-020 = **PRODUCTION ACCEPTED 2026-12-30** (`f3545420`). CR-021 = **PRODUCTION ACCEPTED / Closed 2026-12-31** (PR #116, `0e8c4522`).
+**Verzija:** 1.0.68
 **Datum:** 2026-12-31
 
 ---
@@ -85,6 +85,7 @@
 | 1.0.65 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.66 | 2026-12-31 | **CR-021.** Automatsko arhiviranje manifestacija sa automatskim periodom. Lokalno implementirano. Nije commitovano. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 | 1.0.67 | 2026-12-31 | **Status only.** Vlasnik je prihvatio lokalnu validaciju CR-021 i odobrio commit. KK kolekcija 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. Lokalne praktične provjere izvršene. Lična praktična provjera vlasnika nije izvršena i nije PASS. Nije produkcija. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
+| 1.0.68 | 2026-12-31 | **Status only.** Vlasnik je 31.12.2026 produkcijski prihvatio CR-021 (PR #116, `0e8c4522a91b46fe78309c0325596e327b2bda67`). Status Closed. KK testovi 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. Produkcijska tabela manifestacija prije deploya: 0 zapisa. Deploy uspješan. Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. Detaljni scenariji arhiviranja provjereni su lokalno, bez kreiranja testnih podataka na produkciji. V1 ostaje COMPLETE / CLOSED. Nema Faze 9. |
 
 ---
 
@@ -499,10 +500,10 @@ Ovaj paket nije numerisana Faza 9.
 
 | Stavka | Opis |
 |--------|------|
-| **Status** | **In Progress.** Lokalno implementiran 31.12.2026 na `feature/cr-021-automatic-manifestation-archive`. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. Nije produkcija. |
+| **Status** | **PRODUCTION ACCEPTED / Closed 2026-12-31.** Vlasnik je 31.12.2026 produkcijski prihvatio CR-021 (PR #116, `0e8c4522a91b46fe78309c0325596e327b2bda67`). |
 | **Obuhvat** | Javni skup programa i automatskog perioda, odvojena odluka o arhiviranju, zabrana objave Događaja povezanog sa Arhiviranom MF, uredničko izdvajanje, READ-ONLY pregled. Nema migracije. |
-| **Testovi** | Namjenski 14/14 PASS, 94 asercije. Povezana regresija 158/158 PASS, 1602 asercije. KK kolekcija nad konačnom verzijom: 1518/1518 PASS, 10055 asercija. Konkurentni MySQL testovi: 60/60 PASS, 588 asercija. Lokalne praktične provjere izvršene. Lična praktična provjera vlasnika nije izvršena i nije PASS. |
-| **Preostalo** | Integracija, deploy i produkcijsko prihvatanje čekaju odluku vlasnika. Prije deploya treba, uz odobrenje, pregledati produkcijske zapise samo čitanjem. Detalji: `docs/tehnicka-dokumentacija/cr-021-automatic-manifestation-archive.md`. |
+| **Testovi** | Namjenski 14/14 PASS, 94 asercije. Povezana regresija 158/158 PASS, 1602 asercije. KK kolekcija nad konačnom verzijom: 1518/1518 PASS, 10055 asercija. Konkurentni MySQL testovi: 60/60 PASS, 588 asercija. Lokalne praktične provjere izvršene. Lična praktična provjera vlasnika prije produkcije nije izvršena i nije PASS. Produkcijska tabela manifestacija prije deploya: 0 zapisa. Deploy uspješan. Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. Detaljni scenariji arhiviranja provjereni su lokalno, bez kreiranja testnih podataka na produkciji. |
+| **Preostalo** | Nema preostalog produkcijskog koraka za CR-021. Detalji: `docs/tehnicka-dokumentacija/cr-021-automatic-manifestation-archive.md`. |
 
 ---
 

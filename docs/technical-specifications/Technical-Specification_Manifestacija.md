@@ -7,7 +7,7 @@
 **Funkcionalna cjelina:** Manifestacija  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.18
+**Verzija:** 0.1.19
 **Datum:** 2026-12-31
 
 ---
@@ -36,6 +36,7 @@
 | 0.1.16 | 2026-12-30 | **KK-SEC-002 lokalno.** Moderatorske veze ograničene na aktivnog Organizatora; zabrana moderatorskog premještanja iz zaključane izvorne MF; zaštita perioda MF sa tuđim Događajima u statusu `draft` ili `pending_approval` (§4.6, §5). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. |
 | 0.1.17 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. |
 | 0.1.18 | 2026-12-31 | **CR-021 lokalno.** Javni skup programa i automatskog perioda, odluka o arhiviranju odvojena od javnog perioda, zabrana objave Događaja povezanog sa Arhiviranom MF, uredničko izdvajanje nacrta ili Događaja na odobrenju, READ-ONLY pregled. Nema migracije. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. Nije produkcija. |
+| 0.1.19 | 2026-12-31 | **Status only.** Vlasnik je 31.12.2026 produkcijski prihvatio CR-021 (PR #116, `0e8c4522a91b46fe78309c0325596e327b2bda67`). Status Closed. KK testovi 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. Produkcijska tabela manifestacija prije deploya: 0 zapisa. Deploy uspješan. Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. Detaljni scenariji arhiviranja provjereni su lokalno, bez kreiranja testnih podataka na produkciji. |
 
 Napomena:
 

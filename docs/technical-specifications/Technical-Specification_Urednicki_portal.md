@@ -8,7 +8,7 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.54
+**Verzija:** 1.0.55
 **Datum:** 2026-12-31
 
 ---
@@ -86,6 +86,7 @@
 | 1.0.52 | 2026-12-30 | **KK-SEC-002 lokalno.** Moderatorski prikaz i autorizacija veza Događaj–Manifestacija; zaključavanje perioda (§10.11). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. |
 | 1.0.53 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. |
 | 1.0.54 | 2026-12-31 | **CR-021 lokalno.** Urednik vidi razlog čekanja arhiviranja. Na Arhiviranoj Manifestaciji može izričito izdvojiti nacrt ili Događaj na odobrenju. Objava Događaja povezanog sa Arhiviranom MF se odbija. Moderator vidi samo opšte obavještenje. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. Nije produkcija. |
+| 1.0.55 | 2026-12-31 | **Status only.** Vlasnik je 31.12.2026 produkcijski prihvatio CR-021 (PR #116, `0e8c4522a91b46fe78309c0325596e327b2bda67`). Status Closed. KK testovi 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. Produkcijska tabela manifestacija prije deploya: 0 zapisa. Deploy uspješan. Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. Detaljni scenariji arhiviranja provjereni su lokalno, bez kreiranja testnih podataka na produkciji. |
 
 ---
 
