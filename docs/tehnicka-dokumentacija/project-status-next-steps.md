@@ -1,6 +1,6 @@
 # Status projekta i indeks dokumentacije
 
-**Poslednje ažuriranje:** 2026-12-30
+**Poslednje ažuriranje:** 2026-12-31
 
 Portal **digital.kotor.me** — Laravel 12 aplikacija Opštine Kotor. **Konceptualni model:** [platforma + cjeline](architecture-overview.md#konceptualni-model-projekta-važeće) — trenutno produkcija: biblioteka dokumenata (platforma), kalendar kulture, Podrška ženskom preduzetništvu. Hosting: Plesk.
 
@@ -19,6 +19,7 @@ Pregled po **cjelinama** (v. [architecture-overview.md](architecture-overview.md
 | **Kalendar kulture** | V1 pregled, admin, newsletter | **Produkcija (V1 baseline)** | [cultural-calendar.md](cultural-calendar.md) |
 | **Kalendar kulture** | Paket CR-005–CR-020 i povezane korekcije | **Produkcija.** Vlasnik je 30.12.2026 prihvatio paket na `f3545420` (PR #112). KK-SEC-001 (PR #111) prihvaćen je 29.12.2026. | [kk-production-close-20261230.md](kk-production-close-20261230.md), [cultural-calendar.md](cultural-calendar.md), [Change-Request-Register.md](../change-requests/Change-Request-Register.md), [kk-sec-001-admin-seeders.md](kk-sec-001-admin-seeders.md) |
 | **Kalendar kulture** | KK-SEC-002 autorizacija moderatorskih veza | **Produkcija.** Vlasnik je 30.12.2026 prihvatio KK-SEC-002 na `6dcfa326` (PR #114). | [kk-sec-002-manifestation-link-authorization.md](kk-sec-002-manifestation-link-authorization.md) |
+| **Kalendar kulture** | CR-021 automatsko arhiviranje manifestacija | **Lokalna validacija prihvaćena.** Lokalno commitovan. Nije produkcija. | [cr-021-automatic-manifestation-archive.md](cr-021-automatic-manifestation-archive.md) |
 | **Podrška ženskom preduzetništvu** | Prijave (1a/1b, biznis plan) | **Produkcija** | [application-lifecycle.md](application-lifecycle.md) |
 | **Podrška ženskom preduzetništvu** | Evaluacija i komisija | **Produkcija** | [application-lifecycle.md](application-lifecycle.md) |
 | **Podrška ženskom preduzetništvu** | Ugovori i izvještaji | **Produkcija** (osnovni tok) | [application-lifecycle.md](application-lifecycle.md) |
@@ -35,8 +36,8 @@ Pregled po **cjelinama** (v. [architecture-overview.md](architecture-overview.md
 
 ## Kalendar kulture — jedinstvena evidencija otvorenih, odloženih i djelimično validiranih zadataka
 
-**Datum evidencije:** 2026-12-30
-**Prihvaćeni HEAD:** `f35454202174b11b62865590f328eac655b206b9`. Lokalni `main`, GitHub i produkcija bili su usklađeni.
+**Datum evidencije:** 2026-12-31
+**Prihvaćeni HEAD:** `f35454202174b11b62865590f328eac655b206b9`. Lokalni `main`, GitHub i produkcija bili su usklađeni. KK-SEC-002 je zatim prihvaćen na `6dcfa326`. CR-021 je lokalno implementiran i nije produkcija.
 **Integracija:** KK-SEC-001 kroz PR #111; CR-005–CR-020 kroz PR #112.
 **Detalji:** [kk-production-close-20261230.md](kk-production-close-20261230.md).
 
@@ -55,6 +56,7 @@ Pregled po **cjelinama** (v. [architecture-overview.md](architecture-overview.md
 | **KK-PROD-ARCHIVE** | **Završeno.** Vlasnik je 30.12.2026 potvrdio uspješnu produkcijsku provjeru automatskog arhiviranja. | Nema. |
 | **Zaseban nalaz uz KK-SEC-002** | **Otvoren nalaz, bez odobrene korekcije.** Pri moderatorskoj izmjeni sadržaja i otkazivanju manifestacije autorizacija se provjerava samo prije transakcije. Detalji: [kk-sec-002-manifestation-link-authorization.md](kk-sec-002-manifestation-link-authorization.md), §7. | Odluka vlasnika o širem obuhvatu korekcije. |
 | **KK-SEC-002** | **Produkcijski prihvaćen.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Namjenski testovi 83/83 PASS, 1148 asercija (39 autorizacionih, 19 za zaštitu perioda i 25 konkurentnih MySQL). Planirana regresija prije dopune o periodu 232/232 PASS, 1920 asercija. Lokalna validacija KK kolekcije 1504/1504 PASS, 9961 asercija. Lokalna provjera moderatorskog i uredničkog toka u pregledaču: PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. | Nema preostalog produkcijskog koraka. Usklađivanje nacrta uputstva KK-PDF-MODERATOR. |
+| **CR-021** | **Lokalna validacija prihvaćena.** Automatsko arhiviranje manifestacija sa automatskim periodom. KK kolekcija nad konačnom verzijom 1518/1518 PASS, 10055 asercija. Konkurentni MySQL testovi 60/60 PASS, 588 asercija. Lokalne praktične provjere izvršene. Lična praktična provjera vlasnika nije izvršena i nije PASS. Lokalno commitovan. Nije produkcija. | Integracija, deploy i produkcijsko prihvatanje čekaju odluku vlasnika. Prije deploya, uz odobrenje, READ-ONLY pregled produkcijskih zapisa. |
 | **B3, MED-I4B, `cultural_media` cleanup, ADMIN-AUDIT-02, ADMIN-AUDIT-04, KK-PDF-MODERATOR** | Nepromijenjeno, prema odjeljku E. Uklanjanje 13 legacy događaja ne zatvara B3. | Prema odjeljku E. |
 | **V1-HEAD-PROD** | Potvrđeni produkcijski HEAD je `f3545420`, koji u istoriji sadrži `4595a14`. Zaseban deploy samog `4595a14` nije potvrđen. | Nema. |
 

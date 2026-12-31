@@ -459,6 +459,8 @@ Route::middleware(['auth', 'verified', 'module_access_restrict', 'mmsp_test_acce
             ->name('cultural-manifestations.events.link');
         Route::post('/kalendar-kulture/kanonske-manifestacije/{kanonska_manifestacija}/dogadjaji/unlink', [CulturalManifestationController::class, 'unlinkEvent'])
             ->name('cultural-manifestations.events.unlink');
+        Route::post('/kalendar-kulture/kanonske-manifestacije/{kanonska_manifestacija}/dogadjaji/izdvoji', [CulturalManifestationController::class, 'detachUnpublishedEvent'])
+            ->name('cultural-manifestations.events.detach');
         Route::post('/kalendar-kulture/kanonske-manifestacije/{kanonska_manifestacija}/dogadjaji/move', [CulturalManifestationController::class, 'moveEvent'])
             ->name('cultural-manifestations.events.move');
 

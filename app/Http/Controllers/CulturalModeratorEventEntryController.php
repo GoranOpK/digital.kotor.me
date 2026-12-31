@@ -294,7 +294,7 @@ class CulturalModeratorEventEntryController extends Controller
         $user = auth()->user();
         CulturalModeratorEventAccess::assertCanAccessEntry($user, $moderator_dogadjaj);
 
-        $moderator_dogadjaj->load(['organizer', 'category', 'coverMedia', 'tags', 'occurrences.location']);
+        $moderator_dogadjaj->load(['organizer', 'category', 'coverMedia', 'tags', 'occurrences.location', 'manifestation']);
 
         if ($moderator_dogadjaj->isPendingApproval()) {
             return view('cultural-calendar.moderator-events.show-pending', [

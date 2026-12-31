@@ -206,7 +206,7 @@ final class CulturalPublicSearchQuery
                 )
                 ->withCount([
                     'events as published_events_count' => function ($events): void {
-                        $events->where('status', CulturalEventEntry::STATUS_PUBLISHED);
+                        $this->manifestationQuery->constrainPublicProgramEvents($events);
                     },
                 ])
                 ->with(['coverMedia', 'organizer'])

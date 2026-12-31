@@ -44,6 +44,7 @@ final class ManifestationPeriodCalculator
 
     /**
      * Read-side helper: period from already-loaded relevant OCC (no DB query).
+     * Kraj je najkasniji stvarni završetak, ne završetak termina koji posljednji počinje.
      *
      * @param  Collection<int, CulturalOccurrence>  $occurrences
      * @return array{start: CarbonInterface, end: CarbonInterface}|null
@@ -54,31 +55,32 @@ final class ManifestationPeriodCalculator
             return null;
         }
 
-        $sorted = $occurrences->sort(function (CulturalOccurrence $a, CulturalOccurrence $b): int {
-            $dateCmp = strcmp($this->dateKey($a), $this->dateKey($b));
-            if ($dateCmp !== 0) {
-                return $dateCmp;
+        $start = null;
+        $end = null;
+
+        foreach ($occurrences as $occurrence) {
+            if (! $occurrence instanceof CulturalOccurrence) {
+                continue;
             }
 
-            $timeA = trim((string) ($a->vrijeme_od ?? '')) ?: '00:00:00';
-            $timeB = trim((string) ($b->vrijeme_od ?? '')) ?: '00:00:00';
-            $timeCmp = strcmp($timeA, $timeB);
-            if ($timeCmp !== 0) {
-                return $timeCmp;
+            $occurrenceStart = $this->startAt($occurrence);
+            $occurrenceEnd = $occurrence->expiresAt();
+
+            if ($start === null || $occurrenceStart->lt($start)) {
+                $start = $occurrenceStart;
             }
+            if ($end === null || $occurrenceEnd->gt($end)) {
+                $end = $occurrenceEnd;
+            }
+        }
 
-            return $a->id <=> $b->id;
-        })->values();
-
-        $first = $sorted->first();
-        $last = $sorted->last();
-        if (! $first instanceof CulturalOccurrence || ! $last instanceof CulturalOccurrence) {
+        if ($start === null || $end === null) {
             return null;
         }
 
         return [
-            'start' => $this->startAt($first),
-            'end' => $this->endAt($last),
+            'start' => $start,
+            'end' => $end,
         ];
     }
 
@@ -102,6 +104,42 @@ final class ManifestationPeriodCalculator
     }
 
     /**
+     * Javni skup: objavljeni, otkazani i arhivirani sa sačuvanim javnim porijeklom.
+     */
+    public function isPublicProgramEvent(CulturalEventEntry $entry): bool
+    {
+        if (in_array($entry->status, CulturalEventEntry::PUBLICLY_VISIBLE_STATUSES, true)) {
+            return true;
+        }
+
+        return $entry->status === CulturalEventEntry::STATUS_ARCHIVED
+            && in_array($entry->archived_from_status, CulturalEventEntry::ARCHIVED_FROM_STATUSES, true);
+    }
+
+    public function occurrenceCountsTowardPeriod(CulturalEventEntry $entry, CulturalOccurrence $occurrence): bool
+    {
+        if (! $this->isPublicProgramEvent($entry)) {
+            return false;
+        }
+
+        if (! in_array($occurrence->status, [
+            CulturalOccurrence::STATUS_PLANNED,
+            CulturalOccurrence::STATUS_FINISHED,
+        ], true)) {
+            return false;
+        }
+
+        $cancelledOrigin = $entry->status === CulturalEventEntry::STATUS_CANCELLED
+            || $entry->archived_from_status === CulturalEventEntry::STATUS_CANCELLED;
+
+        if ($cancelledOrigin && $occurrence->status !== CulturalOccurrence::STATUS_FINISHED) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Batch load relevant OCC for many MF IDs (same filters as relevantOccurrences).
      *
      * @param  list<int|string>  $manifestationIds
@@ -121,11 +159,26 @@ final class ManifestationPeriodCalculator
             ->from($occTable)
             ->join($entryTable, "{$entryTable}.id", '=', "{$occTable}.event_entry_id")
             ->whereIn("{$entryTable}.manifestation_id", $ids)
-            ->where("{$entryTable}.status", CulturalEventEntry::STATUS_PUBLISHED)
-            ->whereNotIn("{$occTable}.status", [
-                CulturalOccurrence::STATUS_CANCELLED,
-                CulturalOccurrence::STATUS_POSTPONED,
+            ->where(function ($query) use ($entryTable): void {
+                $query->whereIn("{$entryTable}.status", CulturalEventEntry::PUBLICLY_VISIBLE_STATUSES)
+                    ->orWhere(function ($archived) use ($entryTable): void {
+                        $archived->where("{$entryTable}.status", CulturalEventEntry::STATUS_ARCHIVED)
+                            ->whereIn("{$entryTable}.archived_from_status", CulturalEventEntry::ARCHIVED_FROM_STATUSES);
+                    });
+            })
+            ->whereIn("{$occTable}.status", [
+                CulturalOccurrence::STATUS_PLANNED,
+                CulturalOccurrence::STATUS_FINISHED,
             ])
+            ->where(function ($query) use ($entryTable, $occTable): void {
+                $query->where(function ($open) use ($entryTable): void {
+                    $open->where("{$entryTable}.status", '!=', CulturalEventEntry::STATUS_CANCELLED)
+                        ->where(function ($origin) use ($entryTable): void {
+                            $origin->whereNull("{$entryTable}.archived_from_status")
+                                ->orWhere("{$entryTable}.archived_from_status", '!=', CulturalEventEntry::STATUS_CANCELLED);
+                        });
+                })->orWhere("{$occTable}.status", CulturalOccurrence::STATUS_FINISHED);
+            })
             ->orderBy("{$occTable}.datum")
             ->orderByRaw("COALESCE(NULLIF(TRIM({$occTable}.vrijeme_od), ''), '00:00:00')")
             ->orderBy("{$occTable}.id")
@@ -138,6 +191,78 @@ final class ManifestationPeriodCalculator
         return $rows
             ->groupBy(fn (CulturalOccurrence $occurrence): int => (int) $occurrence->getAttribute('period_manifestation_id'))
             ->map(fn (Collection $group): Collection => $group->values());
+    }
+
+    /**
+     * Datumi otkazanih i odgođenih termina javnog skupa. Ne ulaze u prikazani period.
+     *
+     * @return array{start: CarbonInterface, end: CarbonInterface}|null
+     */
+    public function cancelledProgramWindow(CulturalManifestation $manifestation): ?array
+    {
+        if ($this->hasCompleteManualPeriod($manifestation)) {
+            return null;
+        }
+
+        if ($this->calculate($manifestation) !== null) {
+            return null;
+        }
+
+        $dates = $this->publicOccurrenceDates($manifestation, [
+            CulturalOccurrence::STATUS_CANCELLED,
+            CulturalOccurrence::STATUS_POSTPONED,
+        ]);
+
+        if ($dates === []) {
+            return null;
+        }
+
+        $timezone = (string) config('app.timezone');
+
+        return [
+            'start' => Carbon::parse($dates[0], $timezone)->startOfDay(),
+            'end' => Carbon::parse($dates[array_key_last($dates)], $timezone)->endOfDay(),
+        ];
+    }
+
+    public function hasAnyPublicOccurrenceDate(CulturalManifestation $manifestation): bool
+    {
+        return $this->publicOccurrenceDates($manifestation, null) !== [];
+    }
+
+    /**
+     * @param  list<string>|null  $statuses
+     * @return list<string>
+     */
+    private function publicOccurrenceDates(CulturalManifestation $manifestation, ?array $statuses): array
+    {
+        $entryTable = (new CulturalEventEntry)->getTable();
+        $occTable = (new CulturalOccurrence)->getTable();
+
+        $query = CulturalOccurrence::query()
+            ->from($occTable)
+            ->join($entryTable, "{$entryTable}.id", '=', "{$occTable}.event_entry_id")
+            ->where("{$entryTable}.manifestation_id", $manifestation->id)
+            ->where(function ($status) use ($entryTable): void {
+                $status->whereIn("{$entryTable}.status", CulturalEventEntry::PUBLICLY_VISIBLE_STATUSES)
+                    ->orWhere(function ($archived) use ($entryTable): void {
+                        $archived->where("{$entryTable}.status", CulturalEventEntry::STATUS_ARCHIVED)
+                            ->whereIn("{$entryTable}.archived_from_status", CulturalEventEntry::ARCHIVED_FROM_STATUSES);
+                    });
+            });
+
+        if ($statuses !== null) {
+            $query->whereIn("{$occTable}.status", $statuses);
+        }
+
+        return $query
+            ->orderBy("{$occTable}.datum")
+            ->pluck("{$occTable}.datum")
+            ->map(fn (mixed $datum): string => $this->dateOnly($datum) ?? '')
+            ->filter(fn (string $datum): bool => $datum !== '')
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**
@@ -179,61 +304,17 @@ final class ManifestationPeriodCalculator
         return $text === '' ? null : Carbon::parse($text)->toDateString();
     }
 
-    private function dateKey(CulturalOccurrence $occurrence): string
-    {
-        $datum = $occurrence->datum;
-
-        return $datum instanceof CarbonInterface
-            ? $datum->format('Y-m-d')
-            : Carbon::parse((string) $datum)->format('Y-m-d');
-    }
-
     private function startAt(CulturalOccurrence $occurrence): CarbonInterface
     {
-        return $this->atTimeOrDayBoundary($occurrence, endOfDay: false);
-    }
-
-    private function endAt(CulturalOccurrence $occurrence): CarbonInterface
-    {
-        if ($this->hasTime($occurrence->vrijeme_do)) {
-            $date = $this->dateKey($occurrence);
-            $time = $this->normalizeTime((string) $occurrence->vrijeme_do);
-
-            return Carbon::parse($date.' '.$time, (string) config('app.timezone'));
+        $start = $occurrence->startsAt();
+        if ($start !== null) {
+            return $start;
         }
 
-        return $this->atTimeOrDayBoundary($occurrence, endOfDay: true);
-    }
+        $date = $occurrence->datum instanceof CarbonInterface
+            ? $occurrence->datum->format('Y-m-d')
+            : Carbon::parse((string) $occurrence->datum)->format('Y-m-d');
 
-    private function atTimeOrDayBoundary(CulturalOccurrence $occurrence, bool $endOfDay): CarbonInterface
-    {
-        $date = Carbon::parse($this->dateKey($occurrence), (string) config('app.timezone'));
-
-        if ($this->hasTime($occurrence->vrijeme_od)) {
-            $time = $this->normalizeTime((string) $occurrence->vrijeme_od);
-
-            return Carbon::parse($date->format('Y-m-d').' '.$time, (string) config('app.timezone'));
-        }
-
-        return $endOfDay ? $date->copy()->endOfDay() : $date->copy()->startOfDay();
-    }
-
-    private function hasTime(mixed $value): bool
-    {
-        if ($value === null) {
-            return false;
-        }
-
-        return trim((string) $value) !== '';
-    }
-
-    private function normalizeTime(string $value): string
-    {
-        $parts = explode(':', trim($value));
-        $h = (int) ($parts[0] ?? 0);
-        $m = (int) ($parts[1] ?? 0);
-        $s = (int) ($parts[2] ?? 0);
-
-        return sprintf('%02d:%02d:%02d', $h, $m, $s);
+        return Carbon::parse($date, (string) config('app.timezone'))->startOfDay();
     }
 }

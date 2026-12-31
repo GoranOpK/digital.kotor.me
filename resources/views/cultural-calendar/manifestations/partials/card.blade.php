@@ -3,6 +3,10 @@
         $manifestation->getAttribute('derived_period_start'),
         $manifestation->getAttribute('derived_period_end')
     );
+    $programCancelled = $periodLabel === null && $manifestationQuery->programIsFullyCancelled($manifestation);
+    if ($programCancelled) {
+        $periodLabel = $manifestationQuery->cancelledProgramLabel($manifestation);
+    }
     $cardHref = route('cultural-calendar.manifestation', [
         'manifestacija' => $manifestation,
         'back' => request()->getRequestUri(),
@@ -20,6 +24,10 @@
             @if($manifestation->isCancelled())
                 <span class="kk-mf-badge-cancelled absolute top-2 left-2 inline-block text-xs font-bold text-red-900 bg-red-100 border border-red-300 rounded px-2 py-0.5">
                     Otkazana
+                </span>
+            @elseif($programCancelled)
+                <span class="kk-mf-badge-cancelled absolute top-2 left-2 inline-block text-xs font-bold text-red-900 bg-red-100 border border-red-300 rounded px-2 py-0.5">
+                    Program otkazan
                 </span>
             @endif
         </div>

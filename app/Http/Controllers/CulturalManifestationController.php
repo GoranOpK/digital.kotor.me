@@ -119,6 +119,8 @@ class CulturalManifestationController extends Controller
                 'manifestation' => $kanonska_manifestacija,
                 'period' => $period,
                 'mode' => 'archived',
+                'archiveDecision' => app(\App\Services\CulturalManifestationDomain\ManifestationArchiveDecision::class)
+                    ->decide($kanonska_manifestacija),
             ]);
         }
 
@@ -130,6 +132,10 @@ class CulturalManifestationController extends Controller
             'linksEditable' => true,
             'canCancel' => $kanonska_manifestacija->isPublished(),
             'canPublishDirectly' => $editorCreated && $kanonska_manifestacija->isDraft(),
+            'archiveDecision' => $kanonska_manifestacija->isPublished()
+                ? app(\App\Services\CulturalManifestationDomain\ManifestationArchiveDecision::class)
+                    ->decide($kanonska_manifestacija)
+                : null,
         ]));
     }
 
@@ -225,6 +231,25 @@ class CulturalManifestationController extends Controller
         return redirect()
             ->route('cultural-manifestations.edit', $kanonska_manifestacija)
             ->with('status', 'Događaj je povezan sa Manifestacijom.');
+    }
+
+    public function detachUnpublishedEvent(
+        CulturalManifestationEventLinkRequest $request,
+        CulturalManifestation $kanonska_manifestacija,
+    ): RedirectResponse {
+        try {
+            $this->writer->detachUnpublishedFromArchived(
+                $kanonska_manifestacija,
+                (int) $request->validated('event_entry_id'),
+                $request->user()
+            );
+        } catch (CulturalEventDomainException $e) {
+            return redirect()->back()->withErrors(['domain' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('cultural-manifestations.edit', $kanonska_manifestacija)
+            ->with('status', 'Događaj je izdvojen iz arhivirane manifestacije.');
     }
 
     public function unlinkEvent(

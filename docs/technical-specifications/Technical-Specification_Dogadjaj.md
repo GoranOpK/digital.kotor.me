@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Događaj  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.46
-**Datum:** 2026-12-30
+**Verzija:** 0.1.47
+**Datum:** 2026-12-31
 
 ---
 
@@ -64,6 +64,7 @@
 | 0.1.44 | 2026-12-29 | **CR-020 završna dopuna.** `EventLifecycle::approve` na događaju na odobrenju sa otvorenim predlogom atomski odlučuje o predlogu, objavljuje i rangira. Nema nove migracije. Nije commitovano. Nije produkcija. |
 | 0.1.45 | 2026-12-29 | **Status only.** Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 | 0.1.46 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. |
+| 0.1.47 | 2026-12-31 | **CR-021 lokalno.** Objava Događaja povezanog sa Arhiviranom Manifestacijom se odbija dok Urednik ne riješi vezu. Provjera koristi zaključani red Manifestacije. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. Nije produkcija. |
 
 Napomena:
 
@@ -530,6 +531,7 @@ draft (UI: U pripremi) → published
 * Moderator ne može direktno objaviti;
 * Urednik ne može direktno objaviti događaj sa `organizer_id != null`;
 * Urednik create/update **ne** smije podmetnuti `organizer_id` kroz HTTP request (Request validation + domain invariant).
+* **CR-021:** Događaj povezan sa Arhiviranom Manifestacijom ne može biti objavljen dok Urednik ne riješi tu vezu. Odbijena objava ne mijenja status ni vezu. Prije objave zaključava se Manifestacija, a odluka koristi zaključani red. Moderator vidi samo da je prije objave potrebna intervencija urednika.
 
 ## 4.7 Izmjene objavljenog događaja
 

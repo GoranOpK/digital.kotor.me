@@ -125,7 +125,11 @@
                 </button>
             </form>
         @else
-            @if($canApprove ?? true)
+            @if(! empty($archivedManifestationBlocksPublish))
+                <div class="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 text-sm">
+                    Događaj je povezan sa arhiviranom manifestacijom. Prije objave izdvojite ga ili premjestite.
+                </div>
+            @elseif($canApprove ?? true)
                 <div class="flex flex-wrap gap-3 mb-6">
                     @include('cultural-calendar.admin.event-entries.partials.pending-approve-actions', [
                         'entry' => $entry,

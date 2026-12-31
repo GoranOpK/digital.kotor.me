@@ -153,6 +153,15 @@ final class CulturalPublicEventQuery
         return $this->archive()->whereKey($id)->with($with)->firstOrFail();
     }
 
+    public function isPubliclyShowable(CulturalEventEntry $event, ?CarbonInterface $now = null): bool
+    {
+        if ($this->base()->whereKey($event->id)->exists()) {
+            return true;
+        }
+
+        return $this->archive($now)->whereKey($event->id)->exists();
+    }
+
     /**
      * @return Builder<CulturalEventEntry>
      */

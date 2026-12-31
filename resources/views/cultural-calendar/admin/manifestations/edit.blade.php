@@ -18,6 +18,15 @@
         <div class="mb-4 rounded-md bg-green-50 border border-green-200 text-green-800 px-4 py-3">{{ session('status') }}</div>
     @endif
     @include('cultural-calendar.partials.manifestation-period-warning')
+    @if(($archiveDecision['hold'] ?? null) === 'postponed')
+        <div class="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 text-sm">
+            Arhiviranje čeka dok se odgođeni termin ponovo ne zakaže ili otkaže.
+        </div>
+    @elseif(($archiveDecision['hold'] ?? null) === 'pending_approval')
+        <div class="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 text-sm">
+            Arhiviranje čeka odluku o događaju na odobrenju.
+        </div>
+    @endif
     @if($errors->any())
         <div class="mb-4 rounded-md bg-red-50 border border-red-200 text-red-800 px-4 py-3">
             <ul class="list-disc list-inside">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>

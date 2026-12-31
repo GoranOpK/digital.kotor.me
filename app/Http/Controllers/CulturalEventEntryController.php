@@ -268,6 +268,8 @@ class CulturalEventEntryController extends Controller
                 'rejectionWarning' => $eligibility->warningText($kanonski_dogadjaj),
                 'defaultRejectionReason' => $eligibility->defaultRejectionReason($kanonski_dogadjaj),
                 'blocksFeaturingDecisions' => $eligibility->blocksFeaturingDecisions($kanonski_dogadjaj),
+                'archivedManifestationBlocksPublish' => $kanonski_dogadjaj->manifestation_id !== null
+                    && (bool) $kanonski_dogadjaj->manifestation?->isArchived(),
             ]);
         }
 

@@ -19,7 +19,11 @@
                     $event = $row['event'];
                     $occLabel = $occurrence->publicDetailStatusLabel();
                     $occLocation = $occurrence->publicLocationDisplayName();
-                    $eventCancelled = $event->status === \App\Models\CulturalEventEntry::STATUS_CANCELLED;
+                    $eventCancelled = $event->status === \App\Models\CulturalEventEntry::STATUS_CANCELLED
+                        || $event->archived_from_status === \App\Models\CulturalEventEntry::STATUS_CANCELLED;
+                    $eventFinished = $event->status === \App\Models\CulturalEventEntry::STATUS_ARCHIVED
+                        && $event->archived_from_status === \App\Models\CulturalEventEntry::STATUS_PUBLISHED;
+                    $eventLinkable = $row['event_linkable'] ?? true;
                     $eventHref = route('cultural-calendar.show', [
                         'event' => $event,
                         'back' => request()->getRequestUri(),
@@ -41,14 +45,20 @@
                         @if($occLabel)
                             <span class="kk-show-occ-status">{{ $occLabel }}</span>
                         @endif
-                        @if($eventCancelled)
+                        @if($eventCancelled && $occLabel !== 'Otkazano')
                             <span class="kk-show-occ-status">Otkazano</span>
+                        @elseif($eventFinished && $occLabel !== 'Završeno')
+                            <span class="kk-show-occ-status">Završeno</span>
                         @endif
                     </div>
 
                     <div class="kk-show-meta">
                         <strong>Naziv:</strong>
-                        <a href="{{ $eventHref }}" class="text-blue-700 underline">{{ $event->naslov }}</a>
+                        @if($eventLinkable)
+                            <a href="{{ $eventHref }}" class="text-blue-700 underline">{{ $event->naslov }}</a>
+                        @else
+                            {{ $event->naslov }}
+                        @endif
                     </div>
 
                     @if($occLocation)
@@ -57,9 +67,11 @@
                         </div>
                     @endif
 
-                    <div class="kk-show-meta">
-                        <a href="{{ $eventHref }}" class="text-sm font-medium text-gray-800 underline">Detalji događaja</a>
-                    </div>
+                    @if($eventLinkable)
+                        <div class="kk-show-meta">
+                            <a href="{{ $eventHref }}" class="text-sm font-medium text-gray-800 underline">Detalji događaja</a>
+                        </div>
+                    @endif
                 </div>
             @endforeach
         </div>

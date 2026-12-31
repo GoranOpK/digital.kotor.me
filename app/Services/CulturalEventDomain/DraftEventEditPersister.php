@@ -5,6 +5,7 @@ namespace App\Services\CulturalEventDomain;
 use App\Exceptions\CulturalEventDomainException;
 use App\Models\CulturalEventEntry;
 use App\Models\User;
+use App\Services\CulturalManifestationDomain\ManifestationPeriodConsistency;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
@@ -16,6 +17,7 @@ final class DraftEventEditPersister
         private readonly EventLifecycle $eventLifecycle,
         private readonly DraftEventEditFormGuard $formGuard,
         private readonly DraftEventEditFormStash $stash,
+        private readonly ManifestationPeriodConsistency $periodConsistency,
     ) {}
 
     /**
@@ -60,6 +62,13 @@ final class DraftEventEditPersister
                 $entry,
                 function (array $writePayload) use ($entry, $actor, $submit, $publish, $publishWithoutFeaturing) {
                     return DB::transaction(function () use ($entry, $actor, $writePayload, $submit, $publish, $publishWithoutFeaturing) {
+                        if ($publish) {
+                            $peek = CulturalEventEntry::query()->whereKey($entry->id)->first();
+                            if ($peek?->manifestation_id !== null) {
+                                $this->periodConsistency->lockManifestationById((int) $peek->manifestation_id);
+                            }
+                        }
+
                         $updated = $this->eventWriter->updateContent($entry, $actor, $writePayload, false, false);
 
                         if ($submit) {

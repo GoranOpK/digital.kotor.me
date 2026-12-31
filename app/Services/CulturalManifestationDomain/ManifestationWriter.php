@@ -384,6 +384,85 @@ final class ManifestationWriter
         return $this->unlinkEventInternal($manifestation, $eventEntryId, $actor, null);
     }
 
+    /**
+     * CR-021 — Urednik izdvaja neobjavljeni događaj iz arhivirane manifestacije.
+     * Javni program se ne mijenja. Veza se ne prekida automatski.
+     */
+    public function detachUnpublishedFromArchived(
+        CulturalManifestation $manifestation,
+        int $eventEntryId,
+        User $actor,
+    ): CulturalManifestation {
+        if (! \App\Support\CulturalPortalAccess::isKkEditor($actor)) {
+            throw new CulturalEventDomainException('Samo Urednik može izdvojiti događaj iz arhivirane manifestacije.');
+        }
+
+        $actionAt = now();
+        $detached = DB::transaction(function () use ($manifestation, $eventEntryId, $actor) {
+            /** @var CulturalManifestation $locked */
+            $locked = CulturalManifestation::query()
+                ->whereKey($manifestation->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $locked->isArchived()) {
+                throw new CulturalEventDomainException(
+                    'Izdvajanje je dozvoljeno samo iz arhivirane manifestacije.'
+                );
+            }
+
+            $this->periodConsistency->lockLinkedGraph((int) $locked->id);
+
+            /** @var CulturalEventEntry $entry */
+            $entry = CulturalEventEntry::query()
+                ->whereKey($eventEntryId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ((int) $entry->manifestation_id !== (int) $locked->id) {
+                throw new CulturalEventDomainException('Događaj nije povezan sa traženom Manifestacijom.');
+            }
+
+            if (! in_array($entry->status, [
+                CulturalEventEntry::STATUS_DRAFT,
+                CulturalEventEntry::STATUS_PENDING_APPROVAL,
+            ], true)) {
+                throw new CulturalEventDomainException(
+                    'Iz arhivirane manifestacije može se izdvojiti samo nacrt ili događaj na odobrenju.'
+                );
+            }
+
+            $entry->manifestation_id = null;
+            $entry->last_modified_by = $actor->id;
+            $entry->save();
+
+            $locked->last_modified_by = $actor->id;
+            $locked->save();
+
+            return $locked->fresh(['events', 'events.organizer']);
+        });
+
+        $this->activityEmitter->emitUser(
+            CulturalActivityCatalog::MF_08,
+            CulturalActivityEventId::repeatable(
+                CulturalActivityCatalog::MF_08,
+                (int) $detached->id,
+                ['entry_id' => $eventEntryId],
+                $actionAt
+            ),
+            $actor,
+            (int) $detached->id,
+            $actionAt,
+            [
+                'manifestation_id' => (int) $detached->id,
+                'entry_id' => $eventEntryId,
+            ],
+            $detached->organizer_id !== null ? (int) $detached->organizer_id : null,
+        );
+
+        return $detached;
+    }
+
     public function unlinkEventAsModerator(
         CulturalManifestation $manifestation,
         int $eventEntryId,

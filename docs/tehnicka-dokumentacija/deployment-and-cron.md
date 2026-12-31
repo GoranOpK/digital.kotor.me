@@ -234,6 +234,7 @@ Na produkciji se Newsletter **ne** oslanja na `php artisan schedule:run`. Invoke
 | `cultural-calendar:send-newsletter` | Kanonski redovni Newsletter (`first_include`) |
 | `cultural-calendar:send-newsletter-priority` | Kanonski prioritetni Newsletter (`priority_change`) |
 | `cultural-calendar:process-event-lifecycle` | Završavanje isteklih održavanja i automatsko arhiviranje |
+| `cultural-calendar:preview-manifestation-archive` | READ-ONLY pregled posljedica naredne periodične obrade. Ne mijenja statuse, podatke ni evidenciju i ne šalje obavještenja. Nije zakazana. CR-021, lokalno. |
 | `cultural-calendar:send-weekly-newsletter` | Legacy; runtime slanje **isključeno** — ne koristiti |
 | `competitions:send-candidates-list` | Email lista kandidata |
 | `upload:check-settings` | Dijagnostika uploada |

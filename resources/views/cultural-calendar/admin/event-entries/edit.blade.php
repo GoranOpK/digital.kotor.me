@@ -288,12 +288,17 @@
         </div>
 
         @php
+            $archivedManifestationBlocksPublish = $entry->manifestation_id !== null
+                && (bool) $entry->manifestation?->isArchived();
             $canPublishDraft = $entry->organizer_id === null
+                && ! $archivedManifestationBlocksPublish
                 && app(\App\Services\CulturalEventDomain\OccurrenceExpiryGuard::class)->hasPublishableOccurrence($entry);
         @endphp
         <div class="kk-edit-card bg-white rounded-lg border border-gray-200 p-6 mt-8">
             <h2 class="text-lg font-semibold text-gray-900 mb-4">Upravljanje nacrtom</h2>
-            @if($entry->organizer_id === null && ! $canPublishDraft)
+            @if($archivedManifestationBlocksPublish)
+                <p class="text-sm text-amber-800 mb-3">Događaj je povezan sa arhiviranom manifestacijom. Prije objave izdvojite ga ili premjestite.</p>
+            @elseif($entry->organizer_id === null && ! $canPublishDraft)
                 <p class="text-sm text-red-700 mb-3">Za objavu dodajte najmanje jedan termin koji je u toku ili predstoji.</p>
             @endif
             <div class="kk-draft-manage-actions">

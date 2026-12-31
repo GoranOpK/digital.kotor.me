@@ -5,6 +5,7 @@ namespace App\Services\CulturalCalendar;
 use App\Models\CulturalEventEntry;
 use App\Models\CulturalManifestation;
 use App\Models\CulturalOccurrence;
+use App\Services\CulturalManifestationDomain\ManifestationArchiveDecision;
 use App\Services\CulturalManifestationDomain\ManifestationPeriodCalculator;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
@@ -20,6 +21,7 @@ final class CulturalPublicManifestationQuery
 {
     public function __construct(
         private readonly ManifestationPeriodCalculator $periodCalculator = new ManifestationPeriodCalculator,
+        private readonly ?ManifestationArchiveDecision $archiveDecision = null,
     ) {}
 
     /**
@@ -145,7 +147,7 @@ final class CulturalPublicManifestationQuery
         return $this->withDerivedPeriodSelect($query)
             ->withCount([
                 'events as published_events_count' => function (Builder $events): void {
-                    $events->where('status', CulturalEventEntry::STATUS_PUBLISHED);
+                    $this->constrainPublicProgramEvents($events);
                 },
             ])
             ->with(['coverMedia', 'organizer'])
@@ -225,6 +227,11 @@ final class CulturalPublicManifestationQuery
             ->select("{$mfTable}.*")
             ->selectRaw("{$periodStartSql} as derived_period_start", $periodStartBindings)
             ->selectRaw("{$periodEndSql} as derived_period_end", $periodEndBindings);
+    }
+
+    private function archiveDecision(): ManifestationArchiveDecision
+    {
+        return $this->archiveDecision ?? new ManifestationArchiveDecision($this->periodCalculator);
     }
 
     private function normalizeTemporalDateKey(mixed $value): ?string
@@ -310,10 +317,14 @@ final class CulturalPublicManifestationQuery
     {
         $rows = collect();
 
+        $eventQuery = app(CulturalPublicEventQuery::class);
+
         foreach ($manifestation->events as $event) {
-            if (! $event->isPubliclyVisible()) {
+            if (! $this->periodCalculator->isPublicProgramEvent($event)) {
                 continue;
             }
+
+            $linkable = $eventQuery->isPubliclyShowable($event);
 
             foreach ($event->occurrences as $occurrence) {
                 $dateKey = $occurrence->datum instanceof CarbonInterface
@@ -329,6 +340,7 @@ final class CulturalPublicManifestationQuery
                     'date_key' => $dateKey,
                     'time_key' => $timeKey,
                     'event_name' => (string) $event->naslov,
+                    'event_linkable' => $linkable,
                 ]);
             }
         }
@@ -364,7 +376,7 @@ final class CulturalPublicManifestationQuery
     {
         $cancelled = CulturalManifestation::query()
             ->where('status', CulturalManifestation::STATUS_CANCELLED)
-            ->get(['id', 'period_start', 'period_end']);
+            ->get(['id', 'status', 'period_start', 'period_end']);
 
         if ($cancelled->isEmpty()) {
             return [];
@@ -384,6 +396,13 @@ final class CulturalPublicManifestationQuery
             );
 
             if ($this->periodCalculator->hasExpiredPeriod($period, $now)) {
+                $expired[] = (int) $manifestation->id;
+
+                continue;
+            }
+
+            $reason = $this->archiveDecision()->decide($manifestation, $now)['reason'];
+            if (in_array($reason, ['fallback_expired', 'manual_expired'], true)) {
                 $expired[] = (int) $manifestation->id;
             }
         }
@@ -406,18 +425,70 @@ final class CulturalPublicManifestationQuery
             FROM {$occTable}
             INNER JOIN {$entryTable} ON {$entryTable}.id = {$occTable}.event_entry_id
             WHERE {$entryTable}.manifestation_id = {$mfTable}.id
-              AND {$entryTable}.status = ?
-              AND {$occTable}.status NOT IN (?, ?)
+              AND (
+                    {$entryTable}.status IN (?, ?)
+                    OR (
+                        {$entryTable}.status = ?
+                        AND {$entryTable}.archived_from_status IN (?, ?)
+                    )
+              )
+              AND {$occTable}.status IN (?, ?)
+              AND (
+                    (
+                        {$entryTable}.status <> ?
+                        AND (
+                            {$entryTable}.archived_from_status IS NULL
+                            OR {$entryTable}.archived_from_status <> ?
+                        )
+                    )
+                    OR {$occTable}.status = ?
+              )
         )";
 
         return [
             $sql,
             [
                 CulturalEventEntry::STATUS_PUBLISHED,
-                CulturalOccurrence::STATUS_CANCELLED,
-                CulturalOccurrence::STATUS_POSTPONED,
+                CulturalEventEntry::STATUS_CANCELLED,
+                CulturalEventEntry::STATUS_ARCHIVED,
+                CulturalEventEntry::STATUS_PUBLISHED,
+                CulturalEventEntry::STATUS_CANCELLED,
+                CulturalOccurrence::STATUS_PLANNED,
+                CulturalOccurrence::STATUS_FINISHED,
+                CulturalEventEntry::STATUS_CANCELLED,
+                CulturalEventEntry::STATUS_CANCELLED,
+                CulturalOccurrence::STATUS_FINISHED,
             ],
         ];
+    }
+
+    /**
+     * @param  Builder<\App\Models\CulturalEventEntry>|\Illuminate\Database\Eloquent\Relations\Relation  $events
+     */
+    public function constrainPublicProgramEvents($events): void
+    {
+        $events->where(function ($query): void {
+            $query->whereIn('status', CulturalEventEntry::PUBLICLY_VISIBLE_STATUSES)
+                ->orWhere(function ($archived): void {
+                    $archived->where('status', CulturalEventEntry::STATUS_ARCHIVED)
+                        ->whereIn('archived_from_status', CulturalEventEntry::ARCHIVED_FROM_STATUSES);
+                });
+        });
+    }
+
+    public function programIsFullyCancelled(CulturalManifestation $manifestation): bool
+    {
+        if ($this->periodCalculator->hasCompleteManualPeriod($manifestation)) {
+            return false;
+        }
+
+        return $this->periodCalculator->calculate($manifestation) === null
+            && $this->periodCalculator->cancelledProgramWindow($manifestation) !== null;
+    }
+
+    public function cancelledProgramLabel(CulturalManifestation $manifestation): ?string
+    {
+        return $this->formatPeriodLabel($this->periodCalculator->cancelledProgramWindow($manifestation));
     }
 
     /**
@@ -447,8 +518,8 @@ final class CulturalPublicManifestationQuery
             'organizer',
             'coverMedia',
             'events' => function ($query): void {
-                $query->whereIn('status', CulturalEventEntry::PUBLICLY_VISIBLE_STATUSES)
-                    ->orderBy('naslov')
+                $this->constrainPublicProgramEvents($query);
+                $query->orderBy('naslov')
                     ->orderBy('id');
             },
             'events.occurrences' => function ($query): void {
