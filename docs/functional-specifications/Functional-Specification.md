@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.48
+**Verzija:** 1.1.49
 **Datum:** 2026-12-31
 
 ---
@@ -150,6 +150,7 @@
 | PATCH-FS-125 | 2026-12-30 | **KK-SEC-002 / BM PATCH-125:** dopunjeni BR-190, BR-193 i BR-201; dodati BR-393 i BR-394 (zaštita perioda). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. Nije Change Request. Verzija 1.1.46. |
 | PATCH-FS-126 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. Funkcionalni zahtjevi nijesu mijenjani. Verzija 1.1.47. |
 | PATCH-FS-127 | 2026-12-31 | **CR-021 / BM PATCH-127.** Usklađeni BR-096, BR-097, BR-192, BR-203, BR-204, BR-268, BR-304 i BR-387. Dodati BR-395–BR-398. Lokalno implementirano. Vlasnik je 31.12.2026 prihvatio lokalnu validaciju i odobrio commit. Lična praktična provjera vlasnika nije izvršena i nije PASS. Nije na `main` i nije produkcija. Verzija 1.1.48. |
+| PATCH-FS-128 | 2026-12-31 | **Status only.** Vlasnik je 31.12.2026 produkcijski prihvatio CR-021 (PR #116, `0e8c4522a91b46fe78309c0325596e327b2bda67`). Status Closed. KK testovi 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. Produkcijska tabela manifestacija prije deploya: 0 zapisa. Deploy uspješan. Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. Detaljni scenariji arhiviranja provjereni su lokalno, bez kreiranja testnih podataka na produkciji. Funkcionalni zahtjevi nijesu mijenjani. Verzija 1.1.49. |
 
 Napomena:
 
@@ -5985,3 +5986,4 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-30 | FS-001 v1.1.46 (PATCH-FS-125): KK-SEC-002. BR-190, BR-193, BR-201, BR-393, BR-394. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. |
 | 2026-12-30 | FS-001 v1.1.47 (PATCH-FS-126): status only. KK-SEC-002: Produkcijski prihvaćeno 30.12.2026 (PR #114, `6dcfa326`). |
 | 2026-12-31 | FS-001 v1.1.48 (PATCH-FS-127): CR-021. BR-096, BR-097, BR-192, BR-203, BR-204, BR-268, BR-304, BR-387, BR-395–BR-398. Lokalno implementirano. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. Lična praktična provjera vlasnika nije PASS. Nije produkcija. |
+| 2026-12-31 | FS-001 v1.1.49 (PATCH-FS-128): status only. CR-021 produkcijski prihvaćen (PR #116, `0e8c4522`) i Closed. KK testovi 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. Produkcijska tabela manifestacija prije deploya: 0 zapisa. Deploy uspješan. Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. Detaljni scenariji arhiviranja provjereni su lokalno, bez kreiranja testnih podataka na produkciji. |

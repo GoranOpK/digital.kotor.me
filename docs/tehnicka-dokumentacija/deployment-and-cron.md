@@ -1,6 +1,6 @@
 # Deploy, cron i Artisan komande
 
-**Poslednje ažuriranje:** 2026-12-30
+**Poslednje ažuriranje:** 2026-12-31
 **Izvor u kodu:** root PHP skripte, `routes/console.php`, `app/Console/Commands/`, `queue-worker.php`
 
 Detaljni Plesk vodiči: [PLESK_FINAL_INSTRUCTIONS.md](PLESK_FINAL_INSTRUCTIONS.md), [PLESK_DELETE_EXPIRED_CRON.md](PLESK_DELETE_EXPIRED_CRON.md).
@@ -234,7 +234,7 @@ Na produkciji se Newsletter **ne** oslanja na `php artisan schedule:run`. Invoke
 | `cultural-calendar:send-newsletter` | Kanonski redovni Newsletter (`first_include`) |
 | `cultural-calendar:send-newsletter-priority` | Kanonski prioritetni Newsletter (`priority_change`) |
 | `cultural-calendar:process-event-lifecycle` | Završavanje isteklih održavanja i automatsko arhiviranje |
-| `cultural-calendar:preview-manifestation-archive` | READ-ONLY pregled posljedica naredne periodične obrade. Ne mijenja statuse, podatke ni evidenciju i ne šalje obavještenja. Nije zakazana. CR-021, lokalno. |
+| `cultural-calendar:preview-manifestation-archive` | READ-ONLY pregled posljedica naredne periodične obrade. Ne mijenja statuse, podatke ni evidenciju i ne šalje obavještenja. Nije zakazana. CR-021, produkcijski prihvaćen 31.12.2026. |
 | `cultural-calendar:send-weekly-newsletter` | Legacy; runtime slanje **isključeno** — ne koristiti |
 | `competitions:send-candidates-list` | Email lista kandidata |
 | `upload:check-settings` | Dijagnostika uploada |

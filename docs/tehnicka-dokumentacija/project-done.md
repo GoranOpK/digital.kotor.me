@@ -6,6 +6,10 @@ Kratka historija značajnih završetaka. Detalji u tematskim `.md` fajlovima ili
 
 ---
 
+## 2026-12-31 — Kalendar kulture: produkcijsko prihvatanje CR-021
+
+- Vlasnik je 31.12.2026 produkcijski prihvatio CR-021. Status Closed. PR #116, produkcijski commit `0e8c4522a91b46fe78309c0325596e327b2bda67`. KK testovi 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. Produkcijska tabela manifestacija prije deploya: 0 zapisa. Deploy uspješan. Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. Detaljni scenariji arhiviranja provjereni su lokalno, bez kreiranja testnih podataka na produkciji. Detalji: [cr-021-automatic-manifestation-archive.md](cr-021-automatic-manifestation-archive.md).
+
 ## 2026-12-31 — Kalendar kulture: CR-021 lokalna validacija prihvaćena
 
 - Automatsko arhiviranje manifestacija sa automatskim periodom. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. KK kolekcija 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. Lokalne praktične provjere izvršene. Lična praktična provjera vlasnika nije PASS. Nije produkcija. Detalji: [cr-021-automatic-manifestation-archive.md](cr-021-automatic-manifestation-archive.md).

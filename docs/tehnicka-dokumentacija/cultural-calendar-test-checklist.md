@@ -2,6 +2,19 @@
 
 **Poslednje ažuriranje:** 2026-12-31
 
+## 0v. CR-021 — automatsko arhiviranje manifestacija, produkcijski prihvaćeno 31.12.2026
+
+Vlasnik je 31.12.2026 produkcijski prihvatio CR-021 (PR #116, `0e8c4522a91b46fe78309c0325596e327b2bda67`). Status Closed. Detalji: [cr-021-automatic-manifestation-archive.md](cr-021-automatic-manifestation-archive.md).
+
+| Provjera | Rezultat |
+| --- | --- |
+| Produkcija | PR #116, commit `0e8c4522a91b46fe78309c0325596e327b2bda67`. Deploy uspješan. |
+| KK testovi | 1518/1518 PASS |
+| Konkurentni MySQL testovi | 60/60 PASS |
+| Produkcijska tabela manifestacija prije deploya | 0 zapisa |
+| Produkcijska potvrda vlasnika | Naslovna strana, javni spisak manifestacija i urednički pregled rade. |
+| Detaljni scenariji arhiviranja | Provjereni lokalno, bez kreiranja testnih podataka na produkciji. |
+
 ## 0u. CR-021 — automatsko arhiviranje manifestacija, lokalno 31.12.2026
 
 Lokalno implementiran na `feature/cr-021-automatic-manifestation-archive`. Testovi izvršeni nad `opstinakotor_digital_testing`, uz prethodnu potvrdu konekcije. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. Nije produkcija. Detalji: [cr-021-automatic-manifestation-archive.md](cr-021-automatic-manifestation-archive.md).

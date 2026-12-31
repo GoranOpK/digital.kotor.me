@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-BM-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.48
+**Verzija:** 1.1.49
 **Datum:** 2026-12-31
 
 ---
@@ -144,6 +144,7 @@
 | PATCH-125 | 2026-12-30 | **KK-SEC-002:** autorizacija povezivanja Događaja i Manifestacija. Dopunjen BM-MF-12; dodati BM-MF-29, BM-MF-30 i BM-MF-31 (zaštita perioda). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. Nije Change Request. Verzija 1.1.46. |
 | PATCH-126 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. Poslovna pravila nijesu mijenjana. Verzija 1.1.47. |
 | PATCH-127 | 2026-12-31 | **CR-021.** Automatsko arhiviranje manifestacija sa automatskim periodom. Usklađeni BM-MF-05, BM-MF-06 i BM-MF-13. Dodati BM-MF-32–BM-MF-35. Lokalno implementirano. Vlasnik je 31.12.2026 prihvatio lokalnu validaciju i odobrio commit. Lična praktična provjera vlasnika nije izvršena i nije PASS. Nije na `main` i nije produkcija. Verzija 1.1.48. |
+| PATCH-128 | 2026-12-31 | **Status only.** Vlasnik je 31.12.2026 produkcijski prihvatio CR-021 (PR #116, `0e8c4522a91b46fe78309c0325596e327b2bda67`). Status Closed. KK testovi 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. Produkcijska tabela manifestacija prije deploya: 0 zapisa. Deploy uspješan. Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. Detaljni scenariji arhiviranja provjereni su lokalno, bez kreiranja testnih podataka na produkciji. Poslovna pravila nijesu mijenjana. Verzija 1.1.49. |
 
 Napomena:
 

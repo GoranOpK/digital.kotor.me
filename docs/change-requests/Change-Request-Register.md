@@ -4,7 +4,7 @@
 
 **Oznaka dokumenta:** KK-CR-REG-001
 **Status dokumenta:** AKTIVAN
-**Verzija:** 0.64
+**Verzija:** 0.65
 **Datum:** 2026-12-31
 
 ---
@@ -76,7 +76,7 @@ Svaki odobreni poslovni zahtjev koji zahtijeva izmjenu implementacije mora biti 
 | CR-018 | Reorganizacija forme za uređivanje nacrta događaja | KK-BM-001 v1.1.34 BM-MOD-30, BM-UR-19; KK-FS-001 v1.1.34 BR-391. Za Urednika i Moderatora. Redosljed: podaci događaja, vrijeme održavanja, isticanje, upravljanje nacrtom. Čuvanje izmjena i slanje na odobrenje, odnosno objavljivanje prema postojećim ovlašćenjima, bez nepotrebnih međukoraka. Lokalno implementiran, tehnički validiran, praktično potvrđen 3/3 i lokalno commitovan na `feature/kk-cr-018-draft-edit-workflow`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | Medium | UI, Backend, Permissions | Closed |
 | CR-019 | Ujednačavanje kartica događaja na naslovnoj strani | KK-BM-001 v1.1.36 BM-PK-15; KK-FS-001 v1.1.36 BR-117, BR-262. Istaknuti događaji koriste isti kompaktni horizontalni prikaz kao naredni događaji. Zajednička komponenta. Limit, sortiranje i poslovna logika ostaju. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-019-homepage-event-cards`. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | Medium | UI | Closed |
 | CR-020 | Red čekanja za isticanje događaja | KK-BM-001 v1.1.40 BM-PK-47; KK-FS-001 v1.1.40 BR-392. Lokalno implementiran, tehnički validiran, praktično potvrđen i lokalno commitovan na `feature/kk-cr-020-featured-waiting-queue`. Vlasnik je 29.12.2026 potvrdio: sva četiri završna scenarija PASS. Obje lokalne migracije uspješne. Produkcijski prihvaćen 30.12.2026 (PR #112, `f3545420`) | High | UI, Backend, Database | Closed |
-| CR-021 | Automatsko arhiviranje manifestacija sa automatskim periodom | KK-BM-001 v1.1.48 BM-MF-05, BM-MF-06, BM-MF-13, BM-MF-32–BM-MF-35; KK-FS-001 v1.1.48 BR-096, BR-097, BR-192, BR-203, BR-204, BR-268, BR-304, BR-387, BR-395–BR-398. Lokalno implementiran na `feature/cr-021-automatic-manifestation-archive`. Vlasnik je 31.12.2026 prihvatio lokalnu validaciju i odobrio commit. KK kolekcija 1518/1518 PASS, konkurentni MySQL testovi 60/60 PASS. Lokalne praktične provjere izvršene. Lična praktična provjera vlasnika nije izvršena i nije PASS. Nema migracije. Nije produkcija. | High | UI, Backend | In Progress |
+| CR-021 | Automatsko arhiviranje manifestacija sa automatskim periodom | KK-BM-001 v1.1.49 BM-MF-05, BM-MF-06, BM-MF-13, BM-MF-32–BM-MF-35; KK-FS-001 v1.1.49 BR-096, BR-097, BR-192, BR-203, BR-204, BR-268, BR-304, BR-387, BR-395–BR-398. Lokalno implementiran na `feature/cr-021-automatic-manifestation-archive`. Vlasnik je 31.12.2026 prihvatio lokalnu validaciju. Produkcijski prihvaćen 31.12.2026 (PR #116, `0e8c4522`). KK kolekcija 1518/1518 PASS, konkurentni MySQL testovi 60/60 PASS. Produkcijska tabela manifestacija prije deploya: 0 zapisa. Deploy uspješan. Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. Detaljni scenariji arhiviranja provjereni su lokalno, bez kreiranja testnih podataka na produkciji. Nema migracije. | High | UI, Backend | Closed |
 
 ## Produkcijsko prihvatanje CR-005–CR-020
 
@@ -810,7 +810,7 @@ Automatsko arhiviranje manifestacija sa automatskim periodom.
 
 ### Referenca
 
-Poslovno usvojeno. Vlasnik je usvojio tehnički plan, sva četiri predložena poslovna pravila i obaveznu dopunu o nejavnom čekanju. KK-BM-001 v1.1.48, KK-FS-001 v1.1.48.
+Poslovno usvojeno. Vlasnik je usvojio tehnički plan, sva četiri predložena poslovna pravila i obaveznu dopunu o nejavnom čekanju. KK-BM-001 v1.1.49, KK-FS-001 v1.1.49.
 
 ### Opis
 
@@ -818,7 +818,7 @@ Završeni javni događaji ostaju u programu i učestvuju u automatskom periodu. 
 
 ### Status
 
-**In Progress.** Lokalno implementiran na `feature/cr-021-automatic-manifestation-archive` od `dd389e164fe0f761931dcbaa9db487c131faf60a`. Vlasnik je 31.12.2026 prihvatio lokalnu validaciju i odobrio commit. Namjenski testovi 14/14 PASS, 94 asercije. Povezana regresija 158/158 PASS, 1602 asercije. Kompletna KK kolekcija nad konačnom verzijom: 1518/1518 PASS, 10055 asercija. Konkurentni MySQL testovi: 60/60 PASS, 588 asercija. Lokalne praktične provjere izvršene. Lična praktična provjera vlasnika nije izvršena i nije PASS. Lokalno commitovan ovim odobrenim lokalnim commitom. Nije na `main`. Nije produkcija.
+**Closed.** Produkcijski prihvaćen 31.12.2026. Integracija kroz PR #116. Produkcijski commit: `0e8c4522a91b46fe78309c0325596e327b2bda67`. Lokalno implementiran na `feature/cr-021-automatic-manifestation-archive` od `dd389e164fe0f761931dcbaa9db487c131faf60a`. Vlasnik je 31.12.2026 prethodno prihvatio lokalnu validaciju i odobrio commit. Namjenski testovi 14/14 PASS, 94 asercije. Povezana regresija 158/158 PASS, 1602 asercije. Kompletna KK kolekcija nad konačnom verzijom: 1518/1518 PASS, 10055 asercija. Konkurentni MySQL testovi: 60/60 PASS, 588 asercija. Lokalne praktične provjere izvršene. Lična praktična provjera vlasnika prije produkcije nije izvršena i nije PASS. Produkcijska tabela manifestacija prije deploya: 0 zapisa. Deploy uspješan. Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. Detaljni scenariji arhiviranja provjereni su lokalno, bez kreiranja testnih podataka na produkciji.
 
 ### Kriterijumi prihvatanja (CR-021)
 
@@ -948,3 +948,4 @@ Ovaj model omogućava da se za svaku funkcionalnost može utvrditi:
 | 2026-12-30 | KK-SEC-002: **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. Zaseban nalaz o autorizaciji izmjene sadržaja i otkazivanja manifestacije ostaje otvoren. KK-BM-001 1.1.47, KK-FS-001 1.1.47. RG-001 = UPDATE. Registar 0.62. |
 | 2026-12-31 | Evidentiran CR-021 (In Progress): automatsko arhiviranje manifestacija sa automatskim periodom. Lokalno implementiran. Namjenski testovi 14/14 PASS, 94 asercije. Povezana regresija 158/158 PASS, 1602 asercije. KK kolekcija: 1518/1518 PASS, 10055 asercija. Praktična validacija nije izvršena. Nije commitovano. Nije produkcija. KK-BM-001 1.1.48, KK-FS-001 1.1.48. RG-001 = UPDATE. Registar 0.63. |
 | 2026-12-31 | CR-021: vlasnik je prihvatio lokalnu validaciju i odobrio commit. KK kolekcija nad konačnom verzijom 1518/1518 PASS, 10055 asercija. Konkurentni MySQL testovi 60/60 PASS, 588 asercija. Lokalne praktične provjere izvršene. Lična praktična provjera vlasnika nije izvršena i nije PASS. Status ostaje In Progress. Nije produkcija. Registar 0.64. |
+| 2026-12-31 | CR-021 status **In Progress → Closed**. Vlasnik je 31.12.2026 produkcijski prihvatio CR-021 (PR #116, `0e8c4522a91b46fe78309c0325596e327b2bda67`). KK testovi 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. Produkcijska tabela manifestacija prije deploya: 0 zapisa. Deploy uspješan. Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. Detaljni scenariji arhiviranja provjereni su lokalno, bez kreiranja testnih podataka na produkciji. KK-BM-001 1.1.49, KK-FS-001 1.1.49. RG-001 = UPDATE. Registar 0.65. |

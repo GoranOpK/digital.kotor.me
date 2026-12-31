@@ -61,7 +61,7 @@ Centralni folder za svu tehničku dokumentaciju projekta: konvencije, indeks, ar
 | [environment-variables.md](environment-variables.md) | Env varijable |
 | [kk-sec-001-admin-seeders.md](kk-sec-001-admin-seeders.md) | KK-SEC-001, produkcijski prihvaćen 29.12.2026; Git istorija nije prepravljana |
 | [kk-sec-002-manifestation-link-authorization.md](kk-sec-002-manifestation-link-authorization.md) | KK-SEC-002, autorizacija moderatorskih veza događaja i manifestacija; produkcijski prihvaćen 30.12.2026 (PR #114) |
-| [cr-021-automatic-manifestation-archive.md](cr-021-automatic-manifestation-archive.md) | CR-021, automatsko arhiviranje manifestacija sa automatskim periodom; lokalna validacija prihvaćena 31.12.2026, nije produkcija |
+| [cr-021-automatic-manifestation-archive.md](cr-021-automatic-manifestation-archive.md) | CR-021, automatsko arhiviranje manifestacija sa automatskim periodom; produkcijski prihvaćen 31.12.2026 (PR #116), status Closed |
 | [jmb-encryption.md](jmb-encryption.md) | JMB/JMBG enkripcija: A/B1/B2/C/D, lookup, plaintext retirement closeout (6/6 CLOSED) |
 | [deployment-and-cron.md](deployment-and-cron.md) | Plesk, Git deploy, Toolkit, cron, backup |
 | [stubs-and-future-modules.md](stubs-and-future-modules.md) | Nije implementirano |

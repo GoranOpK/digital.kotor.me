@@ -4,7 +4,7 @@
 **Oznaka dokumenta:** KK-RG-001
 **Naziv:** Registar skraćenica i oznaka dokumentacije Kalendara kulture
 **Status dokumenta:** Stable
-**Verzija:** 1.1.58
+**Verzija:** 1.1.59
 **Datum:** 2026-12-31
 
 ---
@@ -84,7 +84,7 @@ FT-004 / Obavještenja pripadaju platformskom namespace-u; vidi `DK-RG-001` / `D
 | **KK-IR** | Implementacioni roadmap Kalendara kulture | Dokumentacioni prefiks IR. Kanonski dokument: **KK-IR-001**. |
 | **KK-RG** | Registar skraćenica i oznaka dokumentacije Kalendara kulture | Ovaj dokument. Kanonski dokument: **KK-RG-001**. |
 | **KK-FR** | Feature Registry dokument Kalendara kulture | Dokumentacioni ID registra funkcionalnosti. Kanonski dokument: **KK-FR-001**. **Nije** Feature ID (`FT-*`) i **nije** Functional Requirement (`FR-*`). |
-| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-021`, uključujući `CR-004A` i `CR-004B`. `CR-005`–`CR-020` su Closed od 30.12.2026. `CR-021` je In Progress, lokalna validacija prihvaćena 31.12.2026, nije produkcija. |
+| **KK-CR-REG** | Change Request Register dokument Kalendara kulture | Dokumentacioni ID registra zahtjeva. Kanonski dokument: **KK-CR-REG-001**. Pojedinačni zahtjevi ostaju `CR-001` … `CR-021`, uključujući `CR-004A` i `CR-004B`. `CR-005`–`CR-020` su Closed od 30.12.2026. `CR-021` je Closed od 31.12.2026, produkcijski prihvaćen (PR #116, `0e8c4522`). |
 | **BM** | Poslovni model (Business Model) | Tip dokumenta: poslovni model (pravila i koncepti), bez implementacije. Poslovne oznake ostaju `BM-01`…`BM-17`, `BM-ORG-*` itd. (bez KK prefiksa). |
 | **FS** | Funkcionalna specifikacija (Functional Specification) | Tip dokumenta: šta sistem radi za korisnika. |
 | **TS** | Tehnička specifikacija (Technical Specification) | Tip dokumenta: tehnička razrada usvojenog BM/FS. Dokumentacioni ID koristi `KK-TS-*`. |
@@ -444,6 +444,7 @@ KK-RG-001 se **ne** ažurira zbog: novih funkcionalnosti, poslovnih pravila, kat
 | 1.1.56 | 2026-12-30 | Evidentirani KK-SEC, KK-SEC-001 i KK-SEC-002. Dodati BM-MF-29–BM-MF-31, BR-393 i BR-394. PATCH-125 i PATCH-FS-125. Bez novih document ID-eva. |
 | 1.1.57 | 2026-12-30 | Ažuriran status KK-SEC-002 poslije produkcijskog prihvatanja (PR #114). PATCH-126 i PATCH-FS-126. Bez novih oznaka i document ID-eva. |
 | 1.1.58 | 2026-12-31 | Dodat CR-021 kao In Progress. Automatsko arhiviranje manifestacija sa automatskim periodom. Dodati BM-MF-32–BM-MF-35 i BR-395–BR-398. PATCH-127 i PATCH-FS-127. Bez novih document ID-eva. |
+| 1.1.59 | 2026-12-31 | Ažuriran status CR-021 poslije produkcijskog prihvatanja (PR #116, `0e8c4522`). Status Closed. PATCH-128 i PATCH-FS-128. Bez novih oznaka i document ID-eva. |
 
 ---
 

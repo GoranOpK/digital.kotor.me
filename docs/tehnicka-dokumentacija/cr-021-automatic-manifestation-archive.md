@@ -1,11 +1,12 @@
 # CR-021 — Automatsko arhiviranje manifestacija sa automatskim periodom
 
 **Datum:** 2026-12-31
-**Status:** Lokalno implementiran, lokalna validacija prihvaćena i lokalno commitovan. Nije na `main` i nije produkcija.
-**Odluka:** Vlasnik je usvojio tehnički plan, sva četiri predložena poslovna pravila i obaveznu dopunu o nejavnom čekanju. Vlasnik je 31.12.2026 prihvatio lokalnu validaciju i odobrio commit.
+**Status:** Produkcijski prihvaćeno 31.12.2026. Status Closed. Vlasnik je istog dana prethodno prihvatio lokalnu validaciju.
+**Odluka:** Vlasnik je usvojio tehnički plan, sva četiri predložena poslovna pravila i obaveznu dopunu o nejavnom čekanju. Vlasnik je 31.12.2026 prihvatio lokalnu validaciju i odobrio commit, a zatim produkcijski prihvatio CR-021.
 **Grana:** `feature/cr-021-automatic-manifestation-archive`, osnova `dd389e164fe0f761931dcbaa9db487c131faf60a`.
+**Integracija i produkcija:** commit `3c6bc1d7e7859a46b32a731735d99b28fca4f736` spojen je kroz PR #116. Produkcijski commit: `0e8c4522a91b46fe78309c0325596e327b2bda67`.
 **Migracije:** Nema.
-**Normativno:** KK-BM-001 v1.1.48 BM-MF-05, BM-MF-06, BM-MF-13, BM-MF-32–BM-MF-35; KK-FS-001 v1.1.48 BR-096, BR-097, BR-192, BR-203, BR-204, BR-268, BR-304, BR-387, BR-395–BR-398.
+**Normativno:** KK-BM-001 v1.1.49 BM-MF-05, BM-MF-06, BM-MF-13, BM-MF-32–BM-MF-35; KK-FS-001 v1.1.49 BR-096, BR-097, BR-192, BR-203, BR-204, BR-268, BR-304, BR-387, BR-395–BR-398.
 
 ## 1. Usvojena pravila
 
@@ -60,10 +61,23 @@ Prva kompletna KK kolekcija imala je 1 grešku i 6 padova u testovima evidencije
 php artisan cultural-calendar:preview-manifestation-archive
 ```
 
-Komanda ne mijenja statuse, podatke ni evidenciju i ne šalje obavještenja. Produkcijski zapisi nijesu pregledani.
+Komanda ne mijenja statuse, podatke ni evidenciju i ne šalje obavještenja.
 
-## 5. Preostalo
+## 5. Produkcijsko prihvatanje
 
-- Integracija, deploy i produkcijsko prihvatanje čekaju odluku vlasnika.
-- Prije deploya treba, uz odobrenje, pregledati produkcijske zapise samo čitanjem.
+| Stavka | Stanje |
+| --- | --- |
+| Prihvatanje | Vlasnik je 31.12.2026 produkcijski prihvatio CR-021. Status Closed. |
+| Integracija | PR #116 |
+| Produkcijski commit | `0e8c4522a91b46fe78309c0325596e327b2bda67` |
+| Lokalna validacija | KK testovi 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. |
+| Produkcijska tabela manifestacija prije deploya | 0 zapisa |
+| Deploy | Uspješan |
+| Produkcija | Vlasnik je potvrdio da naslovna strana, javni spisak manifestacija i urednički pregled rade. |
+| Detaljni scenariji arhiviranja | Provjereni lokalno, bez kreiranja testnih podataka na produkciji. |
+| Migracije | Nema |
+
+## 6. Preostalo
+
+- Nema preostalog produkcijskog koraka za CR-021.
 - Nacrt KK-PDF-MODERATOR nije mijenjan.
