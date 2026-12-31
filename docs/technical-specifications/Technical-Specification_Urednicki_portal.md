@@ -8,8 +8,8 @@
 **Modul:** Kalendar kulture
 **Status dokumenta:** USVOJEN
 **Implementacioni status V1:** ZAVRŠEN. **FINAL EDITORIAL AUDIT = PASS / ACCEPTED FOR V1 CLOSEOUT.** MED naslovna fotografija = **IMPLEMENTATION COMPLETE / VERIFIED**. MED-I4B finalni vizuelni resursi = **DEFERRED / NON-BLOCKING PROJECT ASSET WORK**.
-**Verzija:** 1.0.53
-**Datum:** 2026-12-30
+**Verzija:** 1.0.54
+**Datum:** 2026-12-31
 
 ---
 
@@ -85,6 +85,7 @@
 | 1.0.51 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. |
 | 1.0.52 | 2026-12-30 | **KK-SEC-002 lokalno.** Moderatorski prikaz i autorizacija veza Događaj–Manifestacija; zaključavanje perioda (§10.11). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. |
 | 1.0.53 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. |
+| 1.0.54 | 2026-12-31 | **CR-021 lokalno.** Urednik vidi razlog čekanja arhiviranja. Na Arhiviranoj Manifestaciji može izričito izdvojiti nacrt ili Događaj na odobrenju. Objava Događaja povezanog sa Arhiviranom MF se odbija. Moderator vidi samo opšte obavještenje. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. Nije produkcija. |
 
 ---
 
@@ -1598,6 +1599,7 @@ Nakon toga **nema** Delete Održavanja. Otkazivanje ≠ Delete (N-TR-04).
 * Manifestacija **ne određuje** CRUD polja događaja.
 * **KK-AUTH-MF-SUBMIT:** Urednik na uredničkoj listi i izmjeni Manifestacije ne vidi i ne izvršava „Pošalji na odobrenje“. Slanje ostaje Moderatoru sa aktivnim ovlašćenjem za Organizatora. Urednička direktna objava, odobravanje i vraćanje na doradu ostaju.
 * **KK-SEC-002 (produkcijski prihvaćeno 30.12.2026, PR #114):** moderatorski izbor nudi samo Događaje aktivnog Organizatora, a za premještanje samo iz Manifestacija istog Organizatora u statusu Nacrt, Vraćena na doradu ili Objavljena. Tuđi povezani Događaji u statusu Objavljen ili Otkazan prikazuju se bez akcije, uz napomenu „Vezom upravlja urednik“. Ostali tuđi Događaji svode se na zbirni broj, a njihov konflikt perioda na opšte obavještenje „Potrebna je intervencija urednika.“ Dok je povezan tuđi Događaj u statusu Nacrt ili Na odobrenju, polja perioda u moderatorskoj formi su onemogućena, uz obavještenje da period može izmijeniti samo urednik. Urednički prikaz ostaje nepromijenjen.
+* **CR-021:** Urednik na izmjeni Objavljene Manifestacije vidi razlog internog čekanja arhiviranja. Na Arhiviranoj Manifestaciji Urednik može izričito izdvojiti nacrt ili Događaj na odobrenju; istorijski javni program se ne mijenja. Objava Događaja povezanog sa Arhiviranom Manifestacijom se odbija dok Urednik ne riješi vezu. Moderator na svom Događaju vidi samo da je prije objave potrebna intervencija urednika. Razlog čekanja i nejavni datumi se ne otkrivaju Moderatoru ni posjetiocu. Zaštita KK-SEC-002 ostaje.
 
 ## 10.12 Naslovna fotografija (MED-26)
 

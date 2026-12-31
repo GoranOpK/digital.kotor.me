@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Manifestacija  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Usvojen  
-**Verzija:** 0.1.17
-**Datum:** 2026-12-30
+**Verzija:** 0.1.18
+**Datum:** 2026-12-31
 
 ---
 
@@ -35,6 +35,7 @@
 | 0.1.15 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. |
 | 0.1.16 | 2026-12-30 | **KK-SEC-002 lokalno.** Moderatorske veze ograničene na aktivnog Organizatora; zabrana moderatorskog premještanja iz zaključane izvorne MF; zaštita perioda MF sa tuđim Događajima u statusu `draft` ili `pending_approval` (§4.6, §5). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. |
 | 0.1.17 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. |
+| 0.1.18 | 2026-12-31 | **CR-021 lokalno.** Javni skup programa i automatskog perioda, odluka o arhiviranju odvojena od javnog perioda, zabrana objave Događaja povezanog sa Arhiviranom MF, uredničko izdvajanje nacrta ili Događaja na odobrenju, READ-ONLY pregled. Nema migracije. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. Nije produkcija. |
 
 Napomena:
 
@@ -280,7 +281,7 @@ flowchart TD
 
 Nullable kolone `cultural_manifestations.period_start` i `period_end`:
 
-* obje `null` — automatski period iz važećih održavanja Objavljenih Događaja (PO-MF-10, BM-MF-05, BR-096);
+* obje `null` — automatski period iz javnog skupa Događaja: Objavljeni, Otkazani i Arhivirani sa sačuvanim javnim porijeklom (PO-MF-10, BM-MF-05, BR-096, CR-021). Ulaze Planirana i Završena održavanja; kod otkazanog porijekla samo Završena. Kraj je najkasniji stvarni završetak. Termin bez vremena završetka traje do kraja dana;
 * obje popunjene, uključujući jednake datume — ručni period;
 * tačno jedna popunjena ili završetak prije početka — čuvanje zabranjeno;
 * brisanje obje vraća automatski režim;
@@ -416,7 +417,9 @@ Status → **Otkazana**. Moderator u aktivnom kontekstu Organizatora MF može ot
 
 ## 4.8 Automatsko arhiviranje
 
-Sistem postavlja **Arhivirana** nakon isteka planiranog trajanja — iz **Objavljena** i iz **Otkazana** (PO-MF-11, BM-MF-06, BR-097, BR-204). Ne arhivira Događaje ni Održavanja. Otkazana nije obavezna međufaza za svaku Manifestaciju. Javni portalni prikaz Otkazane / Arhivirane MF: KK-TS-009 §6.6–§6.7 (PO-6B-03 / PO-6B-08).
+Sistem postavlja **Arhivirana** nakon isteka planiranog trajanja — iz **Objavljena** i iz **Otkazana** (PO-MF-11, BM-MF-06, BR-097, BR-204). Ne arhivira Događaje ni Održavanja i ne prekida veze. Arhiviranje je konačno. Otkazana nije obavezna međufaza za svaku Manifestaciju. Javni portalni prikaz Otkazane / Arhivirane MF: KK-TS-009 §6.6–§6.7 (PO-6B-03 / PO-6B-08).
+
+**CR-021.** Javni period i odluka o arhiviranju su odvojeni. Objavljena MF sa automatskim periodom ne arhivira se dok postoji odgođen termin bez novog datuma na Objavljenom Događaju, ili Događaj na odobrenju sa planiranim neisteklim terminom. To čekanje ne produžava javni period i ne čini MF aktuelnom ili najavljenom. Razlog čekanja vidi samo Urednik. Ako nema javnog perioda, a postoje sačuvani datumi otkazanih ili odgođenih termina javnog skupa, MF ostaje Objavljena do kraja posljednjeg takvog dana i javno se označava da je program otkazan. Ako nema nijednog javnog datuma, arhivira se u narednoj obradi, osim ako postoji razlog čekanja. Otkazana MF bez relevantnog termina arhivira se po kraju posljednjeg sačuvanog datuma otkazanih i odgođenih termina javnog skupa. Ručni period zadržava postojeći trenutak arhiviranja. Prije odluke `archiveIfEligible` zaključava Manifestaciju i povezani graf. Pregled posljedica: `cultural-calendar:preview-manifestation-archive` samo čita podatke.
 
 ---
 
@@ -513,7 +516,7 @@ Implementacija mora spriječiti da Događaj pripada više od jedne Manifestacije
 
 * Status samo iz dozvoljenog skupa.
 * Objava samo uz BR-191.
-* Javni prikaz programa: Objavljeni Događaji; Otkazani uz oznaku „Otkazano“ (BM-MF-13 / BR-192).
+* Javni prikaz programa: Objavljeni Događaji; Otkazani uz oznaku „Otkazano“; Arhivirani sa sačuvanim javnim porijeklom, uz razlikovanje završenih i otkazanih (BM-MF-13 / BR-192 / CR-021).
 * URL ako postoji — validan (BR-200).
 
 ---
@@ -671,7 +674,7 @@ Napomena (**N-MF-05**, nije Product Owner odluka): Manifestacija se vodi u centr
 
 1. Događaj: jedna opciona referenca na Manifestaciju (unique constraint po Događaju).
 2. Objava MF: provjera ≥1 Objavljen Događaj u trenutku odobrenja.
-3. Javni API/view programa: `status_dogadjaja IN (Objavljen, Otkazan)`; Otkazani sa oznakom „Otkazano“ (detalj UI: KK-TS-009).
+3. Javni API/view programa: Objavljeni, Otkazani i Arhivirani sa sačuvanim javnim porijeklom. Otkazani sa oznakom „Otkazano“, završeni sa oznakom „Završeno“. Ako detalj Događaja nije javno dostupan, stavka je bez linka (detalj UI: KK-TS-009).
 4. Trajanje: ručni par `period_start`/`period_end` ili automatski izračun u servisu. Jedan datum nije dozvoljen. |
 5. Placeholder fotografije Manifestacije: zaseban statički Git-verzionisani resurs (MED-09 / MED-27); nije `CulturalMedia`. **MED-I4B:** finalni dedicated MF placeholder fajl = DEFERRED / NON-BLOCKING; resolver COMPLETE (privremeni compatibility path na globalni Event PNG dok I4B ne isporuči zaseban fajl).
 6. Ne uvoditi trajno brisanje Manifestacije u V1 zbog naslovne fotografije (MED-19 se ne primjenjuje dok delete MF ne postoji).

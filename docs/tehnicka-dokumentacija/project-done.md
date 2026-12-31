@@ -1,10 +1,14 @@
 # Project done — digital.kotor.me
 
-**Poslednje ažuriranje:** 2026-12-30
+**Poslednje ažuriranje:** 2026-12-31
 
 Kratka historija značajnih završetaka. Detalji u tematskim `.md` fajlovima ili git istoriji.
 
 ---
+
+## 2026-12-31 — Kalendar kulture: CR-021 lokalna validacija prihvaćena
+
+- Automatsko arhiviranje manifestacija sa automatskim periodom. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. KK kolekcija 1518/1518 PASS. Konkurentni MySQL testovi 60/60 PASS. Lokalne praktične provjere izvršene. Lična praktična provjera vlasnika nije PASS. Nije produkcija. Detalji: [cr-021-automatic-manifestation-archive.md](cr-021-automatic-manifestation-archive.md).
 
 ## 2026-12-30 — Kalendar kulture: produkcijsko prihvatanje CR-005–CR-020
 

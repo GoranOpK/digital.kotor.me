@@ -13,6 +13,11 @@
     @if(session('status'))
         <div class="mb-4 rounded-md bg-green-50 border border-green-200 text-green-800 px-4 py-3">{{ session('status') }}</div>
     @endif
+    @if($entry->manifestation_id !== null && $entry->manifestation?->isArchived())
+        <div class="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 text-sm">
+            Prije objave potrebna je intervencija urednika.
+        </div>
+    @endif
 
     @if($errors->any())
         <div class="mb-4 rounded-md bg-red-50 border border-red-200 text-red-800 px-4 py-3">

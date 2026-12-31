@@ -37,7 +37,7 @@ final class EventLifecycleMaintenance
 
         $finished = $this->finishExpiredOccurrences($now, $chunkSize);
         $archived = $this->archiveEligibleEvents($chunkSize);
-        $manifestation = $this->manifestationMaintenance->archiveEligibleManifestations($chunkSize);
+        $manifestation = $this->manifestationMaintenance->archiveEligibleManifestations($chunkSize, $now);
         $this->featuredQueueService->reconcileAndFill();
 
         return [

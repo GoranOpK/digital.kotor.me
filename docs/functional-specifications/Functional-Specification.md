@@ -4,8 +4,8 @@
 
 **Oznaka dokumenta:** KK-FS-001
 **Status dokumenta:** Stable
-**Verzija:** 1.1.47
-**Datum:** 2026-12-30
+**Verzija:** 1.1.48
+**Datum:** 2026-12-31
 
 ---
 
@@ -149,6 +149,7 @@
 | PATCH-FS-124 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. Verzija 1.1.45. |
 | PATCH-FS-125 | 2026-12-30 | **KK-SEC-002 / BM PATCH-125:** dopunjeni BR-190, BR-193 i BR-201; dodati BR-393 i BR-394 (zaštita perioda). Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. Nije Change Request. Verzija 1.1.46. |
 | PATCH-FS-126 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 formalno prihvatio KK-SEC-002 na produkciji (PR #114, `6dcfa3261f425d91f5606f7e424a486082bf818c`). Lokalna validacija: KK testovi 1504/1504 PASS. Osnovni rad produkcije je potvrđen. Detaljne autorizacione praktične provjere izvršene su lokalno i nijesu ponovljene na produkciji. Funkcionalni zahtjevi nijesu mijenjani. Verzija 1.1.47. |
+| PATCH-FS-127 | 2026-12-31 | **CR-021 / BM PATCH-127.** Usklađeni BR-096, BR-097, BR-192, BR-203, BR-204, BR-268, BR-304 i BR-387. Dodati BR-395–BR-398. Lokalno implementirano. Vlasnik je 31.12.2026 prihvatio lokalnu validaciju i odobrio commit. Lična praktična provjera vlasnika nije izvršena i nije PASS. Nije na `main` i nije produkcija. Verzija 1.1.48. |
 
 Napomena:
 
@@ -3001,7 +3002,7 @@ Održavanja pripadaju isključivo događajima koji čine manifestaciju.
 
 **PATCH-FS-078 / CR-005 / BM-MF-05.** Period je kombinovan.
 
-Oba datuma prazna: početak i završetak se određuju automatski. U izračun ulaze samo održavanja koja pripadaju Objavljenim događajima manifestacije, nijesu Otkazana, nijesu Odgođena bez potvrđenog novog termina i imaju definisan datum (vrijeme kada je uneseno; cjelodnevna po datumu). Početak određuje najranije važeće održavanje. Završetak određuje najkasnije važeće održavanje. Nakon potvrde novog termina odgođenog održavanja, to održavanje ponovo ulazi u izračun.
+Oba datuma prazna: početak i završetak se određuju automatski. U izračun ulaze održavanja javnog skupa događaja: Objavljeni, Otkazani i Arhivirani sa sačuvanim javnim porijeklom. Ulaze Planirana i Završena održavanja; kod otkazanog porijekla samo Završena. Otkazana i Odgođena održavanja ne ulaze. Početak određuje najraniji početak. Završetak određuje najkasniji stvarni završetak. Termin bez vremena završetka traje do kraja kalendarskog dana. Nakon potvrde novog termina odgođeno održavanje ponovo ulazi u izračun. Neobjavljeni događaji ne ulaze u javni period.
 
 Oba datuma unesena: period je ručni, uključujući jednake datume. Jedan unesen datum i završetak prije početka nijesu dozvoljeni. Brisanje oba datuma vraća automatski period. Sistem ne pomjera ručne datume.
 
@@ -3011,13 +3012,13 @@ Ranija zabrana ručnog unosa je supersedovana. Konzistentnost i uslovi čuvanja,
 
 #### BR-097 – Automatsko arhiviranje manifestacije
 
-Objavljena manifestacija se automatski arhivira nakon isteka planiranog trajanja.
+Objavljena manifestacija se automatski arhivira nakon isteka planiranog trajanja, uz pravila čekanja iz BR-395.
 
-Otkazana manifestacija ostaje u statusu **Otkazana** do isteka planiranog trajanja, nakon čega je Sistem automatski arhivira.
+Otkazana manifestacija ostaje u statusu **Otkazana** do isteka planiranog trajanja, odnosno do roka iz BR-398, nakon čega je Sistem automatski arhivira.
 
-Manifestacija se ne arhivira ručno.
+Manifestacija se ne arhivira ručno. Arhiviranje je konačno.
 
-Arhiviranje manifestacije ne arhivira automatski događaje niti održavanja.
+Arhiviranje manifestacije ne arhivira automatski događaje niti održavanja i ne prekida veze.
 
 Manifestacija ostaje dostupna kroz arhivu i evidenciju aktivnosti.
 
@@ -3123,11 +3124,11 @@ Manifestacija može biti objavljena samo kada su ispunjena oba uslova:
 
 Manifestacija može sadržati događaje u različitim statusima.
 
-U programu Objavljene Manifestacije na javnom portalu prikazuju se događaji u statusu **Objavljen**.
+U programu na javnom portalu prikazuju se događaji u statusu **Objavljen**, **Otkazan** i **Arhiviran** sa sačuvanim javnim porijeklom.
 
 Otkazani događaji ostaju prikazani u programu uz oznaku **Otkazano**.
 
-Završeni objavljeni događaji ostaju prikazani.
+Završeni objavljeni događaji ostaju prikazani uz oznaku **Završeno**. Isto važi i kod ručnog perioda.
 
 Događaji u statusima Nacrt, Na odobrenju ili Vraćen na doradu nisu javno vidljivi u okviru manifestacije.
 
@@ -3270,6 +3271,45 @@ Nije dozvoljeno premjestiti posljednji Objavljeni događaj iz Objavljene manifes
 
 ---
 
+#### BR-395 – Čekanje prije automatskog arhiviranja (CR-021)
+
+1. Objavljena manifestacija sa automatskim periodom ne arhivira se dok postoji odgođen termin bez novog datuma na objavljenom događaju, ili događaj na odobrenju sa planiranim terminom koji još nije istekao.
+2. Nacrt, vraćeni na doradu i odbijeni događaj ne zadržavaju arhiviranje.
+3. Čekanje ne produžava javni period i nije razlog da se manifestacija prikazuje kao aktuelna ili najavljena poslije isteka javnog perioda.
+4. Razlog čekanja i nejavni datumi prikazuju se samo Uredniku. Posjetilac i neovlašćeni moderator ih ne dobijaju.
+5. Ručni period ne koristi ova pravila čekanja.
+
+---
+
+#### BR-396 – Potpuno otkazan program i manifestacija bez datuma (CR-021)
+
+1. Ako javni period ne postoji, a postoje sačuvani datumi otkazanih ili odgođenih termina javnog skupa, objavljena manifestacija ostaje objavljena do kraja posljednjeg takvog dana.
+2. Javnost tada vidi oznaku da je program otkazan i planirane datume. Status manifestacije se ne mijenja automatski u Otkazana.
+3. Manifestacija se ne proglašava otkazanom samo zato što nema javnih datuma.
+4. Ako nema nijednog javnog datuma, objavljena manifestacija se arhivira u narednoj obradi, osim ako postoji razlog čekanja.
+5. Raniji datumi se ne rekonstruišu iz evidencije ako nijesu sačuvani.
+
+---
+
+#### BR-397 – Zabrana objave i izdvajanje iz arhivirane manifestacije (CR-021)
+
+1. Događaj povezan sa arhiviranom manifestacijom ne može biti objavljen dok Urednik ne riješi tu vezu.
+2. Odbijena objava ne mijenja status događaja ni vezu.
+3. Urednik može izričito izdvojiti nacrt ili događaj na odobrenju iz arhivirane manifestacije. Izdvajanje ne mijenja istorijski javni program.
+4. Moderator na svom događaju vidi samo da je prije objave potrebna intervencija urednika. Slanje na odobrenje ostaje dozvoljeno.
+5. Veza se ne prekida automatski. Arhivirana manifestacija se ne aktivira ponovo.
+
+---
+
+#### BR-398 – Arhiviranje otkazane manifestacije bez redovnog perioda (CR-021)
+
+1. Ako otkazana manifestacija nema relevantan termin, rok je kraj posljednjeg sačuvanog datuma otkazanih i odgođenih termina javnog skupa.
+2. Odgođeni termini i događaji na odobrenju ne zadržavaju njeno arhiviranje.
+3. Ako nema nijednog javnog datuma, arhivira se u narednoj obradi.
+4. Sa aktivne javne liste nestaje po istom roku.
+
+---
+
 #### BR-202 – Trajni uslov Objavljene manifestacije
 
 Objavljena manifestacija mora u svakom trenutku imati najmanje jedan Objavljeni događaj.
@@ -3284,7 +3324,7 @@ Ovo pravilo ne mijenja nezavisni životni ciklus događaja.
 
 #### BR-203 – Važeća održavanja za trajanje
 
-Za izračun trajanja manifestacije važeća su održavanja Objavljenih događaja koja nijesu Otkazana i nijesu Odgođena bez potvrđenog novog termina.
+Za izračun trajanja manifestacije važeća su Planirana i Završena održavanja javnog skupa događaja. Kod otkazanog porijekla važe samo Završena održavanja.
 
 Otkazana održavanja ne ulaze u izračun.
 
@@ -3294,7 +3334,7 @@ Odgođena održavanja bez potvrđenog novog termina ne ulaze; nakon potvrde novo
 
 #### BR-204 – Arhiviranje otkazane manifestacije
 
-Otkazana manifestacija automatski prelazi u status **Arhivirana** nakon isteka planiranog trajanja manifestacije.
+Otkazana manifestacija automatski prelazi u status **Arhivirana** nakon isteka planiranog trajanja, odnosno roka iz BR-398.
 
 Izvršilac prelaza je **Sistem**.
 
@@ -3665,15 +3705,15 @@ Prazan/nedostajući/whitespace-only `q` ne predstavlja aktivni tekstualni filter
 
 #### BR-304 – Javna vidljivost Otkazane Manifestacije (PO-6B-08)
 
-Manifestacija sa statusom Otkazana ostaje javno vidljiva do isteka njenog izvedenog perioda.
+Manifestacija sa statusom Otkazana ostaje javno vidljiva do isteka njenog izvedenog perioda, odnosno do roka arhiviranja iz BR-398.
 
-1. Otkazana Manifestacija ostaje na aktivnoj javnoj listi Manifestacija do isteka izvedenog perioda.
+1. Otkazana Manifestacija ostaje na aktivnoj javnoj listi Manifestacija do isteka izvedenog perioda, odnosno do roka arhiviranja iz BR-398.
 2. Kartica jasno prikazuje oznaku **Otkazana**.
 3. Javni detalj Otkazane Manifestacije ostaje dostupan.
 4. Na javnom detalju mora biti jasno označeno da je Manifestacija Otkazana.
 5. Program Manifestacije ostaje vidljiv.
 6. Otkazivanje Manifestacije **ne** mijenja automatski statuse povezanih Događaja ni Održavanja.
-7. Nakon isteka izvedenog perioda, postojeći lifecycle mehanizam automatski prevodi Manifestaciju u status Arhivirana (BR-097 / BR-204 / BR-300).
+7. Nakon isteka izvedenog perioda, odnosno roka iz BR-398, postojeći lifecycle mehanizam automatski prevodi Manifestaciju u status Arhivirana (BR-097 / BR-204 / BR-300).
 8. Arhivirana Manifestacija više nije dio aktivne javne liste; njen direktni canonical javni detalj ostaje dostupan kao istorijski zapis (BR-300).
 
 Otkazana nije obavezna međufaza: Objavljena → Arhivirana i Objavljena → Otkazana → Arhivirana su različiti legitimni tokovi.
@@ -3906,7 +3946,7 @@ KK-PROVJERA-GOST je evidencijska oznaka ove provjere i riješena je kroz CR-015.
 
 **Usvojeno 2026-12-17, implementirano, lokalno validirano i produkcijski prihvaćeno 30.12.2026.** Početna stranica Kalendara kulture prikazuje sekciju aktuelnih i najavljenih manifestacija neposredno ispod tri statističke kartice, iznad kalendara i istaknutih događaja.
 
-U sekciju ulaze samo objavljene manifestacije koje su u toku ili predstoje prema postojećem efektivnom periodu iz CR-005. Najviše tri. Prvo manifestacije u toku, zatim najbliže predstojeće. Istekle, nacrti, otkazane i arhivirane ne ulaze.
+U sekciju ulaze samo objavljene manifestacije koje su u toku ili predstoje prema javnom efektivnom periodu. Neobjavljeni događaji i razlog internog čekanja ne produžavaju taj period. Najviše tri. Prvo manifestacije u toku, zatim najbliže predstojeće. Istekle, nacrti, otkazane, arhivirane i manifestacije bez javnog perioda ne ulaze.
 
 Kartica prikazuje naslovnu fotografiju ili postojeću podrazumijevanu fotografiju, naziv, period i organizatora. Klik vodi na javni detalj i program manifestacije. Link „Sve manifestacije“ vodi na postojeću listu.
 
@@ -3952,7 +3992,7 @@ Program je grupisan po datumima i hronološki sortiran: (1) datum, (2) vrijeme, 
 
 Svako održavanje je zaseban unos sa: vremenom; nazivom događaja; lokacijom (ako postoji); linkom „Detalji događaja“.
 
-Završeni događaji ostaju prikazani. Otkazani događaji ostaju prikazani uz oznaku „Otkazano“.
+Završeni događaji ostaju prikazani uz oznaku „Završeno“. Otkazani događaji ostaju prikazani uz oznaku „Otkazano“. Ako detalj događaja još nije javno dostupan, stavka se prikazuje bez linka.
 
 Ako vrijeme nije definisano, prikazuje se „Vrijeme nije definisano“.
 
@@ -5944,3 +5984,4 @@ Korisnički interfejs onemogućava izbor prošlih datuma i provjerava istek dana
 | 2026-12-30 | FS-001 v1.1.45 (PATCH-FS-124): status only. CR-005–CR-020 produkcijski prihvaćeni (PR #112) i Closed. Važeće statusne napomene usklađene. Funkcionalni zahtjevi i prethodni rezultati testiranja nijesu mijenjani. |
 | 2026-12-30 | FS-001 v1.1.46 (PATCH-FS-125): KK-SEC-002. BR-190, BR-193, BR-201, BR-393, BR-394. Lokalno implementirano, prihvaćeno i commitovano; nije na `main` i nije produkcijski prihvaćeno. |
 | 2026-12-30 | FS-001 v1.1.47 (PATCH-FS-126): status only. KK-SEC-002: Produkcijski prihvaćeno 30.12.2026 (PR #114, `6dcfa326`). |
+| 2026-12-31 | FS-001 v1.1.48 (PATCH-FS-127): CR-021. BR-096, BR-097, BR-192, BR-203, BR-204, BR-268, BR-304, BR-387, BR-395–BR-398. Lokalno implementirano. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. Lična praktična provjera vlasnika nije PASS. Nije produkcija. |

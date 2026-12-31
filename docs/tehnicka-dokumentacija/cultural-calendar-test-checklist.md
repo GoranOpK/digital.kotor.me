@@ -1,6 +1,22 @@
 # Kalendar kulture — testna evidencija i checklista
 
-**Poslednje ažuriranje:** 2026-12-30
+**Poslednje ažuriranje:** 2026-12-31
+
+## 0u. CR-021 — automatsko arhiviranje manifestacija, lokalno 31.12.2026
+
+Lokalno implementiran na `feature/cr-021-automatic-manifestation-archive`. Testovi izvršeni nad `opstinakotor_digital_testing`, uz prethodnu potvrdu konekcije. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. Nije produkcija. Detalji: [cr-021-automatic-manifestation-archive.md](cr-021-automatic-manifestation-archive.md).
+
+| Provjera | Rezultat |
+| --- | --- |
+| Namjenski integracioni i javni testovi | 13/13 PASS |
+| Konkurentni MySQL test | 1/1 PASS |
+| Namjenski ukupno | 14/14 PASS, 94 asercije |
+| Povezana regresija | 158/158 PASS, 1602 asercije |
+| Kompletna KK kolekcija nad konačnom verzijom | 1518/1518 PASS, 10055 asercija |
+| Konkurentni MySQL testovi | 60/60 PASS, 588 asercija |
+| Praktična validacija vlasnika | Nije izvršena i nije PASS. |
+| Lokalne praktične provjere | Javni prikaz, uredničko izdvajanje i READ-ONLY pregled: PASS na izolovanoj test bazi. |
+| READ-ONLY pregled | Komanda `cultural-calendar:preview-manifestation-archive` pripremljena. Produkcijski zapisi nijesu pregledani. |
 
 ## 0t. KK-SEC-002 — korekcija autorizacije veza, produkcijski prihvaćena 30.12.2026
 

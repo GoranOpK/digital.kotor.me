@@ -17,8 +17,8 @@ final class ManifestationLifecycle
 {
     public function __construct(
         private readonly CulturalActivityEmitter $activityEmitter,
-        private readonly ManifestationPeriodCalculator $periodCalculator,
         private readonly ManifestationPeriodConsistency $periodConsistency,
+        private readonly ManifestationArchiveDecision $archiveDecision,
     ) {}
 
     /**
@@ -288,16 +288,20 @@ final class ManifestationLifecycle
         return $updated;
     }
 
-    public function archiveIfEligible(CulturalManifestation $manifestation): CulturalManifestation
+    public function archiveIfEligible(CulturalManifestation $manifestation, ?\Carbon\CarbonInterface $now = null): CulturalManifestation
     {
-        $archived = DB::transaction(function () use ($manifestation) {
+        $now ??= now((string) config('app.timezone'));
+
+        $archived = DB::transaction(function () use ($manifestation, $now) {
             /** @var CulturalManifestation $locked */
             $locked = CulturalManifestation::query()
                 ->whereKey($manifestation->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (! $this->periodCalculator->hasExpired($locked)) {
+            $this->periodConsistency->lockLinkedGraph((int) $locked->id);
+
+            if (! $this->archiveDecision->shouldArchive($locked, $now)) {
                 throw new CulturalEventDomainException('Manifestacija još nije istekla.');
             }
 

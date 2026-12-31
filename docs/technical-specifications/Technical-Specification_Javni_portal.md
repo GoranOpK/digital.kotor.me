@@ -7,8 +7,8 @@
 **Funkcionalna cjelina:** Javni portal Kalendara kulture  
 **Modul:** Kalendar kulture  
 **Status dokumenta:** Stable
-**Verzija:** 1.0.53
-**Datum:** 2026-12-30
+**Verzija:** 1.0.54
+**Datum:** 2026-12-31
 
 ---
 
@@ -75,6 +75,7 @@
 | 1.0.51 | 2026-12-28 | **CR-020 dopuna.** Javni prikaz ostaje najviše tri istaknuta. Raspodjela mjesta prati dinamički prioritet. Javne GET rute i dalje ne mijenjaju bazu. CR-019 kartice ostaju. Nije commitovano. Nije produkcija. |
 | 1.0.52 | 2026-12-29 | **Status only.** Vlasnik je 29.12.2026 potvrdio praktičnu validaciju CR-020: sva četiri završna scenarija PASS. Lokalno commitovan. Status ostaje In Progress do produkcionog prihvatanja. Nije produkcija. |
 | 1.0.53 | 2026-12-30 | **Status only.** Vlasnik je 30.12.2026 produkcijski prihvatio paket CR-005–CR-020 (PR #112, `f3545420`, batch 116). Zahtjevi CR-005–CR-020 imaju status Closed. Važeće statusne napomene u ovom dokumentu usklađene su sa tim prihvatanjem. Poslovna pravila, funkcionalni zahtjevi, istorijski zapisi i prethodni rezultati testiranja nijesu mijenjani. Neizvršene praktične provjere nijesu PASS. |
+| 1.0.54 | 2026-12-31 | **CR-021 lokalno.** Javni program Manifestacije uključuje završene i arhivirane Događaje sa sačuvanim javnim porijeklom. Neobjavljeni Događaji i interno čekanje ne produžavaju javni period ni naslovni prikaz. Potpuno otkazan program ima javnu oznaku do kraja posljednjeg planiranog dana. Vlasnik je prihvatio lokalnu validaciju i odobrio commit. Nije produkcija. |
 
 ---
 
@@ -884,7 +885,7 @@ Meta zona kartice mora jasno prikazati:
 | Zahtjev | Vrijednost |
 |---------|------------|
 | Položaj | Neposredno ispod tri statističke kartice, iznad kalendara i istaknutih događaja |
-| Skup | Samo `published`; u toku ili predstojeće prema `ManifestationPeriodCalculator` / CR-005 |
+| Skup | Samo `published`; u toku ili predstojeće prema javnom efektivnom periodu. Neobjavljeni događaji i interno čekanje ne produžavaju taj period (CR-021). |
 | Maksimum | 3 |
 | Redoslijed | U toku, zatim najbliži početak; tie naziv pa id |
 | Kartica | Kompaktan horizontalni prikaz: naslovna ili postojeći MF fallback, oznaka U toku / Predstoji, naziv, period, organizator; klik na javni detalj i program |
@@ -1015,6 +1016,7 @@ Nova metoda SSOT (npr. `homepageNextEventsForPublicIndex(): Collection` kandidat
 | Direktni canonical URL detalja Manifestacije | Arhivirana Manifestacija ostaje javno dostupna (istorijski programski zapis) |
 | Posebna javna lista/ruta „Arhiva Manifestacija“ | Ne uvodi se u V1 |
 | Povezani Događaji | Zadržavaju sopstvenu javnu vidljivost i lifecycle semantiku; arhiva MF ih ne mijenja |
+| Program | Završeni i otkazani termini ostaju, uz razlikovanje oznaka. Arhivirani Događaj sa sačuvanim javnim porijeklom ostaje u programu. Ako detalj Događaja nije javno dostupan, stavka je bez linka. Neobjavljeni Događaji se ne prikazuju. |
 
 ## 6.7 PO-6B-08 — Javna vidljivost Otkazane Manifestacije
 
@@ -1025,7 +1027,7 @@ Nova metoda SSOT (npr. `homepageNextEventsForPublicIndex(): Collection` kandidat
 
 | Stavka | Vrijednost |
 |--------|------------|
-| Aktivna lista | Otkazana MF ostaje do isteka izvedenog perioda |
+| Aktivna lista | Otkazana MF ostaje do isteka izvedenog perioda, odnosno do roka arhiviranja iz CR-021 / BR-398 |
 | Kartica | Jasna oznaka **Otkazana** |
 | Detalj | Ostaje javno dostupan; jasno označeno da je MF Otkazana |
 | Program | Ostaje vidljiv |

@@ -529,6 +529,10 @@ class CulturalCalendarController extends Controller
         $manifestation = $query->findPublicForShow($manifestacija);
         $period = $query->period($manifestation);
         $periodLabel = $query->formatPeriodLabel($period);
+        $programCancelled = $query->programIsFullyCancelled($manifestation);
+        if ($periodLabel === null && $programCancelled) {
+            $periodLabel = $query->cancelledProgramLabel($manifestation);
+        }
         $programByDate = $query->programGroupedByDate($manifestation);
 
         $backUrl = (string) $request->query('back', '');
@@ -539,6 +543,7 @@ class CulturalCalendarController extends Controller
         return view('cultural-calendar.manifestations.show', [
             'manifestation' => $manifestation,
             'periodLabel' => $periodLabel,
+            'programCancelled' => $programCancelled,
             'programByDate' => $programByDate,
             'backUrl' => $backUrl,
         ]);

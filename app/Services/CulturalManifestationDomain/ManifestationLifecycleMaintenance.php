@@ -9,16 +9,17 @@ final class ManifestationLifecycleMaintenance
 {
     public function __construct(
         private readonly ManifestationLifecycle $lifecycle,
-        private readonly ManifestationPeriodCalculator $periodCalculator,
+        private readonly ManifestationArchiveDecision $archiveDecision,
     ) {}
 
     /**
      * @return array{archived: int, skipped: int}
      */
-    public function archiveEligibleManifestations(int $chunkSize = 100): array
+    public function archiveEligibleManifestations(int $chunkSize = 100, ?\Carbon\CarbonInterface $now = null): array
     {
         $archived = 0;
         $skipped = 0;
+        $now ??= now((string) config('app.timezone'));
 
         CulturalManifestation::query()
             ->whereIn('status', [
@@ -26,17 +27,17 @@ final class ManifestationLifecycleMaintenance
                 CulturalManifestation::STATUS_CANCELLED,
             ])
             ->orderBy('id')
-            ->chunkById($chunkSize, function ($manifestations) use (&$archived, &$skipped): void {
+            ->chunkById($chunkSize, function ($manifestations) use (&$archived, &$skipped, $now): void {
                 foreach ($manifestations as $manifestation) {
                     /** @var CulturalManifestation $manifestation */
-                    if (! $this->periodCalculator->hasExpired($manifestation)) {
+                    if (! $this->archiveDecision->shouldArchive($manifestation, $now)) {
                         $skipped++;
 
                         continue;
                     }
 
                     try {
-                        $this->lifecycle->archiveIfEligible($manifestation);
+                        $this->lifecycle->archiveIfEligible($manifestation, $now);
                         $archived++;
                     } catch (CulturalEventDomainException) {
                         $skipped++;

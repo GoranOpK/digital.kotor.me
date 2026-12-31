@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\CulturalActivity\CulturalActivityCatalog;
 use App\Services\CulturalActivity\CulturalActivityEmitter;
 use App\Services\CulturalActivity\CulturalActivityEventId;
+use App\Services\CulturalManifestationDomain\ManifestationPeriodConsistency;
 use App\Services\Newsletter\NewsletterPriorityChangeRecorder;
 use App\Support\CulturalPortalAccess;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,7 @@ final class EventLifecycle
         private readonly FeaturedProposalService $featuredProposalService,
         private readonly PendingEventRejectionEligibility $rejectionEligibility,
         private readonly OccurrenceExpiryGuard $expiryGuard,
+        private readonly ManifestationPeriodConsistency $periodConsistency,
     ) {}
 
     /**
@@ -140,11 +142,15 @@ final class EventLifecycle
                 &$proposalDecision,
                 &$persistAt,
             ) {
+                [$expectedManifestationId, $lockedManifestation] = $this->lockLinkedManifestation($entry);
+
                 /** @var CulturalEventEntry $locked */
                 $locked = CulturalEventEntry::query()
                     ->whereKey($entry->id)
                     ->lockForUpdate()
                     ->firstOrFail();
+
+                $this->assertPublishAllowedForLinkedManifestation($locked, $expectedManifestationId, $lockedManifestation);
 
                 if ($locked->status !== CulturalEventEntry::STATUS_PENDING_APPROVAL) {
                     throw new CulturalEventDomainException(
@@ -706,11 +712,15 @@ final class EventLifecycle
     ): CulturalEventEntry {
         $write = function () use ($entry, $actor, $requiredStatus, $publishWithoutFeaturing) {
             return DB::transaction(function () use ($entry, $actor, $requiredStatus, $publishWithoutFeaturing) {
+                [$expectedManifestationId, $lockedManifestation] = $this->lockLinkedManifestation($entry);
+
                 /** @var CulturalEventEntry $locked */
                 $locked = CulturalEventEntry::query()
                     ->whereKey($entry->id)
                     ->lockForUpdate()
                     ->firstOrFail();
+
+                $this->assertPublishAllowedForLinkedManifestation($locked, $expectedManifestationId, $lockedManifestation);
 
                 if ($locked->status !== $requiredStatus) {
                     throw new CulturalEventDomainException(
@@ -808,6 +818,42 @@ final class EventLifecycle
     {
         if ($entry->first_published_at === null) {
             $entry->first_published_at = now();
+        }
+    }
+
+    public const ARCHIVED_MANIFESTATION_PUBLISH_MESSAGE = 'Događaj povezan sa arhiviranom manifestacijom ne može biti objavljen dok Urednik ne riješi tu vezu.';
+
+    /**
+     * @return array{0: ?int, 1: ?\App\Models\CulturalManifestation}
+     */
+    private function lockLinkedManifestation(CulturalEventEntry $entry): array
+    {
+        $peek = CulturalEventEntry::query()->whereKey($entry->id)->first();
+        $manifestationId = $peek?->manifestation_id !== null ? (int) $peek->manifestation_id : null;
+        $lockedManifestation = null;
+        if ($manifestationId !== null) {
+            $lockedManifestation = $this->periodConsistency->lockManifestationById($manifestationId);
+        }
+
+        return [$manifestationId, $lockedManifestation];
+    }
+
+    private function assertPublishAllowedForLinkedManifestation(
+        CulturalEventEntry $locked,
+        ?int $expectedManifestationId,
+        ?\App\Models\CulturalManifestation $lockedManifestation,
+    ): void {
+        $actual = $locked->manifestation_id !== null ? (int) $locked->manifestation_id : null;
+        if ($actual !== $expectedManifestationId) {
+            throw new CulturalEventDomainException(ManifestationPeriodConsistency::MEMBERSHIP_CHANGED);
+        }
+
+        if ($actual === null) {
+            return;
+        }
+
+        if ($lockedManifestation !== null && $lockedManifestation->isArchived()) {
+            throw new CulturalEventDomainException(self::ARCHIVED_MANIFESTATION_PUBLISH_MESSAGE);
         }
     }
 

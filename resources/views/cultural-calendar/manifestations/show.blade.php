@@ -92,6 +92,10 @@
                     <p class="kk-show-cancelled-notice" role="status">
                         Ova manifestacija je <strong>Otkazana</strong>.
                     </p>
+                @elseif(! empty($programCancelled))
+                    <p class="kk-show-cancelled-notice" role="status">
+                        Svi događaji u programu ove manifestacije su <strong>otkazani</strong>.
+                    </p>
                 @elseif($manifestation->isArchived())
                     <p class="kk-show-meta" role="status">
                         <strong>Status:</strong> Arhivirana
